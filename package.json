@@ -15,6 +15,7 @@
     "test:llm": "vitest run --config vitest.llm.config.ts",
     "typecheck": "tsc -p packages/engine && tsc -p packages/llm && tsc -p .",
     "play": "node tools/play-cli.ts",
+    "play:debug": "node tools/play-cli.ts --debug",
     "validate": "node tools/validate-world.ts"
   },
   "devDependencies": {

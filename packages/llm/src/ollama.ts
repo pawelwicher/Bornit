@@ -1,5 +1,5 @@
 // Klient Ollamy: rozmowa przez /api/generate w trybie raw (ChatML składamy sami, patrz chatml.ts),
-// pole format dla JSON Schema, /api/tags i rozgrzewanie modelu.
+// pole format dla JSON Schema, strumień dla narratora, /api/tags i rozgrzewanie modelu.
 // fetch można podmienić, więc testy działają bez Ollamy.
 import { renderChatMl, type ChatMessage } from './chatml.ts';
 
@@ -10,6 +10,19 @@ export interface ChatOptions {
   numPredict?: number;
   timeoutMs: number;
 }
+
+export interface StreamOptions {
+  temperature?: number;
+  numPredict?: number;
+  /** Limit czasu do pierwszego fragmentu tekstu. */
+  firstTokenTimeoutMs: number;
+  /** Limit czasu całej odpowiedzi. */
+  totalTimeoutMs: number;
+}
+
+export type StreamEvent =
+  | { type: 'text'; text: string }
+  | { type: 'done'; ms: number; firstTokenMs: number | null; promptTokens: number; outputTokens: number };
 
 export type OllamaErrorKind = 'timeout' | 'unavailable' | 'http' | 'bad_response';
 
@@ -91,6 +104,95 @@ export class OllamaClient {
     if (typeof content !== 'string') throw new OllamaError('bad_response', 'Brak pola response w odpowiedzi Ollamy');
     const promptTokens = typeof data.prompt_eval_count === 'number' ? data.prompt_eval_count : 0;
     return { content, ms: Math.round(performance.now() - t0), promptTokens };
+  }
+
+  /**
+   * Odpowiedź modelu kawałek po kawałku. Przerwanie pętli `for await` (np. gdy strażnik odrzuci
+   * zdanie) zamyka połączenie, a Ollama przestaje generować.
+   */
+  async *stream(messages: ChatMessage[], opts: StreamOptions): AsyncGenerator<StreamEvent> {
+    const t0 = performance.now();
+    const controller = new AbortController();
+    let timedOut: 'first' | 'total' | null = null;
+    const abortAfter = (ms: number, which: 'first' | 'total') => setTimeout(() => {
+      timedOut = which;
+      controller.abort();
+    }, ms);
+    let firstTimer: ReturnType<typeof setTimeout> | null = abortAfter(opts.firstTokenTimeoutMs, 'first');
+    const totalTimer = abortAfter(opts.totalTimeoutMs, 'total');
+    const timeoutError = (e: unknown) => new OllamaError('timeout', timedOut === 'first'
+      ? `Bielik nie zaczął odpowiadać w ${opts.firstTokenTimeoutMs} ms`
+      : `Bielik nie skończył odpowiedzi w ${opts.totalTimeoutMs} ms`, { cause: e });
+
+    const options: Record<string, number> = { num_ctx: this.numCtx };
+    if (opts.temperature !== undefined) options['temperature'] = opts.temperature;
+    if (opts.numPredict !== undefined) options['num_predict'] = opts.numPredict;
+    try {
+      let res: Response;
+      try {
+        res = await this.fetchFn(`${this.url}/api/generate`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            model: this.model, prompt: renderChatMl(messages), raw: true, stream: true, keep_alive: this.keepAlive, options,
+          }),
+          signal: controller.signal,
+        });
+      } catch (e) {
+        if (timedOut) throw timeoutError(e);
+        throw new OllamaError('unavailable', `Ollama nie odpowiada pod adresem ${this.url}`, { cause: e });
+      }
+      if (!res.ok) throw new OllamaError('http', `Ollama: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+      if (!res.body) throw new OllamaError('bad_response', 'Ollama nie zwróciła strumienia');
+
+      // Odpowiedź to JSON wiersz po wierszu: { response, done, … }.
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let firstTokenMs: number | null = null;
+      try {
+        for await (const chunk of res.body) {
+          buffer += decoder.decode(chunk, { stream: true });
+          let nl: number;
+          while ((nl = buffer.indexOf('\n')) >= 0) {
+            const line = buffer.slice(0, nl).trim();
+            buffer = buffer.slice(nl + 1);
+            if (!line) continue;
+            let data: { response?: unknown; done?: unknown; error?: unknown; prompt_eval_count?: unknown; eval_count?: unknown };
+            try {
+              data = JSON.parse(line) as typeof data;
+            } catch (e) {
+              throw new OllamaError('bad_response', 'Ollama zwróciła w strumieniu coś, co nie jest JSON-em', { cause: e });
+            }
+            if (typeof data.error === 'string') throw new OllamaError('http', `Ollama: ${data.error}`);
+            if (typeof data.response === 'string' && data.response !== '') {
+              if (firstTimer) { clearTimeout(firstTimer); firstTimer = null; }
+              firstTokenMs ??= Math.round(performance.now() - t0);
+              yield { type: 'text', text: data.response };
+            }
+            if (data.done === true) {
+              yield {
+                type: 'done',
+                ms: Math.round(performance.now() - t0),
+                firstTokenMs,
+                promptTokens: typeof data.prompt_eval_count === 'number' ? data.prompt_eval_count : 0,
+                outputTokens: typeof data.eval_count === 'number' ? data.eval_count : 0,
+              };
+              return;
+            }
+          }
+        }
+      } catch (e) {
+        if (e instanceof OllamaError) throw e;
+        if (timedOut) throw timeoutError(e);
+        throw new OllamaError('unavailable', 'Ollama przerwała odpowiedź', { cause: e });
+      }
+      throw new OllamaError('bad_response', 'Strumień Ollamy skończył się bez done');
+    } finally {
+      if (firstTimer) clearTimeout(firstTimer);
+      clearTimeout(totalTimer);
+      // Gdy odbiorca przerwał pętlę wcześniej, zamykamy połączenie, żeby Ollama przestała liczyć.
+      controller.abort();
+    }
   }
 
   /** Nazwy modeli zainstalowanych w Ollamie. */

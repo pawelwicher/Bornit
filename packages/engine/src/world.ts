@@ -53,7 +53,10 @@ export interface LocationDef {
   exits?: Record<Id, Id | ExitDef>;
   objects?: Id[];
   npcs?: Id[];
+  /** Narrator i postacie tu milczą: gracz widzi tylko teksty autorskie (Wzgórze Zamkowe, wydruki). */
   scriptOnly?: boolean;
+  /** Odpowiedź na akcje bez reguły i bez własnego zachowania czasownika, np. „Stoisz chwilę w milczeniu”. */
+  defaultText?: TextKey;
 }
 
 export interface ItemDef {
@@ -106,6 +109,18 @@ export interface RuleDef {
   else?: Effect[];
 }
 
+/**
+ * Sekret dla strażnika (content/secrets.json): wzorce, których wygenerowany tekst nie może
+ * zawierać, dopóki gracz sam do nich nie dojdzie. Nigdy nie trafia do promptu.
+ */
+export interface SecretDef {
+  id: Id;
+  /** Wyrażenia regularne, bez rozróżniania wielkości liter. */
+  patterns: string[];
+  /** Sekret przestaje obowiązywać, gdy warunek jest spełniony. Bez warunku obowiązuje zawsze. */
+  activeUntil?: Condition;
+}
+
 /** Treść katalogu content/ przekazana silnikowi. Silnik sam nie czyta plików. */
 export interface ContentBundle {
   game: GameDef;
@@ -114,6 +129,7 @@ export interface ContentBundle {
   items: ItemDef[];
   npcs: NpcDef[];
   rules: RuleDef[];
+  secrets: SecretDef[];
   /** Pliki tekstów autorskich: nazwa (do komunikatów o błędach) i treść Markdown. */
   texts: { name: string; content: string }[];
 }
@@ -130,6 +146,7 @@ export interface Location {
   objects: Id[];
   npcs: Id[];
   scriptOnly: boolean;
+  defaultText: TextKey | null;
 }
 
 export interface Item {
@@ -169,6 +186,12 @@ export interface Rule {
   order: number;
 }
 
+export interface Secret {
+  id: Id;
+  patterns: RegExp[];
+  activeUntil: Condition | null;
+}
+
 export interface World {
   game: Required<GameDef>;
   verbs: Record<Id, VerbDef>;
@@ -176,5 +199,6 @@ export interface World {
   items: Record<Id, Item>;
   npcs: Record<Id, Npc>;
   rules: Rule[];
+  secrets: Secret[];
   texts: Record<TextKey, string>;
 }

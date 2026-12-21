@@ -10,7 +10,7 @@ Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze p
 2. **LLM nigdy nie zmienia stanu gry.** Każde polecenie rozumie parser LLM (parsera klasycznego nie ma). Zwraca JSON według schematu budowanego na każdą turę (enumy tylko z widocznych obiektów, ekwipunku i wyjść), a silnik jeszcze raz go sprawdza. Narrator opowiada wynik tury z tekstów autorskich wskazanych przez silnik. Postacie zwracają `{ mowa, akcja }`, gdzie `akcja` pochodzi z zamkniętej listy, a silnik sprawdza warunki, zanim ją wykona.
 3. **Do promptu trafia tylko wiedza gracza.** `knowledge.ts` → `context.ts`. Nigdy rozwiązanie, kody, nieodkryte lokacje ani przyszłe zdarzenia. Pełne przejście gry istnieje tylko w `tests/walkthrough.spec.ts`.
 4. **Każdy wygenerowany tekst przechodzi przez `guard.ts`** (wzorce z `content/secrets.json` i słownik nieodkrytych rzeczy).
-5. **Lokacje z `scriptOnly` nie wywołują LLM.** Dotyczy to Wzgórza Zamkowego i sceny z wydrukami. Wątek zbrodni lubińskiej prowadź według zasad z `docs/projekt.md`: ofiary nie są postaciami, nic nie wymyślamy o prawdziwych ludziach i wydarzeniach.
+5. **W lokacjach z `scriptOnly` Bielik nic nie mówi od siebie.** Dotyczy to Wzgórza Zamkowego i sceny z wydrukami. Parser nadal rozumie polecenia (zwraca tylko JSON), ale narrator i postacie nie są wywoływane: gra pokazuje teksty autorskie, a polecenia bez reguły dostają `defaultText` lokacji. Wątek zbrodni lubińskiej prowadź według zasad z `docs/projekt.md`: ofiary nie są postaciami, nic nie wymyślamy o prawdziwych ludziach i wydarzeniach.
 6. **Gra jako dane.** Lokacje, przedmioty, reguły, postacie i teksty żyją w `content/`. Nowa zagadka to wpis w JSON, nie kod.
 
 ## Stack
@@ -48,13 +48,15 @@ Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze p
 ## Komendy
 
 - Grafika: `py -m pip install -r tools/graphics/requirements.txt`, potem `py tools/graphics/render_px.py` i `py tools/graphics/screen_mock.py`.
-- Gra: `npm install`, `npm test` (bez Ollamy), `npm run typecheck`, `npm run play` (gra w terminalu, wymaga Ollamy; `-- --debug` pokazuje JSON z parsera i czasy), `npm run validate` (spójność świata), `npm run test:llm` (parser na prawdziwym Bieliku: zestaw strojenia i kontrolny, uruchamiaj w PowerShell). Później `npm run dev` (serwer i klient).
-- Testy uruchamiaj przez `npm test` i `npm run test:llm`. W Git Bash samo `npx vitest` czasem nie zbiera testów (błąd „Cannot read properties of undefined (reading 'config')”); `npm test` i PowerShell działają.
+- Gra: `npm install`, `npm test` (bez Ollamy), `npm run typecheck`, `npm run play` (gra w terminalu, wymaga Ollamy), `npm run play:debug` (do tego JSON z parsera, decyzje strażnika, czasy i tokeny), `node tools/play-cli.ts --no-narrator` (same teksty autorskie), `npm run validate` (spójność świata), `npm run test:llm` (parser i narrator na prawdziwym Bieliku, raporty z tekstami, około 2 minut). Później `npm run dev` (serwer i klient).
+- Windows PowerShell 5.1 zjada `--` w `npm run play -- --debug`, więc flaga nie dochodzi do skryptu. Stąd osobny skrypt `play:debug`; inne flagi podawaj przez `node tools/play-cli.ts …`.
+- Testy uruchamiaj w PowerShell (`npm test`, `npm run test:llm`). W Git Bash Vitest często nie zbiera testów, także przez `npm test` (błąd „Cannot read properties of undefined (reading 'config')”). `npx tsc` działa w obu.
 
-## Stan projektu (21 grudnia 2026)
+## Stan projektu (22 grudnia 2026)
 
 - Gotowe: dokument projektowy, styl graficzny, renderer, dwie sceny (`garaz_117`, `aleja_przed_117`) z panem Henrykiem jako sprite'em.
 - Decyzja z 21 grudnia: wszystko rozumie i opowiada Bielik, silnik decyduje. Parsera klasycznego nie ma. Plan budowy w `docs/projekt.md` jest już zmieniony.
 - Kamień milowy 1 (szkielet z parserem LLM) zrobiony 21 grudnia, czeka na przegląd Pawła: silnik, trzy lokacje, parser LLM, `npm run play`, testy. Parser: 100% w zestawie strojenia i kontrolnym, mediana 0,9 s. Teksty to szkice do poprawy. Brak grafiki `garaz_341.png`.
 - Bielik jest wywoływany przez `/api/generate` z `raw: true` i własnym ChatML (`packages/llm/src/chatml.ts`), bo szablon Ollamy dokleja około 1060 tokenów wytycznych dostawcy. Szczegóły w `docs/projekt.md`, „Szablon czatu”.
-- Następny: kamień milowy 2 (narrator i strażnik).
+- Kamień milowy 2 (narrator i strażnik) zrobiony 22 grudnia, czeka na przegląd Pawła: Bielik opowiada opisy i wyniki akcji strumieniowo, strażnik sprawdza każde zdanie, fakty obowiązkowe `**…**`, `content/secrets.json`, `scriptOnly` z `defaultText`. Na 29 turach: zero wycieków, zgubionych faktów i sprzeczności, pierwsze zdanie po medianie około 0,45 s.
+- Następny: kamień milowy 3 (pan Henryk jako postać).

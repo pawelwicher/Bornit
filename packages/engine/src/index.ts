@@ -4,6 +4,7 @@ export * from './state.ts';
 export * from './texts.ts';
 export * from './load.ts';
 export * from './conditions.ts';
+export * from './knowledge.ts';
 export * from './scope.ts';
 export * from './rules.ts';
 export * from './turn.ts';

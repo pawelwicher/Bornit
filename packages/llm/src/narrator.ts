@@ -1,0 +1,165 @@
+// Narrator: Bielik opowiada wynik tury z tekstów autorskich wskazanych przez silnik.
+//
+// Przebieg jednej tury:
+// 1. Teksty tury dzielą się na fragmenty: ciągi tekstów z narrate = true opowiada Bielik,
+//    resztę (cytaty, wypowiedzi, komunikaty) gra pokazuje dosłownie.
+// 2. Tekst Bielika płynie strumieniem i dzieli się na zdania. Strażnik sprawdza każde zdanie,
+//    zanim gracz je zobaczy.
+// 3. Odrzucone zdanie przerywa generowanie. Jeśli gracz nic jeszcze nie zobaczył, Bielik pisze
+//    jeszcze raz z uwagą w prompcie, a za drugim razem gra pokazuje tekst autorski. Jeśli część
+//    tekstu już jest na ekranie, opowieść kończy się na ostatnim dobrym zdaniu.
+// 4. Na końcu gra dopisuje zdania autorskie z faktami obowiązkowymi i cytatami, których zabrakło.
+// 5. Gdy Ollama nie działa albo nie zdąży, gra pokazuje tekst autorski: działa jak bez narratora.
+import type { GameState, Id, TurnResult, TurnText, TurnTextKind, World } from '@bornit/engine';
+import { narratorMessages, splitNarratorTemplate } from './context.ts';
+import { checkFinal, checkSentence, completingSentences, guardContext, type GuardReason } from './guard.ts';
+import { OllamaError, type OllamaClient } from './ollama.ts';
+import { takeSentences } from './sentences.ts';
+
+export type NarrationEvent =
+  /** Tekst dla gracza. `block` rośnie z każdym fragmentem tury, więc klient wie, gdzie zacząć akapit. */
+  | { type: 'text'; block: number; kind: TurnTextKind; text: string; source: 'bielik' | 'autor'; speaker?: Id }
+  /** Strażnik odrzucił zdanie (dla trybu debug i logów, nie dla gracza). */
+  | { type: 'rejected'; block: number; attempt: number; sentence: string; reason: GuardReason; detail: string }
+  /** Fragment pokazany jako tekst autorski, bo Bielik zawiódł. */
+  | { type: 'fallback'; block: number; why: string }
+  /** Dopisane zdania autorskie z brakującymi faktami lub cytatami. */
+  | { type: 'completed'; block: number; facts: string[]; quotes: string[] }
+  | { type: 'stats'; block: number; attempt: number; firstTokenMs: number | null; ms: number; promptTokens: number; outputTokens: number };
+
+export interface NarratorOptions {
+  /** Szablon z content/prompts/narrator.md. */
+  promptTemplate: string;
+  firstTokenTimeoutMs: number;
+  totalTimeoutMs: number;
+  temperature?: number;
+}
+
+/** Fragment tury: ciąg tekstów do opowiedzenia albo jeden tekst dosłowny. */
+type Part = { narrate: true; texts: TurnText[] } | { narrate: false; text: TurnText };
+
+function parts(texts: TurnText[]): Part[] {
+  const out: Part[] = [];
+  for (const t of texts) {
+    const last = out[out.length - 1];
+    if (!t.narrate) out.push({ narrate: false, text: t });
+    else if (last?.narrate) last.texts.push(t);
+    else out.push({ narrate: true, texts: [t] });
+  }
+  return out;
+}
+
+/** Uwaga do drugiej próby. Nie zdradza, co dokładnie było nie tak, bo to mógłby być sekret. */
+const WARNINGS: Record<GuardReason, string> = {
+  sekret: 'poprzednia wersja wspomniała o czymś, czego gracz jeszcze nie zna. Trzymaj się wyłącznie faktów i obiektów z listy.',
+  nieodkryte: 'poprzednia wersja wspomniała o czymś, czego gracz jeszcze nie zna. Trzymaj się wyłącznie faktów i obiektów z listy.',
+  obce_znaki: 'poprzednia wersja nie była zwykłym polskim tekstem. Pisz tylko po polsku, bez znaczników i formatowania.',
+  obcy_jezyk: 'poprzednia wersja nie była po polsku. Pisz tylko po polsku.',
+  poza_rola: 'poprzednia wersja mówiła w pierwszej osobie albo o samej grze. Opowiadaj tylko fakty tej tury, w drugiej osobie.',
+  za_dlugie: 'poprzednia wersja była za długa. Pisz krócej.',
+};
+
+export class Narrator {
+  private readonly client: OllamaClient;
+  private readonly opts: NarratorOptions;
+
+  constructor(client: OllamaClient, opts: NarratorOptions) {
+    splitNarratorTemplate(opts.promptTemplate); // zły szablon wychodzi przy starcie, nie w pierwszej turze
+    this.client = client;
+    this.opts = opts;
+  }
+
+  /** Opowiada turę. Teksty bez narrate idą dosłownie, w swojej kolejności. */
+  async *tell(world: World, turn: TurnResult, input: string): AsyncGenerator<NarrationEvent> {
+    let block = 0;
+    for (const part of parts(turn.texts)) {
+      if (part.narrate) {
+        yield* this.narrate(world, turn.state, part.texts, input, block);
+      } else {
+        const t = part.text;
+        yield { type: 'text', block, kind: t.kind, text: t.text, source: 'autor', ...(t.speaker ? { speaker: t.speaker } : {}) };
+      }
+      block++;
+    }
+  }
+
+  private async *narrate(world: World, state: GameState, texts: TurnText[], input: string, block: number): AsyncGenerator<NarrationEvent> {
+    const ctx = guardContext(world, state, texts);
+    const kind: TurnTextKind = texts.some((t) => t.kind === 'narration') ? 'narration' : 'description';
+    const shown: string[] = [];
+    const say = (text: string, source: 'bielik' | 'autor'): NarrationEvent => ({ type: 'text', block, kind, text, source });
+    let warning: string | undefined;
+
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const messages = narratorMessages({
+        template: this.opts.promptTemplate, world, state, texts, input, ...(warning ? { warning } : {}),
+      });
+      let buffer = '';
+      let rejected: GuardReason | null = null;
+      // Sprawdza zdania i oddaje te, które przeszły. Zwraca false po pierwszym odrzuconym.
+      const release = function* (sentences: string[]): Generator<NarrationEvent, boolean> {
+        for (const sentence of sentences) {
+          const v = checkSentence(sentence, ctx, shown.join(' ').length);
+          if (!v.ok) {
+            rejected = v.reason;
+            yield { type: 'rejected', block, attempt, sentence, reason: v.reason, detail: v.detail };
+            return false;
+          }
+          shown.push(sentence);
+          yield say(sentence, 'bielik');
+        }
+        return true;
+      };
+
+      try {
+        for await (const ev of this.client.stream(messages, {
+          temperature: this.opts.temperature ?? 0.7,
+          // Polski tekst to około 2,5 znaku na token, plus zapas.
+          numPredict: Math.ceil(ctx.maxChars / 2) + 20,
+          firstTokenTimeoutMs: this.opts.firstTokenTimeoutMs,
+          totalTimeoutMs: this.opts.totalTimeoutMs,
+        })) {
+          if (ev.type === 'done') {
+            yield* release(takeSentences(buffer, true).sentences);
+            buffer = '';
+            yield { type: 'stats', block, attempt, firstTokenMs: ev.firstTokenMs, ms: ev.ms, promptTokens: ev.promptTokens, outputTokens: ev.outputTokens };
+            break;
+          }
+          buffer += ev.text;
+          const { sentences, rest } = takeSentences(buffer);
+          buffer = rest;
+          // Przerwanie pętli zamyka strumień, więc Bielik przestaje pisać odrzucony tekst.
+          if (!(yield* release(sentences))) break;
+        }
+      } catch (e) {
+        if (!(e instanceof OllamaError)) throw e;
+        if (shown.length === 0) {
+          yield* this.fallback(texts, kind, block, e.message);
+          return;
+        }
+        break;
+      }
+      if (rejected !== null && shown.length === 0 && attempt === 1) {
+        warning = WARNINGS[rejected];
+        continue;
+      }
+      if (shown.length === 0) {
+        yield* this.fallback(texts, kind, block, rejected ? `strażnik odrzucił obie próby (${rejected})` : 'Bielik nic nie napisał');
+        return;
+      }
+      break;
+    }
+
+    const missing = checkFinal(shown.join(' '), ctx);
+    const extra = completingSentences(texts, missing);
+    for (const sentence of extra) yield say(sentence, 'autor');
+    if (missing.missingFacts.length || missing.missingQuotes.length) {
+      yield { type: 'completed', block, facts: missing.missingFacts, quotes: missing.missingQuotes };
+    }
+  }
+
+  private *fallback(texts: TurnText[], kind: TurnTextKind, block: number, why: string): Generator<NarrationEvent> {
+    yield { type: 'fallback', block, why };
+    for (const t of texts) yield { type: 'text', block, kind, text: t.text, source: 'autor' };
+  }
+}

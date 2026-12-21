@@ -43,7 +43,7 @@ export function validateWorld(world: World): Issue[] {
       if (c.kind === 'here' && !(c.arg in world.items) && !(c.arg in world.npcs)) {
         error(where, `warunek ${cond}: nieznany obiekt`);
       }
-      if (c.kind === 'here' && !allowHere) error(where, `warunek ${cond}: here: nie wolno użyć w visibleWhen`);
+      if (c.kind === 'here' && !allowHere) error(where, `warunek ${cond}: here: nie wolno tu użyć, bo zależy od miejsca gracza`);
       if (c.kind === 'at' && !(c.arg in world.locations)) error(where, `warunek ${cond}: nieznana lokacja`);
     }
   };
@@ -73,6 +73,7 @@ export function validateWorld(world: World): Issue[] {
     const where = `lokacja ${loc.id}`;
     checkId(where, loc.id);
     checkTextRef(where, loc.text);
+    if (loc.defaultText !== null) checkText(where, loc.defaultText);
     for (const [dir, exit] of Object.entries(loc.exits)) {
       checkId(`${where}, wyjście ${dir}`, dir);
       if (!(exit.to in world.locations)) error(where, `wyjście ${dir} prowadzi do nieznanej lokacji ${exit.to}`);
@@ -151,6 +152,14 @@ export function validateWorld(world: World): Issue[] {
       if (to !== null && to !== INVENTORY && !(to in world.locations)) error(where, `moveItem: nieznane miejsce ${to}`);
     } else if ('goto' in e) { if (!(e.goto in world.locations)) error(where, `goto: nieznana lokacja ${e.goto}`); }
     else if ('setTime' in e) { if (!isGameTime(e.setTime)) error(where, `setTime: zły czas „${e.setTime}”`); }
+  }
+
+  // Sekrety strażnika. Warunek bez here:, bo sekret nie zależy od miejsca, w którym stoi gracz.
+  for (const secret of world.secrets) {
+    const where = `sekret ${secret.id}`;
+    checkId(where, secret.id);
+    if (secret.patterns.length === 0) error(where, 'brak wzorców');
+    if (secret.activeUntil !== null) checkConditions(where, [secret.activeUntil], false);
   }
 
   // Flagi czytane, ale nigdzie nieustawiane, to prawie zawsze literówka.

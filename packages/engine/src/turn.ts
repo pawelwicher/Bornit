@@ -74,7 +74,7 @@ function result(world: World, before: GameState, state: GameState, out: TurnOutp
 
 /** Początek gry: opis lokacji startowej, bez zużycia tury. */
 export function startGame(world: World, state: GameState): TurnResult {
-  const out = new TurnOutput(world);
+  const out = new TurnOutput(world, state);
   describeLocation(world, state, out);
   const r = result(world, state, state, out, { understood: false, command: null, parse: null });
   return { ...r, moved: true };
@@ -103,7 +103,7 @@ export function sanitizeCommand(world: World, scope: TurnScope, cmd: Command): C
 /** Wykonuje zrozumianą komendę. Synchronicznie i deterministycznie, bez LLM. */
 export function applyCommand(world: World, before: GameState, raw: Command, parse: ParseResult | null = null): TurnResult {
   const state = cloneState(before);
-  const out = new TurnOutput(world);
+  const out = new TurnOutput(world, state);
   const cmd = sanitizeCommand(world, buildScope(world, before), raw);
   const done = (understood: boolean) => result(world, before, state, out, { understood, command: cmd, parse });
 
@@ -133,7 +133,7 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
     } else moveTo(world, state, exit.to, out);
   } else if (cmd.object === OTHER) {
     out.event('nie_widzisz');
-    out.sys(SYS.notHere);
+    out.reply(SYS.notHere);
   } else {
     const match = { verb: cmd.verb ?? '', object: cmd.object, tool: cmd.tool, target: cmd.target };
     if (!runRules(world, state, match, out)) defaultAction(world, state, match, out);
@@ -146,7 +146,7 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
 /** Pełna tura: polecenie gracza → parser (port) → silnik. */
 export async function runTurn(world: World, state: GameState, input: string, ports: TurnPorts): Promise<TurnResult> {
   const text = input.trim();
-  const out = new TurnOutput(world);
+  const out = new TurnOutput(world, state);
   if (text === '') return result(world, state, state, out, { understood: false, command: null, parse: null });
   if (text.length > MAX_INPUT) {
     out.event('za_dlugie');

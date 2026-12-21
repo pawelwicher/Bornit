@@ -3,10 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { loadWorld, type TurnText } from '@bornit/engine';
 import { readContent } from '../tools/lib/read-content.ts';
 import {
-  formatClock, formatHeader, formatTexts, painter, UI_KEYS, uiList, uiText, wrap,
+  formatClock, formatHeader, formatTexts, painter, TextFlow, UI_KEYS, uiList, uiText, wrap,
 } from '../tools/lib/terminal.ts';
 
 const plain = painter(false);
+/** Tekst tury do testów formatowania: pola dla narratora nie mają tu znaczenia. */
+const tt = (kind: TurnText['kind'], text: string, speaker?: string): TurnText => ({
+  kind, key: 't.x', text, facts: [], narrate: false, ...(speaker ? { speaker } : {}),
+});
 const world = loadWorld(readContent());
 const days = uiList(world, 't.ui.dni_tygodnia');
 
@@ -32,11 +36,11 @@ describe('teksty tury', () => {
   });
 
   it('opis lokacji to jeden akapit, wypowiedź ma wcięcie, cytat osobny wiersz', () => {
-    const texts: TurnText[] = [
-      { kind: 'description', key: 't.a', text: 'Twój warsztat.' },
-      { kind: 'description', key: 't.b', text: 'Na podłodze leży kartka.' },
-      { kind: 'quote', key: 't.c', text: 'Ołówkiem:\n„GIEŁDA, SOBOTA.”' },
-      { kind: 'speech', key: 't.d', text: '— K.? Od tygodnia go nie widziałem.', speaker: 'henryk' },
+    const texts = [
+      tt('description', 'Twój warsztat.'),
+      tt('description', 'Na podłodze leży kartka.'),
+      tt('quote', 'Ołówkiem:\n„GIEŁDA, SOBOTA.”'),
+      tt('speech', '— K.? Od tygodnia go nie widziałem.', 'henryk'),
     ];
     expect(formatTexts(texts, plain, 24)).toEqual([
       'Twój warsztat. Na', 'podłodze leży kartka.',
@@ -46,9 +50,26 @@ describe('teksty tury', () => {
   });
 
   it('koloruje paletą grafiki, a cytat jest biały', () => {
-    const lines = formatTexts([{ kind: 'quote', key: 't.c', text: 'Ołówkiem:\n„K.”' }], painter(true));
+    const lines = formatTexts([tt('quote', 'Ołówkiem:\n„K.”')], painter(true));
     expect(lines[0]).toBe('\x1b[38;2;201;199;205mOłówkiem:\x1b[0m');
     expect(lines[1]).toBe('\x1b[38;2;242;239;233m„K.”\x1b[0m');
+  });
+});
+
+describe('tekst płynący zdanie po zdaniu', () => {
+  it('dokleja zdania do akapitu, zawija słowa, nowy blok to nowy akapit, wypowiedź z wcięciem', () => {
+    let out = '';
+    const flow = new TextFlow((s) => { out += s; }, plain, 24);
+    flow.text({ block: 0, kind: 'description', text: 'Stoisz w garażu.' });
+    flow.text({ block: 0, kind: 'description', text: 'Na podłodze leży kartka.' });
+    flow.text({ block: 1, kind: 'speech', text: '— K.? Od tygodnia go nie widziałem.' });
+    flow.text({ block: 2, kind: 'quote', text: 'Ołówkiem:\n„K.”' });
+    flow.end();
+    expect(out.split('\n')).toEqual([
+      'Stoisz w garażu. Na', 'podłodze leży kartka.',
+      '— K.? Od tygodnia go nie', '  widziałem.',
+      'Ołówkiem:', '„K.”', '',
+    ]);
   });
 });
 

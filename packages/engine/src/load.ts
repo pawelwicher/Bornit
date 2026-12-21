@@ -2,7 +2,7 @@
 // (zdublowane id, zepsute teksty). Spójność odwołań sprawdza osobno validate.ts.
 import { parseTexts, TextsError } from './texts.ts';
 import type {
-  ContentBundle, ExitDef, Id, Item, Location, Npc, Rule, TextKey, VerbDef, World,
+  ContentBundle, ExitDef, Id, Item, Location, Npc, Rule, Secret, TextKey, VerbDef, World,
 } from './world.ts';
 
 export class WorldError extends Error {
@@ -40,6 +40,7 @@ export function loadWorld(bundle: ContentBundle): World {
     objects: d.objects ?? [],
     npcs: d.npcs ?? [],
     scriptOnly: d.scriptOnly ?? false,
+    defaultText: d.defaultText ?? null,
   })));
 
   const items = index('przedmioty', bundle.items.map((d): Item => ({
@@ -87,6 +88,20 @@ export function loadWorld(bundle: ContentBundle): World {
     return r;
   });
 
+  index('sekrety', bundle.secrets);
+  const secrets = bundle.secrets.map((d): Secret => ({
+    id: d.id,
+    patterns: d.patterns.map((p) => {
+      try {
+        return new RegExp(p, 'iu');
+      } catch (e) {
+        problems.push(`sekret ${d.id}: zły wzorzec „${p}”: ${(e as Error).message}`);
+        return /(?!)/;
+      }
+    }),
+    activeUntil: d.activeUntil ?? null,
+  }));
+
   const texts: Record<TextKey, string> = {};
   for (const file of bundle.texts) {
     try {
@@ -109,6 +124,7 @@ export function loadWorld(bundle: ContentBundle): World {
     items,
     npcs,
     rules,
+    secrets,
     texts,
   };
 }

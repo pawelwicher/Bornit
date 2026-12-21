@@ -51,7 +51,7 @@ describe('stan gry', () => {
       time: '2000-01-01T23:58',
       temperature: null,
       flags: {},
-      items: { skrzynia: 'piwnica', klucz: 'piwnica', list: 'piwnica', moneta: null, brama: 'podworze' },
+      items: { skrzynia: 'piwnica', klucz: 'piwnica', list: 'piwnica', moneta: null, brama: 'podworze', krzyz: 'wzgorze' },
       npcs: { dozorca: 'podworze' },
       visited: ['piwnica'],
     });

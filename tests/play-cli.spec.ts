@@ -1,6 +1,7 @@
 // Gra w terminalu jako osobny proces, bez prawdziwej Ollamy: npm run play z poleceniami z potoku.
-// Atrapa Ollamy odpowiada na /api/tags i /api/generate gotowymi komendami, więc sprawdzamy całą
-// drogę: sprawdzenie modelu, rozgrzewanie, prompt w ChatML, silnik i to, co widzi gracz.
+// Atrapa Ollamy odpowiada na /api/tags i /api/generate: parserowi gotowymi komendami, a narratorowi
+// strumieniem z tekstem autorskim wyciętym z promptu. Sprawdzamy całą drogę: sprawdzenie modelu,
+// rozgrzewanie, prompty w ChatML, silnik, narratora ze strażnikiem i to, co widzi gracz.
 import { spawn } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -38,15 +39,26 @@ const ANSWERS: Record<string, object> = {
   'wyjdź': cmd({ verb: 'idz', direction: 'wyjdz' }),
 };
 
-function fakeOllama(models: string[]): Promise<{ server: Server; url: string; prompts: string[] }> {
+interface FakeOllama { server: Server; url: string; prompts: string[]; narratorPrompts: string[] }
+
+function fakeOllama(models: string[]): Promise<FakeOllama> {
   const prompts: string[] = [];
+  const narratorPrompts: string[] = [];
   const server = createServer((req, res) => {
     let body = '';
     req.setEncoding('utf8').on('data', (d: string) => { body += d; }).on('end', () => {
       res.setHeader('content-type', 'application/json');
       if (req.url === '/api/tags') return res.end(JSON.stringify({ models: models.map((name) => ({ name })) }));
-      const data = JSON.parse(body) as { prompt?: string };
+      const data = JSON.parse(body) as { prompt?: string; stream?: boolean };
       if (data.prompt === undefined) return res.end(JSON.stringify({ done: true, done_reason: 'load' }));
+      if (data.stream) {
+        // Narrator: „opowiada” tekstem autorskim z promptu, kawałek po kawałku.
+        narratorPrompts.push(data.prompt);
+        const facts = /Fakty tej tury:\n([\s\S]*?)\n\nFakty obowiązkowe/.exec(data.prompt)?.[1] ?? '';
+        res.setHeader('content-type', 'application/x-ndjson');
+        for (const piece of facts.match(/.{1,9}/gsu) ?? []) res.write(`${JSON.stringify({ response: piece, done: false })}\n`);
+        return res.end(`${JSON.stringify({ response: '', done: true, prompt_eval_count: 777, eval_count: 99 })}\n`);
+      }
       prompts.push(data.prompt);
       const say = /<\|im_start\|>user\n([\s\S]*?)<\|im_end\|>/.exec(data.prompt)?.[1] ?? '';
       const answer = ANSWERS[say] ?? cmd({ intent: 'nieznane' });
@@ -54,12 +66,12 @@ function fakeOllama(models: string[]): Promise<{ server: Server; url: string; pr
     });
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => {
-    resolve({ server, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, prompts });
+    resolve({ server, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, prompts, narratorPrompts });
   }));
 }
 
 describe('npm run play', () => {
-  let ollama: Awaited<ReturnType<typeof fakeOllama>>;
+  let ollama: FakeOllama;
   beforeAll(async () => { ollama = await fakeOllama([MODEL]); });
   afterAll(() => new Promise<void>((resolve) => { ollama.server.close(() => resolve()); }));
 
@@ -72,6 +84,10 @@ describe('npm run play', () => {
     expect(r.stdout).toMatch(/^„GIEŁDA, SOBOTA\. STOISKO Z KRYSZTAŁKAMI\. K\.”$/m);
     expect(r.stdout).toMatch(/^ALEJA GARAŻY, KATANGA +SOBOTA 28\.11\.1987 {2}8:17$/m);
     expect(r.stdout.trimEnd().endsWith('Do zobaczenia.')).toBe(true);
+    // Opis lokacji opowiada narrator (tu atrapa powtarza tekst autorski) i płynie jednym akapitem.
+    expect(r.stdout).toContain('Twój warsztat. Na stole telewizor, komputer i magnetofon, obok szklanka');
+    expect(ollama.narratorPrompts[0]).toContain('<|im_start|>user\nGracz próbuje: rozejrzeć się\n');
+    expect(ollama.narratorPrompts.at(-1)).toContain('<|im_start|>user\nGracz próbuje: wyjdź\n');
     // Polecenie gracza idzie do Bielika jako osobna wiadomość w ChatML, „koniec” nie idzie wcale.
     expect(ollama.prompts.at(-1)).toMatch(/<\|im_start\|>user\nwyjdź<\|im_end\|>\n<\|im_start\|>assistant\n<think><\/think>$/);
     expect(ollama.prompts.some((p) => p.includes('user\nkoniec'))).toBe(false);
@@ -82,6 +98,15 @@ describe('npm run play', () => {
     expect(r.code).toBe(0);
     expect(r.stdout).toMatch(/\[parser \d+ ms, 1234 tok\.\] \{"intent":"akcja","verb":"przeczytaj"/);
     expect(r.stdout).toContain('[silnik] akcja przeczytaj object=kartka_od_k');
+    expect(r.stdout).toMatch(/\[narrator \d+ ms do pierwszego słowa, \d+ ms całość, 777\+99 tok\.\]/);
+  });
+
+  it('--no-narrator: same teksty autorskie, narrator nie jest wywoływany', async () => {
+    const before = ollama.narratorPrompts.length;
+    const r = await play(ollama.url, 'przeczytaj kartkę\n', ['--no-narrator']);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain('Twój warsztat.');
+    expect(ollama.narratorPrompts.length).toBe(before);
   });
 
   it('brak modelu w Ollamie: czytelny komunikat z poleceniem ollama pull i kod 1', async () => {

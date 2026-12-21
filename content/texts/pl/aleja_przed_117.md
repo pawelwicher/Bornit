@@ -5,7 +5,7 @@ Dwa rzędy blaszanych drzwi ciągną się aż do topoli. Beton popękany, w szcz
 pośrodku kałuża po nocnym deszczu. Za twoimi plecami garaż 117.
 
 ## t.henryk.tutaj
-Naprzeciwko pan Henryk dłubie przy rowerze i zerka na ciebie znad okularów.
+Naprzeciwko **pan Henryk** dłubie przy rowerze i zerka na ciebie znad okularów.
 
 ## t.henryk.opis
 Emerytowany górnik w kaszkiecie i waciaku. Udaje, że naprawia rower, ale bardziej interesuje

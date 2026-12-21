@@ -1,4 +1,5 @@
-// Mały świat testowy niezależny od treści gry: piwnica, podwórze, ulica i ukryty ogród.
+// Mały świat testowy niezależny od treści gry: piwnica, podwórze, ulica, ukryty ogród
+// i wzgórze ze sceną bez narratora (scriptOnly).
 // Testy silnika używają go zamiast content/, więc zmiany w grze ich nie psują.
 import type { ContentBundle } from '@bornit/engine';
 
@@ -105,7 +106,7 @@ Otwarta skrzynia.
 W kącie stoi skrzynia.
 
 ## t.skrzynia.otwierasz
-Podważasz wieko. W środku błyszczy klucz.
+Podważasz wieko. W środku błyszczy **klucz**.
 
 ## t.skrzynia.juz_otwarta
 Skrzynia jest już otwarta.
@@ -148,6 +149,15 @@ Przy bramie stoi dozorca.
 
 ## t.dozorca.ogrod
 — Za szopą jest ogród, ale cicho sza.
+
+## t.wzgorze.opis
+Wzgórze. Wiatr szarpie trawę.
+
+## t.wzgorze.cisza
+Stoisz chwilę w milczeniu.
+
+## t.krzyz.opis
+Drewniany krzyż.
 `;
 
 export function fixtureBundle(): ContentBundle {
@@ -172,6 +182,10 @@ export function fixtureBundle(): ContentBundle {
       },
       { id: 'ulica', name: 'Ulica', text: 't.ulica.opis', exits: { wroc: 'podworze' } },
       { id: 'ogrod', name: 'Ogród', text: 't.ogrod.opis', exits: { wroc: 'podworze' } },
+      {
+        id: 'wzgorze', name: 'Wzgórze', text: 't.wzgorze.opis', exits: { wroc: 'ulica' }, objects: ['krzyz'],
+        scriptOnly: true, defaultText: 't.wzgorze.cisza',
+      },
     ],
     items: [
       {
@@ -189,6 +203,7 @@ export function fixtureBundle(): ContentBundle {
       },
       { id: 'moneta', name: 'moneta', acc: 'monetę', portable: true, text: 't.moneta.opis' },
       { id: 'brama', name: 'brama', acc: 'bramę', text: 't.brama.opis' },
+      { id: 'krzyz', name: 'krzyż', text: 't.krzyz.opis' },
     ],
     npcs: [
       { id: 'dozorca', name: 'Dozorca', aliases: ['stróż'], text: 't.dozorca.opis', hereText: 't.dozorca.tutaj' },
@@ -213,6 +228,10 @@ export function fixtureBundle(): ContentBundle {
         id: 'zapytaj_dozorce', verb: 'zapytaj', object: 'dozorca',
         effects: [{ say: { npc: 'dozorca', text: 't.dozorca.ogrod' } }, { setFlag: 'zna_ogrod' }],
       },
+    ],
+    secrets: [
+      { id: 'ogrod', patterns: ['ogr[oó]d'], activeUntil: 'flag:zna_ogrod' },
+      { id: 'skarb', patterns: ['skarb', 'z[lł]ot[aoy]'] },
     ],
     texts: [
       { name: 'system.md', content: SYSTEM_TEXTS },

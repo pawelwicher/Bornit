@@ -14,9 +14,7 @@ describe('dane gry', () => {
   it('mają tylko znane ostrzeżenia', () => {
     // Nowe ostrzeżenie trzeba albo naprawić, albo świadomie dopisać tutaj.
     const warnings = validateWorld(world).filter((i) => i.level === 'warning').map((i) => i.message);
-    expect(warnings).toEqual([
-      'flaga zna_mostek jest ustawiana, ale jeszcze nic jej nie sprawdza', // droga nad rzeką w akcie I
-    ]);
+    expect(warnings).toEqual([]);
   });
 
   it('gra zaczyna się w garażu 117 w sobotę o 8:15', () => {

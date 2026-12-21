@@ -102,3 +102,51 @@ export function formatTexts(texts: TurnText[], paint: Paint, width = WIDTH): str
   }
   return out;
 }
+
+/**
+ * Tekst płynący zdanie po zdaniu (narrator). Słowa dopisują się do bieżącego akapitu i zawijają
+ * na szerokości ekranu. Nowy fragment tury (`block`) zaczyna nowy akapit, jak w formatTexts.
+ */
+export class TextFlow {
+  private readonly write: (s: string) => void;
+  private readonly paint: Paint;
+  private readonly width: number;
+  private block = -1;
+  private col = 0;
+  private indent = '';
+
+  constructor(write: (s: string) => void, paint: Paint, width = WIDTH) {
+    this.write = write;
+    this.paint = paint;
+    this.width = width;
+  }
+
+  text(piece: { block: number; kind: TurnText['kind']; text: string }): void {
+    if (piece.block !== this.block) {
+      this.end();
+      this.block = piece.block;
+      this.indent = piece.kind === 'speech' ? '  ' : '';
+    }
+    piece.text.split('\n').forEach((paragraph, i) => {
+      if (i > 0) this.end();
+      const color = QUOTE.test(paragraph.trim()) ? 'white' : COLORS[piece.kind];
+      for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+        if (this.col > 0 && this.col + 1 + word.length > this.width) {
+          this.write(`\n${this.indent}`);
+          this.col = this.indent.length;
+        } else if (this.col > 0) {
+          this.write(' ');
+          this.col++;
+        }
+        this.write(this.paint(color, word));
+        this.col += word.length;
+      }
+    });
+  }
+
+  /** Kończy bieżący wiersz, np. przed wierszem diagnostyki albo po turze. */
+  end(): void {
+    if (this.col > 0) this.write('\n');
+    this.col = 0;
+  }
+}

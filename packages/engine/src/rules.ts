@@ -4,20 +4,36 @@
 import { checkAll } from './conditions.ts';
 import { npcsHere, visibleItemsHere } from './scope.ts';
 import { addMinutes, type GameState } from './state.ts';
-import { fillTemplate, resolveTextRef } from './texts.ts';
+import { fillTemplate, keyFacts, resolveTextRef, stripMarks } from './texts.ts';
 import {
   INVENTORY, type Effect, type Id, type Rule, type TextKey, type TextRef, type World,
 } from './world.ts';
 
 // ---------- Wynik tury: teksty, zdarzenia, dźwięki ----------
 
+/**
+ * Rodzaj tekstu tury:
+ * - `description`: opis lokacji i tego, co w niej jest,
+ * - `narration`: wynik akcji, także odpowiedź domyślna („Bierzesz kartkę”, „Tego nie da się otworzyć”),
+ * - `quote`: treść do pokazania dosłownie (kartka, napisy),
+ * - `speech`: wypowiedź postaci,
+ * - `system`: komunikat interfejsu („Nie rozumiem”, ekwipunek, „Dokąd?”).
+ */
 export type TurnTextKind = 'description' | 'narration' | 'quote' | 'speech' | 'system';
+
+/** Rodzaje, które narrator może opowiedzieć własnymi słowami. Reszta idzie do gracza dosłownie. */
+export const NARRATED_KINDS: readonly TurnTextKind[] = ['description', 'narration'];
 
 export interface TurnText {
   kind: TurnTextKind;
-  /** Klucz tekstu autorskiego. W kamieniu milowym 2 narrator dostanie go jako fakt. */
+  /** Klucz tekstu autorskiego. */
   key: TextKey;
+  /** Tekst autorski do pokazania: fakt dla narratora i tekst awaryjny. Bez oznaczeń `**`. */
   text: string;
+  /** Fakty obowiązkowe (`**…**` w tekście autorskim). Narrator musi je zawrzeć. */
+  facts: string[];
+  /** Czy narrator może opowiedzieć ten tekst. Nie w lokacjach `scriptOnly` i nie dla cytatów, wypowiedzi i komunikatów. */
+  narrate: boolean;
   /** Kto mówi (dla `speech`). */
   speaker?: Id;
 }
@@ -28,9 +44,12 @@ export class TurnOutput {
   sounds: string[] = [];
   overlays: { scene: string; layer: string }[] = [];
   private readonly world: World;
+  /** Stan tej tury. Lokacja może się zmienić w trakcie (efekt `goto`), a `narrate` zależy od bieżącej. */
+  private readonly state: GameState;
 
-  constructor(world: World) {
+  constructor(world: World, state: GameState) {
     this.world = world;
+    this.state = state;
   }
 
   text(kind: TurnTextKind, key: TextKey, vars: Record<string, string> = {}, speaker?: Id): void {
@@ -38,15 +57,32 @@ export class TurnOutput {
     if (raw === undefined) throw new Error(`Brak tekstu: ${key}`);
     // Szablon może zacząć zdanie od nazwy pisanej małą literą („{name} wzrusza ramionami”).
     const filled = fillTemplate(raw, vars);
-    const t: TurnText = { kind, key, text: filled.charAt(0).toUpperCase() + filled.slice(1) };
+    const plain = stripMarks(filled);
+    const scriptOnly = this.world.locations[this.state.location]?.scriptOnly ?? false;
+    const t: TurnText = {
+      kind,
+      key,
+      text: plain.charAt(0).toUpperCase() + plain.slice(1),
+      facts: keyFacts(filled),
+      narrate: NARRATED_KINDS.includes(kind) && !scriptOnly,
+    };
     if (speaker !== undefined) t.speaker = speaker;
     this.texts.push(t);
   }
 
-  /** Tekst systemowy z opcjonalnym wariantem dla czasownika, np. `t.sys.brak_obiektu.wez`. */
+  /** Komunikat interfejsu z opcjonalnym wariantem dla czasownika, np. `t.sys.brak_obiektu.wez`. */
   sys(key: TextKey, verb: Id | null = null, vars: Record<string, string> = {}): void {
+    this.text('system', this.variant(key, verb), vars);
+  }
+
+  /** Odpowiedź świata na akcję bez reguły („Bierzesz kartkę”). Narrator może ją opowiedzieć. */
+  reply(key: TextKey, vars: Record<string, string> = {}): void {
+    this.text('narration', key, vars);
+  }
+
+  private variant(key: TextKey, verb: Id | null): TextKey {
     const specific = verb !== null ? `${key}.${verb}` : null;
-    this.text('system', specific !== null && specific in this.world.texts ? specific : key, vars);
+    return specific !== null && specific in this.world.texts ? specific : key;
   }
 
   event(e: string): void {
@@ -203,7 +239,7 @@ export function defaultAction(world: World, state: GameState, cmd: RuleMatch, ou
     else out.sys(SYS.invEmpty);
     return;
   }
-  if (verb === 'czekaj') return out.sys(SYS.wait);
+  if (verb === 'czekaj') return out.reply(SYS.wait);
   if (verb === 'patrz' && object === null) return describeLocation(world, state, out);
 
   if (object === null) return out.sys(SYS.needObject, verb);
@@ -217,28 +253,31 @@ export function defaultAction(world: World, state: GameState, cmd: RuleMatch, ou
       return;
     }
     case 'wez':
-      if (npc) return out.sys(SYS.takeNpc, null, { name, acc });
-      if (state.items[object] === INVENTORY) return out.sys(SYS.takeHave, null, { name, acc });
-      if (!item?.portable) return out.sys(SYS.takeFixed, null, { name, acc });
+      if (npc) return out.reply(SYS.takeNpc, { name, acc });
+      if (state.items[object] === INVENTORY) return out.reply(SYS.takeHave, { name, acc });
+      if (!item?.portable) return out.reply(SYS.takeFixed, { name, acc });
       state.items[object] = INVENTORY;
       out.event(`wez:${object}`);
-      return out.sys(SYS.takeOk, null, { name, acc });
+      return out.reply(SYS.takeOk, { name, acc });
     case 'odloz':
-      if (state.items[object] !== INVENTORY) return out.sys(SYS.dropNotHeld, null, { name, acc });
+      if (state.items[object] !== INVENTORY) return out.reply(SYS.dropNotHeld, { name, acc });
       state.items[object] = state.location;
       out.event(`odloz:${object}`);
-      return out.sys(SYS.dropOk, null, { name, acc });
+      return out.reply(SYS.dropOk, { name, acc });
     case 'przeczytaj': {
       const key = resolve(world, state, item?.readText ?? null);
       if (key !== null) out.text('quote', key);
-      else out.sys(SYS.readNothing, null, { name, acc });
+      else out.reply(SYS.readNothing, { name, acc });
       return;
     }
     case 'zapytaj':
-      return out.sys(npc ? SYS.talkNpc : SYS.talkThing, null, { name, acc });
+      return out.reply(npc ? SYS.talkNpc : SYS.talkThing, { name, acc });
     default: {
+      // Najpierw stała odpowiedź lokacji (np. w scenach scriptOnly), potem tekst czasownika, potem ogólny.
+      const loc = world.locations[state.location];
       const specific = `${SYS_DEFAULT_PREFIX}.${verb}`;
-      out.sys(specific in world.texts ? specific : SYS.nothingHappens, null, { name, acc });
+      const key = loc?.defaultText ?? (specific in world.texts ? specific : SYS.nothingHappens);
+      out.reply(key, { name, acc });
     }
   }
 }

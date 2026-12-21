@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
-  action, applyCommand, buildScope, checkCondition, createInitialState, loadWorld, matchingRules,
-  type Command, type GameState, type TurnResult,
+  action, applyCommand, buildScope, checkCondition, createInitialState, hiddenThings, keyFacts, loadWorld,
+  matchingRules, startGame, stripMarks, type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
 import { fixtureBundle } from './fixtures/world.ts';
 
 const world = loadWorld(fixtureBundle());
 
-/** Wykonuje kolejne komendy od stanu początkowego i zwraca wynik ostatniej. */
+/** Wykonuje kolejne komendy od stanu początkowego (albo podanego) i zwraca wynik ostatniej. */
 function play(...cmds: Command[]): TurnResult {
-  let state: GameState = createInitialState(world);
+  return playFrom(createInitialState(world), ...cmds);
+}
+
+function playFrom(start: GameState, ...cmds: Command[]): TurnResult {
+  let state = start;
   let last: TurnResult | null = null;
   for (const c of cmds) {
     last = applyCommand(world, state, c);
@@ -103,9 +107,10 @@ describe('reguły', () => {
 
   it('postać mówi przez efekt say i odsłania nowe wyjście', () => {
     const r = play(action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'dozorca' }));
-    expect(r.texts).toEqual([
-      { kind: 'speech', key: 't.dozorca.ogrod', text: '— Za szopą jest ogród, ale cicho sza.', speaker: 'dozorca' },
-    ]);
+    expect(r.texts).toEqual([{
+      kind: 'speech', key: 't.dozorca.ogrod', text: '— Za szopą jest ogród, ale cicho sza.', speaker: 'dozorca',
+      facts: [], narrate: false,
+    }]);
     expect(buildScope(world, r.state).exits.map((e) => e.id)).toContain('ogrod');
   });
 });
@@ -145,7 +150,9 @@ describe('zachowania domyślne', () => {
 
   it('przeczytaj daje cytat albo tekst systemowy', () => {
     const r = play(action('przeczytaj', { object: 'list' }));
-    expect(r.texts).toEqual([{ kind: 'quote', key: 't.list.tresc', text: '„Spotkajmy się o północy.”' }]);
+    expect(r.texts).toEqual([
+      { kind: 'quote', key: 't.list.tresc', text: '„Spotkajmy się o północy.”', facts: [], narrate: false },
+    ]);
     expect(texts(play(action('przeczytaj', { object: 'skrzynia' })))).toEqual(['Nie ma tu nic do czytania.']);
   });
 
@@ -192,5 +199,63 @@ describe('ruch', () => {
     expect(texts(play(action('idz')))).toEqual(['Dokąd?']);
     expect(texts(play(action('idz', { object: 'inne' })))).toEqual(['Tędy nie przejdziesz.']);
     expect(texts(play(action('idz', { object: 'skrzynia' })))).toEqual(['Tędy nie przejdziesz.']);
+  });
+});
+
+describe('teksty dla narratora', () => {
+  const kinds = (r: TurnResult) => r.texts.map((x) => `${x.kind}:${x.narrate ? 'opowiada' : 'dosłownie'}`);
+
+  it('opis i wynik akcji opowiada narrator, cytat, wypowiedź i komunikat idą dosłownie', () => {
+    expect(kinds(play(action('patrz')))).toEqual(['description:opowiada', 'description:opowiada', 'description:opowiada']);
+    expect(kinds(play(action('otworz', { object: 'skrzynia' })))).toEqual(['narration:opowiada']);
+    expect(kinds(play(action('przeczytaj', { object: 'list' })))).toEqual(['quote:dosłownie']);
+    expect(kinds(play(action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'dozorca' }))))
+      .toEqual(['speech:dosłownie']);
+    expect(kinds(play(action('inwentarz')))).toEqual(['system:dosłownie']);
+    expect(kinds(play(action('wez')))).toEqual(['system:dosłownie']);
+  });
+
+  it('odpowiedzi domyślne silnika są narracją, którą narrator może opowiedzieć', () => {
+    expect(kinds(play(action('wez', { object: 'skrzynia' })))).toEqual(['narration:opowiada']);
+    expect(kinds(play(action('wlacz', { object: 'skrzynia' })))).toEqual(['narration:opowiada']);
+    expect(kinds(play(action('wez', { object: 'inne' })))).toEqual(['narration:opowiada']);
+    expect(kinds(play(action('czekaj')))).toEqual(['narration:opowiada']);
+  });
+
+  it('fakt obowiązkowy: gracz widzi tekst bez gwiazdek, narrator dostaje listę faktów', () => {
+    expect(play(action('otworz', { object: 'skrzynia' })).texts[0]).toMatchObject({
+      text: 'Podważasz wieko. W środku błyszczy klucz.', facts: ['klucz'],
+    });
+    expect(keyFacts('Na podłodze leży **złożona kartka**, obok **341**.')).toEqual(['złożona kartka', '341']);
+    expect(stripMarks('leży **złożona kartka**')).toBe('leży złożona kartka');
+  });
+
+  it('w lokacji scriptOnly nic nie idzie do narratora, a akcje bez reguły dostają stały tekst lokacji', () => {
+    const s = createInitialState(world);
+    s.location = 'wzgorze';
+    expect(kinds(startGame(world, s))).toEqual(['description:dosłownie']);
+    expect(texts(playFrom(s, action('otworz', { object: 'krzyz' })))).toEqual(['Stoisz chwilę w milczeniu.']);
+    expect(texts(playFrom(s, action('wlacz', { object: 'krzyz' })))).toEqual(['Stoisz chwilę w milczeniu.']);
+    expect(playFrom(s, action('zbadaj', { object: 'krzyz' })).texts[0]).toMatchObject({
+      text: 'Drewniany krzyż.', narrate: false,
+    });
+  });
+});
+
+describe('wiedza gracza', () => {
+  const hidden = (s: GameState) => hiddenThings(world, s).map((h) => h.id);
+
+  it('ukryte są przedmioty z niespełnionym visibleWhen i lokacje, do których gracz nie zna drogi', () => {
+    const start = createInitialState(world);
+    expect(hidden(start)).toEqual(['klucz', 'ulica', 'ogrod', 'wzgorze']);
+    expect(hiddenThings(world, start)[0]).toEqual({ id: 'klucz', kind: 'item', names: ['klucz'] });
+  });
+
+  it('przedmiot przestaje być ukryty, gdy się pokaże, a lokacja, gdy widać do niej drogę', () => {
+    expect(hidden(play(action('otworz', { object: 'skrzynia' })).state)).toEqual(['ulica', 'ogrod', 'wzgorze']);
+    // Na podwórzu widać bramę na ulicę (choć zamkniętą), ogród dopiero po rozmowie z dozorcą.
+    const yard = play(action('idz', { direction: 'wyjdz' }));
+    expect(hidden(yard.state)).toEqual(['klucz', 'ogrod', 'wzgorze']);
+    expect(hidden(playFrom(yard.state, action('zapytaj', { object: 'dozorca' })).state)).toEqual(['klucz', 'wzgorze']);
   });
 });

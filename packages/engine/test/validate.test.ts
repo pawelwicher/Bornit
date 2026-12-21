@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadWorld, validateWorld, type ContentBundle } from '@bornit/engine';
+import { activeSecrets, createInitialState, loadWorld, validateWorld, WorldError, type ContentBundle } from '@bornit/engine';
 import { fixtureBundle } from './fixtures/world.ts';
 
 const messages = (b: ContentBundle) => validateWorld(loadWorld(b)).map((i) => `${i.level}: ${i.where}: ${i.message}`);
@@ -23,7 +23,7 @@ describe('validateWorld', () => {
       'error: lokacja piwnica: wyjście wyjdz prowadzi do nieznanej lokacji strych',
       'error: lokacja piwnica, wyjście w-gore: id „w-gore” musi być w snake_case bez polskich znaków',
       'error: lokacja podworze: przedmiot brama leży już w lokacji piwnica',
-      'error: przedmiot klucz: warunek here:skrzynia: here: nie wolno użyć w visibleWhen',
+      'error: przedmiot klucz: warunek here:skrzynia: here: nie wolno tu użyć, bo zależy od miejsca gracza',
       'error: reguła zla: nieznany czasownik tancz',
       'error: reguła zla: nieznany obiekt duch',
       'error: reguła zla: zły warunek „kiedys”',
@@ -32,6 +32,33 @@ describe('validateWorld', () => {
       'error: reguła zla: setTime: zły czas „jutro”',
       'error: reguła zla: flaga nigdy jest sprawdzana, ale nic jej nie ustawia',
     ]);
+  });
+
+  it('sekrety: zły wzorzec nie daje się wczytać, a warunek bez here: i z ustawianą flagą', () => {
+    const bad = fixtureBundle();
+    bad.secrets.push({ id: 'zly', patterns: ['(niedomkniety'] });
+    expect(() => loadWorld(bad)).toThrow(WorldError);
+    const b = fixtureBundle();
+    b.secrets.push(
+      { id: 'Zly-Id', patterns: [] },
+      { id: 'tutaj', patterns: ['x'], activeUntil: 'here:skrzynia' },
+      { id: 'nigdy', patterns: ['y'], activeUntil: 'flag:nikt_nie_ustawia' },
+    );
+    expect(messages(b)).toEqual([
+      'error: sekret Zly-Id: id „Zly-Id” musi być w snake_case bez polskich znaków',
+      'error: sekret Zly-Id: brak wzorców',
+      'error: sekret tutaj: warunek here:skrzynia: here: nie wolno tu użyć, bo zależy od miejsca gracza',
+      'error: sekret nigdy: flaga nikt_nie_ustawia jest sprawdzana, ale nic jej nie ustawia',
+    ]);
+  });
+
+  it('sekret obowiązuje, dopóki jego warunek nie jest spełniony, a bez warunku zawsze', () => {
+    const w = loadWorld(fixtureBundle());
+    const s = createInitialState(w);
+    expect(activeSecrets(w, s).map((x) => x.id)).toEqual(['ogrod', 'skarb']);
+    s.flags['zna_ogrod'] = true;
+    expect(activeSecrets(w, s).map((x) => x.id)).toEqual(['skarb']);
+    expect(w.secrets[1]?.patterns.some((p) => p.test('ZŁOTA moneta'))).toBe(true);
   });
 
   it('wymaga czasowników i tekstów systemowych oraz pilnuje zarezerwowanych id', () => {

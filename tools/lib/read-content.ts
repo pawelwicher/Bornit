@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type {
-  ContentBundle, GameDef, ItemDef, LocationDef, NpcDef, RuleDef, VerbDef,
+  ContentBundle, GameDef, ItemDef, LocationDef, NpcDef, RuleDef, SecretDef, VerbDef,
 } from '@bornit/engine';
 
 export const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -27,6 +27,7 @@ export function readContent(contentDir = CONTENT_DIR, lang = 'pl'): ContentBundl
     items: readJson<ItemDef[]>(world('items.json')),
     npcs: readJson<NpcDef[]>(world('npcs.json')),
     rules: readJson<RuleDef[]>(world('rules.json')),
+    secrets: readJson<SecretDef[]>(path.join(contentDir, 'secrets.json')),
     texts: readdirSync(textsDir)
       .filter((f) => f.endsWith('.md'))
       .sort()
