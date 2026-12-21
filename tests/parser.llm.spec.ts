@@ -1,0 +1,111 @@
+// Parser na prawdziwym Bieliku: npm run test:llm
+//
+// Dwa zestawy w tym samym formacie:
+// - parser.golden.jsonl: zestaw strojenia. Każdy błąd parsera z gry trafia tutaj, a prompt poprawiamy,
+//   aż przejdzie.
+// - parser.holdout.jsonl: zestaw kontrolny, na którym promptu NIE stroimy. Pokazuje, czy poprawki
+//   uogólniają się na nowe polecenia, czy tylko uczą model zestawu strojenia.
+//
+// Każda linia to stan gry (lokacja, flagi, ekwipunek), polecenie gracza i oczekiwana komenda. Pole w `expect` może mieć listę dopuszczalnych wartości. Dla akcji
+// niewymienione `object` i `direction` muszą być puste. Porównujemy tylko to, czego używa silnik:
+// przy verb=idz liczy się kierunek, a object silnik pomija. Próg: 95% trafień, mediana < 1,5 s.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import {
+  buildScope, createInitialState, loadWorld, type Command, type GameState,
+} from '@bornit/engine';
+import { LlmParser, loadConfig, OllamaClient } from '@bornit/llm';
+import { readContent, readPrompt, REPO_ROOT } from '../tools/lib/read-content.ts';
+
+type Field = keyof Command;
+interface GoldenLine {
+  at: string;
+  flags?: string[];
+  inventory?: string[];
+  say: string;
+  expect: Partial<Record<Field, string | string[] | null>>;
+}
+
+const MIN_ACCURACY = 0.95;
+const MAX_MEDIAN_MS = 1500;
+
+const world = loadWorld(readContent());
+const readSet = (file: string): GoldenLine[] => readFileSync(path.join(REPO_ROOT, 'tests', file), 'utf8')
+  .split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l) as GoldenLine);
+const SETS = [
+  { name: 'strojenia', lines: readSet('parser.golden.jsonl') },
+  { name: 'kontrolny', lines: readSet('parser.holdout.jsonl') },
+];
+
+const config = loadConfig();
+const client = new OllamaClient({
+  url: config.ollamaUrl, model: config.model, keepAlive: config.keepAlive, numCtx: config.numCtx,
+});
+const parser = new LlmParser(client, { promptTemplate: readPrompt('parser'), timeoutMs: config.parserTimeoutMs });
+
+function stateFor(line: GoldenLine): GameState {
+  const s = createInitialState(world);
+  s.location = line.at;
+  for (const f of line.flags ?? []) s.flags[f] = true;
+  for (const id of line.inventory ?? []) s.items[id] = 'inventory';
+  return s;
+}
+
+/** Lista rozbieżności między komendą a oczekiwaniem (pusta = trafienie). */
+function compare(line: GoldenLine, got: Command): string[] {
+  const exp = { intent: 'akcja', ...line.expect };
+  if (exp.intent !== 'akcja' && !Array.isArray(exp.intent)) {
+    return got.intent === exp.intent ? [] : [`intent: ${got.intent} zamiast ${exp.intent}`];
+  }
+  if (Array.isArray(exp.intent)) {
+    return exp.intent.includes(got.intent) ? [] : [`intent: ${got.intent} zamiast ${exp.intent.join('|')}`];
+  }
+  const checks: Partial<Record<Field, string | string[] | null>> = { object: null, direction: null, ...exp };
+  if (got.verb === 'idz') delete checks.object;
+  const diffs: string[] = [];
+  for (const [field, want] of Object.entries(checks) as [Field, string | string[] | null][]) {
+    const have = got[field];
+    const ok = Array.isArray(want) ? want.includes(have as string) : have === want;
+    if (!ok) diffs.push(`${field}: ${have ?? 'brak'} zamiast ${Array.isArray(want) ? want.join('|') : want ?? 'brak'}`);
+  }
+  return diffs;
+}
+
+describe(`parser LLM (${config.model})`, () => {
+  beforeAll(async () => {
+    const models = await client.listModels().catch(() => {
+      throw new Error(`Ollama nie odpowiada pod adresem ${config.ollamaUrl}. Uruchom ją przed npm run test:llm.`);
+    });
+    if (!models.includes(config.model)) throw new Error(`Brak modelu ${config.model}. Pobierz: ollama pull ${config.model}`);
+    await client.warmup(config.warmupTimeoutMs);
+  });
+
+  it.each(SETS)(`zestaw $name: co najmniej ${MIN_ACCURACY * 100}% trafień, mediana poniżej ${MAX_MEDIAN_MS} ms`, async ({ name, lines }) => {
+    const misses: string[] = [];
+    const times: number[] = [];
+    for (const line of lines) {
+      const r = await parser.parse(line.say, buildScope(world, stateFor(line)));
+      if (r.ms !== undefined) times.push(r.ms);
+      if (!r.ok) {
+        misses.push(`✗ [${line.at}] „${line.say}”: parser ${r.reason} (${r.detail ?? ''})`);
+        continue;
+      }
+      const diffs = compare(line, r.command);
+      if (diffs.length) misses.push(`✗ [${line.at}] „${line.say}”: ${diffs.join(', ')}   ${r.raw ?? ''}`);
+    }
+    times.sort((a, b) => a - b);
+    const median = times[Math.floor(times.length / 2)] ?? 0;
+    const max = times[times.length - 1] ?? 0;
+    const hits = lines.length - misses.length;
+    const accuracy = hits / lines.length;
+    console.log([
+      '',
+      `Parser LLM, zestaw ${name}: ${hits}/${lines.length} trafień (${(accuracy * 100).toFixed(1)}%), mediana ${median} ms, maksimum ${max} ms`,
+      ...misses,
+      '',
+    ].join('\n'));
+    expect(accuracy).toBeGreaterThanOrEqual(MIN_ACCURACY);
+    expect(median).toBeLessThan(MAX_MEDIAN_MS);
+  });
+});

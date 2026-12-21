@@ -1,0 +1,38 @@
+[
+  {
+    "id": "garaz_117",
+    "name": "Garaż 117",
+    "aliases": ["garaż 117", "mój garaż", "warsztat", "117"],
+    "scene": "scenes/garaz_117.png",
+    "text": "t.garaz_117.opis",
+    "exits": { "wyjdz": "aleja_przed_117" },
+    "objects": [
+      "kartka_od_k", "stol", "komputer", "telewizor", "magnetofon", "herbata", "lutownica",
+      "interfejs_joysticka", "latarka", "tablica_narzedzi", "polki_117", "drzwi_117"
+    ],
+    "npcs": []
+  },
+  {
+    "id": "aleja_przed_117",
+    "name": "Aleja garaży, Katanga",
+    "aliases": ["aleja", "aleja garaży", "na zewnątrz", "dwór", "Katanga"],
+    "scene": "scenes/aleja_przed_117.png",
+    "text": "t.aleja_przed_117.opis",
+    "exits": {
+      "wejdz": "garaz_117",
+      "garaz_341": { "to": "garaz_341", "visibleWhen": ["flag:zna_garaz_341"] }
+    },
+    "objects": ["garaze", "rower", "kaluza", "topole"],
+    "npcs": ["henryk"]
+  },
+  {
+    "id": "garaz_341",
+    "name": "Garaż 341",
+    "aliases": ["garaż 341", "garaż K.", "341", "garaż kolegi"],
+    "scene": "scenes/garaz_341.png",
+    "text": "t.garaz_341.opis",
+    "exits": { "wyjdz": "aleja_przed_117" },
+    "objects": ["drzwi_341", "polki_341", "rupiecie", "stare_radio", "plan_pracowni"],
+    "npcs": []
+  }
+]

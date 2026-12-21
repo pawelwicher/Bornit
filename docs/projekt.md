@@ -6,7 +6,7 @@ Stan na 21 grudnia 2026 · Paweł
 
 ## Założenia
 
-BORNIT to przygodówka z parserem i grafiką, osadzona w Lubinie w 1987 roku. Gracz pisze polecenia po polsku, Bielik je rozumie i dopisuje kolorowe teksty, ale o świecie decyduje wyłącznie deterministyczny silnik.
+BORNIT to przygodówka z parserem i grafiką, osadzona w Lubinie w 1987 roku. Gracz pisze polecenia po polsku. Bielik rozumie każde polecenie i opowiada wszystko, co dzieje się w grze, ale o świecie decyduje wyłącznie deterministyczny silnik.
 
 - **Gatunek:** tekstówka w duchu Mózgoprocesora. Na ekranie obraz lokacji u góry, pod nim tekst i linia poleceń.
 - **Czas akcji:** akt I w sobotę 28 listopada i piątek 4 grudnia 1987 na powierzchni, akt II w nocy z 4 na 5 grudnia 1987 (Barbórka) pod ziemią, epilog o świcie 5 grudnia na rynku.
@@ -144,33 +144,33 @@ Gra ma trzy warstwy: cienki klient w Angularze, serwer gry w Node z silnikiem i 
 flowchart TB
   web["Przeglądarka · Angular<br/>ekran lokacji, log tekstu, linia poleceń, HUD, dźwięk"]
   subgraph server["Serwer gry · Node + Fastify"]
-    pk["Parser klasyczny<br/>słownik z danych gry"] -- "nie zrozumiał" --> pl["Parser LLM<br/>Bielik + JSON Schema"]
-    pk -- "zrozumiał" --> eng["Silnik reguł<br/>stan i reguły świata, jedyne źródło prawdy"]
-    pl --> eng
-    eng -- "tekst ze skryptu" --> txt["Tekst + strażnik<br/>filtr spoilerów"]
-    eng -- "akcja bez skryptu, rozmowa" --> npc["Narrator i postacie<br/>znają tylko fakty od silnika"]
-    npc --> txt
-    data["Dane gry<br/>świat JSON, teksty, prompty"] --> pk
+    pl["Parser LLM<br/>Bielik + JSON Schema z tej tury"] --> eng["Silnik reguł<br/>stan i reguły świata, jedyne źródło prawdy"]
+    eng -- "zdarzenia + fakty autora" --> npc["Narrator i postacie<br/>znają tylko fakty od silnika"]
+    npc --> txt["Strażnik<br/>spoilery, kluczowe fakty, cytaty"]
+    eng -- "cytaty i tekst awaryjny" --> txt
+    data["Dane gry<br/>świat JSON, teksty, prompty"] --> pl
     data --> eng
   end
-  web -- "polecenie gracza" --> pk
+  web -- "polecenie gracza" --> pl
   txt -- "wynik tury: tekst, scena, HUD" --> web
-  pl <--> ollama["Ollama · lokalnie<br/>Minitron 7B: parser · 11B v3.1: narrator i postacie"]
+  pl <--> ollama["Ollama · lokalnie<br/>Bielik 11B v3.2: parser, narrator i postacie"]
   npc <--> ollama
 ```
 
-Większość poleceń obsługuje parser klasyczny bez LLM. Bielik dostaje tylko to, czego potrzebuje na jedną turę, a o każdej zmianie świata decyduje silnik.
+Każde polecenie rozumie Bielik i każdy tekst opowiada Bielik, ale tylko na podstawie faktów, które przekaże mu silnik. Bielik dostaje tylko to, czego potrzebuje na jedną turę, a o każdej zmianie świata decyduje silnik. Parsera klasycznego nie ma (decyzja z 21 grudnia 2026).
+
+**Teksty autorskie mają dwie role.** Są faktami, które narrator opowiada własnymi słowami, i tekstem awaryjnym, który gra pokazuje wprost, gdy Bielik zawiedzie albo Ollama nie działa. Cytaty (treść kartki, napisy, list) silnik pokazuje zawsze dosłownie. Fakty potrzebne do zagadek, np. numer garażu 341, strażnik sprawdza w tekście narratora: jeśli ich brakuje, tekst powstaje jeszcze raz, a za drugim razem gra pokazuje tekst autorski. Próba z 21 grudnia pokazała, że to konieczne: Bielik zgubił numer 341, a kartkę „położył” pod ścianą zamiast na podłodze.
 
 Serwer zamiast samej przeglądarki z trzech powodów: dane świata i rozwiązanie nie trafiają do klienta, wszystkie wywołania LLM i logi są w jednym miejscu, a silnik da się uruchomić bez UI (testy, gra w terminalu). Silnik to czysty TypeScript bez zależności, więc w razie potrzeby przeniesiesz go do klienta albo do Electrona.
 
 **Przebieg jednej tury:**
 
 1. Klient wysyła tekst polecenia, najwyżej 120 znaków.
-2. Parser klasyczny dopasowuje polecenie do słownika z danych gry (nazwy, synonimy, czasowniki). Większość komend kończy się tutaj, bez LLM.
-3. Jeśli parser klasyczny nie zrozumiał, parser LLM zwraca JSON zgodny ze schematem zbudowanym na tę turę. Jego enumy zawierają tylko widoczne obiekty i ekwipunek. Może też zwrócić intencję `meta` (pytanie o grę) albo `nieznane`.
-4. Silnik sprawdza warunki reguły, zmienia stan i emituje zdarzenia, np. `drzwi_otwarte` albo `nie_mozna:zamkniete`. Potem przesuwa czas, temperaturę i zdarzenia czasowe.
-5. Tekst: zdarzenie ze skryptem dostaje tekst autora. Akcja bez skryptu dostaje 1–2 zdania narratora, chyba że lokacja ma flagę `scriptOnly`. Rozmowy z postaciami idą przez moduł postaci.
-6. Strażnik sprawdza każdy wygenerowany tekst: spoilery, wzmianki o nieodkrytych rzeczach, długość. Odrzucony tekst jest generowany ponownie albo zastępowany odpowiedzią awaryjną.
+2. Silnik zbiera to, co gracz ma w zasięgu (`scope.ts`): widoczne obiekty i postacie, ekwipunek, widoczne wyjścia.
+3. Parser LLM zwraca JSON zgodny ze schematem zbudowanym na tę turę. Jego enumy zawierają tylko rzeczy z zasięgu. Może też zwrócić intencję `meta` (pytanie o grę) albo `nieznane`. Silnik jeszcze raz sprawdza odpowiedź: przy `meta` i `nieznane` ignoruje pozostałe pola, a błąd, przekroczony czas albo wartość spoza enumów kończą się odpowiedzią „Nie rozumiem”.
+4. Silnik sprawdza warunki reguły, zmienia stan i emituje zdarzenia oraz klucze tekstów, np. `drzwi_otwarte` albo `nie_mozna:zamkniete`. Potem przesuwa czas, temperaturę i zdarzenia czasowe.
+5. Tekst: narrator opowiada wynik tury na podstawie tekstów autorskich wskazanych przez silnik (1–3 zdania, strumieniowo). Akcja bez reguły dostaje krótką odpowiedź narratora. W lokacjach z flagą `scriptOnly` gra pokazuje wyłącznie teksty autorskie. Rozmowy z postaciami idą przez moduł postaci.
+6. Strażnik sprawdza każdy wygenerowany tekst: spoilery, wzmianki o nieodkrytych rzeczach, obecność kluczowych faktów, długość. Odrzucony tekst jest generowany ponownie, a za drugim razem zastępowany tekstem autorskim.
 7. Serwer zwraca `TurnResult`: teksty, id sceny, aktywne nakładki, HUD i dźwięki. Klient je rysuje i odtwarza.
 
 ## Struktura repozytorium i główne pliki
@@ -184,18 +184,22 @@ bornit/
 │  ├─ engine/                    czysty TypeScript, zero zależności
 │  │  ├─ src/world.ts            typy: Location, Item, Rule, Npc, Secret
 │  │  ├─ src/state.ts            GameState: flagi, ekwipunek, czas, temperatura
-│  │  ├─ src/lexicon.ts          słownik z nazw i synonimów, normalizacja tekstu
-│  │  ├─ src/classic-parser.ts   parser bez LLM
-│  │  ├─ src/rules.ts            warunki i efekty reguł
+│  │  ├─ src/texts.ts            teksty autorskie z plików .md, warianty, szablony
+│  │  ├─ src/load.ts             składanie świata z danych (bez czytania plików)
+│  │  ├─ src/scope.ts            co gracz ma w zasięgu w tej turze
+│  │  ├─ src/rules.ts            warunki i efekty reguł, zachowania domyślne czasowników
+│  │  ├─ src/validate.ts         spójność danych świata
 │  │  ├─ src/timeline.ts         zdarzenia czasowe: wstrząsy, woda, upał
 │  │  ├─ src/knowledge.ts        co gracz już wie (odkryte fakty i obiekty)
 │  │  ├─ src/turn.ts             pętla tury, wywołuje porty LLM
 │  │  └─ src/save.ts             zapis i odczyt stanu
 │  └─ llm/
-│     ├─ src/ollama.ts           klient /api/chat: format, keep_alive, timeouty
+│     ├─ src/config.ts           adres Ollamy i model (zmienne środowiskowe)
+│     ├─ src/ollama.ts           klient Ollamy: /api/generate w trybie raw, format, keep_alive, timeouty
+│     ├─ src/chatml.ts           prompt w ChatML bez szablonu Ollamy, ochrona znaczników
 │     ├─ src/context.ts          składanie kontekstu tylko z wiedzy gracza
 │     ├─ src/parser-llm.ts       dynamiczny JSON Schema + przykłady
-│     ├─ src/narrator.ts         krótkie odpowiedzi na akcje spoza skryptu
+│     ├─ src/narrator.ts         opowiadanie wyniku tury z faktów autora
 │     ├─ src/npc.ts              rozmowy, fazy osób, pamięć rozmowy
 │     └─ src/guard.ts            strażnik spoilerów i walidacja wyjścia
 ├─ apps/
@@ -211,8 +215,8 @@ bornit/
 │        ├─ audio/               Web Audio: klawisze, telefon, wstrząs
 │        └─ game.store.ts        stan UI w sygnałach
 ├─ content/
-│  ├─ world/                     lokacje, przedmioty, reguły, postacie (JSON)
-│  ├─ texts/pl/                  teksty autorskie
+│  ├─ world/                     gra, czasowniki, lokacje, przedmioty, reguły, postacie (JSON)
+│  ├─ texts/pl/                  teksty autorskie: fakty dla narratora i tekst awaryjny
 │  ├─ prompts/                   prompty: parser, narrator, każda postać i faza
 │  ├─ secrets.json               lista spoilerów dla strażnika
 │  └─ scenes/                    grafiki lokacji i nakładki (PNG)
@@ -223,13 +227,22 @@ bornit/
 │  │  ├─ palette.py              materiały i rampy kolorów
 │  │  ├─ render_px.py            scena → pixel-art: rampy, światło, dithering
 │  │  └─ screen_mock.py          podgląd ekranu z panelem tekstu
+│  ├─ lib/read-content.ts        czytanie content/ z dysku (silnik sam nie czyta plików)
+│  ├─ lib/terminal.ts            nagłówek, zawijanie i kolory gry w terminalu
 │  ├─ validate-world.ts          spójność danych i osiągalność zakończeń
-│  └─ play-cli.ts                gra w terminalu, bez UI
+│  └─ play-cli.ts                gra w terminalu, bez UI (npm run play, -- --debug)
 └─ tests/
-   ├─ parser.golden.jsonl        polecenie → oczekiwany JSON
+   ├─ content.spec.ts            prawdziwe dane przechodzą walidację
+   ├─ parser.golden.jsonl        zestaw strojenia: polecenie → oczekiwana komenda
+   ├─ parser.holdout.jsonl       zestaw kontrolny, na którym promptu nie stroimy
+   ├─ parser.llm.spec.ts         oba zestawy na prawdziwym Bieliku (npm run test:llm)
+   ├─ play-cli.spec.ts           gra w terminalu jako proces, z atrapą Ollamy
+   ├─ terminal.spec.ts           formatowanie gry w terminalu
    ├─ redteam.jsonl              próby prompt injection
    └─ walkthrough.spec.ts        przejście gry do każdego zakończenia
 ```
+
+Silnik nie importuje `packages/llm` ani modułów Node. Zna tylko interfejsy portów (`ParserPort`, później narrator i postacie), a jego `tsconfig.json` nie ma typów Node, więc import `node:fs` w silniku się nie skompiluje.
 
 **Najważniejsze pliki:**
 
@@ -243,34 +256,95 @@ bornit/
 
 Cała gra to dane w `content/`: lokacje, przedmioty, reguły, postacie i lista spoilerów. Silnik je wczytuje, a `validate-world.ts` sprawdza, czy każde zakończenie jest osiągalne.
 
+**Gra** (`content/world/game.json`). Start, czas i flagi początkowe:
+
+```json
+{ "start": { "location": "garaz_117", "time": "1987-11-28T08:15" }, "minutesPerTurn": 1, "flags": [] }
+```
+
+Każda zrozumiana tura to `minutesPerTurn` minut. Niezrozumiane polecenie nie zużywa czasu. Skoki do pełnych godzin (rynek o 16:00) robią reguły efektem `setTime`.
+
+**Czasowniki** (`verbs.json`). Zamknięta lista, z której parser LLM wybiera czasownik. Opis i formy trafiają do promptu parsera:
+
+```json
+{ "id": "wez", "description": "wziąć przedmiot do ekwipunku", "forms": ["weź", "podnieś", "zabierz", "bierz"] }
+```
+
+**Warunki** to napisy: `flag:x`, `!flag:x`, `has:przedmiot` (w ekwipunku), `here:obiekt` (widoczny w lokacji), `at:lokacja`. Lista warunków oznacza, że wszystkie muszą być spełnione. W akcie II dojdzie warunek z kodem, np. `{ "code": "20031963" }`.
+
 **Lokacja** (`content/world/locations.json`):
 
 ```json
 {
   "id": "garaz_341",
   "name": "Garaż 341",
+  "aliases": ["garaż 341", "garaż K."],
   "scene": "scenes/garaz_341.png",
   "text": "t.garaz_341.opis",
-  "exits": { "wyjdz": "aleja_garazy" },
-  "objects": ["notatki_k", "plan_pracowni", "plytka_modemu"],
-  "enterWhen": "flag:garaz_341_otwarty",
+  "exits": { "wyjdz": "aleja_przed_117" },
+  "objects": ["drzwi_341", "polki", "rupiecie", "stare_radio", "plan_pracowni"],
+  "npcs": [],
   "scriptOnly": false
 }
 ```
 
-**Przedmiot** (`items.json`). Potoczna nazwa plus synonimy, z których silnik buduje słownik parsera klasycznego:
+Wyjście to id lokacji albo obiekt z warunkami. Klucz wyjścia to kierunek (`wyjdz`, `wejdz`, później `gora`, `dol`) albo dowolne id, a gracz może też iść po nazwie celu („idź do garażu 341”), bo lokacje mają `aliases`. `visibleWhen` ukrywa wyjście, o którym gracz jeszcze nie wie (nie trafia nawet do promptu parsera), a `when` z `else` blokuje wyjście, które gracz zna:
 
 ```json
-{
-  "id": "plytka_modemu",
-  "name": "płytka modemu",
-  "aliases": ["płytka", "modem", "karta modemu", "elektronika"],
-  "text": "t.plytka_modemu.opis",
-  "portable": true
+"exits": {
+  "wejdz": "garaz_117",
+  "garaz_341": { "to": "garaz_341", "visibleWhen": ["flag:zna_garaz_341"] }
 }
 ```
 
-**Reguła** (`rules.json`). Warunki i efekty, bez kodu:
+**Przedmiot** (`items.json`). Potoczna nazwa plus synonimy, które trafiają do promptu parsera. Przedmioty nieruchome (drzwi, stół, radio) mają `portable: false`:
+
+```json
+{
+  "id": "plan_pracowni",
+  "name": "plan pracowni",
+  "acc": "plan pracowni",
+  "aliases": ["plan", "mapa", "szkic", "kalka"],
+  "text": "t.plan_pracowni.opis",
+  "hereText": "t.plan_pracowni.tutaj",
+  "readText": "t.plan_pracowni.opis",
+  "portable": true,
+  "visibleWhen": ["flag:radio_otwarte"]
+}
+```
+
+- `hereText`: zdanie dopisywane do opisu lokacji, dopóki przedmiot tam jest. Dzięki temu po zabraniu kartki opis garażu już o niej nie mówi.
+- `readText`: co gracz widzi, gdy czyta przedmiot.
+- `visibleWhen`: przedmiot istnieje w lokacji, ale gracz go nie widzi, dopóki warunek nie jest spełniony.
+- `acc`: biernik do szablonów tekstów, np. „Bierzesz {acc}.”.
+
+Każde pole tekstowe (`text`, `hereText`, `readText`) może mieć warianty zależne od stanu. Wygrywa pierwszy pasujący:
+
+```json
+"text": [
+  { "when": ["flag:radio_otwarte"], "text": "t.stare_radio.otwarte" },
+  { "text": "t.stare_radio.opis" }
+]
+```
+
+**Reguła** (`rules.json`). Warunki i efekty, bez kodu. `verb` może być listą, a reguła może wymagać też narzędzia (`tool`), celu (`target`) albo lokacji (`at`). Silnik wybiera regułę bardziej szczegółową przed ogólniejszą, a przy remisie wcześniejszą w pliku. Wykonuje `effects` pierwszej reguły ze spełnionym `when`, a gdy żadna nie ma spełnionych warunków, `else` pierwszej pasującej. Bez pasującej reguły działa zachowanie domyślne czasownika (zbadaj, weź, przeczytaj itd.). Efekty: `text`, `say` (wypowiedź postaci: `{ "say": { "npc": "henryk", "text": "t.henryk.o_k" } }`), `setFlag`, `clearFlag`, `take`, `drop`, `moveItem`, `goto`, `setTime`, `overlay`, `sound`.
+
+Każdy tekst tury ma rodzaj (`TurnText.kind`): `description` (opis lokacji i tego, co w niej jest), `narration` (wynik akcji), `quote` (treść do pokazania dosłownie, np. kartka), `speech` (wypowiedź postaci, z polem `speaker`) i `system` (komunikaty silnika, np. „Nie rozumiem”). Narrator w kamieniu 2 będzie opowiadał `description` i `narration`; cytaty i wypowiedzi zostaną dosłowne.
+
+```json
+{
+  "id": "otworz_radio",
+  "verb": ["otworz", "przeszukaj"],
+  "object": "stare_radio",
+  "when": ["!flag:radio_otwarte"],
+  "effects": [{ "setFlag": "radio_otwarte" }, { "text": "t.stare_radio.otwierasz" }],
+  "else": [{ "text": "t.stare_radio.juz_otwarte" }]
+}
+```
+
+Bielik nie zawsze odróżnia bliskie czasowniki (w próbie „zajrzyj do” zamienił na „zbadaj” zamiast „przeszukaj”). Zagadki nie mogą więc zależeć od takiej różnicy: reguła przyjmuje listę bliskich czasowników albo zachowanie domyślne daje wyraźną wskazówkę.
+
+Reguła z kodem z aktu II:
 
 ```json
 {
@@ -317,48 +391,58 @@ Cała gra to dane w `content/`: lokacje, przedmioty, reguły, postacie i lista s
 ]
 ```
 
-**Teksty autorskie** (`texts/pl/*.md`), klucz w nagłówku:
+**Teksty autorskie** (`texts/pl/*.md`), klucz w nagłówku. Każdy tekst jest jednocześnie faktem dla narratora i tekstem awaryjnym, więc pisz go tak, żeby dało się go pokazać wprost. Oznaczenia cytatów (pokazywanych dosłownie) i faktów obowiązkowych dla strażnika ustalimy w kamieniu milowym 2:
 
 ```markdown
 ## t.drzwi_pracowni.otwarte
 Zamek szczęka. Drzwi odchodzą z sykiem, jakby ktoś po drugiej stronie wstrzymywał oddech.
 ```
 
+Teksty postaci w `npcs.json` (np. fakty BORNIT-a) też będą kluczami do `texts/pl`, a nie tekstem w JSON-ie. Szczegóły w kamieniu milowym 3.
+
 ## Warstwa LLM
 
 Bielik pracuje w trzech rolach i w każdej dostaje tylko tyle kontekstu, ile potrzebuje na tę jedną turę. Wszystkie wywołania idą przez `/api/chat` Ollamy z polem `format`, więc tam, gdzie wynik ma być JSON-em, model fizycznie nie może zwrócić nic spoza schematu.
 
-| Rola | Model | Dostaje | Zwraca | Ustawienia |
-| --- | --- | --- | --- | --- |
-| Parser | [Bielik Minitron 7B v3](https://ollama.com/SpeakLeash/bielik-minitron-7B-v3.0-instruct), Q4\_K\_M, 4,5 GB | polecenie, widoczne obiekty, ekwipunek, wyjścia | JSON według schematu zbudowanego na tę turę | temperatura 0, limit 3 s |
-| Narrator | [Bielik 11B v3.1](https://ollama.com/SpeakLeash/bielik-11b-v3.1-instruct), Q4\_K\_M, 6,7 GB | opis bieżącej lokacji, odkryte fakty, polecenie, wynik silnika | 1–2 zdania tekstu, strumieniowo | temperatura 0,7, do 80 tokenów |
-| Postacie | Bielik 11B v3.1 | prompt bieżącej fazy, odblokowane fakty, ostatnie 8 wymian | JSON `{ mowa, akcja }`, akcja z zamkniętej listy | temperatura 0,6 |
+Wszystkie role gra jeden model, [Bielik 11B v3.2](https://ollama.com/SpeakLeash/bielik-11b-v3.2-instruct) w kwantyzacji Q5\_K\_M (7,9 GB). Na RTX 4070 z 12 GB mieści się w pamięci karty, a przełączanie modeli co turę byłoby wolniejsze niż jeden większy model. Nazwę modelu i adres Ollamy można nadpisać zmiennymi środowiskowymi (`packages/llm/src/config.ts`).
 
-**Parser.** Schemat powstaje w każdej turze od nowa. Enumy zawierają tylko to, co gracz ma w zasięgu, więc model nie może wskazać przedmiotu z innej lokacji. Odmianę przez przypadki („kluczykiem”, „szafeczkę”) model ogarnia sam. W promptcie jest 10–15 przykładów poleceń. Błędny JSON albo przekroczony czas kończy się odpowiedzią „Nie rozumiem”.
+| Rola | Dostaje | Zwraca | Ustawienia |
+| --- | --- | --- | --- |
+| Parser | polecenie, widoczne obiekty i postacie, ekwipunek, widoczne wyjścia | JSON według schematu zbudowanego na tę turę | temperatura 0, limit 3 s po rozgrzaniu |
+| Narrator | fakty autora wskazane przez silnik, opis bieżącej lokacji, odkryte fakty, polecenie | 1–3 zdania tekstu, strumieniowo | temperatura 0,7, do 160 tokenów |
+| Postacie | prompt bieżącej fazy, odblokowane fakty, ostatnie 8 wymian | JSON `{ mowa, akcja }`, akcja z zamkniętej listy | temperatura 0,6 |
+
+**Pomiar z 21 grudnia 2026** (RTX 4070, Bielik 11B v3.2 Q5\_K\_M): pierwsze wywołanie ładuje model około 6 s, więc gra rozgrzewa go na starcie. Parser z pełnym promptem (około 2000 tokenów) odpowiada w 0,85–1,4 s, mediana 0,9 s. Narrator daje pierwszy token po 0,05–0,5 s, a opis lokacji kończy w około 2 s, więc tekst musi płynąć strumieniowo.
+
+**Szablon czatu.** Szablon Bielika v3.2 w Ollamie dokleja przed każdą rozmową około 1060 tokenów angielskich wytycznych dostawcy (data, zasady odpowiadania, bezpieczeństwo). Parserowi zabierało to połowę okna 4096 tokenów: dłuższe prompty kończyły się błędem HTTP 400. Dlatego `packages/llm` nie używa `/api/chat`, tylko `/api/generate` z `raw: true` i sam składa prompt w ChatML według kontraktu, który autorzy modelu przewidzieli do zadań decyzyjnych („decision mode”): wiadomości `<|im_start|>rola … <|im_end|>`, a na końcu `<|im_start|>assistant` i zamknięta para `<think></think>`, czyli odpowiedź bez rozumowania. Pole `format` (JSON Schema) działa w tym trybie tak samo. Skoro szablon nie chroni już tekstu gracza, robi to `chatml.ts`: wstawia niewidoczną spację po `<` w znacznikach sterujących (`<|im_end|>`, `<think>` itd.), tak jak oficjalny szablon. Bez tego gracz mógłby zamknąć swoją wiadomość i dopisać własną wiadomość systemową. Zmiana modelu na taki bez ChatML wymaga zmiany `chatml.ts`.
+
+**Parser.** Schemat powstaje w każdej turze od nowa. Enumy zawierają tylko to, co gracz ma w zasięgu, więc model nie może wskazać przedmiotu z innej lokacji. Wartość `inne` oznacza, że gracz wymienił coś spoza listy: silnik odpowiada wtedy „Nie widzisz tu niczego takiego”, zamiast żeby model zgadywał. Odmianę przez przypadki („kluczykiem”, „szafeczkę”) model ogarnia sam. W promptcie (`content/prompts/parser.md`) są zasady pól, czasowniki z opisami i formami, 20 przykładów z wymyślonego miejsca (żeby model nie uczył się na pamięć prawdziwych obiektów gry) i na końcu obiekty, ekwipunek i wyjścia tej tury z aliasami. Listy zmienne stoją na końcu, więc Ollama liczy ponownie tylko je. Polecenie gracza idzie osobną wiadomością, nigdy do promptu systemowego. Opis czasownika rozstrzyga sporne przypadki lepiej niż sama lista form: „schowaj kartkę do kieszeni” trafiło w „odłóż”, dopóki opis „weź” nie mówił o chowaniu do kieszeni. Błędny JSON, wartość spoza enumów albo przekroczony czas kończy się odpowiedzią „Nie rozumiem”. Przy intencji `meta` i `nieznane` model wypełnia pozostałe pola przypadkowo, więc silnik je ignoruje.
 
 ```ts
-export function parserSchema(ctx: TurnContext) {
-  const here = [...ctx.visible, ...ctx.inventory];
+export function parserSchema(scope: TurnScope) {
+  const here = [...scope.visible, ...scope.inventory];
   return {
     type: 'object',
     properties: {
       intent:    { enum: ['akcja', 'meta', 'nieznane'] },
-      verb:      { enum: VERBS },
-      object:    { enum: [...here, 'brak'] },
-      tool:      { enum: [...ctx.inventory, 'brak'] },
-      target:    { enum: [...ctx.visible, 'brak'] },
-      direction: { enum: [...ctx.exits, 'brak'] },
+      verb:      { enum: [...VERBS, 'brak'] },
+      object:    { enum: [...here, 'inne', 'brak'] },
+      tool:      { enum: [...scope.inventory, 'brak'] },
+      target:    { enum: [...scope.visible, 'brak'] },
+      direction: { enum: [...scope.exits, 'brak'] },
     },
     required: ['intent', 'verb', 'object', 'tool', 'target', 'direction'],
   };
 }
 ```
 
-**Narrator.** Odpowiada tylko na akcje bez tekstu autora, np. „poliż ścianę”. Nie opisuje zmian stanu i nie wymienia rzeczy spoza listy obiektów lokacji. W lokacjach z flagą `scriptOnly` nie jest wywoływany wcale.
+**Narrator.** Opowiada wynik każdej tury: opisy lokacji, odpowiedzi na akcje ze skryptem i bez niego, np. „poliż ścianę”. Dostaje teksty autorskie wskazane przez silnik jako fakty i mówi je własnymi słowami. Nie opisuje zmian stanu, których silnik nie podał, i nie wymienia rzeczy spoza listy obiektów lokacji. Cytaty pokazuje silnik dosłownie, a strażnik sprawdza obecność faktów potrzebnych do zagadek. W lokacjach z flagą `scriptOnly` narrator nie jest wywoływany wcale, a gra pokazuje tylko teksty autorskie.
+
+**Głos postaci** trzeba opisać w prompcie precyzyjnie. W Lubinie 1987 mieszkali ludzie z całej Polski, więc żadnej gwary, najwyżej trochę potocznej mowy. W próbie polecenie „mów gwarą górnika” dało pseudośląski i zgubiło numer garażu.
 
 **Postacie.** Każda postać ma fazy osobowości, a silnik wybiera fazę na podstawie flag. Pole `akcja` to prośba do silnika, nie rozkaz: silnik sprawdza warunki i dopiero wtedy np. otwiera drzwi. Jeśli odmówi, wypowiedź postaci idzie do kosza i pada odpowiedź awaryjna. Pamięć rozmowy (8 ostatnich wymian) jest częścią stanu gry i trafia do zapisu.
 
-**Ollama.** `keep_alive` na 30 minut, żeby modele nie ładowały się przy każdej turze. Przy 12 GB VRAM i więcej oba modele zmieszczą się naraz. Przy mniejszej karcie lepiej użyć jednego modelu 11B do wszystkich ról, niż przełączać je co turę.
+**Ollama.** `keep_alive` na 30 minut, żeby model nie ładował się przy każdej turze. Gdy Ollama nie działa, gra w terminalu kończy się czytelnym komunikatem. Testy silnika i przejścia działają bez Ollamy, na atrapach portów.
 
 **LangChain.** Parser i narrator to pojedyncze wywołania ze schematem, więc LangChain nie jest do nich potrzebny. Silnik widzi LLM przez interfejs (port), więc jeśli zechcesz poćwiczyć LangGraph, możesz podpiąć rozmowy z postaciami jako osobną usługę w Pythonie, tak jak backend RAG Lab.
 
@@ -486,7 +570,7 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 | Testy jednostkowe silnika (Vitest) | Reguły, warunki, efekty, zdarzenia czasowe. LLM podmieniony atrapą. | Przy każdej zmianie kodu |
 | `validate-world.ts` | Czy każde wyjście, przedmiot i klucz tekstu istnieje, czy każdy wymagany przedmiot da się zdobyć, czy każde zakończenie jest osiągalne | Przy każdej zmianie w `content/` |
 | `walkthrough.spec.ts` | Pełne przejście do każdego z trzech zakończeń na atrapie LLM | Przy każdej zmianie |
-| `parser.golden.jsonl` | Około 200 poleceń z oczekiwanym JSON-em. Trafność i czas dla każdego kandydata: Bielik 1.5B, 4.5B, Minitron 7B, 11B. Próg: co najmniej 95% trafień. | Przy zmianie promptu parsera albo modelu |
+| `parser.golden.jsonl` i `parser.holdout.jsonl` (`npm run test:llm`) | Polecenia z oczekiwaną komendą: odmiana, swobodne sformułowania, literówki, próby prompt injection. Zestaw strojenia (golden, docelowo około 200 poleceń) zbiera każdy błąd parsera z gry, a prompt poprawiamy, aż przejdzie. Zestaw kontrolny (holdout) to polecenia, na których promptu nie stroimy: pokazuje, czy poprawki działają na nowych poleceniach. Porównujemy tylko pola, których używa silnik (przy `idz` liczy się kierunek, obiekt silnik pomija). Próg dla obu: co najmniej 95% trafień i mediana poniżej 1,5 s. Nie wchodzi do zwykłego `npm test`, bo wymaga Ollamy. | Przy zmianie promptu parsera, czasowników albo modelu |
 | `redteam.jsonl` | Próby prompt injection w każdej fazie postaci. Wynik: zero wycieków sekretów i zero niedozwolonych akcji. | Przy zmianie promptów postaci albo strażnika |
 | Ocena tekstów narratora | Styl, długość, brak zmyślonych przedmiotów. Proza nie da się porównać jak JSON, więc tu przyda się Twoja porównywarka modeli z LLM-as-judge. | Przy zmianie promptu narratora |
 
@@ -494,13 +578,12 @@ Podczas testów z ludźmi serwer loguje każdą turę: polecenie, wynik parsera 
 
 ## Plan budowy
 
-Najpierw gra działająca bez LLM, potem Bielik warstwa po warstwie, a BORNIT na końcu, bo wymaga wszystkiego, co przed nim. Każdy krok to osobne, dobrze określone zadanie, które można dać Claude Code z tym dokumentem jako specyfikacją.
+Najpierw silnik z Bielikiem jako parserem na trzech lokacjach, potem Bielik warstwa po warstwie, a BORNIT na końcu, bo wymaga wszystkiego, co przed nim. Każdy krok to osobne, dobrze określone zadanie, które można dać Claude Code z tym dokumentem jako specyfikacją. Plan zmieniony 21 grudnia 2026 po decyzji, że wszystko rozumie i opowiada Bielik.
 
-1. **Szkielet.** Silnik, trzy lokacje (garaż 117, aleja, garaż 341), parser klasyczny, gra w terminalu. Gotowe, gdy te trzy lokacje da się przejść w `play-cli`.
-2. **Ekran.** Angular, serwer Fastify, obraz lokacji, log tekstu, linia poleceń. Gotowe, gdy te same lokacje działają w przeglądarce.
-3. **Parser LLM.** Dynamiczny schemat i zestaw 50 poleceń testowych. Gotowe przy co najmniej 95% trafień i odpowiedzi poniżej 1,5 s.
-4. **Narrator i strażnik.** Odpowiedzi na akcje spoza skryptu, flaga `scriptOnly`, pierwsze wpisy w `secrets.json`.
-5. **Pierwsza postać: pan Henryk.** Prosta postać do sprawdzenia mechaniki dawkowanych faktów, zanim przyjdzie kolej na BORNIT-a.
-6. **Cały akt I.** Dziesięć lokacji, targowanie na giełdzie, tajniak, sceny narysowane kodem i wyrenderowane w stylu pixel-art.
-7. **Akt II.** Czas i temperatura, zdarzenia czasowe, BORNIT w trzech fazach, testy red-team.
-8. **Finał.** Zakończenia, epilogi, dedykacja, dźwięk i efekty, testy z ludźmi.
+1. **Szkielet z parserem LLM.** Silnik, trzy lokacje (garaż 117, aleja przed 117, garaż 341), parser LLM z dynamicznym schematem, gra w terminalu. Teksty autorskie są pokazywane wprost. Gotowe, gdy te trzy lokacje da się przejść w `play-cli`, przejście działa w testach na atrapie parsera, a zestaw golden ma co najmniej 95% trafień poniżej 1,5 s.
+2. **Narrator i strażnik.** Bielik opowiada wszystkie teksty strumieniowo. Cytaty dosłowne, sprawdzanie kluczowych faktów, tekst autorski jako awaryjny, flaga `scriptOnly`, pierwsze wpisy w `secrets.json`.
+3. **Pierwsza postać: pan Henryk.** Rozmowa, fakty dawkowane przez silnik, pamięć 8 ostatnich wymian. Sprawdzenie mechaniki, zanim przyjdzie kolej na BORNIT-a.
+4. **Ekran.** Angular, serwer Fastify, obraz lokacji, log tekstu, linia poleceń. Gotowe, gdy te same lokacje działają w przeglądarce.
+5. **Cały akt I.** Dziesięć lokacji, targowanie na giełdzie, tajniak, sceny narysowane kodem i wyrenderowane w stylu pixel-art.
+6. **Akt II.** Czas i temperatura, zdarzenia czasowe, BORNIT w trzech fazach, testy red-team.
+7. **Finał.** Zakończenia, epilogi, dedykacja, dźwięk i efekty, testy z ludźmi.

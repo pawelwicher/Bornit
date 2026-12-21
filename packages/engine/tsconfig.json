@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Bez typów Node i bez DOM: silnik nie może czytać plików ani sięgać do sieci.
+    "types": []
+  },
+  "include": ["src"]
+}

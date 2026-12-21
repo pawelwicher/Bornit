@@ -1,0 +1,104 @@
+// Gra w terminalu: nagłówek jak na ekranie z makiety (docs/grafika), zawijanie wierszy i kolory.
+// Same czyste funkcje, bez wejścia i wyjścia, więc da się je testować bez Ollamy.
+import { fillTemplate, type TextKey, type TurnText, type World } from '@bornit/engine';
+
+/** Szerokość tekstu: tyle znaków mieści dolna część ekranu 640×360. */
+export const WIDTH = 78;
+
+/** Kolory z palety grafiki (tools/graphics/palette.py), te same co na makiecie ekranu. */
+const PALETTE = {
+  cu2: '#6b3a22', cu5: '#e8a965', g3: '#6e6c78', g4: '#9a98a2', g5: '#c9c7cd',
+  white: '#f2efe9', och3: '#f0d264', sky: '#a9c6ea', red3: '#c4453a',
+} as const;
+export type Color = keyof typeof PALETTE;
+export type Paint = (color: Color, text: string) => string;
+
+/** Kolorowanie 24-bitowymi kodami ANSI. Wyłączone daje czysty tekst (potok, NO_COLOR, testy). */
+export function painter(enabled: boolean): Paint {
+  if (!enabled) return (_color, text) => text;
+  return (color, text) => {
+    const hex = PALETTE[color];
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return `\x1b[38;2;${r};${g};${b}m${text}\x1b[0m`;
+  };
+}
+
+/** Tekst interfejsu z content/texts/pl/ui.md z podstawionymi zmiennymi. */
+export function uiText(world: World, key: TextKey, vars: Record<string, string> = {}): string {
+  const text = world.texts[key];
+  if (text === undefined) throw new Error(`Brak tekstu ${key} w content/texts/pl/ui.md`);
+  return fillTemplate(text, vars);
+}
+
+/** Lista po przecinku z tekstu interfejsu, np. słowa kończące grę. */
+export function uiList(world: World, key: TextKey): string[] {
+  return uiText(world, key).split(',').map((s) => s.trim()).filter(Boolean);
+}
+
+/** Klucze tekstów, których używa gra w terminalu. Test treści sprawdza, że wszystkie istnieją. */
+export const UI_KEYS: TextKey[] = [
+  't.ui.tytul', 't.ui.wskazowka', 't.ui.budzenie', 't.ui.brak_ollamy', 't.ui.brak_modelu', 't.ui.blad_modelu',
+  't.ui.parser_za_wolno', 't.ui.parser_bez_ollamy', 't.ui.koniec', 't.ui.slowa_wyjscia', 't.ui.dni_tygodnia',
+];
+
+/** Czas gry „1987-11-28T08:15” jako „SOBOTA 28.11.1987  8:15”, jak na makiecie. */
+export function formatClock(time: string, dayNames: string[]): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(time);
+  if (!m) return time;
+  const [, y, mo, d, h, min] = m as unknown as [string, string, string, string, string, string];
+  const day = dayNames[new Date(Date.UTC(+y, +mo - 1, +d)).getUTCDay()] ?? '';
+  return `${day} ${d}.${mo}.${y}  ${Number(h)}:${min}`.trim();
+}
+
+/** Zawija tekst do szerokości. Kolejne wiersze dostają wcięcie (np. przy wypowiedzi postaci). */
+export function wrap(text: string, width = WIDTH, indent = ''): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const prefix = lines.length ? indent : '';
+    if (line && (prefix + line + ' ' + word).length > width) {
+      lines.push(prefix + line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  if (line) lines.push((lines.length ? indent : '') + line);
+  return lines;
+}
+
+/** Nagłówek lokacji: nazwa wielkimi literami z lewej, data i godzina z prawej, kreska pod spodem. */
+export function formatHeader(name: string, clock: string, paint: Paint, width = WIDTH): string[] {
+  const title = name.toLocaleUpperCase('pl-PL');
+  const gap = Math.max(2, width - title.length - clock.length);
+  return [paint('cu5', title) + ' '.repeat(gap) + paint('g4', clock), paint('cu2', '─'.repeat(width))];
+}
+
+/** Kolory rodzajów tekstu. Akapit, który jest w całości cytatem („…”), jest zawsze biały, jak na makiecie. */
+const COLORS: Record<TurnText['kind'], Color> = {
+  description: 'g5', narration: 'g5', quote: 'g5', speech: 'sky', system: 'g4',
+};
+const QUOTE = /^„.*”$/;
+
+/**
+ * Teksty tury jako wiersze ekranu. Kolejne kawałki opisu lokacji (opis, postacie, przedmioty)
+ * łączą się w jeden akapit, jak na makiecie. Wypowiedzi postaci mają wcięte kolejne wiersze.
+ */
+export function formatTexts(texts: TurnText[], paint: Paint, width = WIDTH): string[] {
+  const blocks: { kind: TurnText['kind']; text: string }[] = [];
+  for (const t of texts) {
+    const last = blocks[blocks.length - 1];
+    if (last && last.kind === 'description' && t.kind === 'description') last.text += ` ${t.text}`;
+    else blocks.push({ kind: t.kind, text: t.text });
+  }
+  const out: string[] = [];
+  for (const b of blocks) {
+    const indent = b.kind === 'speech' ? '  ' : '';
+    for (const paragraph of b.text.split('\n')) {
+      if (!paragraph.trim()) continue;
+      const color = QUOTE.test(paragraph.trim()) ? 'white' : COLORS[b.kind];
+      for (const line of wrap(paragraph, width, indent)) out.push(paint(color, line));
+    }
+  }
+  return out;
+}

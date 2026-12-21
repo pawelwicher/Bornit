@@ -1,0 +1,13 @@
+{
+  "name": "@bornit/llm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Warstwa LLM BORNIT-a: klient Ollamy i parser poleceń (Bielik). Bez zależności poza silnikiem.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@bornit/engine": "0.1.0"
+  }
+}

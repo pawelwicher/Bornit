@@ -1,0 +1,67 @@
+// Stan gry. Zwykły JSON bez klas i funkcji, więc zapis gry to JSON.stringify.
+import { INVENTORY, type Id, type World } from './world.ts';
+
+export interface GameState {
+  version: 1;
+  /** Bieżąca lokacja gracza. */
+  location: Id;
+  /** Liczba zrozumianych tur. */
+  turn: number;
+  /** Czas gry, lokalny, bez strefy: `1987-11-28T08:15`. */
+  time: string;
+  /** Temperatura w akcie II, wcześniej null. */
+  temperature: number | null;
+  flags: Record<string, true>;
+  /** Gdzie jest przedmiot: id lokacji, `inventory` albo null (zniknął z gry). */
+  items: Record<Id, Id | null>;
+  /** Gdzie jest postać: id lokacji albo null. */
+  npcs: Record<Id, Id | null>;
+  /** Lokacje odwiedzone przez gracza, w kolejności pierwszej wizyty. */
+  visited: Id[];
+}
+
+export function createInitialState(world: World): GameState {
+  const items: Record<Id, Id | null> = {};
+  for (const id of Object.keys(world.items)) items[id] = null;
+  const npcs: Record<Id, Id | null> = {};
+  for (const id of Object.keys(world.npcs)) npcs[id] = null;
+  for (const loc of Object.values(world.locations)) {
+    for (const id of loc.objects) items[id] = loc.id;
+    for (const id of loc.npcs) npcs[id] = loc.id;
+  }
+  const flags: Record<string, true> = {};
+  for (const f of world.game.flags) flags[f] = true;
+  return {
+    version: 1,
+    location: world.game.start.location,
+    turn: 0,
+    time: world.game.start.time,
+    temperature: null,
+    flags,
+    items,
+    npcs,
+    visited: [world.game.start.location],
+  };
+}
+
+/** Głęboka kopia stanu (stan to czysty JSON). */
+export function cloneState(state: GameState): GameState {
+  return JSON.parse(JSON.stringify(state)) as GameState;
+}
+
+/** Przedmioty w ekwipunku, w kolejności z items.json. */
+export function inventory(state: GameState): Id[] {
+  return Object.keys(state.items).filter((id) => state.items[id] === INVENTORY);
+}
+
+const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
+export function isGameTime(time: string): boolean {
+  return TIME_RE.test(time) && !Number.isNaN(Date.parse(`${time}:00Z`));
+}
+
+/** Dodaje minuty do czasu gry. Liczone w UTC, żeby strefa i zmiana czasu nie miały wpływu. */
+export function addMinutes(time: string, minutes: number): string {
+  const ms = Date.parse(`${time}:00Z`) + minutes * 60_000;
+  return new Date(ms).toISOString().slice(0, 16);
+}

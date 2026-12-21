@@ -1,0 +1,10 @@
+[
+  {
+    "id": "henryk",
+    "name": "pan Henryk",
+    "acc": "pana Henryka",
+    "aliases": ["Henryk", "sąsiad", "górnik", "emeryt", "starszy pan"],
+    "text": "t.henryk.opis",
+    "hereText": "t.henryk.tutaj"
+  }
+]

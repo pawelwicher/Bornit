@@ -1,0 +1,176 @@
+// Spójność danych świata: czy wszystko, do czego dane się odwołują, istnieje.
+// Błędy (error) psują grę, ostrzeżenia (warning) to rzeczy podejrzane, np. nieużywany tekst.
+import { parseCondition } from './conditions.ts';
+import { SYS, SYS_DEFAULT_PREFIX, SYSTEM_VERBS } from './rules.ts';
+import { isGameTime } from './state.ts';
+import { textRefKeys } from './texts.ts';
+import type { Condition, Effect, Id, TextKey, TextRef, World } from './world.ts';
+import { INVENTORY } from './world.ts';
+
+export interface Issue {
+  level: 'error' | 'warning';
+  where: string;
+  message: string;
+}
+
+const ID_RE = /^[a-z0-9_]+$/;
+/** Wartości zarezerwowane w schemacie parsera i w stanie gry. */
+const RESERVED_IDS = new Set(['inne', 'brak', INVENTORY]);
+
+export function validateWorld(world: World): Issue[] {
+  const issues: Issue[] = [];
+  const error = (where: string, message: string) => issues.push({ level: 'error', where, message });
+  const warn = (where: string, message: string) => issues.push({ level: 'warning', where, message });
+
+  const usedTexts = new Set<TextKey>();
+  const flagsRead = new Map<string, string>();
+  const flagsSet = new Set<string>(world.game.flags);
+
+  const checkId = (where: string, id: Id) => {
+    if (!ID_RE.test(id)) error(where, `id „${id}” musi być w snake_case bez polskich znaków`);
+    if (RESERVED_IDS.has(id)) error(where, `id „${id}” jest zarezerwowane`);
+  };
+  const checkText = (where: string, key: TextKey) => {
+    usedTexts.add(key);
+    if (!(key in world.texts)) error(where, `brak tekstu ${key}`);
+  };
+  const checkConditions = (where: string, conds: Condition[], allowHere = true) => {
+    for (const cond of conds) {
+      const c = parseCondition(cond);
+      if (!c) { error(where, `zły warunek „${cond}”`); continue; }
+      if (c.kind === 'flag' && !flagsRead.has(c.arg)) flagsRead.set(c.arg, where);
+      if (c.kind === 'has' && !(c.arg in world.items)) error(where, `warunek ${cond}: nieznany przedmiot`);
+      if (c.kind === 'here' && !(c.arg in world.items) && !(c.arg in world.npcs)) {
+        error(where, `warunek ${cond}: nieznany obiekt`);
+      }
+      if (c.kind === 'here' && !allowHere) error(where, `warunek ${cond}: here: nie wolno użyć w visibleWhen`);
+      if (c.kind === 'at' && !(c.arg in world.locations)) error(where, `warunek ${cond}: nieznana lokacja`);
+    }
+  };
+  const checkTextRef = (where: string, ref: TextRef | null) => {
+    if (ref === null) return;
+    for (const key of textRefKeys(ref)) checkText(where, key);
+    if (typeof ref !== 'string') for (const v of ref) checkConditions(where, v.when ?? []);
+  };
+
+  // Gra
+  const { start, minutesPerTurn } = world.game;
+  if (!(start.location in world.locations)) error('game.json', `nieznana lokacja startowa ${start.location}`);
+  if (!isGameTime(start.time)) error('game.json', `zły czas startu „${start.time}” (wzór: 1987-11-28T08:15)`);
+  if (!(minutesPerTurn > 0)) error('game.json', 'minutesPerTurn musi być większe od zera');
+
+  // Czasowniki
+  for (const v of Object.values(world.verbs)) checkId(`czasownik ${v.id}`, v.id);
+  for (const v of SYSTEM_VERBS) if (!(v in world.verbs)) error('verbs.json', `brak czasownika systemowego ${v}`);
+
+  // Teksty systemowe
+  for (const key of Object.values(SYS)) checkText('silnik', key);
+
+  // Lokacje
+  const placedItems = new Map<Id, Id>();
+  const placedNpcs = new Map<Id, Id>();
+  for (const loc of Object.values(world.locations)) {
+    const where = `lokacja ${loc.id}`;
+    checkId(where, loc.id);
+    checkTextRef(where, loc.text);
+    for (const [dir, exit] of Object.entries(loc.exits)) {
+      checkId(`${where}, wyjście ${dir}`, dir);
+      if (!(exit.to in world.locations)) error(where, `wyjście ${dir} prowadzi do nieznanej lokacji ${exit.to}`);
+      checkConditions(`${where}, wyjście ${dir}`, exit.visibleWhen ?? [], false);
+      checkConditions(`${where}, wyjście ${dir}`, exit.when ?? []);
+      if (exit.else !== undefined) checkText(`${where}, wyjście ${dir}`, exit.else);
+    }
+    for (const id of loc.objects) {
+      if (!(id in world.items)) error(where, `nieznany przedmiot ${id}`);
+      const other = placedItems.get(id);
+      if (other) error(where, `przedmiot ${id} leży już w lokacji ${other}`);
+      placedItems.set(id, loc.id);
+    }
+    for (const id of loc.npcs) {
+      if (!(id in world.npcs)) error(where, `nieznana postać ${id}`);
+      const other = placedNpcs.get(id);
+      if (other) error(where, `postać ${id} jest już w lokacji ${other}`);
+      placedNpcs.set(id, loc.id);
+    }
+    // Dwa obiekty o tej samej nazwie w jednym miejscu mylą parser.
+    const names = new Map<string, Id>();
+    const addName = (name: string, id: Id) => {
+      const n = name.trim().toLowerCase();
+      const prev = names.get(n);
+      if (prev !== undefined && prev !== id) warn(where, `nazwa „${name}” pasuje do ${prev} i ${id}`);
+      names.set(n, id);
+    };
+    for (const id of [...loc.objects, ...loc.npcs]) {
+      const o = world.items[id] ?? world.npcs[id];
+      if (o) for (const n of [o.name, ...o.aliases]) addName(n, id);
+    }
+  }
+
+  // Przedmioty i postacie
+  for (const item of Object.values(world.items)) {
+    const where = `przedmiot ${item.id}`;
+    checkId(where, item.id);
+    checkTextRef(where, item.text);
+    checkTextRef(where, item.hereText);
+    checkTextRef(where, item.readText);
+    checkConditions(where, item.visibleWhen, false);
+  }
+  for (const npc of Object.values(world.npcs)) {
+    const where = `postać ${npc.id}`;
+    checkId(where, npc.id);
+    checkTextRef(where, npc.text);
+    checkTextRef(where, npc.hereText);
+  }
+
+  // Reguły
+  const isObject = (id: Id) => id in world.items || id in world.npcs;
+  for (const rule of world.rules) {
+    const where = `reguła ${rule.id}`;
+    checkId(where, rule.id);
+    for (const v of rule.verbs) if (!(v in world.verbs)) error(where, `nieznany czasownik ${v}`);
+    if (rule.object !== null && !isObject(rule.object)) error(where, `nieznany obiekt ${rule.object}`);
+    if (rule.tool !== null && !(rule.tool in world.items)) error(where, `nieznane narzędzie ${rule.tool}`);
+    if (rule.target !== null && !isObject(rule.target)) error(where, `nieznany cel ${rule.target}`);
+    if (rule.at !== null && !(rule.at in world.locations)) error(where, `nieznana lokacja ${rule.at}`);
+    checkConditions(where, rule.when);
+    for (const e of [...rule.effects, ...(rule.else ?? [])]) checkEffect(where, e);
+  }
+
+  function checkEffect(where: string, e: Effect): void {
+    if ('text' in e) checkText(where, e.text);
+    else if ('say' in e) {
+      checkText(where, e.say.text);
+      if (!(e.say.npc in world.npcs)) error(where, `say: nieznana postać ${e.say.npc}`);
+    } else if ('setFlag' in e) { checkId(where, e.setFlag); flagsSet.add(e.setFlag); }
+    else if ('clearFlag' in e) flagsSet.add(e.clearFlag);
+    else if ('take' in e) { if (!(e.take in world.items)) error(where, `take: nieznany przedmiot ${e.take}`); }
+    else if ('drop' in e) { if (!(e.drop in world.items)) error(where, `drop: nieznany przedmiot ${e.drop}`); }
+    else if ('moveItem' in e) {
+      if (!(e.moveItem.item in world.items)) error(where, `moveItem: nieznany przedmiot ${e.moveItem.item}`);
+      const to = e.moveItem.to;
+      if (to !== null && to !== INVENTORY && !(to in world.locations)) error(where, `moveItem: nieznane miejsce ${to}`);
+    } else if ('goto' in e) { if (!(e.goto in world.locations)) error(where, `goto: nieznana lokacja ${e.goto}`); }
+    else if ('setTime' in e) { if (!isGameTime(e.setTime)) error(where, `setTime: zły czas „${e.setTime}”`); }
+  }
+
+  // Flagi czytane, ale nigdzie nieustawiane, to prawie zawsze literówka.
+  for (const [flag, where] of flagsRead) {
+    if (!flagsSet.has(flag)) error(where, `flaga ${flag} jest sprawdzana, ale nic jej nie ustawia`);
+  }
+  for (const flag of flagsSet) {
+    if (!flagsRead.has(flag)) warn('flagi', `flaga ${flag} jest ustawiana, ale jeszcze nic jej nie sprawdza`);
+  }
+
+  // Teksty systemowe z wariantami (t.sys.*) i interfejsu (t.ui.*) silnik i klient biorą po nazwie.
+  for (const key of Object.keys(world.texts)) {
+    if (!usedTexts.has(key) && !key.startsWith('t.sys.') && !key.startsWith('t.ui.')) {
+      warn('teksty', `tekst ${key} nie jest nigdzie używany`);
+    }
+    if (key.startsWith(`${SYS_DEFAULT_PREFIX}.`)) {
+      const verb = key.slice(SYS_DEFAULT_PREFIX.length + 1);
+      if (!(verb in world.verbs)) warn('teksty', `${key}: nieznany czasownik ${verb}`);
+    }
+  }
+
+  return issues;
+}

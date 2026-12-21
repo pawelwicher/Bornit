@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // fetch, AbortSignal i process.env pochodzą z Node.
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

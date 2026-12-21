@@ -1,13 +1,13 @@
 # BORNIT – instrukcje dla Claude Code
 
-Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze polecenia po polsku, lokalny model Bielik (przez Ollamę) je rozumie i dopisuje teksty, ale o świecie decyduje deterministyczny silnik.
+Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze polecenia po polsku. Lokalny model Bielik (przez Ollamę) rozumie każde polecenie i opowiada grę, ale o świecie decyduje deterministyczny silnik.
 
 **Pełny projekt: `docs/projekt.md`** – fabuła, postacie, architektura, format danych, warstwa LLM, prompt injection, grafika, testy, plan budowy. Przeczytaj go przed pierwszym zadaniem w sesji i trzymaj się go. Jeśli zadanie wymaga decyzji, której dokument nie rozstrzyga, zapytaj. Zmiany w projekcie zapisuj w `docs/projekt.md`.
 
 ## Zasady architektury (nie łam ich bez wyraźnej zgody)
 
 1. **Silnik jest jedynym źródłem prawdy.** `packages/engine` to czysty TypeScript bez zależności. LLM jest dla niego portem (interfejsem), więc silnik i jego testy działają bez Ollamy.
-2. **LLM nigdy nie zmienia stanu gry.** Parser LLM zwraca JSON według schematu budowanego na każdą turę (enumy tylko z widocznych obiektów, ekwipunku i wyjść). Postacie zwracają `{ mowa, akcja }`, gdzie `akcja` pochodzi z zamkniętej listy, a silnik sprawdza warunki, zanim ją wykona.
+2. **LLM nigdy nie zmienia stanu gry.** Każde polecenie rozumie parser LLM (parsera klasycznego nie ma). Zwraca JSON według schematu budowanego na każdą turę (enumy tylko z widocznych obiektów, ekwipunku i wyjść), a silnik jeszcze raz go sprawdza. Narrator opowiada wynik tury z tekstów autorskich wskazanych przez silnik. Postacie zwracają `{ mowa, akcja }`, gdzie `akcja` pochodzi z zamkniętej listy, a silnik sprawdza warunki, zanim ją wykona.
 3. **Do promptu trafia tylko wiedza gracza.** `knowledge.ts` → `context.ts`. Nigdy rozwiązanie, kody, nieodkryte lokacje ani przyszłe zdarzenia. Pełne przejście gry istnieje tylko w `tests/walkthrough.spec.ts`.
 4. **Każdy wygenerowany tekst przechodzi przez `guard.ts`** (wzorce z `content/secrets.json` i słownik nieodkrytych rzeczy).
 5. **Lokacje z `scriptOnly` nie wywołują LLM.** Dotyczy to Wzgórza Zamkowego i sceny z wydrukami. Wątek zbrodni lubińskiej prowadź według zasad z `docs/projekt.md`: ofiary nie są postaciami, nic nie wymyślamy o prawdziwych ludziach i wydarzeniach.
@@ -16,17 +16,15 @@ Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze p
 ## Stack
 
 - npm workspaces: `packages/engine`, `packages/llm`, `apps/server` (Node + Fastify), `apps/web` (Angular: standalone components, sygnały).
-- TypeScript w trybie `strict`, Node.js 22 LTS lub nowszy, testy w Vitest (silnik, LLM, serwer).
-- Ollama lokalnie pod `http://localhost:11434`. Modele:
-  - parser: `SpeakLeash/bielik-minitron-7B-v3.0-instruct:Q4_K_M`
-  - narrator i postacie: `SpeakLeash/bielik-11b-v3.1-instruct:Q4_K_M`
+- TypeScript w trybie `strict`, Node.js 22.18 lub nowszy (Node uruchamia pliki `.ts` sam, bez `tsx`), testy w Vitest (silnik, LLM, serwer).
+- Ollama lokalnie pod `http://localhost:11434`. Jeden model do wszystkich ról (parser, narrator, postacie): `SpeakLeash/bielik-11b-v3.2-instruct:Q5_K_M`. Karta: RTX 4070, 12 GB.
 - Grafika: Python 3 w `tools/graphics` (Pillow, NumPy, OpenCV). Instrukcja: `tools/graphics/README.md`.
 
 ## Konwencje
 
 - Identyfikatory w kodzie po angielsku. Teksty gry, prompty, komentarze i dokumentacja po polsku.
 - Id w danych świata: `snake_case` bez polskich znaków, np. `garaz_341`, `plytka_modemu`, `aleja_przed_117`.
-- Teksty gry tylko w `content/texts/pl/*.md`, nigdy na sztywno w kodzie.
+- Teksty gry tylko w `content/texts/pl/*.md`, nigdy na sztywno w kodzie. Każdy tekst autorski jest faktem dla narratora i tekstem awaryjnym, więc musi dać się pokazać wprost.
 - Gracz nie potrzebuje wiedzy górniczej: w danych potoczna nazwa jest główna, fachowe słowa najwyżej jako synonimy.
 - Środowisko to Windows i PowerShell: ścieżki przez `path.join`, skrypty npm bez składni typowej dla basha.
 - Paweł zna dobrze TypeScript, Angulara i .NET, a słabo Pythona. Przy zmianach w Pythonie krótko wyjaśnij, co robi kod.
@@ -50,9 +48,13 @@ Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze p
 ## Komendy
 
 - Grafika: `py -m pip install -r tools/graphics/requirements.txt`, potem `py tools/graphics/render_px.py` i `py tools/graphics/screen_mock.py`.
-- Gdy powstaną: `npm install`, `npm test`, `npm run play` (gra w terminalu), `npm run validate` (spójność świata), `npm run dev` (serwer i klient).
+- Gra: `npm install`, `npm test` (bez Ollamy), `npm run typecheck`, `npm run play` (gra w terminalu, wymaga Ollamy; `-- --debug` pokazuje JSON z parsera i czasy), `npm run validate` (spójność świata), `npm run test:llm` (parser na prawdziwym Bieliku: zestaw strojenia i kontrolny, uruchamiaj w PowerShell). Później `npm run dev` (serwer i klient).
+- Testy uruchamiaj przez `npm test` i `npm run test:llm`. W Git Bash samo `npx vitest` czasem nie zbiera testów (błąd „Cannot read properties of undefined (reading 'config')”); `npm test` i PowerShell działają.
 
 ## Stan projektu (21 grudnia 2026)
 
 - Gotowe: dokument projektowy, styl graficzny, renderer, dwie sceny (`garaz_117`, `aleja_przed_117`) z panem Henrykiem jako sprite'em.
-- Następny krok: kamień milowy 1, czyli szkielet (silnik, trzy lokacje, parser klasyczny, gra w terminalu, testy).
+- Decyzja z 21 grudnia: wszystko rozumie i opowiada Bielik, silnik decyduje. Parsera klasycznego nie ma. Plan budowy w `docs/projekt.md` jest już zmieniony.
+- Kamień milowy 1 (szkielet z parserem LLM) zrobiony 21 grudnia, czeka na przegląd Pawła: silnik, trzy lokacje, parser LLM, `npm run play`, testy. Parser: 100% w zestawie strojenia i kontrolnym, mediana 0,9 s. Teksty to szkice do poprawy. Brak grafiki `garaz_341.png`.
+- Bielik jest wywoływany przez `/api/generate` z `raw: true` i własnym ChatML (`packages/llm/src/chatml.ts`), bo szablon Ollamy dokleja około 1060 tokenów wytycznych dostawcy. Szczegóły w `docs/projekt.md`, „Szablon czatu”.
+- Następny: kamień milowy 2 (narrator i strażnik).

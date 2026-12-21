@@ -1,0 +1,90 @@
+[
+  {
+    "id": "wyjdz_drzwiami_117",
+    "verb": "otworz",
+    "object": "drzwi_117",
+    "effects": [{ "text": "t.drzwi_117.wychodzisz" }, { "goto": "aleja_przed_117" }]
+  },
+  {
+    "id": "wlacz_latarke",
+    "verb": "wlacz",
+    "object": "latarka",
+    "effects": [{ "text": "t.latarka.bez_baterii" }]
+  },
+  {
+    "id": "wlacz_komputer",
+    "verb": "wlacz",
+    "object": "komputer",
+    "effects": [{ "text": "t.komputer.wlaczony" }]
+  },
+  {
+    "id": "wylacz_komputer",
+    "verb": "wylacz",
+    "object": "komputer",
+    "effects": [{ "text": "t.komputer.nie_wylaczaj" }]
+  },
+  {
+    "id": "wez_narzedzia",
+    "verb": "wez",
+    "object": "tablica_narzedzi",
+    "effects": [{ "text": "t.tablica_narzedzi.zostaja" }]
+  },
+  {
+    "id": "henryk_o_k",
+    "verb": "zapytaj",
+    "object": "henryk",
+    "when": ["!flag:zna_garaz_341"],
+    "effects": [
+      { "say": { "npc": "henryk", "text": "t.henryk.o_k" } },
+      { "setFlag": "zna_garaz_341" },
+      { "setFlag": "zna_mostek" }
+    ]
+  },
+  {
+    "id": "henryk_znowu",
+    "verb": "zapytaj",
+    "object": "henryk",
+    "when": ["flag:zna_garaz_341"],
+    "effects": [{ "say": { "npc": "henryk", "text": "t.henryk.znowu" } }]
+  },
+  {
+    "id": "wez_rower",
+    "verb": "wez",
+    "object": "rower",
+    "effects": [{ "text": "t.rower.nie_ruszaj" }]
+  },
+  {
+    "id": "otworz_radio",
+    "verb": ["otworz", "przeszukaj"],
+    "object": "stare_radio",
+    "when": ["!flag:radio_otwarte"],
+    "effects": [{ "setFlag": "radio_otwarte" }, { "text": "t.stare_radio.otwierasz" }],
+    "else": [{ "text": "t.stare_radio.juz_otwarte" }]
+  },
+  {
+    "id": "radio_puste",
+    "verb": ["otworz", "przeszukaj"],
+    "object": "stare_radio",
+    "when": ["flag:radio_otwarte", "!here:plan_pracowni"],
+    "effects": [{ "text": "t.stare_radio.puste" }]
+  },
+  {
+    "id": "wez_plan",
+    "verb": "wez",
+    "object": "plan_pracowni",
+    "when": ["here:plan_pracowni"],
+    "effects": [{ "take": "plan_pracowni" }, { "text": "t.plan_pracowni.bierzesz" }]
+  },
+  {
+    "id": "przeszukaj_rupiecie",
+    "verb": "przeszukaj",
+    "object": "rupiecie",
+    "effects": [{ "text": "t.rupiecie.szukasz" }]
+  },
+  {
+    "id": "przeszukaj_polki_341",
+    "verb": "przeszukaj",
+    "object": "polki_341",
+    "effects": [{ "text": "t.polki_341.szukasz" }]
+  }
+]

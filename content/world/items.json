@@ -1,0 +1,155 @@
+[
+  {
+    "id": "kartka_od_k",
+    "name": "kartka od K.",
+    "acc": "kartkę od K.",
+    "aliases": ["kartka", "karteczka", "liścik", "notatka", "wiadomość", "papier"],
+    "text": "t.kartka_od_k.opis",
+    "hereText": "t.kartka_od_k.tutaj",
+    "readText": "t.kartka_od_k.tresc",
+    "portable": true
+  },
+  {
+    "id": "stol",
+    "name": "stół warsztatowy",
+    "aliases": ["stół", "blat", "biurko"],
+    "text": "t.stol.opis"
+  },
+  {
+    "id": "komputer",
+    "name": "ZX Spectrum",
+    "aliases": ["komputer", "Spectrum", "ZX", "klawiatura", "gumiak"],
+    "text": "t.komputer.opis"
+  },
+  {
+    "id": "telewizor",
+    "name": "telewizor",
+    "aliases": ["ekran", "monitor", "TV"],
+    "text": "t.telewizor.opis"
+  },
+  {
+    "id": "magnetofon",
+    "name": "magnetofon",
+    "aliases": ["magnetofon kasetowy", "kaseta", "kasety"],
+    "text": "t.magnetofon.opis"
+  },
+  {
+    "id": "herbata",
+    "name": "szklanka herbaty",
+    "acc": "szklankę herbaty",
+    "aliases": ["herbata", "szklanka", "koszyczek"],
+    "text": "t.herbata.opis"
+  },
+  {
+    "id": "lutownica",
+    "name": "lutownica",
+    "acc": "lutownicę",
+    "aliases": ["lutówka", "lutownica transformatorowa"],
+    "text": "t.lutownica.opis",
+    "hereText": "t.lutownica.tutaj",
+    "portable": true
+  },
+  {
+    "id": "interfejs_joysticka",
+    "name": "interfejs joysticka",
+    "aliases": ["interfejs", "przystawka", "mydelniczka", "interfejs do joysticka"],
+    "text": "t.interfejs_joysticka.opis",
+    "hereText": "t.interfejs_joysticka.tutaj",
+    "portable": true
+  },
+  {
+    "id": "latarka",
+    "name": "latarka",
+    "acc": "latarkę",
+    "aliases": ["latarka bez baterii", "lampka"],
+    "text": "t.latarka.opis",
+    "hereText": "t.latarka.tutaj",
+    "portable": true
+  },
+  {
+    "id": "tablica_narzedzi",
+    "name": "tablica z narzędziami",
+    "acc": "tablicę z narzędziami",
+    "aliases": ["tablica", "narzędzia", "śrubokręt", "kombinerki", "drut", "piłka", "kalendarz"],
+    "text": "t.tablica_narzedzi.opis"
+  },
+  {
+    "id": "polki_117",
+    "name": "półki",
+    "aliases": ["półka", "kartony", "pudła", "lampy radiowe", "części"],
+    "text": "t.polki_117.opis"
+  },
+  {
+    "id": "drzwi_117",
+    "name": "drzwi garażu",
+    "aliases": ["drzwi", "wrota", "brama"],
+    "text": "t.drzwi_117.opis"
+  },
+  {
+    "id": "garaze",
+    "name": "garaże",
+    "aliases": ["drzwi garaży", "blaszane drzwi", "rzędy garaży", "boksy", "numery"],
+    "text": "t.garaze.opis"
+  },
+  {
+    "id": "rower",
+    "name": "rower pana Henryka",
+    "aliases": ["rower", "Ukraina", "łańcuch"],
+    "text": "t.rower.opis"
+  },
+  {
+    "id": "kaluza",
+    "name": "kałuża",
+    "acc": "kałużę",
+    "aliases": ["woda", "beton", "chwasty"],
+    "text": "t.kaluza.opis"
+  },
+  {
+    "id": "topole",
+    "name": "topole",
+    "aliases": ["topola", "drzewa", "drzewo"],
+    "text": "t.topole.opis"
+  },
+  {
+    "id": "drzwi_341",
+    "name": "wyważone drzwi",
+    "aliases": ["drzwi", "kłódka", "zamek", "wrota"],
+    "text": "t.drzwi_341.opis"
+  },
+  {
+    "id": "polki_341",
+    "name": "wywrócone półki",
+    "aliases": ["półki", "półka", "regał", "regały"],
+    "text": "t.polki_341.opis"
+  },
+  {
+    "id": "rupiecie",
+    "name": "rupiecie na podłodze",
+    "aliases": ["rupiecie", "graty", "bałagan", "papiery", "śrubki", "podłoga", "śmieci", "lampy"],
+    "text": "t.rupiecie.opis"
+  },
+  {
+    "id": "stare_radio",
+    "name": "stare radio",
+    "aliases": ["radio", "radio lampowe", "odbiornik", "stary grat", "pudło"],
+    "text": [
+      { "when": ["flag:radio_otwarte", "here:plan_pracowni"], "text": "t.stare_radio.otwarte_z_planem" },
+      { "when": ["flag:radio_otwarte"], "text": "t.stare_radio.otwarte" },
+      { "text": "t.stare_radio.opis" }
+    ],
+    "hereText": [
+      { "when": ["flag:radio_otwarte"], "text": "t.stare_radio.tutaj_otwarte" },
+      { "text": "t.stare_radio.tutaj" }
+    ]
+  },
+  {
+    "id": "plan_pracowni",
+    "name": "plan pracowni",
+    "aliases": ["plan", "kalka", "rulon", "rulon kalki", "mapa", "szkic", "rysunek"],
+    "text": "t.plan_pracowni.opis",
+    "hereText": "t.plan_pracowni.tutaj",
+    "readText": "t.plan_pracowni.napisy",
+    "portable": true,
+    "visibleWhen": ["flag:radio_otwarte"]
+  }
+]

@@ -1,0 +1,222 @@
+// Mały świat testowy niezależny od treści gry: piwnica, podwórze, ulica i ukryty ogród.
+// Testy silnika używają go zamiast content/, więc zmiany w grze ich nie psują.
+import type { ContentBundle } from '@bornit/engine';
+
+const SYSTEM_TEXTS = `
+# Teksty systemowe atrapy
+
+## t.sys.nie_rozumiem
+Nie rozumiem.
+
+## t.sys.za_dlugie
+Za długie polecenie.
+
+## t.sys.meta
+Podpowiedzi jeszcze nie ma.
+
+## t.sys.nie_widzisz
+Nie widzisz tu niczego takiego.
+
+## t.sys.brak_obiektu
+Co?
+
+## t.sys.brak_obiektu.wez
+Co chcesz wziąć?
+
+## t.sys.nic_sie_nie_dzieje
+Nic się nie dzieje.
+
+## t.sys.domyslnie.wlacz
+Nie ma tu czego włączyć.
+
+## t.sys.wez.ok
+Bierzesz {acc}.
+
+## t.sys.wez.juz_masz
+Już to masz.
+
+## t.sys.wez.nieruchome
+Ani drgnie.
+
+## t.sys.wez.osoba
+{name} by się nie zgodził.
+
+## t.sys.odloz.ok
+Odkładasz {acc}.
+
+## t.sys.odloz.nie_masz
+Nie masz tego przy sobie.
+
+## t.sys.czytaj.nic
+Nie ma tu nic do czytania.
+
+## t.sys.inwentarz.pusty
+Masz puste kieszenie.
+
+## t.sys.inwentarz.lista
+Masz przy sobie: {lista}.
+
+## t.sys.idz.dokad
+Dokąd?
+
+## t.sys.idz.brak_przejscia
+Tędy nie przejdziesz.
+
+## t.sys.lezy_tu
+Leży tu: {lista}.
+
+## t.sys.czekaj
+Mija chwila.
+
+## t.sys.zapytaj.osoba
+{name} wzrusza ramionami.
+
+## t.sys.zapytaj.rzecz
+Rzeczy rzadko odpowiadają.
+`;
+
+const WORLD_TEXTS = `
+## t.piwnica.opis
+Ciemna piwnica.
+Pachnie kartoflami.
+
+## t.podworze.opis
+Podwórze. Brama jest zamknięta.
+
+## t.podworze.opis_otwarta
+Podwórze. Brama stoi otworem.
+
+## t.podworze.brama_zamknieta
+Brama jest zamknięta na kłódkę.
+
+## t.ulica.opis
+Ulica.
+
+## t.ogrod.opis
+Ukryty ogród.
+
+## t.skrzynia.opis
+Drewniana skrzynia z wiekiem.
+
+## t.skrzynia.otwarta
+Otwarta skrzynia.
+
+## t.skrzynia.tutaj
+W kącie stoi skrzynia.
+
+## t.skrzynia.otwierasz
+Podważasz wieko. W środku błyszczy klucz.
+
+## t.skrzynia.juz_otwarta
+Skrzynia jest już otwarta.
+
+## t.klucz.opis
+Mały mosiężny klucz.
+
+## t.klucz.tutaj
+W skrzyni leży klucz.
+
+## t.list.opis
+Koperta bez znaczka.
+
+## t.list.tutaj
+Na podłodze leży list.
+
+## t.list.tresc
+„Spotkajmy się o północy.”
+
+## t.list.bierzesz
+Chowasz list do kieszeni.
+
+## t.moneta.opis
+Moneta.
+
+## t.brama.opis
+Żelazna brama.
+
+## t.brama.otwierasz
+Klucz pasuje. Brama skrzypi i ustępuje.
+
+## t.brama.zamknieta
+Brama ani drgnie. Przydałby się klucz.
+
+## t.dozorca.opis
+Dozorca w kufajce.
+
+## t.dozorca.tutaj
+Przy bramie stoi dozorca.
+
+## t.dozorca.ogrod
+— Za szopą jest ogród, ale cicho sza.
+`;
+
+export function fixtureBundle(): ContentBundle {
+  return {
+    game: { start: { location: 'piwnica', time: '2000-01-01T23:58' }, minutesPerTurn: 1, flags: [] },
+    verbs: ['patrz', 'zbadaj', 'wez', 'odloz', 'przeczytaj', 'idz', 'inwentarz', 'otworz', 'przeszukaj',
+      'zapytaj', 'wlacz', 'uzyj', 'czekaj'].map((id) => ({ id, description: id, forms: [id] })),
+    locations: [
+      {
+        id: 'piwnica', name: 'Piwnica', aliases: ['piwnica'], text: 't.piwnica.opis',
+        exits: { wyjdz: 'podworze' }, objects: ['skrzynia', 'klucz', 'list'],
+      },
+      {
+        id: 'podworze', name: 'Podwórze', aliases: ['podwórze'], scene: 'scenes/podworze.png',
+        text: [{ when: ['flag:brama_otwarta'], text: 't.podworze.opis_otwarta' }, { text: 't.podworze.opis' }],
+        exits: {
+          wejdz: 'piwnica',
+          brama: { to: 'ulica', when: ['flag:brama_otwarta'], else: 't.podworze.brama_zamknieta' },
+          ogrod: { to: 'ogrod', visibleWhen: ['flag:zna_ogrod'] },
+        },
+        objects: ['brama'], npcs: ['dozorca'],
+      },
+      { id: 'ulica', name: 'Ulica', text: 't.ulica.opis', exits: { wroc: 'podworze' } },
+      { id: 'ogrod', name: 'Ogród', text: 't.ogrod.opis', exits: { wroc: 'podworze' } },
+    ],
+    items: [
+      {
+        id: 'skrzynia', name: 'skrzynia', acc: 'skrzynię', aliases: ['skrzynka', 'kufer'],
+        text: [{ when: ['flag:skrzynia_otwarta'], text: 't.skrzynia.otwarta' }, { text: 't.skrzynia.opis' }],
+        hereText: 't.skrzynia.tutaj',
+      },
+      {
+        id: 'klucz', name: 'klucz', portable: true, text: 't.klucz.opis', hereText: 't.klucz.tutaj',
+        visibleWhen: ['flag:skrzynia_otwarta'],
+      },
+      {
+        id: 'list', name: 'list', portable: true, text: 't.list.opis', hereText: 't.list.tutaj',
+        readText: 't.list.tresc',
+      },
+      { id: 'moneta', name: 'moneta', acc: 'monetę', portable: true, text: 't.moneta.opis' },
+      { id: 'brama', name: 'brama', acc: 'bramę', text: 't.brama.opis' },
+    ],
+    npcs: [
+      { id: 'dozorca', name: 'Dozorca', aliases: ['stróż'], text: 't.dozorca.opis', hereText: 't.dozorca.tutaj' },
+    ],
+    rules: [
+      {
+        id: 'otworz_skrzynie', verb: ['otworz', 'przeszukaj'], object: 'skrzynia',
+        when: ['!flag:skrzynia_otwarta'],
+        effects: [{ setFlag: 'skrzynia_otwarta' }, { text: 't.skrzynia.otwierasz' }],
+        else: [{ text: 't.skrzynia.juz_otwarta' }],
+      },
+      {
+        id: 'otworz_brame', verb: 'otworz', object: 'brama', when: ['has:klucz'],
+        effects: [{ setFlag: 'brama_otwarta' }, { text: 't.brama.otwierasz' }, { sound: 'brama' }],
+        else: [{ text: 't.brama.zamknieta' }],
+      },
+      {
+        id: 'wez_list', verb: 'wez', object: 'list', when: ['here:list'],
+        effects: [{ take: 'list' }, { text: 't.list.bierzesz' }],
+      },
+      {
+        id: 'zapytaj_dozorce', verb: 'zapytaj', object: 'dozorca',
+        effects: [{ say: { npc: 'dozorca', text: 't.dozorca.ogrod' } }, { setFlag: 'zna_ogrod' }],
+      },
+    ],
+    texts: [
+      { name: 'system.md', content: SYSTEM_TEXTS },
+      { name: 'swiat.md', content: WORLD_TEXTS },
+    ],
+  };
+}

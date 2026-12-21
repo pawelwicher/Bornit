@@ -1,0 +1,25 @@
+{
+  "name": "bornit",
+  "private": true,
+  "type": "module",
+  "description": "BORNIT – przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:llm": "vitest run --config vitest.llm.config.ts",
+    "typecheck": "tsc -p packages/engine && tsc -p packages/llm && tsc -p .",
+    "play": "node tools/play-cli.ts",
+    "validate": "node tools/validate-world.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

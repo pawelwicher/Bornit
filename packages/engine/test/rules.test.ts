@@ -1,0 +1,196 @@
+import { describe, expect, it } from 'vitest';
+import {
+  action, applyCommand, buildScope, checkCondition, createInitialState, loadWorld, matchingRules,
+  type Command, type GameState, type TurnResult,
+} from '@bornit/engine';
+import { fixtureBundle } from './fixtures/world.ts';
+
+const world = loadWorld(fixtureBundle());
+
+/** Wykonuje kolejne komendy od stanu początkowego i zwraca wynik ostatniej. */
+function play(...cmds: Command[]): TurnResult {
+  let state: GameState = createInitialState(world);
+  let last: TurnResult | null = null;
+  for (const c of cmds) {
+    last = applyCommand(world, state, c);
+    state = last.state;
+  }
+  if (!last) throw new Error('brak komend');
+  return last;
+}
+
+const texts = (r: TurnResult) => r.texts.map((t) => t.text);
+
+describe('warunki', () => {
+  const s = createInitialState(world);
+  s.flags['a'] = true;
+  s.items['list'] = 'inventory';
+
+  it.each([
+    ['flag:a', true], ['!flag:a', false], ['flag:b', false],
+    ['has:list', true], ['has:klucz', false],
+    ['here:skrzynia', true], ['here:klucz', false], ['here:list', false], ['here:dozorca', false],
+    ['at:piwnica', true], ['!at:podworze', true],
+  ])('%s → %s', (cond, expected) => {
+    expect(checkCondition(world, s, cond)).toBe(expected);
+  });
+
+  it('zły warunek to błąd danych, nie cicha porażka', () => {
+    expect(() => checkCondition(world, s, 'flaga:a')).toThrow(/Zły warunek/);
+  });
+});
+
+describe('zasięg gracza', () => {
+  it('ukryty przedmiot i nieznane wyjście nie trafiają do zasięgu', () => {
+    const s = createInitialState(world);
+    const scope = buildScope(world, s);
+    expect(scope.visible.map((o) => o.id)).toEqual(['skrzynia', 'list']);
+    expect(scope.exits.map((e) => [e.id, e.to, e.name])).toEqual([['wyjdz', 'podworze', 'Podwórze']]);
+  });
+
+  it('postacie są w zasięgu, wyjście pojawia się po spełnieniu visibleWhen', () => {
+    const s = createInitialState(world);
+    s.location = 'podworze';
+    expect(buildScope(world, s).visible.map((o) => [o.id, o.kind])).toEqual([['dozorca', 'npc'], ['brama', 'item']]);
+    expect(buildScope(world, s).exits.map((e) => e.id)).toEqual(['wejdz', 'brama']);
+    s.flags['zna_ogrod'] = true;
+    expect(buildScope(world, s).exits.map((e) => e.id)).toEqual(['wejdz', 'brama', 'ogrod']);
+  });
+});
+
+describe('reguły', () => {
+  it('reguła ze spełnionym warunkiem wykonuje efekty i odsłania ukryty przedmiot', () => {
+    const r = play(action('otworz', { object: 'skrzynia' }));
+    expect(texts(r)).toEqual(['Podważasz wieko. W środku błyszczy klucz.']);
+    expect(r.state.flags).toEqual({ skrzynia_otwarta: true });
+    expect(r.events).toEqual(['regula:otworz_skrzynie', 'flaga:skrzynia_otwarta']);
+    expect(buildScope(world, r.state).visible.map((o) => o.id)).toContain('klucz');
+  });
+
+  it('bliski czasownik z listy daje ten sam wynik, a drugi raz działa else', () => {
+    const r = play(action('przeszukaj', { object: 'skrzynia' }), action('otworz', { object: 'skrzynia' }));
+    expect(texts(r)).toEqual(['Skrzynia jest już otwarta.']);
+    expect(r.events).toEqual(['regula:otworz_skrzynie:else']);
+  });
+
+  it('warunek has: decyduje między effects a else', () => {
+    const toGate = action('idz', { direction: 'wyjdz' });
+    expect(texts(play(toGate, action('otworz', { object: 'brama' })))).toEqual(['Brama ani drgnie. Przydałby się klucz.']);
+    const r = play(
+      action('otworz', { object: 'skrzynia' }), action('wez', { object: 'klucz' }), toGate,
+      action('otworz', { object: 'brama' }),
+    );
+    expect(texts(r)).toEqual(['Klucz pasuje. Brama skrzypi i ustępuje.']);
+    expect(r.sounds).toEqual(['brama']);
+  });
+
+  it('reguła z niespełnionym when i bez else oddaje głos zachowaniu domyślnemu', () => {
+    const r = play(action('wez', { object: 'list' }), action('wez', { object: 'list' }));
+    expect(texts(r)).toEqual(['Już to masz.']);
+  });
+
+  it('szczegółowe reguły wygrywają z ogólnymi, przy remisie decyduje kolejność', () => {
+    const b = fixtureBundle();
+    b.rules.unshift(
+      { id: 'ogolna', verb: 'zbadaj', effects: [{ text: 't.ulica.opis' }] },
+      { id: 'w_piwnicy', verb: 'zbadaj', object: 'skrzynia', at: 'piwnica', effects: [{ text: 't.ogrod.opis' }] },
+    );
+    const w = loadWorld(b);
+    const ids = matchingRules(w, createInitialState(w), { verb: 'zbadaj', object: 'skrzynia', tool: null, target: null })
+      .map((r) => r.id);
+    expect(ids).toEqual(['w_piwnicy', 'ogolna']);
+  });
+
+  it('postać mówi przez efekt say i odsłania nowe wyjście', () => {
+    const r = play(action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'dozorca' }));
+    expect(r.texts).toEqual([
+      { kind: 'speech', key: 't.dozorca.ogrod', text: '— Za szopą jest ogród, ale cicho sza.', speaker: 'dozorca' },
+    ]);
+    expect(buildScope(world, r.state).exits.map((e) => e.id)).toContain('ogrod');
+  });
+});
+
+describe('zachowania domyślne', () => {
+  it('weź: przenośny do ekwipunku, nieruchomy zostaje, postaci nie da się wziąć', () => {
+    const r = play(action('otworz', { object: 'skrzynia' }), action('wez', { object: 'klucz' }));
+    expect(texts(r)).toEqual(['Bierzesz klucz.']);
+    expect(r.state.items['klucz']).toBe('inventory');
+    expect(texts(play(action('wez', { object: 'skrzynia' })))).toEqual(['Ani drgnie.']);
+    expect(texts(play(action('idz', { direction: 'wyjdz' }), action('wez', { object: 'dozorca' }))))
+      .toEqual(['Dozorca by się nie zgodził.']);
+  });
+
+  it('weź bez obiektu pyta własnym tekstem czasownika, inne czasowniki ogólnym', () => {
+    expect(texts(play(action('wez')))).toEqual(['Co chcesz wziąć?']);
+    expect(texts(play(action('otworz')))).toEqual(['Co?']);
+  });
+
+  it('odłóż: przedmiot zostaje w lokacji i opis mówi „Leży tu”', () => {
+    const r = play(
+      action('otworz', { object: 'skrzynia' }), action('wez', { object: 'klucz' }),
+      action('idz', { direction: 'wyjdz' }), action('odloz', { object: 'klucz' }), action('patrz'),
+    );
+    expect(r.state.items['klucz']).toBe('podworze');
+    expect(texts(r)).toEqual([
+      'Podwórze. Brama jest zamknięta.', 'Przy bramie stoi dozorca.', 'Leży tu: klucz.',
+    ]);
+    expect(texts(play(action('odloz', { object: 'list' })))).toEqual(['Nie masz tego przy sobie.']);
+  });
+
+  it('zbadaj używa wariantu tekstu zależnego od stanu', () => {
+    expect(texts(play(action('zbadaj', { object: 'skrzynia' })))).toEqual(['Drewniana skrzynia z wiekiem.']);
+    expect(texts(play(action('otworz', { object: 'skrzynia' }), action('zbadaj', { object: 'skrzynia' }))))
+      .toEqual(['Otwarta skrzynia.']);
+  });
+
+  it('przeczytaj daje cytat albo tekst systemowy', () => {
+    const r = play(action('przeczytaj', { object: 'list' }));
+    expect(r.texts).toEqual([{ kind: 'quote', key: 't.list.tresc', text: '„Spotkajmy się o północy.”' }]);
+    expect(texts(play(action('przeczytaj', { object: 'skrzynia' })))).toEqual(['Nie ma tu nic do czytania.']);
+  });
+
+  it('inwentarz, czekaj, zapytaj rzecz, czasownik z własnym tekstem domyślnym', () => {
+    expect(texts(play(action('inwentarz')))).toEqual(['Masz puste kieszenie.']);
+    expect(texts(play(action('wez', { object: 'list' }), action('inwentarz')))).toEqual(['Masz przy sobie: list.']);
+    expect(texts(play(action('czekaj')))).toEqual(['Mija chwila.']);
+    expect(texts(play(action('zapytaj', { object: 'skrzynia' })))).toEqual(['Rzeczy rzadko odpowiadają.']);
+    expect(texts(play(action('wlacz', { object: 'skrzynia' })))).toEqual(['Nie ma tu czego włączyć.']);
+    expect(texts(play(action('uzyj', { object: 'skrzynia' })))).toEqual(['Nic się nie dzieje.']);
+  });
+
+  it('opis lokacji pomija zabrane przedmioty', () => {
+    expect(texts(play(action('patrz')))).toEqual([
+      'Ciemna piwnica. Pachnie kartoflami.', 'W kącie stoi skrzynia.', 'Na podłodze leży list.',
+    ]);
+    expect(texts(play(action('wez', { object: 'list' }), action('patrz'))))
+      .toEqual(['Ciemna piwnica. Pachnie kartoflami.', 'W kącie stoi skrzynia.']);
+  });
+});
+
+describe('ruch', () => {
+  it('wyjście prowadzi do nowej lokacji z opisem i zapisuje wizytę', () => {
+    const r = play(action('idz', { direction: 'wyjdz' }));
+    expect(r.moved).toBe(true);
+    expect(r.location).toEqual({ id: 'podworze', name: 'Podwórze', scene: 'scenes/podworze.png' });
+    expect(r.texts.every((t) => t.kind === 'description')).toBe(true);
+    expect(r.state.visited).toEqual(['piwnica', 'podworze']);
+  });
+
+  it('sam kierunek bez czasownika też jest ruchem', () => {
+    expect(play(action(null, { direction: 'wyjdz' })).state.location).toBe('podworze');
+  });
+
+  it('zablokowane wyjście daje tekst else, a nieznane wyjście nie istnieje', () => {
+    const r = play(action('idz', { direction: 'wyjdz' }), action('idz', { direction: 'brama' }));
+    expect(r.state.location).toBe('podworze');
+    expect(texts(r)).toEqual(['Brama jest zamknięta na kłódkę.']);
+    expect(texts(play(action('idz', { direction: 'wyjdz' }), action('idz', { direction: 'ogrod' }))))
+      .toEqual(['Tędy nie przejdziesz.']);
+  });
+
+  it('idź bez kierunku pyta dokąd, a idź do miejsca spoza wyjść mówi, że przejścia nie ma', () => {
+    expect(texts(play(action('idz')))).toEqual(['Dokąd?']);
+    expect(texts(play(action('idz', { object: 'inne' })))).toEqual(['Tędy nie przejdziesz.']);
+    expect(texts(play(action('idz', { object: 'skrzynia' })))).toEqual(['Tędy nie przejdziesz.']);
+  });
+});

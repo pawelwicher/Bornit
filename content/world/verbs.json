@@ -1,0 +1,17 @@
+[
+  { "id": "patrz", "description": "rozejrzeć się, opisać miejsce", "forms": ["patrz", "rozejrzyj się", "gdzie jestem"] },
+  { "id": "zbadaj", "description": "obejrzeć coś z bliska", "forms": ["zbadaj", "obejrzyj", "przyjrzyj się", "spójrz na"] },
+  { "id": "wez", "description": "wziąć ze sobą, schować do kieszeni albo torby", "forms": ["weź", "podnieś", "zabierz", "wyciągnij", "wyjmij", "schowaj"] },
+  { "id": "odloz", "description": "pozbyć się rzeczy z ekwipunku, zostawić ją tutaj", "forms": ["odłóż", "połóż", "upuść", "zostaw"] },
+  { "id": "przeczytaj", "description": "przeczytać napis", "forms": ["przeczytaj", "czytaj"] },
+  { "id": "idz", "description": "pójść gdzieś", "forms": ["idź", "wyjdź", "wejdź", "wróć"] },
+  { "id": "inwentarz", "description": "co gracz ma przy sobie", "forms": ["inwentarz", "i", "ekwipunek"] },
+  { "id": "otworz", "description": "otworzyć, odkręcić, zdjąć pokrywę", "forms": ["otwórz", "odkręć", "rozkręć"] },
+  { "id": "zamknij", "description": "zamknąć", "forms": ["zamknij", "zatrzaśnij"] },
+  { "id": "przeszukaj", "description": "przeszukać, zajrzeć do środka", "forms": ["przeszukaj", "zajrzyj do", "pogrzeb w"] },
+  { "id": "zapytaj", "description": "rozmawiać z postacią", "forms": ["zapytaj", "porozmawiaj z", "zagadaj do"] },
+  { "id": "wlacz", "description": "włączyć urządzenie", "forms": ["włącz", "uruchom", "zapal"] },
+  { "id": "wylacz", "description": "wyłączyć urządzenie", "forms": ["wyłącz", "zgaś"] },
+  { "id": "uzyj", "description": "użyć przedmiotu na czymś", "forms": ["użyj", "zastosuj"] },
+  { "id": "czekaj", "description": "poczekać", "forms": ["czekaj", "zaczekaj"] }
+]
