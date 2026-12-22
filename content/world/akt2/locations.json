@@ -66,6 +66,7 @@
           { "mark": "tapniecie" },
           { "heat": { "set": 28, "perTurn": 0.15 } },
           { "checkpoint": "po_tapnieciu" },
+          { "shake": true },
           { "text": "t.korytarz_z_rurami.tapniecie" }
         ]
       }

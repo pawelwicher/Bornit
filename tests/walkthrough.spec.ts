@@ -603,6 +603,7 @@ const QUAKE: Step[] = [
     say: 'idź korytarzem', cmd: go('korytarz'),
     check: (r) => {
       expect(all(r)).toContain('ziemia podskakuje pod nogami');
+      expect(r.shake).toBe(true);
       expect(r.state.time).toBe('1987-12-04T22:47');
       expect(r.state.temperature).toBe(28);
       expect(r.state.heatRate).toBe(0.15);
@@ -1159,6 +1160,8 @@ describe('akt II: ślepe uliczki i czas', () => {
     ], await inHall());
     const shake = await waitUntil(cleared, (r) => r.state.flags['wstrzas_2'] === true);
     expect(since(shake.at(-1)!.state)).toBe(80);
+    expect(shake.at(-1)!.shake).toBe(true);
+    expect(shake.slice(0, -1).some((r) => r.shake)).toBe(false);
     expect(shake.at(-1)!.state.flags).toMatchObject({ pekniecie_otwarte: true, droga_zasypana: true, ladowarka_zasypana: true });
     expect(shake.at(-1)!.state.items['ladowarka']).toBeNull();
 

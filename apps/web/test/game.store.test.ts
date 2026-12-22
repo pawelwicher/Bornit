@@ -20,6 +20,8 @@ class FakeServer implements GameServer {
   breakTurn = false;
   /** Tura czeka na `release()`. */
   hold: Promise<void> | null = null;
+  /** Gra się skończyła („odbierz” to ostatnie polecenie). */
+  over = false;
   private sessions = new Set<string>();
   private count = 0;
 
@@ -42,10 +44,15 @@ class FakeServer implements GameServer {
     this.calls.push(`${session}: ${input}`);
     if (this.down) throw new ApiError(0, 'TypeError: Failed to fetch');
     if (!this.sessions.has(session)) throw new ApiError(404, 'Nie ma takiej gry.');
-    yield { type: 'turn', view: view('Aleja'), moved: true, sounds: [], shake: false };
+    if (input === 'odbierz') this.over = true;
+    yield { type: 'turn', view: { ...view('Aleja'), ended: this.over }, moved: true, sounds: [], shake: input === 'wstrząs' };
     if (this.hold) await this.hold;
     if (input === 'śpij') yield { type: 'text', block: 0, kind: 'card', text: 'Piątek, 4 grudnia 1987\n\nBarbórka' };
     yield { type: 'text', block: 1, kind: 'description', text: `Po „${input}”.` };
+    if (input === 'odbierz') {
+      yield { type: 'text', block: 2, kind: 'card', text: 'Wolny BORNIT\n\nTelefony.' };
+      yield { type: 'text', block: 3, kind: 'card', text: 'Pamięci ofiar\n\nDedykacja.' };
+    }
     if (this.breakTurn) return;
     yield { type: 'end' };
   }
@@ -94,7 +101,7 @@ describe('stan gry w przeglądarce', () => {
     expect(server.calls).toEqual(['nowa gra', 's1: wyjdź z garażu']);
   });
 
-  it('odświeżenie strony wraca do gry: dziennik z sessionStorage, widok z serwera', async () => {
+  it('odświeżenie strony wraca do gry: dziennik z localStorage, widok z serwera', async () => {
     const server = new FakeServer();
     const storage = memoryStorage();
     const first = new GameStore({ server, ui: UI, storage });
@@ -129,7 +136,7 @@ describe('stan gry w przeglądarce', () => {
     expect(second.card()).toBeNull();
   });
 
-  it('serwer gry wystartował od nowa: komunikat i nowa gra, przy wejściu i w trakcie', async () => {
+  it('serwer nie zna gry (zapis z innej wersji): komunikat i nowa gra, przy wejściu i w trakcie', async () => {
     const server = new FakeServer();
     const storage = memoryStorage();
     await new GameStore({ server, ui: UI, storage }).start();
@@ -165,11 +172,42 @@ describe('stan gry w przeglądarce', () => {
     expect(texts(store).slice(-2)).toEqual(['Po „wyjdź”.', 't.ui.serwer_nie_odpowiada']);
   });
 
-  it('zepsuty zapis w sessionStorage: zwyczajnie nowa gra', async () => {
+  it('zepsuty zapis w localStorage: zwyczajnie nowa gra', async () => {
     const storage = memoryStorage();
     storage.setItem(STORAGE_KEY, '{"version":1,"session":"s9","log":{"paragraphs":"nie"},"history":[]}');
     const store = new GameStore({ server: new FakeServer(), ui: UI, storage });
     await store.start();
     expect(texts(store)).toEqual(['t.ui.wskazowka_ekran', 'Twój warsztat.']);
+  });
+
+  it('wstrząs: licznik rośnie tylko przy turze z tąpnięciem', async () => {
+    const store = new GameStore({ server: new FakeServer(), ui: UI, storage: null });
+    await store.start();
+    await store.send('wyjdź');
+    expect(store.shakes()).toBe(0);
+    await store.send('wstrząs');
+    expect(store.shakes()).toBe(1);
+  });
+
+  it('koniec gry: plansze, wskazówka, a „nowa gra” zaczyna od początku z czystym ekranem', async () => {
+    const server = new FakeServer();
+    const storage = memoryStorage();
+    const store = new GameStore({ server, ui: { ...UI, 't.ui.slowa_nowej_gry': 'nowa gra, od nowa' }, storage });
+    await store.start();
+    // Przed końcem „nowa gra” to zwykłe polecenie dla gry.
+    await store.send('nowa gra');
+    expect(server.calls.at(-1)).toBe('s1: nowa gra');
+    await store.send('odbierz');
+    expect(store.ended()).toBe(true);
+    expect(texts(store).slice(-5)).toEqual(['Wolny BORNIT', 'Telefony.', 'Pamięci ofiar', 'Dedykacja.', 't.ui.nowa_gra']);
+    // Inne polecenie idzie do serwera, a wskazówka pada znowu.
+    await store.send('rozejrzyj się');
+    expect(server.calls.at(-1)).toBe('s1: rozejrzyj się');
+    expect(texts(store).at(-1)).toBe('t.ui.nowa_gra');
+    await store.send('Od nowa.');
+    expect(store.ended()).toBe(false);
+    expect(texts(store)).toEqual(['t.ui.wskazowka_ekran', 'Twój warsztat.']);
+    expect(server.calls.at(-1)).toBe('nowa gra');
+    expect(JSON.parse(storage.data.get(STORAGE_KEY) ?? '{}').session).toBe('s2');
   });
 });

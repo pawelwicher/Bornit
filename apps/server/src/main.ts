@@ -1,13 +1,16 @@
 // Serwer gry: npm run dev (razem z klientem) albo node apps/server/src/main.ts [--debug].
 // --debug dopisuje do logu odpowiedź parsera, decyzje strażnika, czasy i tokeny (jak play-cli --debug).
 // Port: zmienna BORNIT_PORT (domyślnie 3000). Serwer słucha tylko na 127.0.0.1: gra jest lokalna.
+// Zapisy gier: katalog saves/ w repozytorium albo zmienna BORNIT_SAVES.
 //
 // Wymaga Ollamy z Bielikiem, jak gra w terminalu. Bez niej kończy się czytelnym komunikatem i kodem 1.
 import { existsSync, readFileSync } from 'node:fs';
-import { contentPath, readContent, readNpcPrompts, readPrompt } from '@bornit/content';
+import path from 'node:path';
+import { contentPath, readContent, readNpcPrompts, readPrompt, REPO_ROOT } from '@bornit/content';
 import { loadWorld, sceneRefPaths, uiText, WorldError, type World } from '@bornit/engine';
 import { createGameLlm, loadConfig, OllamaClient, OllamaError } from '@bornit/llm';
 import { buildApp } from './app.ts';
+import { FileSaves, KEEP_SAVES } from './saves.ts';
 
 const debug = process.argv.includes('--debug');
 const port = Number(process.env['BORNIT_PORT'] ?? 3000);
@@ -63,7 +66,9 @@ async function main(): Promise<number> {
     character: readPrompt('postac'),
     personas: readNpcPrompts(world),
   });
-  const app = buildApp({ world, llm, scenes: readScenes(world), debug, log: say });
+  const saves = new FileSaves(process.env['BORNIT_SAVES'] ?? path.join(REPO_ROOT, 'saves'));
+  await saves.prune(KEEP_SAVES);
+  const app = buildApp({ world, llm, scenes: readScenes(world), debug, log: say, saves });
   await app.listen({ host: '127.0.0.1', port });
   say(uiText(world, 't.ui.serwer_dziala', { adres: `http://127.0.0.1:${port}` }));
   const close = () => { void app.close().then(() => process.exit(0)); };

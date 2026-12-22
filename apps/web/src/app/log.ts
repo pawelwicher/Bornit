@@ -1,5 +1,5 @@
 // Dziennik na dole ekranu: akapity tekstu gry, polecenia gracza i komunikaty. Czyste funkcje
-// na niezmiennych danych, więc stan da się trzymać w sygnale i zapisać w sessionStorage.
+// na niezmiennych danych, więc stan da się trzymać w sygnale i zapisać w localStorage.
 // Zasady jak w grze w terminalu (tools/lib/terminal.ts): kolejne zdania jednego fragmentu tury
 // dopisują się do akapitu, `\n` zaczyna nowy akapit, akapit w całości w „…” jest biały.
 import type { ServerEvent, TextKind } from '@bornit/protocol';
@@ -82,20 +82,46 @@ export interface ActiveCard {
 }
 
 /**
- * Plansza z ostatniej tury. Znika, gdy gracz wyśle następne polecenie (wiersz `echo`) albo gdy
- * zacznie się następna tura. Wynika z samego dziennika, więc po odświeżeniu strony wraca razem z nim.
+ * Plansze ostatniej tury po kolei (np. zakończenie, a po nim dedykacja). Cała plansza to jeden
+ * fragment tury, a jej wiersze to kolejne akapity tego fragmentu. Polecenie gracza (wiersz `echo`)
+ * albo następna tura zamyka listę.
  */
-export function activeCard(log: GameLog): ActiveCard | null {
-  let last: Paragraph | null = null;
-  for (let i = log.paragraphs.length - 1; i >= 0 && !last; i--) {
+function lastTurnCards(log: GameLog): ActiveCard[] {
+  let from = log.paragraphs.length;
+  for (let i = log.paragraphs.length - 1; i >= 0; i--) {
     const p = log.paragraphs[i];
     if (!p || p.tone === 'echo' || (p.turn !== undefined && p.turn !== log.turn)) break;
-    if (p.tone === 'card') last = p;
+    from = i;
   }
-  if (!last) return null;
-  // Cała plansza to jeden fragment tury, a jej wiersze to kolejne akapity tego fragmentu.
-  const card = log.paragraphs.filter((p) => p.tone === 'card' && p.turn === last.turn && p.block === last.block);
-  return { lines: card.map((p) => p.text), start: card[0]?.start ?? last.start };
+  const cards: ActiveCard[] = [];
+  let block: number | undefined;
+  for (const p of log.paragraphs.slice(from)) {
+    if (p.tone !== 'card' || p.turn !== log.turn) continue;
+    const last = cards[cards.length - 1];
+    if (last && p.block === block) cards[cards.length - 1] = { ...last, lines: [...last.lines, p.text] };
+    else cards.push({ lines: [p.text], start: p.start });
+    block = p.block;
+  }
+  return cards;
+}
+
+/**
+ * Plansza na scenie, gdy maszyna do pisania stoi w `at`: ostatnia z bieżącej tury, której pierwszy
+ * znak maszyna już napisała. Maszyna czekająca na początku następnej planszy zostawia więc na scenie
+ * poprzednią. Plansza stoi do następnego polecenia. Wynika z samego dziennika, więc po odświeżeniu
+ * strony (maszyna na końcu) wraca ostatnia plansza.
+ */
+export function activeCard(log: GameLog, at = Number.POSITIVE_INFINITY): ActiveCard | null {
+  const cards = lastTurnCards(log).filter((c) => c.start < at);
+  return cards[cards.length - 1] ?? null;
+}
+
+/**
+ * Gdzie maszyna do pisania czeka na gracza: na początku każdej planszy, przed którą w tej samej
+ * turze była już inna. Gracz czyta zakończenie, a dedykację pokazuje dopiero Enter.
+ */
+export function cardStops(log: GameLog): number[] {
+  return lastTurnCards(log).slice(1).map((c) => c.start);
 }
 
 /** Najwyżej `max` ostatnich akapitów. */
@@ -124,7 +150,7 @@ export function isInstant(tone: Tone): boolean {
 
 const TONES = new Set(Object.keys(COLORS));
 
-/** Czy zapisany dziennik ma dobry kształt (sessionStorage mógł zapisać starszy klient). */
+/** Czy zapisany dziennik ma dobry kształt (localStorage mógł zapisać starszy klient). */
 export function isGameLog(value: unknown): value is GameLog {
   if (typeof value !== 'object' || value === null) return false;
   const log = value as Partial<GameLog>;

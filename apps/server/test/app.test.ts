@@ -1,4 +1,7 @@
 // Serwer gry na prawdziwej treści aktu I, bez Ollamy: atrapa parsera, a narrator na atrapie strumienia.
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readContent, readPrompt } from '@bornit/content';
 import { action, loadWorld, type Command, type ParseResult, type ParserPort } from '@bornit/engine';
@@ -6,6 +9,7 @@ import { Narrator, OllamaClient, type GameLlm } from '@bornit/llm';
 import { MAX_INPUT, type ServerEvent } from '@bornit/protocol';
 import { fakeOllama } from '../../../packages/llm/test/fake-ollama.ts';
 import { buildApp, type AppDeps } from '../src/app.ts';
+import { FileSaves, SAVE_FORMAT, type SavedGame } from '../src/saves.ts';
 
 const world = loadWorld(readContent());
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -212,6 +216,67 @@ describe('serwer gry', () => {
     expect(next.status).toBe(200);
     // Zdanie z atrapy Bielika, a za nim fakt obowiązkowy dopisany przez strażnika (pan Henryk).
     expect(texts(events(await next.text()))).toEqual(['Wychodzisz do alei.', expect.stringContaining('pan Henryk')]);
+  });
+});
+
+describe('zapis gry na dysk', () => {
+  const dirs: string[] = [];
+  afterEach(async () => { await Promise.all(dirs.splice(0).map((d) => rm(d, { recursive: true, force: true }))); });
+  const tempSaves = async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'bornit-zapisy-'));
+    dirs.push(dir);
+    return new FileSaves(dir);
+  };
+
+  it('po każdej turze gra jest na dysku, a nowy serwer z tym samym katalogiem gra dalej', async () => {
+    const saves = await tempSaves();
+    const first = app({ saves });
+    const { id } = await newGame(first.app);
+    await say(first.app, id, 'wyjdź');
+    const saved = JSON.parse(await readFile(path.join(saves.dir, `${id}.json`), 'utf8')) as SavedGame;
+    expect(saved).toMatchObject({ format: SAVE_FORMAT, id, state: { location: 'aleja_przed_117' } });
+    expect(saved.seenScenes).toEqual(['scenes/garaz_117_kartka.png', 'scenes/aleja_przed_117.png']);
+
+    // Restart serwera: gra wraca z dysku razem z grafikami, które gracz już widział.
+    const second = app({ saves });
+    const snap = await second.app.inject({ method: 'GET', url: `/api/games/${id}` });
+    expect(snap.statusCode).toBe(200);
+    expect(JSON.parse(snap.body)).toMatchObject({ session: id, view: { location: { id: 'aleja_przed_117' } } });
+    expect((await second.app.inject({ method: 'GET', url: `/api/games/${id}/scenes/garaz_117_kartka` })).statusCode).toBe(200);
+    const back = await say(second.app, id, 'idź do garażu 341');
+    expect(back.status).toBe(200);
+    expect(second.lines.some((l) => l.includes('gra wczytana z dysku'))).toBe(true);
+  });
+
+  it('gra wypchnięta z pamięci wraca z dysku', async () => {
+    const saves = await tempSaves();
+    const { app: a } = app({ saves, maxSessions: 1 });
+    const one = await newGame(a);
+    await newGame(a);
+    expect((await say(a, one.id, 'wyjdź')).status).toBe(200);
+  });
+
+  it('zapis ze starszej wersji gry albo zepsuty plik: 404, czyli gra od nowa', async () => {
+    const saves = await tempSaves();
+    const { app: a, lines } = app({ saves });
+    const { id } = await newGame(a);
+    const file = path.join(saves.dir, `${id}.json`);
+    const saved = JSON.parse(await readFile(file, 'utf8')) as SavedGame;
+    await writeFile(file, JSON.stringify({ ...saved, state: { ...saved.state, version: 2 } }));
+    const fresh = app({ saves, log: (l) => lines.push(l) });
+    expect((await fresh.app.inject({ method: 'GET', url: `/api/games/${id}` })).statusCode).toBe(404);
+    expect(lines.some((l) => l.includes('zapis z innej wersji gry'))).toBe(true);
+    await writeFile(file, '{ zepsuty');
+    expect((await app({ saves }).app.inject({ method: 'GET', url: `/api/games/${id}` })).statusCode).toBe(404);
+  });
+
+  it('id spoza formatu serwera nie dotyka dysku, a stare zapisy znikają', async () => {
+    const saves = await tempSaves();
+    expect(await saves.load('../../package')).toBeNull();
+    const { app: a } = app({ saves });
+    for (let i = 0; i < 3; i++) await newGame(a);
+    await saves.prune(2);
+    expect((await readdir(saves.dir)).filter((n) => n.endsWith('.json'))).toHaveLength(2);
   });
 });
 

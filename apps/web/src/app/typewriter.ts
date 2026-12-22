@@ -7,14 +7,15 @@ export const CHARS_PER_SECOND = 400;
 /** Gdy Bielik pisze szybciej niż maszyna, maszyna przyspiesza tak, żeby dogonić tekst w tyle sekund. */
 export const CATCH_UP_SECONDS = 0.5;
 
-/** Nowa pozycja maszyny po `dtMs` milisekundach. */
-export function advance(paragraphs: readonly Paragraph[], revealed: number, dtMs: number): number {
-  const end = logEnd(paragraphs);
-  const pos = skipInstant(paragraphs, revealed);
+/** Nowa pozycja maszyny po `dtMs` milisekundach. `stop`: dalej maszyna nie pójdzie (czeka na gracza). */
+export function advance(paragraphs: readonly Paragraph[], revealed: number, dtMs: number, stop = Number.POSITIVE_INFINITY): number {
+  const end = Math.min(logEnd(paragraphs), stop);
+  if (revealed >= end) return Math.max(revealed, end);
+  const pos = Math.min(end, skipInstant(paragraphs, revealed));
   const backlog = end - pos;
   if (backlog <= 0) return end;
   const speed = Math.max(CHARS_PER_SECOND, backlog / CATCH_UP_SECONDS);
-  return skipInstant(paragraphs, Math.min(end, pos + (speed * dtMs) / 1000));
+  return Math.min(end, skipInstant(paragraphs, Math.min(end, pos + (speed * dtMs) / 1000)));
 }
 
 /** Akapity pokazywane od razu (polecenie gracza, komunikaty) maszyna przeskakuje. */

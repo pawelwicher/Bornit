@@ -11,6 +11,9 @@ export const WEB_UI_KEYS = [
   't.ui.gra_od_nowa',
   't.ui.brak_grafiki',
   't.ui.blad_serwera',
+  't.ui.dalej',
+  't.ui.nowa_gra',
+  't.ui.slowa_nowej_gry',
 ] as const;
 
 export type UiKey = (typeof WEB_UI_KEYS)[number];

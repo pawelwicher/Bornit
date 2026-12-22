@@ -13,17 +13,17 @@ export function appConfig(ui: UiTexts): ApplicationConfig {
       { provide: GameApi, useFactory: () => new GameApi(globalThis.fetch.bind(globalThis)) },
       {
         provide: GameStore,
-        useFactory: () => new GameStore({ server: inject(GameApi), ui: inject(UI_TEXTS), storage: sessionStorageOrNull() }),
+        useFactory: () => new GameStore({ server: inject(GameApi), ui: inject(UI_TEXTS), storage: localStorageOrNull() }),
       },
     ],
   };
 }
 
-function sessionStorageOrNull(): Storage | null {
+function localStorageOrNull(): Storage | null {
   try {
-    return globalThis.sessionStorage;
+    return globalThis.localStorage;
   } catch {
-    // Przeglądarka z zablokowanym zapisem rzuca już przy odczycie sessionStorage.
+    // Przeglądarka z zablokowanym zapisem rzuca już przy odczycie localStorage.
     return null;
   }
 }

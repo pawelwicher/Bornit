@@ -54,7 +54,19 @@ Polecenie dla gry
 Serwer gry nie odpowiada. Uruchom npm run dev i odśwież stronę.
 
 ## t.ui.gra_od_nowa
-Serwer gry wystartował od nowa, więc gra zaczyna się od początku.
+Zapisu tej gry nie da się już wczytać (np. po zmianie wersji gry), więc gra zaczyna się od początku.
+
+<!-- Na planszy, gdy w tej samej turze czeka następna (dedykacja po zakończeniu). -->
+## t.ui.dalej
+Enter: dalej
+
+<!-- Pod ostatnią planszą gry, w dzienniku. -->
+## t.ui.nowa_gra
+Koniec gry. Napisz „nowa gra”, żeby zagrać od początku.
+
+<!-- Polecenia, które po końcu gry zaczynają nową, po przecinku. Nie trafiają do parsera. -->
+## t.ui.slowa_nowej_gry
+nowa gra, od nowa, jeszcze raz, zagraj jeszcze raz, zacznij od nowa
 
 ## t.ui.brak_grafiki
 Grafiki tego miejsca jeszcze nie ma.

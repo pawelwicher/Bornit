@@ -54,6 +54,7 @@
       { "setFlag": "wstrzas_2" },
       { "setFlag": "pekniecie_otwarte" },
       { "setFlag": "droga_zasypana" },
+      { "shake": true },
       { "text": "t.wstrzas_2" }
     ]
   },

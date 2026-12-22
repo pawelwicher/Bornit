@@ -1,7 +1,8 @@
 // Grafika lokacji: obraz 320×120 na płótnie, pokazany jako 640×240 bez wygładzania (piksel 2×2).
 // Grafika nowej lokacji wczytuje się od góry z kolorowymi pasami, jak gra z taśmy magnetofonowej.
-// Inny wariant tego samego miejsca (np. tajniak odszedł) pojawia się od razu.
-import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+// Inny wariant tego samego miejsca (np. tajniak odszedł) pojawia się od razu. Przy tąpnięciu
+// obraz drga o 2 piksele i na chwilę ciemnieje (przy „ogranicz ruch” tylko ciemnieje).
+import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { UI_TEXTS } from '../ui-texts';
 import { sceneChange, type SceneShot } from './scene-change';
 
@@ -13,6 +14,9 @@ const LOADING_MS = 900;
 const STRIPES = ['#f0d264', '#3e9a96', '#c4453a', '#a9c6ea', '#e8a965', '#141c3a'];
 const STRIPE_ROWS = 6;
 const INK = '#0d0b14';
+/** Wstrząs: przesunięcia obrazu (px) klatka po klatce i czas całości (ms). */
+const QUAKE = [[-2, 1], [2, -1], [-2, -1], [2, 1], [-1, 2], [1, -2], [-2, 0], [2, 0], [0, 1], [0, 0]] as const;
+const QUAKE_MS = 700;
 
 @Component({
   selector: 'app-scene-view',
@@ -39,16 +43,28 @@ export class SceneView {
   readonly location = input<string | null>(null);
   /** Lokacja nie ma jeszcze grafiki: zamiast niej napis. */
   readonly missing = input(false);
+  /** Licznik wstrząsów: każda zmiana to jedno drganie obrazu. */
+  readonly shake = input(0);
 
   protected readonly ui = inject(UI_TEXTS);
   protected readonly width = WIDTH;
   protected readonly height = HEIGHT;
   protected readonly failed = signal(false);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Ostatni licznik wstrząsów, który scena już pokazała (null przed pierwszym odczytem). */
+  private shaken: number | null = null;
   /** Grafika, którą płótno pokazuje albo właśnie wczytuje. */
   private shown: SceneShot | null = null;
 
   constructor() {
+    // Licznik z chwili wejścia na stronę nie trzęsie: drga dopiero następny wstrząs.
+    effect(() => {
+      const n = this.shake();
+      const before = this.shaken;
+      this.shaken = n;
+      if (before !== null && n > before) untracked(() => this.quake());
+    });
     effect((onCleanup) => {
       const src = this.src();
       const location = this.location() ?? '';
@@ -84,6 +100,16 @@ export class SceneView {
         cancelAnimationFrame(frame);
       });
     });
+  }
+
+  private quake(): void {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frames = QUAKE.map(([x, y], i) => ({
+      transform: still ? 'none' : `translate(${x}px, ${y}px)`,
+      filter: `brightness(${(0.55 + (0.45 * i) / (QUAKE.length - 1)).toFixed(2)})`,
+      easing: 'steps(1, end)',
+    }));
+    this.host.nativeElement.animate(frames, { duration: QUAKE_MS });
   }
 
   /** Jedna klatka wczytywania: wiersze grafiki do bieżącego, pod nimi pasy, niżej czerń. */

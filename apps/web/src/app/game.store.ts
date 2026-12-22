@@ -1,6 +1,7 @@
 // Stan gry w przeglądarce: widok (lokacja, zegar, grafika), dziennik tekstu i historia poleceń.
-// O świecie decyduje serwer; tu jest tylko to, co gracz widzi. Sesja i dziennik żyją
-// w sessionStorage, więc odświeżenie strony nie gubi gry. Zwykła klasa na sygnałach Angulara
+// O świecie decyduje serwer (i zapisuje grę na dysku po każdej turze); tu jest tylko to, co gracz
+// widzi. Id gry i dziennik żyją w localStorage, więc odświeżenie strony ani zamknięcie przeglądarki
+// nie gubi gry. Po końcu gry „nowa gra” zaczyna od początku. Zwykła klasa na sygnałach Angulara
 // (bez dekoratorów), więc da się ją testować w Vitest bez przeglądarki.
 import { computed, signal, type Signal } from '@angular/core';
 import type { ServerEvent, View } from '@bornit/protocol';
@@ -10,7 +11,7 @@ import { activeCard, addLine, applyEvent, EMPTY_LOG, isGameLog, trimLog, type Ac
 import type { UiKey, UiTexts } from './ui-keys';
 
 export const STORAGE_KEY = 'bornit.gra';
-/** Tyle akapitów trzyma dziennik (ekran i sessionStorage). */
+/** Tyle akapitów trzyma dziennik (ekran i localStorage). */
 export const MAX_PARAGRAPHS = 300;
 
 interface SavedGame {
@@ -25,7 +26,7 @@ export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;
 export interface GameStoreDeps {
   server: GameServer;
   ui: UiTexts;
-  /** Null: bez zapisu (np. przeglądarka nie daje sessionStorage). */
+  /** Null: bez zapisu (np. przeglądarka nie daje localStorage). */
   storage: KeyValueStorage | null;
 }
 
@@ -36,7 +37,10 @@ export class GameStore {
   private readonly viewSignal = signal<View | null>(null);
   private readonly logSignal = signal<GameLog>(EMPTY_LOG);
   private readonly busySignal = signal(false);
+  private readonly shakeSignal = signal(0);
   private session: string | null = null;
+  /** Polecenia, które po końcu gry zaczynają nową (t.ui.slowa_nowej_gry). */
+  private readonly restartWords: ReadonlySet<string>;
 
   /** Lokacja, zegar i grafika po ostatniej turze. Null, zanim serwer odpowie. */
   readonly view: Signal<View | null> = this.viewSignal.asReadonly();
@@ -45,12 +49,17 @@ export class GameStore {
   readonly card: Signal<ActiveCard | null> = computed(() => activeCard(this.logSignal()));
   /** Tura w toku: następne polecenie poczeka. */
   readonly busy: Signal<boolean> = this.busySignal.asReadonly();
+  /** Gra się skończyła (ostatnia plansza i dedykacja za graczem). */
+  readonly ended: Signal<boolean> = computed(() => this.viewSignal()?.ended ?? false);
+  /** Licznik wstrząsów: rośnie przy każdej turze z tąpnięciem, scena drga, gdy się zmieni. */
+  readonly shakes: Signal<number> = this.shakeSignal.asReadonly();
   readonly history: CommandHistory;
 
   constructor(deps: GameStoreDeps) {
     this.server = deps.server;
     this.ui = deps.ui;
     this.storage = deps.storage;
+    this.restartWords = new Set(this.ui['t.ui.slowa_nowej_gry'].split(',').map(normalize).filter(Boolean));
     const saved = this.load();
     this.history = new CommandHistory(saved?.history ?? []);
     if (saved) {
@@ -84,6 +93,10 @@ export class GameStore {
     const text = input.trim();
     if (!text || this.busySignal()) return false;
     this.history.push(text);
+    if (this.ended() && this.restartWords.has(normalize(text))) {
+      await this.exclusive(() => this.restart());
+      return true;
+    }
     await this.exclusive(async () => {
       this.append('echo', `> ${text}`);
       if (!this.session) {
@@ -103,6 +116,15 @@ export class GameStore {
     return true;
   }
 
+  /** Po końcu gry: czysty ekran i nowa gra od garażu 117. Stara zostaje na dysku serwera. */
+  private async restart(): Promise<void> {
+    this.session = null;
+    this.viewSignal.set(null);
+    this.logSignal.set(EMPTY_LOG);
+    this.line('notice', 't.ui.wskazowka_ekran');
+    await this.newGame();
+  }
+
   private async newGame(): Promise<void> {
     try {
       await this.play(this.server.newGame());
@@ -116,12 +138,15 @@ export class GameStore {
     let ended = false;
     for await (const ev of events) {
       if (ev.type === 'start') this.session = ev.session;
-      else if (ev.type === 'turn') this.viewSignal.set(ev.view);
-      else if (ev.type === 'end' || ev.type === 'error') ended = true;
+      else if (ev.type === 'turn') {
+        this.viewSignal.set(ev.view);
+        if (ev.shake) this.shakeSignal.update((n) => n + 1);
+      } else if (ev.type === 'end' || ev.type === 'error') ended = true;
       this.logSignal.update((log) => trimLog(applyEvent(log, ev), MAX_PARAGRAPHS));
     }
     // Strumień skończył się bez końca tury: serwer gry padł w trakcie.
     if (!ended) throw new ApiError(0);
+    if (this.ended()) this.line('notice', 't.ui.nowa_gra');
   }
 
   private fail(e: unknown): void {
@@ -173,7 +198,12 @@ export class GameStore {
     try {
       this.storage?.setItem(STORAGE_KEY, JSON.stringify(saved));
     } catch {
-      // Pełny albo wyłączony sessionStorage: gra działa dalej, tylko odświeżenie zacznie od nowa.
+      // Pełny albo wyłączony localStorage: gra działa dalej, tylko odświeżenie zacznie od nowa.
     }
   }
+}
+
+/** Polecenie bez wielkich liter, kropki na końcu i podwójnych spacji, do porównania ze słowami z ui.md. */
+function normalize(text: string): string {
+  return text.trim().toLocaleLowerCase('pl-PL').replace(/[.!?]+$/, '').replace(/\s+/g, ' ');
 }

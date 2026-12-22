@@ -22,6 +22,12 @@ describe('maszyna do pisania', () => {
     expect(advance(log.paragraphs, 0, 60_000)).toBe(logEnd(log.paragraphs));
   });
 
+  it('staje w miejscu, w którym czeka na gracza, i stamtąd nie rusza', () => {
+    expect(advance(log.paragraphs, 0, 60_000, 30)).toBe(30);
+    expect(advance(log.paragraphs, 30, 1000, 30)).toBe(30);
+    expect(advance(log.paragraphs, 30, 100, 130)).toBeGreaterThan(30);
+  });
+
   it('dzieli akapit na widoczną część i niewidoczną resztę', () => {
     expect(reveal(first!, 40, false)).toEqual({ shown: 'x'.repeat(40), rest: 'x'.repeat(60), caret: true });
     expect(reveal(second!, 40, true)).toEqual({ shown: '', rest: 'y'.repeat(50), caret: false });

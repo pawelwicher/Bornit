@@ -11,6 +11,7 @@ import { describeEvent, describeResult, playTurn, type GameLlm } from '@bornit/l
 import {
   MAX_INPUT, type ErrorResponse, type GameSnapshot, type ServerEvent, type TurnRequest, type View,
 } from '@bornit/protocol';
+import { KEEP_SAVES, SAVE_FORMAT, usableSave, type SaveStore } from './saves.ts';
 import { Sessions, type Session } from './sessions.ts';
 
 export interface AppDeps {
@@ -22,8 +23,10 @@ export interface AppDeps {
   log?: (line: string) => void;
   /** Do logu także odpowiedź parsera, decyzje strażnika, czasy i tokeny (jak play-cli --debug). */
   debug?: boolean;
-  /** Ile gier naraz trzyma serwer. */
+  /** Ile gier naraz trzyma serwer w pamięci. */
   maxSessions?: number;
+  /** Zapis gier na dysk po każdej turze. Bez niego gry żyją tylko w pamięci (testy). */
+  saves?: SaveStore;
 }
 
 const ID = '^[0-9a-f-]{36}$';
@@ -31,7 +34,16 @@ const ID = '^[0-9a-f-]{36}$';
 export function buildApp(deps: AppDeps): FastifyInstance {
   const { world, llm, scenes } = deps;
   const log = deps.log ?? (() => {});
-  const sessions = new Sessions(deps.maxSessions ?? 20);
+  const saves = deps.saves ?? null;
+  const sessions = new Sessions(deps.maxSessions ?? 20, saves && (async (id) => {
+    const saved = await saves.load(id);
+    if (saved && !usableSave(world, saved)) {
+      log(`[${id.slice(0, 8)}] zapis z innej wersji gry, nie wczytuję`);
+      return null;
+    }
+    if (saved) log(`[${id.slice(0, 8)}] gra wczytana z dysku`);
+    return saved;
+  }));
   const days = uiList(world, 't.ui.dni_tygodnia');
   const app = Fastify({ logger: false });
 
@@ -71,6 +83,18 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   const line = (ev: ServerEvent) => `${JSON.stringify(ev)}\n`;
 
+  /** Zapis po turze. Błąd dysku nie przerywa gry: trafia tylko do logu. */
+  const persist = async (s: Session) => {
+    if (!saves) return;
+    try {
+      await saves.store({
+        format: SAVE_FORMAT, id: s.id, savedAt: new Date().toISOString(), state: s.state, seenScenes: [...s.seenScenes],
+      });
+    } catch (e) {
+      log(`[${s.id.slice(0, 8)}] nie udało się zapisać gry: ${String(e)}`);
+    }
+  };
+
   /** Jedna tura jako wiersze NDJSON. `signal`: gracz zamknął kartę, więc Bielik przestaje pisać. */
   async function* turn(session: Session, input: string | null, signal: AbortSignal): AsyncGenerator<string> {
     const t0 = performance.now();
@@ -108,8 +132,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       log(`${tag} błąd: ${e instanceof Error ? e.stack ?? e.message : String(e)}`);
       yield line({ type: 'error', text: uiText(world, 't.ui.blad_serwera') });
     } finally {
-      session.busy = false;
-      await it.return(session.state);
+      try {
+        await it.return(session.state);
+      } finally {
+        await persist(session);
+        session.busy = false;
+      }
     }
   }
 
@@ -126,6 +154,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     const session = sessions.create(createInitialState(world));
     session.busy = true;
     log(`[${session.id.slice(0, 8)}] nowa gra (sesji: ${sessions.size})`);
+    void saves?.prune(KEEP_SAVES).catch((e: unknown) => log(`nie udało się usunąć starych zapisów: ${String(e)}`));
     return stream(reply, async function* (signal) {
       yield line({ type: 'start', session: session.id });
       yield* turn(session, null, signal);
@@ -143,7 +172,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       },
     },
   }, async (req, reply) => {
-    const session = sessions.get(req.params.id);
+    const session = await sessions.get(req.params.id);
     if (!session) return fail(reply, 404, 't.ui.brak_gry');
     const input = req.body.input.trim();
     if (!input) return fail(reply, 400, 't.ui.zle_polecenie');
@@ -153,7 +182,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   });
 
   app.get<{ Params: { id: string } }>('/api/games/:id', async (req, reply) => {
-    const session = sessions.get(req.params.id);
+    const session = await sessions.get(req.params.id);
     if (!session) return fail(reply, 404, 't.ui.brak_gry');
     return { session: session.id, view: view(session) } satisfies GameSnapshot;
   });
@@ -161,7 +190,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   // Grafika tylko taka, którą gracz już widział: adresem nie da się podejrzeć dalszej części gry
   // ani innego wariantu tego samego miejsca (np. parku z tajniakiem, zanim tajniak tam przyjdzie).
   app.get<{ Params: { id: string; name: string } }>('/api/games/:id/scenes/:name', async (req, reply) => {
-    const session = sessions.get(req.params.id);
+    const session = await sessions.get(req.params.id);
     const path = sceneByName.get(req.params.name);
     const png = path && session?.seenScenes.has(path) ? scenes.get(path) : undefined;
     if (!png) return fail(reply, 404, 't.ui.brak_grafiki');

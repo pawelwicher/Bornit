@@ -4,6 +4,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ConsolePanel } from './console/console-panel';
 import { GameStore } from './game.store';
+import { activeCard } from './log';
 import { InputLine } from './input-line/input-line';
 import { CardView } from './screen/card-view';
 import { SceneView } from './screen/scene-view';
@@ -18,13 +19,16 @@ const SCREEN_HEIGHT = 360;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="screen" [style.zoom]="zoom()" (click)="focusInput()">
-      <app-scene-view [src]="store.view()?.scene ?? null" [location]="store.view()?.location?.id ?? null" [missing]="missing()" />
+      <app-scene-view
+        [src]="store.view()?.scene ?? null" [location]="store.view()?.location?.id ?? null" [missing]="missing()"
+        [shake]="store.shakes()"
+      />
       @if (card(); as c) {
-        <app-card-view [lines]="c.lines" />
+        <app-card-view [lines]="c.lines" [more]="more()" />
       }
       <div class="rule"></div>
       <app-console-panel />
-      <app-input-line [busy]="store.busy()" [history]="store.history" (submitted)="send($event)" (skip)="console().revealAll()" />
+      <app-input-line [busy]="store.busy()" [history]="store.history" (submitted)="send($event)" (skip)="console().skip()" />
     </div>
   `,
   styles: `
@@ -42,12 +46,16 @@ export class App {
   private readonly input = viewChild.required(InputLine);
   private readonly size = signal({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio });
 
-  /** Plansza zakrywa scenę, gdy maszyna do pisania dojdzie do niej w dzienniku, i stoi do następnego polecenia. */
+  /**
+   * Plansza zakrywa scenę, gdy maszyna do pisania dojdzie do niej w dzienniku, i stoi do następnego
+   * polecenia. Kilka plansz w jednej turze (zakończenie i dedykacja) przychodzi po kolei.
+   */
   protected readonly card = computed(() => {
-    const card = this.store.card();
     const at = this.panel()?.position();
-    return card && at !== undefined && at >= card.start ? card : null;
+    return at === undefined ? null : activeCard(this.store.log(), at);
   });
+  /** Maszyna czeka przed następną planszą: na planszy miga „Enter: dalej”. */
+  protected readonly more = computed(() => this.panel()?.waiting() ?? false);
   /** Lokacja bez grafiki: napis zamiast obrazu. Zanim serwer odpowie, ekran jest po prostu czarny. */
   protected readonly missing = computed(() => this.store.view()?.scene === null);
   /** Powiększenie w pikselach CSS tak, żeby w pikselach urządzenia była to całkowita krotność. */

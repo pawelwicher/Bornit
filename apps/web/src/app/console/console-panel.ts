@@ -1,13 +1,14 @@
 // Dolna część ekranu: nagłówek (lokacja i zegar) oraz dziennik tekstu, jak na makiecie
 // (tools/graphics/screen_mock.py). Tekst gry pisze maszyna do pisania; reszta akapitu stoi już
 // na miejscu, tylko niewidoczna, więc zawijanie wierszy nie skacze. Dziennik jedzie za tekstem,
-// chyba że gracz przewinął go w górę (kółko myszy, PgUp, PgDn).
+// chyba że gracz przewinął go w górę (kółko myszy, PgUp, PgDn). Przed drugą planszą tej samej tury
+// (dedykacja po zakończeniu) maszyna czeka, aż gracz naciśnie Enter.
 import {
   afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, signal, untracked, viewChild,
   type Signal,
 } from '@angular/core';
 import { GameStore } from '../game.store';
-import { colorOf, logEnd } from '../log';
+import { cardStops, colorOf, logEnd } from '../log';
 import { advance, reveal } from '../typewriter';
 
 /** Wysokość wiersza (px) i ile wierszy przewija PgUp/PgDn. */
@@ -57,10 +58,19 @@ const PAGE = 6;
 })
 export class ConsolePanel {
   protected readonly store = inject(GameStore);
-  /** Pozycja maszyny do pisania w całym dzienniku. Dziennik z sessionStorage widać od razu w całości. */
+  /** Pozycja maszyny do pisania w całym dzienniku. Zapisany dziennik widać od razu w całości. */
   private readonly revealed = signal(logEnd(this.store.log().paragraphs));
+  /** Do tego miejsca gracz już puścił maszynę dalej (Enter na planszy). */
+  private readonly released = signal(logEnd(this.store.log().paragraphs));
   /** Dokąd doszła maszyna do pisania (np. plansza wchodzi na scenę, gdy maszyna do niej dojdzie). */
   readonly position: Signal<number> = this.revealed.asReadonly();
+  /** Najbliższe miejsce, w którym maszyna poczeka na gracza (albo nieskończoność). */
+  private readonly stop = computed(() => {
+    const released = this.released();
+    return cardStops(this.store.log()).find((s) => s > released) ?? Number.POSITIVE_INFINITY;
+  });
+  /** Maszyna czeka na Enter przed następną planszą. */
+  readonly waiting: Signal<boolean> = computed(() => this.revealed() >= this.stop());
   private readonly logBox = viewChild.required<ElementRef<HTMLElement>>('log');
   private readonly caret = viewChild<ElementRef<HTMLElement>>('caret');
   private follow = true;
@@ -78,9 +88,9 @@ export class ConsolePanel {
   });
 
   constructor() {
-    // Nowy tekst w dzienniku: maszyna rusza.
+    // Nowy tekst w dzienniku albo Enter na planszy: maszyna rusza.
     effect(() => {
-      const end = logEnd(this.store.log().paragraphs);
+      const end = Math.min(logEnd(this.store.log().paragraphs), this.stop());
       if (untracked(this.revealed) < end) this.type();
     });
     afterRenderEffect(() => {
@@ -89,23 +99,42 @@ export class ConsolePanel {
     });
   }
 
-  /** Cały tekst od razu (Enter, Escape, nowe polecenie). */
+  /** Cały tekst od razu, także za planszami (nowe polecenie). */
   revealAll(): void {
-    this.revealed.set(logEnd(this.store.log().paragraphs));
+    const end = logEnd(this.store.log().paragraphs);
+    this.released.set(end);
+    this.revealed.set(end);
     this.follow = true;
+  }
+
+  /**
+   * Enter albo Escape: tekst do najbliższej planszy od razu, a gdy maszyna czeka przed planszą,
+   * pisze dalej.
+   */
+  skip(): void {
+    this.follow = true;
+    if (this.waiting()) {
+      this.released.set(this.stop());
+      return;
+    }
+    this.revealed.set(Math.min(logEnd(this.store.log().paragraphs), this.stop()));
   }
 
   private type(): void {
     if (this.frame) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return this.revealAll();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.revealed.set(Math.min(logEnd(this.store.log().paragraphs), this.stop()));
+      return;
+    }
     let last = performance.now();
     const step = (now: number) => {
       const paragraphs = this.store.log().paragraphs;
+      const stop = this.stop();
       // Po powrocie do karty nie nadrabiamy kilku minut naraz.
-      const next = advance(paragraphs, this.revealed(), Math.min(100, now - last));
+      const next = advance(paragraphs, this.revealed(), Math.min(100, now - last), stop);
       last = now;
       this.revealed.set(next);
-      this.frame = next < logEnd(paragraphs) ? requestAnimationFrame(step) : 0;
+      this.frame = next < Math.min(logEnd(paragraphs), stop) ? requestAnimationFrame(step) : 0;
     };
     this.frame = requestAnimationFrame(step);
   }

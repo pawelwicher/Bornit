@@ -408,7 +408,8 @@ Serwer to `apps/server` (Fastify), klient to `apps/web` (Angular), a kontrakt mi
 
 - Tura płynie jako NDJSON, jedno zdarzenie w wierszu: `turn` (widok po decyzji silnika i czy gracz wszedł do nowej lokacji), `text` (zdanie albo cały tekst autorski; numer `block` rośnie z każdym fragmentem tury, nowy blok to nowy akapit), `notice` (np. że Bielik nie zdążył), na końcu `end` albo `error`.
 - Błąd ma tekst dla gracza z `content/texts/pl/ui.md`: `{ "error": "…" }`.
-- Sesje żyją w pamięci serwera, najwyżej 20 gier. Przy 21. wypada gra najdawniej używana, o ile nie jest w trakcie tury. Restart serwera gubi gry, a klient mówi wtedy, że serwer wystartował od nowa, i zaczyna grę od początku. Zapis gry przyjdzie z `save.ts`.
+- **Zapis na dysk** (decyzja 4 kamienia milowego 7, `apps/server/src/saves.ts`). Po każdej turze, także przerwanej, serwer zapisuje grę do `saves/<id>.json`: pełny stan gry i listę grafik, które gracz już widział (3–8 KB). Najpierw powstaje plik obok, potem podmienia stary, więc przerwany zapis nie psuje poprzedniego. Katalog jest w `.gitignore`, a zmienna `BORNIT_SAVES` wskazuje inny. Przy starcie serwera i przy każdej nowej grze znikają zapisy poza 100 najnowszymi. Nie ma slotów ani poleceń „zapisz” i „wczytaj”.
+- W pamięci serwer trzyma najwyżej 20 gier. Przy 21. wypada najdawniej używana, o ile nie jest w trakcie tury. Gra spoza pamięci (po restarcie serwera albo dawno nieużywana) wraca z dysku przy pierwszym pytaniu o nią. Zapis z innej wersji stanu (`GameState.version`) albo z lokacją, której już nie ma w danych, się nie wczytuje: serwer odpowiada 404, a klient mówi, że zapisu nie da się wczytać, i zaczyna od początku. Id gry trafia do ścieżki pliku tylko w postaci nadanej przez serwer.
 - Gdy gracz zamknie kartę w trakcie tury, serwer przerywa Bielika (`AbortSignal` przez `playTurn`, narratora i postacie aż do `OllamaClient.stream`). Stan zostaje taki, jak zdecydował silnik.
 - Serwer słucha tylko na `127.0.0.1`, port `BORNIT_PORT` (domyślnie 3000). Log tur wypisuje na konsolę, a `npm run dev:debug` dokłada do niego odpowiedź parsera, decyzje strażnika, czasy i tokeny.
 
@@ -416,10 +417,13 @@ Serwer to `apps/server` (Fastify), klient to `apps/web` (Angular), a kontrakt mi
 
 - Ekran 640×360 jak na makiecie (`tools/graphics/screen_mock.py`): grafika 320×120 na płótnie pokazana jako 640×240, kreska, nagłówek z lokacją i zegarem (w akcie II za zegarem temperatura, żółta od 38°C i czerwona od 43°C), dziennik na 7 wierszy i wiersz polecenia. Cały ekran rośnie o całkowitą krotność pikseli urządzenia, więc grafika i font zostają ostre także przy skalowaniu Windows 125% i 150%.
 - Tekst stoi w DOM, fontem Press Start 2P. Kolory jak w grze w terminalu: opis szary, akapit w całości w „…” biały, wypowiedź postaci niebieska z wcięciem pod myślnikiem, polecenie gracza żółte, błąd czerwony.
-- Tekst gry pisze maszyna do pisania, 400 znaków na sekundę. Gdy Bielik pisze szybciej, maszyna przyspiesza. Reszta akapitu stoi już na miejscu, tylko niewidoczna, więc wiersze nie skaczą. Enter albo Escape pokazuje całość od razu.
+- Tekst gry pisze maszyna do pisania, 400 znaków na sekundę. Gdy Bielik pisze szybciej, maszyna przyspiesza. Reszta akapitu stoi już na miejscu, tylko niewidoczna, więc wiersze nie skaczą. Enter albo Escape pokazuje od razu tekst do najbliższej planszy, a nowe polecenie cały.
 - Dziennik jedzie za tekstem, chyba że gracz przewinął go w górę (kółko myszy, PgUp, PgDn). Strzałki przywołują poprzednie polecenia.
 - Plansza (tekst rodzaju `card`, np. „Piątek, 4 grudnia 1987 / Barbórka”) zasłania scenę 640×240: ciemne tło bez ramki, pierwszy wiersz duży i żółty, reszta mała i jasnoszara, wszystko na środku. Wchodzi w trzech krokach jasności (od razu przy `prefers-reduced-motion`), gdy maszyna do pisania dojdzie do niej w dzienniku, więc plansza na końcu tury czeka, aż opis się dopisze. Stoi do następnego polecenia. Bierze się z dziennika (`activeCard` w `log.ts`), więc wraca po odświeżeniu strony. W dzienniku zostaje też jako żółty akapit, bo czytnik ekranu czyta tylko dziennik.
-- Sesja, dziennik i historia poleceń leżą w `sessionStorage`, więc odświeżenie strony wraca do gry.
+- **Kilka plansz w jednej turze** (zakończenie, a po nim dedykacja) przychodzi po kolei. Przed każdą następną maszyna do pisania czeka, a na planszy miga „Enter: dalej” (`cardStops` w `log.ts`). Enter puszcza maszynę dalej i następna plansza zastępuje poprzednią.
+- **Ekran końca.** Gdy widok ma `ended`, pod ostatnią planszą (dedykacją) klient dopisuje „Koniec gry. Napisz „nowa gra”, żeby zagrać od początku.” Dedykacja stoi na scenie do następnego polecenia, także po odświeżeniu. Inne polecenie idzie do serwera i dostaje „Ta gra się skończyła.”, a „nowa gra” (albo inne słowa z `t.ui.slowa_nowej_gry`) czyści ekran i zaczyna od garażu 117. Stara gra zostaje na dysku, dopóki nie wypadnie ze 100 najnowszych.
+- **Wstrząs** (`shake` w zdarzeniu `turn`, tąpnięcie i drugi wstrząs w akcie II): scena drga o 2 piksele przez 0,7 s i na chwilę ciemnieje. Przy `prefers-reduced-motion` tylko ciemnieje.
+- Id gry, dziennik i historia poleceń leżą w `localStorage`, więc odświeżenie strony ani zamknięcie przeglądarki nie gubi gry. Jedna gra na przeglądarkę: druga karta z tą samą grą dostaje 409, gdy pierwsza jest w trakcie tury, a dziennik zapisuje ta, która skończyła turę ostatnia.
 - Teksty interfejsu potrzebne także bez serwera (np. „Serwer gry nie odpowiada”) zapisuje `tools/export-web-assets.ts` z `ui.md` do `apps/web/public/ui.json`, razem z fontem. Te pliki są generowane i nie trafiają do repozytorium. Listę kluczy klienta trzyma `apps/web/src/app/ui-keys.ts`.
 - Logika (NDJSON, dziennik, maszyna do pisania, historia, API, stan gry) to zwykłe moduły TypeScriptu bez dekoratorów, testowane w Vitest bez przeglądarki. Komponenty sprawdza demo w Chrome.
 
@@ -467,7 +471,8 @@ bornit/
 ├─ apps/
 │  ├─ server/                    Node + Fastify
 │  │  ├─ src/app.ts              trasy /api/games…, strumień tury, sprawdzanie poleceń i grafik
-│  │  ├─ src/sessions.ts         gry w pamięci serwera
+│  │  ├─ src/sessions.ts         gry w pamięci serwera, spoza pamięci z dysku
+│  │  ├─ src/saves.ts            zapis gier do saves/<id>.json po każdej turze
 │  │  ├─ src/main.ts             start: świat, Ollama, rozgrzanie Bielika, port
 │  │  └─ test/app.test.ts        API na prawdziwych danych i atrapie parsera
 │  └─ web/                       Angular
@@ -476,7 +481,7 @@ bornit/
 │     │  ├─ console/             nagłówek (lokacja, zegar, temperatura) i dziennik tekstu z maszyną do pisania
 │     │  ├─ input-line/          wiersz polecenia z historią
 │     │  ├─ audio/               Web Audio: klawisze, telefon, wstrząs (później)
-│     │  ├─ game.store.ts        stan gry w sygnałach, sessionStorage
+│     │  ├─ game.store.ts        stan gry w sygnałach, localStorage, koniec gry i nowa gra
 │     │  ├─ game.api.ts          rozmowa z serwerem, NDJSON
 │     │  ├─ log.ts               dziennik: akapity, kolory
 │     │  ├─ typewriter.ts        maszyna do pisania
@@ -1047,7 +1052,7 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 - Przy wejściu do lokacji obraz pojawia się wiersz po wierszu z góry na dół, z kolorowymi pasami pod wczytywanym wierszem, jak przy wczytywaniu z taśmy (zrobione, około 0,9 s). Inny wariant tego samego miejsca pojawia się od razu (zrobione).
 - Kiedy Bielik myśli, mruga znak „>” w wierszu polecenia (zrobione). Mrugająca ramka ekranu później.
 - Pod ziemią obraz jest ciemny poza plamą światła lampy. Ciemność jest częścią grafiki (tryb `lampa` w rendererze), więc przeglądarka niczego nie zaciemnia (zrobione w grafikach aktu II).
-- Wstrząs: drganie obrazu o 2 piksele i chwilowe ściemnienie.
+- Wstrząs: drganie obrazu o 2 piksele i chwilowe ściemnienie (zrobione).
 
 **Muzyka i dźwięk.** Każdy obszar gry ma własny ambient, a na nim grają efekty lokacji i zdarzeń. Przy zmianie obszaru ambient przechodzi w następny w ciągu około 2 sekund.
 

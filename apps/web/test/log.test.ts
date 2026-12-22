@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ServerEvent } from '@bornit/protocol';
-import { activeCard, addLine, applyEvent, colorOf, EMPTY_LOG, isGameLog, logEnd, trimLog, type GameLog } from '../src/app/log';
+import { activeCard, addLine, applyEvent, cardStops, colorOf, EMPTY_LOG, isGameLog, logEnd, trimLog, type GameLog } from '../src/app/log';
 
 const apply = (events: ServerEvent[], log: GameLog = EMPTY_LOG) => events.reduce(applyEvent, log);
 const turn: ServerEvent = {
@@ -75,7 +75,23 @@ describe('dziennik', () => {
     expect(activeCard(trimLog(sleep, 2))).toEqual({ lines: ['Barbórka'], start: 6 });
   });
 
-  it('sprawdza kształt dziennika z sessionStorage', () => {
+  it('kilka plansz w jednej turze: po kolei, a maszyna czeka przed następną', () => {
+    // „Pisk.” (0–5), zakończenie (5–26), dedykacja od 26.
+    const end = apply([turn, text(0, 'Pisk.'), card(1, 'Wolny BORNIT\n\nTelefony.'), card(2, 'Pamięci ofiar\n\nDedykacja.')]);
+    expect(cardStops(end)).toEqual([26]);
+    expect(activeCard(end, 5)).toBeNull();
+    expect(activeCard(end, 6)).toEqual({ lines: ['Wolny BORNIT', 'Telefony.'], start: 5 });
+    // Maszyna czeka na początku dedykacji: na scenie dalej zakończenie.
+    expect(activeCard(end, 26)?.lines[0]).toBe('Wolny BORNIT');
+    expect(activeCard(end, 27)).toEqual({ lines: ['Pamięci ofiar', 'Dedykacja.'], start: 26 });
+    // Po odświeżeniu maszyna stoi na końcu: na scenie ostatnia plansza.
+    expect(activeCard(end)?.lines[0]).toBe('Pamięci ofiar');
+    // Jedna plansza w turze: maszyna nie czeka.
+    expect(cardStops(apply([turn, card(0, 'Piątek\n\nBarbórka'), text(1, 'Budzisz się.')]))).toEqual([]);
+    expect(cardStops(addLine(end, 'echo', '> rozejrzyj się'))).toEqual([]);
+  });
+
+  it('sprawdza kształt dziennika z localStorage', () => {
     expect(isGameLog(apply([turn, text(0, 'Opis.')]))).toBe(true);
     expect(isGameLog({ paragraphs: [{ id: 1, tone: 'bzdura', text: 'x', start: 0 }], turn: 1, nextId: 2 })).toBe(false);
     expect(isGameLog(null)).toBe(false);
