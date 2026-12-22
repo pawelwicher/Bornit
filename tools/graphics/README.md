@@ -13,30 +13,41 @@ py tools/graphics/screen_mock.py          # podgląd ekranów z panelem tekstu
 
 Wyniki:
 
-- `content/scenes/<id>.png`: obraz 320×120 do gry,
-- `tools/graphics/out/<id>@4x.png`: powiększony podgląd,
-- `tools/graphics/out/ekran_<id>.png`: ekran gry 1280×720 z tekstem.
+- `content/scenes/<nazwa>.png`: obraz 320×120 do gry,
+- `tools/graphics/out/<nazwa>@4x.png`: powiększony podgląd,
+- `tools/graphics/out/ekran_<nazwa>.png`: ekran gry 1280×720 z opisem lokacji.
 
 ## Pliki
 
 | Plik | Co robi |
 | --- | --- |
 | `palette.py` | Materiały (`P`), rampy kolorów (`RAMPS`), przypisanie materiał → rampa (`MAT`), siła faktur (`TEX_AMP`) |
-| `render_px.py` | Renderer: 640×240 → 320×120, światło, faktury, dithering, kontury |
-| `sprites.py` | Sprite'y stawiane piksel po pikselu: pan Henryk, cyfry, rower |
-| `screen_mock.py` | Podgląd ekranu gry z panelem tekstu |
-| `scenes/<id>.py` | Jedna lokacja: `draw()`, `light(h, w)`, opcjonalnie `post(a)` |
+| `render_px.py` | Renderer: 640×240 → 320×120, światło, pora dnia, faktury, dithering, kontury |
+| `sprites.py` | Sprite'y stawiane piksel po pikselu: pan Henryk, cyfry, rower; `shade()` przyciemnia paletę po zmroku |
+| `screen_mock.py` | Podgląd ekranu gry z nazwą i opisem lokacji z `content/` |
+| `scenes/<id>.py` | Jedna lokacja: `VARIANTS`, `draw(v)`, `light(h, w, v)`, opcjonalnie `post(a, v)` |
 | `fonts/` | Press Start 2P (licencja OFL w `OFL.txt`), czcionka tymczasowa |
 
 ## Nowa scena
 
 1. Skopiuj najbliższą scenę: plener → `aleja_przed_117.py` (perspektywa z modelu 3D, funkcja `pr(X, Y, z)`), wnętrze → `garaz_117.py` (perspektywa jednopunktowa, funkcja `wall_y`).
 2. Nazwij plik id lokacji z `content/world`, np. `garaz_341.py`.
-3. `draw()` rysuje 640×240 wyłącznie kolorami z `palette.P`. Kolor spoza palety renderer potraktuje jak kontur.
-4. Warstwę zużycia (rdza, zacieki, pęknięcia, chwasty, drobiazgi) dodaj w tej samej scenie. Losuj przez `random.Random(<stałe ziarno>)`, żeby obraz był powtarzalny.
-5. `light(h, w)` zwraca dodatek do jasności w rozdzielczości 320×120: cień, mgiełka, źródło światła, winieta.
-6. Postacie dodaj w `post(a)` jako sprite'y z `sprites.py`.
-7. Uruchom `render_px.py <id>` i obejrzyj podgląd.
+3. `VARIANTS` to słownik: nazwa grafiki → parametry, np. `{"rynek": {}, "rynek_wieczor": {"pora": "wieczor"}}`. Te same nazwy wpisz w `scene` lokacji w `content/world/locations.json`. Bez `VARIANTS` scena daje jedną grafikę o nazwie pliku.
+4. `draw(v)` rysuje 640×240 wyłącznie kolorami z `palette.P`, a `v` to parametry wariantu. Kolor spoza palety renderer potraktuje jak kontur.
+5. Warstwę zużycia (rdza, zacieki, pęknięcia, chwasty, drobiazgi) dodaj w tej samej scenie. Losuj przez `random.Random(<stałe ziarno>)`, żeby obraz był powtarzalny.
+6. `light(h, w, v)` zwraca dodatek do jasności w rozdzielczości 320×120: cień, mgiełka, źródło światła, winieta.
+7. Postacie dodaj w `post(a, v)` jako sprite'y z `sprites.py`.
+8. Uruchom `render_px.py <id>` i `screen_mock.py <id>`, potem obejrzyj podgląd.
+
+## Pora dnia
+
+Parametr `"pora"` w wariancie: `"dzien"` (domyślnie), `"wieczor"` albo `"noc"`.
+
+- Materiały ciemnieją proporcjonalnie (jasne ściany mocniej niż ciemne), a cienie przechodzą w granat (`NIGHT_TINT`).
+- Ciepłe kolory zostają tylko tam, gdzie `light()` daje światło: latarnia, okno, żarówka. Tam odcień ciągnie w stronę `LAMP_TINT`.
+- Materiał `och3` świeci sam: okna, lampy, żarówki rysuj nim.
+- Niebo bierze rampę `dusk` albo `night` i jaśnieje ku horyzontowi `VY`. Kałuże odbijają je lustrzanie.
+- Sprite'y po zmroku przyciemnia `shade(paleta, k)`.
 
 ## Materiały (`palette.P`)
 

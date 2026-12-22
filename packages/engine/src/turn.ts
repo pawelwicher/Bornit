@@ -7,6 +7,7 @@ import {
   type TurnText,
 } from './rules.ts';
 import { buildScope, type TurnScope } from './scope.ts';
+import { currentScene } from './scenes.ts';
 import { addMinutes, cloneState, type GameState } from './state.ts';
 import type { Id, World } from './world.ts';
 
@@ -72,7 +73,7 @@ function result(world: World, before: GameState, state: GameState, out: TurnOutp
     state,
     ...extra,
     texts: out.texts,
-    location: { id: state.location, name: loc?.name ?? state.location, scene: loc?.scene ?? null },
+    location: { id: state.location, name: loc?.name ?? state.location, scene: currentScene(world, state) },
     moved: before.location !== state.location,
     hud: { time: state.time, temperature: state.temperature },
     events: out.events,

@@ -1,12 +1,17 @@
 """Podgląd ekranu gry: grafika lokacji (320x120 -> 640x240) + panel tekstu 640x120.
 
-Służy do oglądania scen razem z tekstem, zanim powstanie właściwy klient w Angularze.
+Pokazuje każdą grafikę razem z prawdziwym opisem lokacji z content/texts/pl, tak jak w grze.
 Użycie (z katalogu głównego repozytorium, po render_px.py):
-    py tools/graphics/screen_mock.py
-Wynik: tools/graphics/out/ekran_<id>.png (1280x720).
+    py tools/graphics/screen_mock.py                  # wszystkie sceny i warianty
+    py tools/graphics/screen_mock.py aleja_przed_117  # jedna scena ze wszystkimi wariantami
+Wynik: tools/graphics/out/ekran_<nazwa>.png (1280x720).
 """
+import importlib
+import json
 import pathlib
+import re
 import sys
+import textwrap
 
 from PIL import Image, ImageDraw, ImageFont
 from fontTools.ttLib import TTFont
@@ -15,11 +20,41 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 from palette import P  # noqa: E402
+from render_px import all_scenes, variants  # noqa: E402
 
 # Press Start 2P (licencja OFL, fonts/OFL.txt) jest tymczasowa: docelowo font 8x16.
 FONTS = [HERE / "fonts" / "PressStart2P-latin.ttf", HERE / "fonts" / "PressStart2P-latin-ext.ttf"]
 _pil = [ImageFont.truetype(str(f), 8) for f in FONTS]
 _cmaps = [TTFont(str(f)).getBestCmap() for f in FONTS]
+
+# Zegar i teksty do podglądu wariantu. Bez wpisu: sobota 10:00 i opis t.<lokacja>.opis,
+# a dla wariantu „_wieczor” sobota 19:00 i t.<lokacja>.opis_wieczor, jeśli taki tekst jest.
+PREVIEW = {
+    "garaz_117_kartka": ("SOBOTA 28.11.1987  8:15", ["t.garaz_117.opis"]),
+    "garaz_117": ("SOBOTA 28.11.1987 19:20", ["t.garaz_117.opis"]),
+    "aleja_przed_117": ("SOBOTA 28.11.1987  8:16", ["t.aleja_przed_117.opis", "t.henryk.tutaj"]),
+    "aleja_przed_117_wieczor": ("SOBOTA 28.11.1987 19:13", ["t.aleja_przed_117.opis", "t.henryk.tutaj"]),
+}
+
+
+def texts():
+    """Teksty autorskie: klucz -> treść, z content/texts/pl/*.md (bez komentarzy i gwiazdek faktów)."""
+    out = {}
+    for md in sorted((REPO / "content" / "texts" / "pl").glob("*.md")):
+        key = None
+        for line in md.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^## (t\.\S+)\s*$", line)
+            if m:
+                key = m.group(1)
+                out[key] = []
+            elif key and not line.startswith("<!--"):
+                out[key].append(line)
+    return {k: re.sub(r"\*\*(.+?)\*\*", r"\1", " ".join(" ".join(v).split())) for k, v in out.items()}
+
+
+def location_names():
+    data = json.loads((REPO / "content" / "world" / "locations.json").read_text(encoding="utf-8"))
+    return {loc["id"]: loc["name"] for loc in data}
 
 
 def text(d, x, y, s, color):
@@ -30,7 +65,7 @@ def text(d, x, y, s, color):
 
 
 def screen(scene_png, header, when, lines, scale=2):
-    """lines: lista (tekst, kolor z palette.P), najwyżej 8 linii po ~78 znaków."""
+    """lines: lista (tekst, kolor z palette.P), najwyżej 7 linii po 78 znaków."""
     scr = Image.new("RGB", (640, 360), P["ink"])
     img = Image.open(scene_png).convert("RGB")
     scr.paste(img.resize((640, 240), Image.NEAREST), (0, 0))
@@ -43,31 +78,28 @@ def screen(scene_png, header, when, lines, scale=2):
     return scr.resize((640 * scale, 360 * scale), Image.NEAREST)
 
 
-EXAMPLES = {
-    "aleja_przed_117": ("ALEJA GARAŻY, KATANGA", "SOBOTA 28.11.1987  8:20", [
-        ("Dwa rzędy blaszanych drzwi ciągną się aż do topoli.", "g5"),
-        ("Naprzeciwko pan Henryk dłubie przy rowerze i zerka", "g5"),
-        ("na ciebie znad okularów.", "g5"),
-        ("> zapytaj henryka o K.", "och3"),
-        ("- K.? Od tygodnia go nie widziałem. A wczoraj", "sky"),
-        ("  kręcili się tu jacyś w skórzanych kurtkach.", "sky"),
-        ("  Jego garaż to 341, dwa rzędy dalej.", "sky"),
-        ("> _", "och3")]),
-    "garaz_117": ("GARAŻ 117", "SOBOTA 28.11.1987  8:15", [
-        ("Twój warsztat. Na stole telewizor, komputer i magnetofon,", "g5"),
-        ("obok szklanka wystygłej herbaty. Spod drzwi wpada smuga", "g5"),
-        ("światła. Na podłodze leży złożona kartka.", "g5"),
-        ("> przeczytaj kartkę", "och3"),
-        ("Ktoś musiał wsunąć ją w nocy. Ołówkiem, drukowanymi:", "g5"),
-        ("\"GIEŁDA, SOBOTA. STOISKO Z KRYSZTAŁKAMI. K.\"", "white"),
-        ("", "g5"),
-        ("> _", "och3")]),
-}
+def preview(location, name, all_texts):
+    """Zegar i wiersze opisu dla grafiki `name` lokacji `location`."""
+    if name in PREVIEW:
+        when, keys = PREVIEW[name]
+    elif name.endswith("_wieczor"):
+        evening = f"t.{location}.opis_wieczor"
+        when, keys = "SOBOTA 28.11.1987 19:00", [evening if evening in all_texts else f"t.{location}.opis"]
+    else:
+        when, keys = "SOBOTA 28.11.1987 10:00", [f"t.{location}.opis"]
+    body = " ".join(all_texts.get(k, f"[brak {k}]") for k in keys)
+    lines = [(s, "g5") for s in textwrap.wrap(body, 78)][:6] + [("> _", "och3")]
+    return when, lines
+
 
 if __name__ == "__main__":
     out = HERE / "out"
     out.mkdir(exist_ok=True)
-    for name, (header, when, lines) in EXAMPLES.items():
-        png = REPO / "content" / "scenes" / f"{name}.png"
-        screen(png, header, when, lines).save(out / f"ekran_{name}.png")
-        print(out / f"ekran_{name}.png")
+    all_texts, names = texts(), location_names()
+    for location in sys.argv[1:] or all_scenes():
+        mod = importlib.import_module(f"scenes.{location}")
+        for name in variants(mod, location):
+            png = REPO / "content" / "scenes" / f"{name}.png"
+            when, lines = preview(location, name, all_texts)
+            screen(png, names.get(location, location).upper(), when, lines).save(out / f"ekran_{name}.png")
+            print(out / f"ekran_{name}.png")

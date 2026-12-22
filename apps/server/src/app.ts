@@ -3,7 +3,9 @@
 // Tura płynie jako NDJSON, zdanie po zdaniu, tak jak w grze w terminalu.
 import { Readable } from 'node:stream';
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
-import { createInitialState, formatClock, uiList, uiText, type TextKey, type TurnResult, type World } from '@bornit/engine';
+import {
+  createInitialState, currentScene, formatClock, sceneName, uiList, uiText, type TextKey, type TurnResult, type World,
+} from '@bornit/engine';
 import { describeEvent, describeResult, playTurn, type GameLlm } from '@bornit/llm';
 import {
   MAX_INPUT, type ErrorResponse, type GameSnapshot, type ServerEvent, type TurnRequest, type View,
@@ -13,7 +15,7 @@ import { Sessions, type Session } from './sessions.ts';
 export interface AppDeps {
   world: World;
   llm: GameLlm;
-  /** Grafiki lokacji: ścieżka z danych świata (np. `scenes/garaz_117.png`) → PNG. Bez wpisu grafiki jeszcze nie ma. */
+  /** Grafiki lokacji: ścieżka z danych świata (np. `scenes/rynek_zmierzch.png`) → PNG. Bez wpisu grafiki jeszcze nie ma. */
   scenes: ReadonlyMap<string, Uint8Array>;
   /** Log tur dla autora (konsola serwera). */
   log?: (line: string) => void;
@@ -42,13 +44,24 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   });
   app.setNotFoundHandler((_req, reply) => fail(reply, 404, 't.ui.brak_gry'));
 
+  /** Nazwa grafiki → ścieżka (`rynek_zmierzch` → `scenes/rynek_zmierzch.png`). */
+  const sceneByName = new Map<string, string>();
+  for (const path of scenes.keys()) {
+    const name = sceneName(path);
+    if (name) sceneByName.set(name, path);
+  }
+
+  /** Widok dla gracza. Grafika w widoku trafia na listę widzianych, więc serwer może ją potem wydać. */
   const view = (s: Session): View => {
     const loc = world.locations[s.state.location];
+    const path = currentScene(world, s.state);
+    const name = path && scenes.has(path) ? sceneName(path) : null;
+    if (path && name) s.seenScenes.add(path);
     return {
       location: { id: s.state.location, name: loc?.name ?? s.state.location },
       time: s.state.time,
       clock: formatClock(s.state.time, days),
-      scene: loc?.scene && scenes.has(loc.scene) ? `/api/games/${s.id}/scenes/${s.state.location}` : null,
+      scene: name ? `/api/games/${s.id}/scenes/${name}` : null,
     };
   };
 
@@ -141,14 +154,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     return { session: session.id, view: view(session) } satisfies GameSnapshot;
   });
 
-  // Grafika tylko z lokacji, w których gracz już był: adresem nie da się podejrzeć dalszej części gry.
-  app.get<{ Params: { id: string; location: string } }>('/api/games/:id/scenes/:location', async (req, reply) => {
+  // Grafika tylko taka, którą gracz już widział: adresem nie da się podejrzeć dalszej części gry
+  // ani innego wariantu tego samego miejsca (np. parku z tajniakiem, zanim tajniak tam przyjdzie).
+  app.get<{ Params: { id: string; name: string } }>('/api/games/:id/scenes/:name', async (req, reply) => {
     const session = sessions.get(req.params.id);
-    const { location } = req.params;
-    const loc = session?.state.visited.includes(location) && Object.hasOwn(world.locations, location)
-      ? world.locations[location]
-      : undefined;
-    const png = loc?.scene ? scenes.get(loc.scene) : undefined;
+    const path = sceneByName.get(req.params.name);
+    const png = path && session?.seenScenes.has(path) ? scenes.get(path) : undefined;
     if (!png) return fail(reply, 404, 't.ui.brak_grafiki');
     return reply.type('image/png').header('cache-control', 'no-cache').send(Buffer.from(png));
   });

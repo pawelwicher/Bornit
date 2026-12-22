@@ -5,7 +5,7 @@
 // Wymaga Ollamy z Bielikiem, jak gra w terminalu. Bez niej kończy się czytelnym komunikatem i kodem 1.
 import { existsSync, readFileSync } from 'node:fs';
 import { contentPath, readContent, readNpcPrompts, readPrompt } from '@bornit/content';
-import { loadWorld, uiText, WorldError, type World } from '@bornit/engine';
+import { loadWorld, sceneRefPaths, uiText, WorldError, type World } from '@bornit/engine';
 import { createGameLlm, loadConfig, OllamaClient, OllamaError } from '@bornit/llm';
 import { buildApp } from './app.ts';
 
@@ -17,7 +17,9 @@ const fail = (text: string) => process.stderr.write(`${text}\n`);
 function readScenes(world: World): Map<string, Uint8Array> {
   const scenes = new Map<string, Uint8Array>();
   for (const loc of Object.values(world.locations)) {
-    if (loc.scene && existsSync(contentPath(loc.scene))) scenes.set(loc.scene, readFileSync(contentPath(loc.scene)));
+    for (const path of sceneRefPaths(loc.scene)) {
+      if (existsSync(contentPath(path))) scenes.set(path, readFileSync(contentPath(path)));
+    }
   }
   return scenes;
 }

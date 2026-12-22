@@ -5,7 +5,7 @@ Rysuj postacie tutaj, nie z prostokątów w scenie: po zmniejszeniu straciłyby 
 """
 import numpy as np
 
-from palette import hx
+from palette import NIGHT_TINT, hx
 
 
 HENRYK = [
@@ -44,6 +44,13 @@ HENRYK_PAL = {"k": "#0e0c14", "c": "#45435a", "C": "#5f5d72", "f": "#dc9a6a", "F
 DIGITS = {"1": [".k.", "kk.", ".k.", ".k.", "kkk"], "7": ["kkk", "..k", ".k.", ".k.", ".k."]}
 
 
+def shade(pal, k, tint=NIGHT_TINT):
+    """Paleta sprite'a w półmroku: kolory zmieszane z granatem (k=0 bez zmian, k=1 sam granat)."""
+    t = hx(tint).astype(float)
+    return {ch: "#%02x%02x%02x" % tuple(int(round(c)) for c in hx(col) * (1 - k) + t * k)
+            for ch, col in pal.items()}
+
+
 def stamp(img, rows, pal, x0, y0):
     for dy, row in enumerate(rows):
         for dx, ch in enumerate(row):
@@ -51,8 +58,10 @@ def stamp(img, rows, pal, x0, y0):
                 img[y0 + dy, x0 + dx] = hx(pal[ch])
 
 
-def bike(img, x, y):
-    k, r, g = hx("#0e0c14"), hx("#9c3229"), hx("#7d7a8c")
+def bike(img, x, y, dim=0.0):
+    """Rower pana Henryka. dim: przyciemnienie po zmroku, jak w shade()."""
+    c = shade({"k": "#0e0c14", "r": "#9c3229", "g": "#7d7a8c"}, dim)
+    k, r, g = hx(c["k"]), hx(c["r"]), hx(c["g"])
     for cx in (x, x + 14):
         for a in np.linspace(0, 2 * np.pi, 40):
             img[int(round(y + 4.5 * np.sin(a))), int(round(cx + 4.5 * np.cos(a)))] = k

@@ -2,17 +2,22 @@
 
 Scena (tools/graphics/scenes/<id>.py) rysuje obraz 640x240 w kolorach-materiałach z palette.P
 i udostępnia:
-    draw()        -> PIL.Image 640x240
-    light(h, w)   -> np.ndarray float32 (h x w): dodatek do jasności (światło, cień, mgiełka)
-    post(a)       -> opcjonalnie: sprite'y nakładane na gotowy obraz (np. postacie)
+    VARIANTS        -> opcjonalnie: nazwa grafiki -> parametry, np. {"rynek_wieczor": {"pora": "wieczor"}};
+                       bez tego jedna grafika o nazwie sceny i parametrach {}
+    draw(v)         -> PIL.Image 640x240
+    light(h, w, v)  -> np.ndarray float32 (h x w): dodatek do jasności (światło, cień, mgiełka)
+    post(a, v)      -> opcjonalnie: sprite'y nakładane na gotowy obraz (np. postacie)
+Scena z niebem podaje VY: wysokość horyzontu w 640x240 (do gradientu nieba po zmroku).
+Parametr "pora" ("dzien", "wieczor", "noc") ściemnia i ochładza cały obraz. Ciepłe kolory zostają
+tylko tam, gdzie light() daje światło (latarnie, okna, żarówka), a materiał "och3" świeci sam.
 
 Renderer zmniejsza scenę do 320x120, każdemu materiałowi przypisuje rampę odcieni (palette.MAT),
 dodaje światło, fakturę i dithering Bayera, a kontury barwi najciemniejszym odcieniem sąsiada.
 
 Użycie (z katalogu głównego repozytorium):
     py tools/graphics/render_px.py                 # wszystkie sceny
-    py tools/graphics/render_px.py garaz_117       # jedna scena
-Wynik: content/scenes/<id>.png (320x120, do gry) i tools/graphics/out/<id>@4x.png (podgląd).
+    py tools/graphics/render_px.py garaz_117       # jedna scena ze wszystkimi wariantami
+Wynik: content/scenes/<nazwa>.png (320x120, do gry) i tools/graphics/out/<nazwa>@4x.png (podgląd).
 """
 import argparse
 import importlib
@@ -27,12 +32,21 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
-from palette import P, RAMPS, MAT, TEX_AMP, hx  # noqa: E402
+from palette import P, RAMPS, MAT, TEX_AMP, NIGHT_TINT, LAMP_TINT, hx  # noqa: E402
 
 KEYS = list(P.keys())
 INK = KEYS.index("ink")
 _CODE = {int(r) << 16 | int(g) << 8 | int(b): i for i, (r, g, b) in enumerate(hx(P[k]) for k in KEYS)}
 SKY_KEYS = ("sky", "blue3")
+
+# Pora dnia. Jasność materiału po zmroku: v * (1 - mul) - add, więc jasne ściany ciemnieją
+# mocniej niż ciemne. Do tego ochłodzenie cieni (domieszka granatu), rampa nieba i jasność
+# nieba u góry i przy horyzoncie.
+PORY = {
+    "dzien": {"mul": 0.0, "add": 0.0, "cool": 0.0, "sky": "sky", "sky_top": None, "sky_bottom": None},
+    "wieczor": {"mul": 0.45, "add": 0.1, "cool": 0.45, "sky": "dusk", "sky_top": 0.05, "sky_bottom": 0.95},
+    "noc": {"mul": 0.5, "add": 0.1, "cool": 0.6, "sky": "night", "sky_top": 0.1, "sky_bottom": 0.75},
+}
 
 
 def to_index(img):
@@ -79,10 +93,22 @@ def textures(h, w, seed=7):
     }
 
 
-def render(idx, light):
+def cooled(cols, k, tint=NIGHT_TINT):
+    """Rampa zabarwiona: każdy odcień zmieszany z kolorem tint w proporcji k (domyślnie granat półmroku)."""
+    t = hx(tint).astype(np.float32)
+    return np.stack([np.round(hx(c) * (1 - k) + t * k) for c in cols]).astype(np.uint8)
+
+
+def render(idx, light, pora="dzien", horizon=None):
+    """horizon: wiersz horyzontu w 320x120. Po zmroku niebo jaśnieje ku niemu, a kałuże odbijają łunę."""
     h, w = idx.shape
+    horizon = horizon or h
+    p = PORY[pora]
     tex = textures(h, w)
     thr = np.tile(bayer4(), (h // 4 + 1, w // 4 + 1))[:h, :w]
+    thr2 = (thr + 0.5) % 1.0                                 # drugi próg: przejście światło/półmrok
+    # Gdzie scena daje światło (latarnia, okno), kolory zostają ciepłe; dalej przechodzą w granat.
+    warm = np.clip(np.maximum(light, 0) / 0.2, 0, 1) > thr2
     out = np.zeros((h, w, 3), np.uint8)
     ys = np.arange(h)[:, None] * np.ones((1, w))
     for i, key in enumerate(KEYS):
@@ -90,18 +116,35 @@ def render(idx, light):
         if not m.any() or i == INK:
             continue
         ramp, base, t = MAT[key]
-        v = np.full((h, w), base, np.float32) + light
-        if key in SKY_KEYS:                                  # niebo: gradient do horyzontu
-            v = base - 0.25 + 0.45 * (ys / max(1, ys[m].max()))
+        glows = ramp == "light"                              # żarówki, okna, lampy świecą same
+        sky = key in SKY_KEYS
+        v = np.full((h, w), base, np.float32)
         if t:
             v = v + TEX_AMP[t] * tex[t]
+        if sky:                                              # niebo: gradient do horyzontu
+            if p["sky_top"] is None:
+                v = base - 0.25 + 0.45 * (ys / max(1, ys[m].max()))
+            else:
+                # Pod horyzontem (kałuże) odbicie lustrzane: bliska kałuża odbija ciemne niebo nad głową.
+                k = np.clip(np.where(ys <= horizon, ys, 2 * horizon - ys) / horizon, 0, 1)
+                v = p["sky_top"] + (p["sky_bottom"] - p["sky_top"]) * k ** 1.5
+            ramp = p["sky"]
+        else:
+            if not glows:
+                v = v * (1 - p["mul"]) - p["add"]
+            v = v + light
         cols = RAMPS[ramp]
         q = np.clip(v, 0, 1) * (len(cols) - 1)
         lo = np.floor(q).astype(int)
         pick = np.clip(lo + (q - lo > thr), 0, len(cols) - 1)
         pal = np.stack([hx(c) for c in cols])
-        out[m] = pal[pick[m]]
-    # Kolorowe kontury: najciemniejszy odcień rampy dominującego sąsiada.
+        if p["cool"] and not glows and not sky:
+            night = cooled(cols, p["cool"])
+            lamp = cooled(cols, 0.22, LAMP_TINT)             # w świetle lampy odcień cieplejszy
+            out[m] = np.where(warm[m][:, None], lamp[pick[m]], night[pick[m]])
+        else:
+            out[m] = pal[pick[m]]
+    # Kolorowe kontury: najciemniejszy odcień rampy dominującego sąsiada (po zmroku ochłodzony).
     for y, x in zip(*np.nonzero(idx == INK)):
         nb = [idx[yy, xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
               if 0 <= yy < h and 0 <= xx < w and idx[yy, xx] != INK]
@@ -109,18 +152,33 @@ def render(idx, light):
             out[y, x] = hx("#0e0c14")
             continue
         key = KEYS[max(set(nb), key=nb.count)]
-        ramp = RAMPS[MAT[key][0]]
-        out[y, x] = hx(ramp[0]) if MAT[key][1] > 0.25 else hx("#0e0c14")
+        ramp_name, base, _ = MAT[key]
+        if base <= 0.25:
+            out[y, x] = hx("#0e0c14")
+        elif p["cool"] and ramp_name != "light" and not warm[y, x]:
+            out[y, x] = cooled(RAMPS[ramp_name][:1], p["cool"])[0]
+        else:
+            out[y, x] = hx(RAMPS[ramp_name][0])
     return out
 
 
+def variants(mod, name):
+    """Grafiki sceny: nazwa -> parametry. Bez VARIANTS jedna grafika o nazwie sceny."""
+    return getattr(mod, "VARIANTS", None) or {name: {}}
+
+
 def render_scene(name):
+    """Wszystkie warianty sceny: nazwa grafiki -> obraz 320x120 (np.ndarray RGB)."""
     mod = importlib.import_module(f"scenes.{name}")
-    idx = downsample(to_index(mod.draw()))
-    a = render(idx, mod.light(*idx.shape))
-    if hasattr(mod, "post"):
-        mod.post(a)
-    return a
+    out = {}
+    for vname, v in variants(mod, name).items():
+        idx = downsample(to_index(mod.draw(v)))
+        horizon = getattr(mod, "VY", None)
+        a = render(idx, mod.light(*idx.shape, v), v.get("pora", "dzien"), horizon / 2 if horizon else None)
+        if hasattr(mod, "post"):
+            mod.post(a, v)
+        out[vname] = a
+    return out
 
 
 def all_scenes():
@@ -137,10 +195,11 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     prev.mkdir(parents=True, exist_ok=True)
     for name in a.scenes or all_scenes():
-        img = Image.fromarray(render_scene(name))
-        img.save(out / f"{name}.png")
-        img.resize((img.width * 4, img.height * 4), Image.NEAREST).save(prev / f"{name}@4x.png")
-        print(f"{name}: {out / (name + '.png')}")
+        for vname, arr in render_scene(name).items():
+            img = Image.fromarray(arr)
+            img.save(out / f"{vname}.png")
+            img.resize((img.width * 4, img.height * 4), Image.NEAREST).save(prev / f"{vname}@4x.png")
+            print(f"{vname}: {out / (vname + '.png')}")
 
 
 if __name__ == "__main__":

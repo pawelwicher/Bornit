@@ -18,7 +18,7 @@ const SCREEN_HEIGHT = 360;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="screen" [style.zoom]="zoom()" (click)="focusInput()">
-      <app-scene-view [src]="store.view()?.scene ?? null" [missing]="missing()" />
+      <app-scene-view [src]="store.view()?.scene ?? null" [location]="store.view()?.location?.id ?? null" [missing]="missing()" />
       @if (card(); as c) {
         <app-card-view [lines]="c.lines" />
       }

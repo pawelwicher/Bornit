@@ -9,10 +9,14 @@ import { buildApp, type AppDeps } from '../src/app.ts';
 
 const world = loadWorld(readContent());
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const SCENES = new Map([['scenes/garaz_117.png', PNG], ['scenes/aleja_przed_117.png', PNG]]);
+const PNG_KARTKA = new Uint8Array([...PNG, 1]);
+const SCENES = new Map([
+  ['scenes/garaz_117_kartka.png', PNG_KARTKA], ['scenes/garaz_117.png', PNG], ['scenes/aleja_przed_117.png', PNG],
+]);
 
 const COMMANDS: Record<string, Command> = {
   'wyjdź': action('idz', { direction: 'wyjdz' }),
+  'weź kartkę': action('wez', { object: 'kartka_od_k' }),
   'rozejrzyj się': action('patrz'),
   'porozmawiaj z henrykiem': action('zapytaj', { object: 'henryk' }),
   'idź do garażu 341': action('idz', { direction: 'aleja_przed_341' }),
@@ -77,7 +81,7 @@ describe('serwer gry', () => {
       type: 'turn', moved: true,
       view: {
         location: { id: 'garaz_117', name: 'Garaż 117' }, time: '1987-11-28T08:15', clock: 'SOBOTA 28.11.1987  8:15',
-        scene: `/api/games/${id}/scenes/garaz_117`,
+        scene: `/api/games/${id}/scenes/garaz_117_kartka`,
       },
     });
     expect(texts(evs).join(' ')).toContain('Na podłodze, przy samych drzwiach, leży złożona kartka.');
@@ -103,6 +107,26 @@ describe('serwer gry', () => {
     await say(a, id, 'porozmawiaj z henrykiem');
     const at341 = await say(a, id, 'idź do garażu 341');
     expect(at341.events[0]).toMatchObject({ type: 'turn', view: { location: { id: 'aleja_przed_341' }, scene: null } });
+  });
+
+  it('grafika zależy od stanu: po zabraniu kartki inny wariant, a wariantu jeszcze niewidzianego serwer nie wydaje', async () => {
+    const { app: a } = app();
+    const { id } = await newGame(a);
+    const scene = (game: string, name: string) => a.inject({ method: 'GET', url: `/api/games/${game}/scenes/${name}` });
+    expect((await scene(id, 'garaz_117')).statusCode).toBe(404);
+
+    const out = await say(a, id, 'weź kartkę');
+    expect(out.events[0]).toMatchObject({ type: 'turn', moved: false, view: { scene: `/api/games/${id}/scenes/garaz_117` } });
+    expect((await scene(id, 'garaz_117')).statusCode).toBe(200);
+    expect(new Uint8Array((await scene(id, 'garaz_117_kartka')).rawPayload)).toEqual(PNG_KARTKA);
+    // Widok po odświeżeniu też podaje bieżący wariant.
+    const snap = await a.inject({ method: 'GET', url: `/api/games/${id}` });
+    expect(snap.json()).toMatchObject({ view: { scene: `/api/games/${id}/scenes/garaz_117` } });
+
+    // Druga gra widziała tylko garaż z kartką: wariantu bez kartki jej adres nie wydaje.
+    const other = await newGame(a);
+    expect((await scene(other.id, 'garaz_117')).statusCode).toBe(404);
+    expect((await scene(other.id, 'garaz_117_kartka')).statusCode).toBe(200);
   });
 
   it('przeglądarka widzi tylko ekran: bez stanu gry, odpowiedzi parsera i nazw rzeczy jeszcze ukrytych', async () => {

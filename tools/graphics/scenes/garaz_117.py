@@ -11,6 +11,8 @@ import numpy as np
 from palette import P
 
 W, H = 640, 240
+# Grafiki: z kartką na podłodze (start gry) i bez niej, gdy gracz ją podniesie.
+VARIANTS = {"garaz_117_kartka": {"kartka": True}, "garaz_117": {}}
 VX, VY = 320, 100            # punkt zbiegu
 BL, BR, BT, BB = 150, 490, 30, 170   # tylna ściana
 
@@ -81,7 +83,7 @@ def wear(d, xa, xb):
         rect(d, x, 126, x + 1, 127, "g3", None)
 
 
-def draw():
+def draw(v):
     img = Image.new("RGB", (W, H), P["ink"])
     d = ImageDraw.Draw(img)
 
@@ -179,9 +181,10 @@ def draw():
     for x in range(xa + 6, xb - 4, 14):
         d.line([(x, wall_y(x, 0.3)), (x, wall_y(x, 0.92))], fill=P["red1"])
     d.line([(xa, wall_y(xa, 1.0) - 1), (xb, wall_y(xb, 1.0) - 1)], fill=P["och3"], width=2)
-    poly(d, [(470, 214), (500, 210), (508, 220), (476, 225)], "white")
-    d.line([(478, 216), (498, 213)], fill=P["g4"])
-    d.line([(480, 219), (500, 216)], fill=P["g4"])
+    if v.get("kartka"):
+        poly(d, [(470, 214), (500, 210), (508, 220), (476, 225)], "white")
+        d.line([(478, 216), (498, 213)], fill=P["g4"])
+        d.line([(480, 219), (500, 216)], fill=P["g4"])
 
     wear(d, xa, xb)
 
@@ -203,7 +206,7 @@ def draw():
 
 
 
-def light(h, w):
+def light(h, w, v):
     """Światło w rozdzielczości renderu (h x w): żarówka u góry, cień pod stołem, ciemne kąty."""
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     d = np.hypot(x - 160, (y - 16) * 1.4)

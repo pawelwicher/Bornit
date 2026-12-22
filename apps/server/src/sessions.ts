@@ -10,6 +10,8 @@ export interface Session {
   /** Trwa tura: następne polecenie musi poczekać (jeden Bielik, jedna opowieść naraz). */
   busy: boolean;
   lastUsed: number;
+  /** Grafiki, które gracz już widział: tylko je serwer wydaje (nazwy dalszych wariantów nie wyciekną). */
+  seenScenes: Set<string>;
 }
 
 export class Sessions {
@@ -28,7 +30,7 @@ export class Sessions {
 
   create(state: GameState): Session {
     this.evict();
-    const session: Session = { id: randomUUID(), state, busy: false, lastUsed: this.now() };
+    const session: Session = { id: randomUUID(), state, busy: false, lastUsed: this.now(), seenScenes: new Set() };
     this.byId.set(session.id, session);
     return session;
   }

@@ -234,7 +234,7 @@ Serwer to `apps/server` (Fastify), klient to `apps/web` (Angular), a kontrakt mi
 | `POST /api/games` | Nowa gra. Strumień: `start` z id sesji, potem jak w turze. |
 | `POST /api/games/:id/turns` | Polecenie `{ "input": "…" }`, od 1 do 120 znaków. Strumień tury. 400: złe polecenie, 404: nieznana gra, 409: poprzednia tura jeszcze trwa. |
 | `GET /api/games/:id` | Bieżący widok, np. po odświeżeniu strony. |
-| `GET /api/games/:id/scenes/:lokacja` | Grafika PNG, ale tylko lokacji już odwiedzonej (inaczej 404), więc adresem nie da się podejrzeć dalszej części gry. |
+| `GET /api/games/:id/scenes/:nazwa` | Grafika PNG po nazwie pliku (np. `rynek_wieczor`), ale tylko taka, którą ta gra już pokazała (inaczej 404). Adresem nie da się podejrzeć dalszej części gry ani innego wariantu tego samego miejsca. |
 
 - Tura płynie jako NDJSON, jedno zdarzenie w wierszu: `turn` (widok po decyzji silnika i czy gracz wszedł do nowej lokacji), `text` (zdanie albo cały tekst autorski; numer `block` rośnie z każdym fragmentem tury, nowy blok to nowy akapit), `notice` (np. że Bielik nie zdążył), na końcu `end` albo `error`.
 - Błąd ma tekst dla gracza z `content/texts/pl/ui.md`: `{ "error": "…" }`.
@@ -417,6 +417,17 @@ Wyjście może mieć `minutes`: tyle trwa przejście zamiast zwykłej minuty tur
   "onEnter": [{ "when": ["time<16:00"], "effects": [{ "setTime": "16:00" }, { "text": "t.rynek.czekasz" }] }]
 }
 ```
+
+**Grafika lokacji** (`scene`) to ścieżka `scenes/<nazwa>.png` albo lista wariantów, tak jak przy tekstach: wygrywa pierwszy wariant ze spełnionymi warunkami, a ten bez warunków stoi na końcu. Wariant to inna pora dnia albo inny stan tego samego miejsca, np. tajniak na giełdzie albo kartka na podłodze garażu:
+
+```json
+"scene": [
+  { "when": ["here:tajniak"], "scene": "scenes/gielda_tajniak.png" },
+  { "scene": "scenes/gielda.png" }
+]
+```
+
+Wariant od 16:00 nazywa się `<lokacja>_wieczor` (warunek `time>=16:00`, ten sam co przy tekstach wieczornych). W kliencie nowa lokacja wczytuje się z taśmy, a inny wariant tego samego miejsca pojawia się od razu.
 
 `scriptOnly: true` wyłącza w lokacji narratora i postacie (zob. „Wątek zbrodni lubińskiej”). Taka lokacja ma zwykle `defaultText`: klucz tekstu, który dostaje każde polecenie bez reguły, zamiast domyślnej odpowiedzi czasownika, np. `"defaultText": "t.wzgorze.cisza"`.
 

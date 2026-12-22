@@ -3,9 +3,10 @@
 import { parseCondition } from './conditions.ts';
 import { NPC_IDLE } from './npc.ts';
 import { priceRefs, SYS, SYS_DEFAULT_PREFIX, SYSTEM_VERBS, TRADE, TRADE_VERBS } from './rules.ts';
+import { SCENE_PATH_RE } from './scenes.ts';
 import { isGameTime, isTimeSpec } from './state.ts';
 import { textRefKeys } from './texts.ts';
-import type { Condition, Effect, Id, TextKey, TextRef, World } from './world.ts';
+import type { Condition, Effect, Id, SceneRef, SceneVariant, TextKey, TextRef, World } from './world.ts';
 import { INVENTORY } from './world.ts';
 
 export interface Issue {
@@ -77,11 +78,26 @@ export function validateWorld(world: World): Issue[] {
 
   // Lokacje
   const placedItems = new Map<Id, Id>();
+  const checkSceneRef = (where: string, ref: SceneRef | null) => {
+    if (ref === null) return;
+    const variants = typeof ref === 'string' ? [{ scene: ref }] : ref;
+    if (variants.length === 0) error(where, 'pusta lista grafik: bez grafiki pomiń pole scene');
+    variants.forEach((v: SceneVariant, i) => {
+      // Serwer podaje grafikę po nazwie, więc ścieżka musi się dać z niej odtworzyć.
+      if (!SCENE_PATH_RE.test(v.scene)) error(where, `grafika „${v.scene}” musi mieć postać scenes/<nazwa>.png, nazwa w snake_case`);
+      checkConditions(`${where}, grafika ${v.scene}`, v.when ?? []);
+      const last = i === variants.length - 1;
+      if (!last && !v.when?.length) error(where, `grafika ${v.scene} bez warunków zasłania następne warianty: musi być ostatnia`);
+      if (last && v.when?.length) warn(where, `ostatnia grafika ${v.scene} ma warunki: lokacja może zostać bez grafiki`);
+    });
+  };
+
   const placedNpcs = new Map<Id, Id>();
   for (const loc of Object.values(world.locations)) {
     const where = `lokacja ${loc.id}`;
     checkId(where, loc.id);
     checkTextRef(where, loc.text);
+    checkSceneRef(where, loc.scene);
     if (loc.defaultText !== null) checkText(where, loc.defaultText);
     for (const [dir, exit] of Object.entries(loc.exits)) {
       if (exit.travel) continue; // dorobione z travel innej lokacji, sprawdzane niżej raz, przy niej

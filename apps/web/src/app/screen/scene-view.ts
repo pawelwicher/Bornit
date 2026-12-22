@@ -1,7 +1,9 @@
 // Grafika lokacji: obraz 320×120 na płótnie, pokazany jako 640×240 bez wygładzania (piksel 2×2).
-// Nowa grafika wczytuje się od góry z kolorowymi pasami, jak gra z taśmy magnetofonowej.
+// Grafika nowej lokacji wczytuje się od góry z kolorowymi pasami, jak gra z taśmy magnetofonowej.
+// Inny wariant tego samego miejsca (np. tajniak odszedł) pojawia się od razu.
 import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { UI_TEXTS } from '../ui-texts';
+import { sceneChange, type SceneShot } from './scene-change';
 
 const WIDTH = 320;
 const HEIGHT = 120;
@@ -33,6 +35,8 @@ const INK = '#0d0b14';
 export class SceneView {
   /** Adres grafiki. Null: lokacja bez grafiki albo jeszcze nie wiadomo, gdzie jesteśmy. */
   readonly src = input<string | null>(null);
+  /** Id lokacji: po nim widać, czy nowa grafika to inne miejsce, czy wariant tego samego. */
+  readonly location = input<string | null>(null);
   /** Lokacja nie ma jeszcze grafiki: zamiast niej napis. */
   readonly missing = input(false);
 
@@ -41,15 +45,24 @@ export class SceneView {
   protected readonly height = HEIGHT;
   protected readonly failed = signal(false);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  /** Grafika, którą płótno pokazuje albo właśnie wczytuje. */
+  private shown: SceneShot | null = null;
 
   constructor() {
     effect((onCleanup) => {
       const src = this.src();
+      const location = this.location() ?? '';
       const ctx = this.canvas().nativeElement.getContext('2d');
       if (!ctx) return;
-      ctx.fillStyle = INK;
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
       this.failed.set(false);
+      const next = src ? { location, src } : null;
+      const change = next ? sceneChange(this.shown, next) : 'tape';
+      this.shown = next;
+      // Przy podmianie stary obraz stoi, dopóki nowy się nie zdekoduje: bez mignięcia czerni.
+      if (change === 'tape') {
+        ctx.fillStyle = INK;
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      }
       if (!src) return;
 
       let frame = 0;
@@ -59,7 +72,7 @@ export class SceneView {
       img.decode().then(
         () => {
           if (cancelled) return;
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) ctx.drawImage(img, 0, 0, WIDTH, HEIGHT);
+          if (change === 'swap' || matchMedia('(prefers-reduced-motion: reduce)').matches) ctx.drawImage(img, 0, 0, WIDTH, HEIGHT);
           else frame = requestAnimationFrame((t) => this.load(ctx, img, t, t, (f) => (frame = f)));
         },
         () => {

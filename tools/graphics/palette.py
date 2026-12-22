@@ -26,7 +26,12 @@ RAMPS = {
     "teal": ["#0f2a2c", "#1e4a4a", "#2e6e68", "#46948a", "#7cc0b0"],
     "sky": ["#3c5aa0", "#4b6db6", "#5e84c8", "#7a9fd8", "#9cbbe4", "#c2d6ee", "#e4ecf4"],
     "green": ["#0f1c16", "#18301e", "#244a26", "#34662c", "#4c8434", "#6aa040", "#90bc56", "#bcd47a"],
+    # Niebo po zmroku: od granatu u góry do ciepłej łuny nad horyzontem, i niebo nocne.
+    "dusk": ["#0c0e1e", "#151c3a", "#1f2c58", "#2e3a6a", "#4a4a78", "#6e5a7a", "#a0707a", "#d08a6a"],
+    "night": ["#07080f", "#0c0e1e", "#121834", "#1a2448", "#243058", "#2e3c66"],
 }
+NIGHT_TINT = "#141c3a"  # granat, w który wieczorem i nocą przechodzą cienie
+LAMP_TINT = "#e6a050"   # ciepłe światło żarówek i latarń po zmroku
 MAT = {  # materiał projektowy -> (rampa, jasność bazowa, faktura)
     "ink": ("concrete", 0.0, None),
     "g1": ("concrete", 0.14, "speck"), "g2": ("concrete", 0.32, "speck"), "g3": ("concrete", 0.48, "streak"),

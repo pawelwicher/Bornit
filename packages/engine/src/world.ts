@@ -22,6 +22,17 @@ export interface TextVariant {
 }
 export type TextRef = TextKey | TextVariant[];
 
+/**
+ * Wariant grafiki lokacji, np. rynek o zmierzchu albo giełda bez tajniaka. Jak przy tekstach wygrywa
+ * pierwszy wariant ze spełnionymi warunkami, więc ten bez warunków stoi na końcu. Ścieżka ma postać
+ * `scenes/<nazwa>.png`, a nazwa jest wspólna dla całego świata (serwer podaje grafikę po nazwie).
+ */
+export interface SceneVariant {
+  when?: Condition[];
+  scene: string;
+}
+export type SceneRef = string | SceneVariant[];
+
 /** Specjalne „miejsce” przedmiotu: ekwipunek gracza. */
 export const INVENTORY = 'inventory';
 
@@ -82,7 +93,7 @@ export interface LocationDef {
   id: Id;
   name: string;
   aliases?: string[];
-  scene?: string;
+  scene?: SceneRef;
   text: TextRef;
   exits?: Record<Id, Id | ExitDef>;
   objects?: Id[];
@@ -267,7 +278,7 @@ export interface Location {
   id: Id;
   name: string;
   aliases: string[];
-  scene: string | null;
+  scene: SceneRef | null;
   text: TextRef;
   exits: Record<Id, ExitDef>;
   objects: Id[];

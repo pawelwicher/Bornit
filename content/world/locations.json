@@ -3,7 +3,10 @@
     "id": "garaz_117",
     "name": "Garaż 117",
     "aliases": ["garaż 117", "mój garaż", "warsztat", "117"],
-    "scene": "scenes/garaz_117.png",
+    "scene": [
+      { "when": ["here:kartka_od_k"], "scene": "scenes/garaz_117_kartka.png" },
+      { "scene": "scenes/garaz_117.png" }
+    ],
     "text": "t.garaz_117.opis",
     "exits": { "wyjdz": "aleja_przed_117" },
     "objects": [
@@ -16,7 +19,10 @@
     "id": "aleja_przed_117",
     "name": "Aleja garaży, Katanga",
     "aliases": ["aleja", "na zewnątrz", "Katanga", "garaże"],
-    "scene": "scenes/aleja_przed_117.png",
+    "scene": [
+      { "when": ["time>=16:00"], "scene": "scenes/aleja_przed_117_wieczor.png" },
+      { "scene": "scenes/aleja_przed_117.png" }
+    ],
     "text": "t.aleja_przed_117.opis",
     "exits": {
       "wejdz": "garaz_117",
@@ -30,7 +36,10 @@
     "id": "aleja_przed_341",
     "name": "Przed garażem 341",
     "aliases": ["drugi rząd garaży", "garaż 341", "garaż K.", "garaż kolegi"],
-    "scene": "scenes/aleja_przed_341.png",
+    "scene": [
+      { "when": ["time>=16:00"], "scene": "scenes/aleja_przed_341_wieczor.png" },
+      { "scene": "scenes/aleja_przed_341.png" }
+    ],
     "text": "t.aleja_przed_341.opis",
     "exits": {
       "wejdz": "garaz_341",
@@ -54,7 +63,10 @@
     "id": "gielda",
     "name": "Giełda",
     "aliases": ["bazar", "targ"],
-    "scene": "scenes/gielda.png",
+    "scene": [
+      { "when": ["here:tajniak"], "scene": "scenes/gielda_tajniak.png" },
+      { "scene": "scenes/gielda.png" }
+    ],
     "text": [
       { "when": ["time>=16:00"], "text": "t.gielda.opis_wieczor" },
       { "text": "t.gielda.opis" }
@@ -73,7 +85,11 @@
     "id": "rynek",
     "name": "Rynek",
     "aliases": ["ratusz", "centrum"],
-    "scene": "scenes/rynek.png",
+    "scene": [
+      { "when": ["time>=16:00"], "scene": "scenes/rynek_wieczor.png" },
+      { "when": ["time>=1987-12-04T00:00"], "scene": "scenes/rynek_barborka.png" },
+      { "scene": "scenes/rynek.png" }
+    ],
     "text": [
       { "when": ["flag:budka_dzwoni"], "text": "t.rynek.opis_dzwoni" },
       { "when": ["time>=16:00"], "text": "t.rynek.opis_zmierzch" },
@@ -108,7 +124,10 @@
     "id": "park_pod_murami",
     "name": "Park pod murami",
     "aliases": ["mury miejskie", "baszta"],
-    "scene": "scenes/park_pod_murami.png",
+    "scene": [
+      { "when": ["time>=16:00"], "scene": "scenes/park_pod_murami_wieczor.png" },
+      { "scene": "scenes/park_pod_murami.png" }
+    ],
     "text": "t.park_pod_murami.opis",
     "exits": {},
     "travel": { "minutes": 15, "knownWhen": ["flag:zna_park_pod_murami"] },
@@ -125,7 +144,11 @@
     "id": "park_jesionowy",
     "name": "Park Jesionowy",
     "aliases": ["jesiony"],
-    "scene": "scenes/park_jesionowy.png",
+    "scene": [
+      { "when": ["here:tajniak"], "scene": "scenes/park_jesionowy_tajniak.png" },
+      { "when": ["time>=16:00"], "scene": "scenes/park_jesionowy_wieczor.png" },
+      { "scene": "scenes/park_jesionowy.png" }
+    ],
     "text": [
       { "when": ["time>=16:00"], "text": "t.park_jesionowy.opis_wieczor" },
       { "text": "t.park_jesionowy.opis" }
@@ -139,7 +162,10 @@
     "id": "droga_nad_rzeka",
     "name": "Droga nad rzeką",
     "aliases": ["rzeka", "mostek"],
-    "scene": "scenes/droga_nad_rzeka.png",
+    "scene": [
+      { "when": ["time>=16:00"], "scene": "scenes/droga_nad_rzeka_wieczor.png" },
+      { "scene": "scenes/droga_nad_rzeka.png" }
+    ],
     "text": "t.droga_nad_rzeka.opis",
     "exits": {},
     "travel": { "minutes": 30, "knownWhen": ["flag:zna_mostek"] },
@@ -150,7 +176,10 @@
     "id": "wzgorze_zamkowe",
     "name": "Wzgórze Zamkowe",
     "aliases": ["zamek", "kaplica"],
-    "scene": "scenes/wzgorze_zamkowe.png",
+    "scene": [
+      { "when": ["time>=16:00"], "scene": "scenes/wzgorze_zamkowe_wieczor.png" },
+      { "scene": "scenes/wzgorze_zamkowe.png" }
+    ],
     "text": "t.wzgorze_zamkowe.opis",
     "exits": {},
     "travel": { "minutes": 15 },
@@ -163,7 +192,10 @@
     "id": "ulica_z_notariuszem",
     "name": "Ulica z notariuszem",
     "aliases": ["notariusz", "biuro notarialne"],
-    "scene": "scenes/ulica_z_notariuszem.png",
+    "scene": [
+      { "when": ["time>=16:00"], "scene": "scenes/ulica_z_notariuszem_wieczor.png" },
+      { "scene": "scenes/ulica_z_notariuszem.png" }
+    ],
     "text": "t.ulica_z_notariuszem.opis",
     "exits": {
       "wejdz": { "to": "biuro_notarialne", "when": ["time>=1987-12-04T00:00"], "else": "t.biuro_notarialne.zamkniete" }

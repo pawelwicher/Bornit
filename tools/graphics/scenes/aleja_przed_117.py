@@ -11,9 +11,13 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from palette import P
-from sprites import HENRYK, HENRYK_PAL, DIGITS, stamp, bike
+from sprites import HENRYK, HENRYK_PAL, DIGITS, stamp, bike, shade
 W, H = 640, 240
 VX, VY, F, EYE = 330, 95, 330, 1.6
+# Grafiki: w dzień i od 16:00. Wieczorem pan Henryk dłubie przy rowerze w świetle ze swojego garażu.
+VARIANTS = {"aleja_przed_117": {}, "aleja_przed_117_wieczor": {"pora": "wieczor"}}
+HENRYK_DOOR = 2          # drzwi garażu pana Henryka w prawym rzędzie (od najbliższych)
+LAMPS = (16, 34)         # latarnie po prawej: odległość z
 
 
 def pr(X, Y, z):
@@ -103,20 +107,28 @@ def wear(d, doors_l, doors_r):
         d.rectangle([x, y, x + s, y + s - 1], fill=P[rnd.choice(("och1", "cu3", "cu4"))])
 
 
-def draw():
+def draw(v):
+    evening = v.get("pora") == "wieczor"
     img = Image.new("RGB", (W, H), P["blue3"])
     d = ImageDraw.Draw(img)
 
-    # Niebo i chmury.
+    # Niebo i chmury (wieczorem ciemne pasma nad łuną).
     d.rectangle([0, 60, W, VY], fill=P["sky"])
-    for cx, cy, rx in ((140, 22, 70), (260, 14, 50), (430, 28, 80), (560, 12, 60)):
-        d.ellipse([cx - rx, cy - 12, cx + rx, cy + 14], fill=P["g5"])
-        d.ellipse([cx - rx // 2, cy - 22, cx + rx // 2, cy + 6], fill=P["white"])
-        d.line([(cx - rx + 10, cy + 13), (cx + rx - 10, cy + 13)], fill=P["g4"])
+    if evening:
+        for cx, cy, rx in ((150, 30, 110), (420, 22, 130), (590, 40, 70)):
+            d.ellipse([cx - rx, cy - 5, cx + rx, cy + 6], fill=P["g2"])
+            d.line([(cx - rx + 20, cy + 6), (cx + rx - 30, cy + 6)], fill=P["g3"])
+    else:
+        for cx, cy, rx in ((140, 22, 70), (260, 14, 50), (430, 28, 80), (560, 12, 60)):
+            d.ellipse([cx - rx, cy - 12, cx + rx, cy + 14], fill=P["g5"])
+            d.ellipse([cx - rx // 2, cy - 22, cx + rx // 2, cy + 6], fill=P["white"])
+            d.line([(cx - rx + 10, cy + 13), (cx + rx - 10, cy + 13)], fill=P["g4"])
 
     # Daleki plan: domek, krzaki i topole na końcu alei.
     poly(d, [(312, 86), (336, 86), (336, 96), (312, 96)], "g5")
     poly(d, [(310, 86), (324, 79), (338, 86)], "cu3")
+    if evening:
+        d.rectangle([316, 88, 321, 92], fill=P["och3"])                # okno w domku
     for x0, x1 in ((282, 318), (338, 372)):
         d.ellipse([x0, 88, x1, 100], fill=P["gr2"], outline=P["ink"])
     for x, top in ((300, 34), (316, 26), (350, 38), (362, 48)):
@@ -172,22 +184,38 @@ def draw():
                 d.point((round(hx), round(hy)), fill=P["g5"])
         line3(d, (X, 2.6, 4), (X, 2.6, 120), "white", 2)            # obróbka
 
-    # Latarnie po prawej.
-    for z in (16, 34):
+    # Latarnie po prawej (wieczorem świecą).
+    for z in LAMPS:
         line3(d, (3.5, 0, z), (3.5, 7.5, z), "g2", 2 if z < 20 else 1)
         line3(d, (3.5, 7.5, z), (2.2, 7.6, z), "g2", 2 if z < 20 else 1)
         x, y = pr(2.2, 7.6, z)
         d.rectangle([round(x) - 3, round(y), round(x) + 1, round(y) + 2], fill=P["g1"])
+        if evening:
+            d.rectangle([round(x) - 3, round(y) + 3, round(x) + 1, round(y) + 4], fill=P["och3"])
 
     wear(d, doors_l, doors_r)
+
+    if evening:
+        # Garaż pana Henryka otwarty: ciemne wnętrze, żarówka i jedno skrzydło drzwi odchylone na drogę.
+        z0 = 4 + HENRYK_DOOR * 2.8
+        z1 = z0 + 2.5
+        quad_side(d, 4, 0, 2.2, z0, z1, "g1")
+        quad_side(d, 4, 0, 0.5, z0, z1, "g2", None)                    # posadzka w środku
+        x, y = pr(4.3, 2.0, 11.4)
+        d.line([(round(x), round(y) - 8), (round(x), round(y))], fill=P["ink"])
+        d.ellipse([round(x) - 2, round(y), round(x) + 2, round(y) + 4], fill=P["och3"])
+        poly(d, [pr(4, 0, z1), pr(4, 2.2, z1), pr(2.95, 2.2, z1 - 0.2), pr(2.95, 0, z1 - 0.2)], "red2")
+        line3(d, (3.45, 0.1, z1 - 0.1), (3.45, 2.1, z1 - 0.1), "red1")
 
     # Tabliczka z numerem na drzwiach garażu 117 (lekko krzywo powieszona).
     poly(d, [pr(-4, 2.10, 4.9), pr(-4, 2.00, 5.8), pr(-4, 1.70, 5.8), pr(-4, 1.80, 4.9)], "white")
     return img
 
 
-def light(h, w):
+def light(h, w, v):
     """Światło w rozdzielczości renderu: cień prawych garaży na drodze, mgiełka w oddali, winieta."""
+    if v.get("pora") == "wieczor":
+        return light_evening(h, w)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     vx, vy = VX / 2, VY / 2
     L = np.zeros((h, w), np.float32)
@@ -203,11 +231,30 @@ def light(h, w):
     return L
 
 
-def post(a):
+def light_evening(h, w):
+    """Wieczór: plamy światła pod latarniami i przed otwartym garażem pana Henryka."""
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    L = -0.06 * ((x - 160) / 160) ** 2
+
+    def pool(X, Y, z, r, k, flat=2.2):
+        px, py = pr(X, Y, z)
+        return k * np.exp(-(np.hypot(x - px / 2, (y - py / 2) * flat) / r) ** 2)
+
+    for z in LAMPS:
+        L += pool(2.2, 0, z, 150 / z, 0.32)                           # plama pod latarnią
+        L += pool(2.2, 7.4, z, 50 / z, 0.35, 1.0)                     # poświata wokół lampy
+    L += pool(3.2, 0, 10.6, 16, 0.38)                                  # światło z garażu na drodze
+    L += pool(4.0, 1.1, 10.9, 9, 0.30, 1.0)                            # wnętrze garażu i pan Henryk
+    return L
+
+
+def post(a, v):
     """Po renderze: numer na tabliczce, rower i pan Henryk stawiani piksel po pikselu."""
+    evening = v.get("pora") == "wieczor"
     for n, ch in enumerate("117"):
         stamp(a, DIGITS[ch], {"k": "#1c1a26"}, 35 + 4 * n, 37)
     x, y = pr(3.1, 0, 10.5)
-    bike(a, int(x / 2) - 3, int(y / 2) - 5)
+    bike(a, int(x / 2) - 3, int(y / 2) - 5, 0.25 if evening else 0.0)
     x, y = pr(2.4, 0, 9.5)
-    stamp(a, HENRYK, HENRYK_PAL, int(x / 2) - 8, int(y / 2) - len(HENRYK) + 1)
+    pal = shade(HENRYK_PAL, 0.2) if evening else HENRYK_PAL
+    stamp(a, HENRYK, pal, int(x / 2) - 8, int(y / 2) - len(HENRYK) + 1)

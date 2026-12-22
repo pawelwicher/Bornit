@@ -3,6 +3,7 @@ export * from './world.ts';
 export * from './amount.ts';
 export * from './state.ts';
 export * from './texts.ts';
+export * from './scenes.ts';
 export * from './load.ts';
 export * from './conditions.ts';
 export * from './knowledge.ts';

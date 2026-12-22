@@ -1,7 +1,7 @@
 // Sprawdza spójność danych świata: npm run validate
 // Kończy się kodem 1, gdy są błędy. Ostrzeżenia tylko wypisuje.
 import { existsSync } from 'node:fs';
-import { loadWorld, validateWorld, WorldError, type Issue } from '@bornit/engine';
+import { loadWorld, sceneRefPaths, validateWorld, WorldError, type Issue } from '@bornit/engine';
 import { contentPath, readContent } from '@bornit/content';
 
 function main(): number {
@@ -11,8 +11,10 @@ function main(): number {
     issues = validateWorld(world);
     // Grafiki sprawdza narzędzie, bo silnik nie zagląda na dysk. Brak grafiki to na razie ostrzeżenie.
     for (const loc of Object.values(world.locations)) {
-      if (loc.scene !== null && !existsSync(contentPath(loc.scene))) {
-        issues.push({ level: 'warning', where: `lokacja ${loc.id}`, message: `brak grafiki ${loc.scene}` });
+      for (const path of sceneRefPaths(loc.scene)) {
+        if (!existsSync(contentPath(path))) {
+          issues.push({ level: 'warning', where: `lokacja ${loc.id}`, message: `brak grafiki ${path}` });
+        }
       }
     }
     // Prompty postaci też sprawdza narzędzie. Bez promptu postać nie mogłaby mówić.
