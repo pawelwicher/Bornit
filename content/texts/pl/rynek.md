@@ -9,8 +9,8 @@ Zmierzcha się. Latarnie zapalają się jedna po drugiej, ludzie spieszą do dom
 Przy rogu stoi pomarańczowa **budka telefoniczna**.
 
 ## t.rynek.opis_piatek
-Rynek w Barbórkę. Na ratuszu flagi, przed kamienicami górnicy w galowych mundurach z pióropuszami
-na czapkach. Przy rogu stoi pomarańczowa **budka telefoniczna**.
+Rynek w Barbórkę. Na ratuszu i na kamienicach wiszą biało-czerwone flagi. Przy rogu stoi
+pomarańczowa **budka telefoniczna**.
 
 ## t.rynek.opis_dzwoni
 W **budce telefonicznej** przy rogu dzwoni telefon. Przechodnie oglądają się, ale nikt nie odbiera.

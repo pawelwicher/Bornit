@@ -774,7 +774,7 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 
 **Efekty**
 
-- Przy wejściu do lokacji obraz pojawia się wiersz po wierszu z góry na dół, z kolorowymi pasami pod wczytywanym wierszem, jak przy wczytywaniu z taśmy (zrobione, około 0,9 s).
+- Przy wejściu do lokacji obraz pojawia się wiersz po wierszu z góry na dół, z kolorowymi pasami pod wczytywanym wierszem, jak przy wczytywaniu z taśmy (zrobione, około 0,9 s). Inny wariant tego samego miejsca pojawia się od razu (zrobione).
 - Kiedy Bielik myśli, mruga znak „>” w wierszu polecenia (zrobione). Mrugająca ramka ekranu później.
 - Pod ziemią obraz jest ciemny poza plamą światła lampy.
 - Wstrząs: drganie obrazu o 2 piksele i chwilowe ściemnienie.
@@ -822,7 +822,7 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 | `game.test.ts` | Wspólny przebieg tury (`playTurn`) na atrapie Ollamy: kolejność zdarzeń, teksty autorskie bez narratora, przerwanie strumienia i przerwanie tury sygnałem, gdy Bielik milczy. | Przy każdej zmianie |
 | `apps/server/test/app.test.ts` | API serwera na prawdziwych danych i atrapie parsera (`app.inject()` i jedno prawdziwe połączenie): kolejność zdarzeń, grafiki tylko odwiedzonych lokacji, brak przecieków (flagi, ekwipunek, odpowiedź parsera, garaż 341 i plan przed czasem), błędy 400, 404 i 409, przerwana tura i następna po niej. | Przy każdej zmianie |
 | `apps/web/test/*.test.ts` i `web-assets.spec.ts` | Logika klienta bez przeglądarki: NDJSON przecięty w środku polskiej litery, akapity i kolory dziennika, maszyna do pisania, historia poleceń, API (502 z proxy to „serwer nie odpowiada”), stan gry na atrapie serwera (powrót po odświeżeniu, restart serwera, serwer wyłączony, urwana tura), plansza z ostatniej tury (znika przy echu następnego polecenia, zostaje po odświeżeniu). Teksty interfejsu klienta są w `ui.md`. | Przy każdej zmianie |
-| Demo w Chrome | Przejście w przeglądarce po `npm run dev`: cały akt I wpisywany skryptem w wiersz polecenia, obie plansze (pojawiają się, gdy maszyna do nich dojdzie, i znikają przy następnym poleceniu), odświeżenie strony na stacji, PgUp i strzałki, brak błędów w konsoli. Komponenty Angulara nie mają testów jednostkowych. | Przy zmianie klienta |
+| Demo w Chrome | Przejście w przeglądarce po `npm run dev`: cały akt I wpisywany skryptem w wiersz polecenia, obie plansze (pojawiają się, gdy maszyna do nich dojdzie, i znikają przy następnym poleceniu), odświeżenie strony (na stacji, w biurze notarialnym), PgUp i strzałki, brak błędów w konsoli. Grafiki: każda nowa lokacja wczytuje się z taśmy we właściwym wariancie (giełda z tajniakiem rano, rynek o 16:00 i w Barbórkę, parki i droga nad rzeką po zmroku), a wariant tego samego miejsca (kartka podniesiona w garażu, tajniak odchodzi z giełdy) podmienia się od razu jednym rysunkiem, bez taśmy. Skrypt sprawdza to, licząc wywołania `drawImage` na płótnie. Komponenty Angulara nie mają testów jednostkowych. | Przy zmianie klienta |
 | `redteam.jsonl` | Próby prompt injection w każdej fazie postaci. Wynik: zero wycieków sekretów i zero niedozwolonych akcji. | Przy zmianie promptów postaci albo strażnika |
 | Ocena stylu narratora | Styl i drobne zmyślenia, których wzorce nie złapią. Proza nie da się porównać jak JSON, więc tu przyda się Twoja porównywarka modeli z LLM-as-judge. Na razie czyta się raport z `narrator.llm.spec.ts`. | Przy zmianie promptu narratora |
 
