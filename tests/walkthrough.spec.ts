@@ -1258,8 +1258,9 @@ describe('epilog: rynek o świcie', () => {
       town((r) => {
         expect(all(r)).toContain('Długo siedzicie z K. na betonie');
         expect(all(r)).not.toContain('skórzanej kurtce');
-        expect(all(r)).toContain('a w niej dzwoni telefon');
+        expect(all(r)).toContain('a telefon dzwoni');
         expect(all(r)).toContain('Mruży oczy w szarym świetle');
+        expect(r.location.scene).toBe('scenes/rynek_swit_wolny_k.png');
       }),
       {
         say: 'odbierz telefon', cmd: action('odbierz', { object: 'budka_o_swicie' }),
@@ -1276,7 +1277,10 @@ describe('epilog: rynek o świcie', () => {
 
   it('zatopione gniazdo: śnieg, K. bierze wydruki i chowa je pod kurtkę', async () => {
     await play([
-      town((r) => expect(all(r)).toContain('Pada śnieg')),
+      town((r) => {
+        expect(all(r)).toContain('Pada śnieg');
+        expect(r.location.scene).toBe('scenes/rynek_swit_zatopione_k.png');
+      }),
       {
         say: 'daj wydruki K.', cmd: action('daj', { object: 'wydruki', target: 'k' }),
         check: (r) => {
@@ -1309,6 +1313,7 @@ describe('epilog: rynek o świcie', () => {
         expect(all(r)).toContain('Długo siedzisz na betonie');
         expect(all(r)).toContain('Na peronie stoi mężczyzna w skórzanej kurtce');
         expect(all(r)).toContain('Wszystko wygląda tak samo jak wczoraj.');
+        expect(r.location.scene).toBe('scenes/rynek_swit_ucieczka.png');
       }),
       { say: 'rozejrzyj się', cmd: action('patrz'), check: (r) => expect(r.ended).toBeNull() },
       {
@@ -1327,6 +1332,18 @@ describe('epilog: rynek o świcie', () => {
         },
       },
     ], await play(ROUTE_ESCAPE, await atStation(ACT_ONE_NO_MODEM)));
+  });
+
+  it('grafika zależy od zakończenia i od tego, czy K. wyszedł z graczem', () => {
+    const at = (flags: string[]) => {
+      const s = createInitialState(world);
+      s.location = 'rynek_swit';
+      for (const f of flags) s.flags[f] = true;
+      return sceneName(currentScene(world, s) ?? '');
+    };
+    expect(at(['zakonczenie_wolny'])).toBe('rynek_swit_wolny');
+    expect(at(['zakonczenie_zatopione'])).toBe('rynek_swit_zatopione');
+    expect(at(['zakonczenie_ucieczka', 'k_wyprowadzony'])).toBe('rynek_swit_ucieczka_k');
   });
 });
 

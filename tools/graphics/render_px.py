@@ -8,7 +8,7 @@ i udostępnia:
     light(h, w, v)  -> np.ndarray float32 (h x w): dodatek do jasności (światło, cień, mgiełka)
     post(a, v)      -> opcjonalnie: sprite'y nakładane na gotowy obraz (np. postacie)
 Scena z niebem podaje VY: wysokość horyzontu w 640x240 (do gradientu nieba po zmroku).
-Parametr "pora" ("dzien", "wieczor", "noc") ściemnia i ochładza cały obraz. Ciepłe kolory zostają
+Parametr "pora" ("dzien", "wieczor", "noc", "swit", "swit_snieg") ściemnia i ochładza cały obraz. Ciepłe kolory zostają
 tylko tam, gdzie light() daje światło (latarnie, okna, żarówka), a materiał "och3" świeci sam.
 
 Renderer zmniejsza scenę do 320x120, każdemu materiałowi przypisuje rampę odcieni (palette.MAT),
@@ -46,6 +46,12 @@ PORY = {
     "dzien": {"mul": 0.0, "add": 0.0, "cool": 0.0, "sky": "sky", "sky_top": None, "sky_bottom": None},
     "wieczor": {"mul": 0.45, "add": 0.1, "cool": 0.45, "sky": "dusk", "sky_top": 0.05, "sky_bottom": 0.95},
     "noc": {"mul": 0.5, "add": 0.1, "cool": 0.6, "sky": "night", "sky_top": 0.1, "sky_bottom": 0.75},
+    # Świt (epilog): jaśniej niż wieczorem, cienie w szarym fiolecie zamiast granatu, latarnie
+    # jeszcze się palą. swit_snieg: zaciągnięte niebo, płaskie światło, mniej koloru.
+    "swit": {"mul": 0.3, "add": 0.05, "cool": 0.38, "tint": "#3a4070", "sky": "dawn", "sky_top": 0.1,
+             "sky_bottom": 1.0},
+    "swit_snieg": {"mul": 0.24, "add": 0.04, "cool": 0.34, "tint": "#50557a", "sky": "snowsky", "sky_top": 0.2,
+                   "sky_bottom": 0.95},
     # Pod ziemią (akt II). "dark": ciemność, z której światło z light() wydobywa materiał w pełnym
     # kolorze (0 ciemno, 0,3 pełne światło, więcej to prześwietlony środek plamy). "tint": domieszka
     # w cieniu, "lamp" i "lamp_k": domieszka w świetle.

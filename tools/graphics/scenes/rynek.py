@@ -7,6 +7,10 @@ kamienica ze sklepem mięsnym i kolejką, a na jej rogu pomarańczowa budka tele
 Warianty: rynek (sobota przed południem), rynek_wieczor (od 16:00: latarnie, okna, zegar
 świecą, ludzie z siatkami, bez kolejki) i rynek_barborka (piątek 4 grudnia: flagi na ratuszu
 i kamienicy). Postacie i szyld to sprite'y (sprites.py), stawiane w post().
+
+Ten sam rynek o świcie rysuje epilog (scenes/rynek_swit.py) przez parametry: pora "swit" albo
+"swit_snieg", okna (ile okien świeci), budka_swiatlo (lampka w dzwoniącej budce), snieg (śnieg na
+dachach i płycie, szron na szybach budki) i slady (ile śladów stóp prowadzi przez śnieg do kamery).
 """
 import random
 
@@ -27,6 +31,22 @@ SHOP = (7.0, 12.0)                           # witryna i drzwi mięsnego
 BUDKA = (2.4, 3.4, 15.0)                     # budka telefoniczna: x0, x1, z
 LEFT_X = -27.0                               # lewa pierzeja
 LAMPS = ((-6.5, 17.0), (-13.0, 34.0), (0.5, 46.0))
+DAWN = ("swit", "swit_snieg")
+
+
+def lamps_on(v):
+    """Latarnie i tarcza zegara świecą wieczorem i o świcie."""
+    return v.get("pora") == "wieczor" or v.get("pora") in DAWN
+
+
+def lerp3(a, b, t):
+    return tuple(p + (q - p) * t for p, q in zip(a, b))
+
+
+def snow_cap(d, bottom, top, t=0.14, fill="white"):
+    """Śnieg na połaci dachu: dolna krawędź (dwa punkty 3D) podniesiona o t w stronę górnej."""
+    (b1, b2), (t2, t1) = bottom, top
+    poly(d, [pr(*lerp3(b1, t1, t)), pr(*lerp3(b2, t2, t)), pr(*t2), pr(*t1)], fill)
 
 
 def pr(X, Y, Z):
@@ -54,6 +74,12 @@ def side(d, X, y0, y1, z0, z1, fill, outline="ink"):
 
 def sky(d, v):
     d.rectangle([0, 0, W, VY], fill=P["sky"])
+    if v.get("snieg"):
+        return
+    if v.get("pora") == "swit":
+        for cx, cy, rx in ((90, 30, 140), (390, 16, 190), (610, 42, 80), (250, 48, 70)):
+            d.ellipse([cx - rx, cy - 4, cx + rx, cy + 4], fill=P["g3"])
+        return
     if v.get("pora") == "wieczor":
         for cx, cy, rx in ((140, 30, 150), (470, 18, 130)):
             d.ellipse([cx - rx, cy - 6, cx + rx, cy + 7], fill=P["g2"])
@@ -88,7 +114,7 @@ def windows_side(d, X, z0, z1, floors, lit, rnd, y_base=3.2):
             z += 2.2
 
 
-def left_frontage(d, lit, rnd):
+def left_frontage(d, lit, rnd, snow=False):
     """Lewa pierzeja: kamienice różnej wysokości i koloru, od bliskiej do ratusza."""
     z = 14.0
     for wdt, floors, wall, roof in ((9, 3, "och1", "red1"), (8, 4, "g4", "cu2"), (10, 3, "cu4", "red1"),
@@ -98,7 +124,7 @@ def left_frontage(d, lit, rnd):
         side(d, LEFT_X, 0, top, z, z + wdt, wall)
         side(d, LEFT_X, top, top + 0.4, z, z + wdt, "g5")                # gzyms koronujący
         poly(d, [pr(LEFT_X, top + 0.4, z), pr(LEFT_X - 1.5, top + 1.9, z), pr(LEFT_X - 1.5, top + 1.9, z + wdt),
-                 pr(LEFT_X, top + 0.4, z + wdt)], roof)                     # dolna część dachu
+                 pr(LEFT_X, top + 0.4, z + wdt)], "white" if snow else roof)  # dolna część dachu
         if z < 40:
             side(d, LEFT_X, 0, 1.0, z, z + wdt, "g3", None)                  # brudny cokół
             gate = z + wdt / 2 - 0.9
@@ -109,14 +135,15 @@ def left_frontage(d, lit, rnd):
             break
 
 
-def far_row(d, lit, rnd):
+def far_row(d, lit, rnd, snow=False):
     """Kamienice po drugiej stronie rynku, za ratuszem."""
     x = -40.0
     for wdt, floors, wall in ((11, 3, "g5"), (9, 4, "och1"), (12, 3, "g4"), (10, 4, "cu4"), (11, 3, "g5"),
                               (9, 3, "g4"), (12, 4, "och2"), (10, 3, "g5")):
         top = 1.2 + floors * 3.2 + 0.6
         front(d, x, x + wdt, 0, top, 96, wall)
-        poly(d, [pr(x, top, 96), pr(x + wdt, top, 96), pr(x + wdt - 1, top + 2.5, 98), pr(x + 1, top + 2.5, 98)], "red1")
+        poly(d, [pr(x, top, 96), pr(x + wdt, top, 96), pr(x + wdt - 1, top + 2.5, 98), pr(x + 1, top + 2.5, 98)],
+             "g5" if snow else "red1")
         windows_front(d, x, x + wdt, 96, floors, lit, rnd, 1.6)
         x += wdt
 
@@ -125,12 +152,16 @@ def ratusz(d, v):
     """Ratusz: białe ściany, czerwony dach czterospadowy z lukarnami, ryzalit z trójkątnym
     szczytem, wieża zegarowa z ciemnym hełmem."""
     evening = v.get("pora") == "wieczor"
+    snow = v.get("snieg")
     z, x0, x1, h = RZ, RX0, RX1, RH
     # Dach: połać frontowa i boczna (prawa widoczna, bo ratusz stoi na lewo od kamery).
     ridge = h + 6.5
     poly(d, [pr(x0, h, z), pr(x1, h, z), pr(x1 - 4.5, ridge, z + 4.5), pr(x0 + 4.5, ridge, z + 4.5)], "red2")
     poly(d, [pr(x1, h, z), pr(x1, h, z + 12), pr(x1 - 4.5, ridge, z + 7.5), pr(x1 - 4.5, ridge, z + 4.5)], "red1")
-    for t in (0.25, 0.5, 0.75):                                              # rzędy dachówek
+    if snow:                                                                 # śnieg, spod niego okap
+        snow_cap(d, ((x0, h, z), (x1, h, z)), ((x1 - 4.5, ridge, z + 4.5), (x0 + 4.5, ridge, z + 4.5)))
+        snow_cap(d, ((x1, h, z), (x1, h, z + 12)), ((x1 - 4.5, ridge, z + 7.5), (x1 - 4.5, ridge, z + 4.5)), fill="g5")
+    for t in () if snow else (0.25, 0.5, 0.75):                              # rzędy dachówek
         yy = h + (ridge - h) * t
         zz = z + 4.5 * t
         line3(d, (x0 + 4.5 * t, yy, zz), (x1 - 4.5 * t, yy, zz), "red1")
@@ -141,7 +172,8 @@ def ratusz(d, v):
         for xx in xs:
             front(d, xx - 0.6, xx + 0.6, yy, yy + 1.3, zz, "white")
             front(d, xx - 0.35, xx + 0.35, yy + 0.2, yy + 1.0, zz, "och3" if evening else "g1", None)
-            poly(d, [pr(xx - 0.8, yy + 1.3, zz), pr(xx + 0.8, yy + 1.3, zz), pr(xx, yy + 2.0, zz)], "red2")
+            poly(d, [pr(xx - 0.8, yy + 1.3, zz), pr(xx + 0.8, yy + 1.3, zz), pr(xx, yy + 2.0, zz)],
+                 "white" if snow else "red2")
     # Ściany.
     front(d, x0, x1, 0, h, z, "white")
     side(d, x1, 0, h, z, z + 12, "g5")
@@ -176,7 +208,7 @@ def ratusz(d, v):
     front(d, tx0 + 0.3, tx1 - 0.3, ridge + 4.5, ridge + 9.0, tz + 0.3, "g2")
     side(d, tx1 - 0.3, ridge + 4.5, ridge + 9.0, tz + 0.3, tz + 2.9, "g1")
     cx, cy = pr(tc, ridge + 6.6, tz + 0.3)
-    d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=P["och3" if evening else "white"], outline=P["ink"])   # tarcza
+    d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=P["och3" if lamps_on(v) else "white"], outline=P["ink"])  # tarcza
     d.line([(cx, cy), (cx, cy - 4)], fill=P["ink"], width=2)
     d.line([(cx, cy), (cx + 3, cy + 1)], fill=P["ink"], width=2)
     # Hełm: cebula, latarnia, iglica.
@@ -210,7 +242,7 @@ def near_house(d, v, rnd):
     """Bliska kamienica po prawej: róg, sklep mięsny z pustymi hakami w witrynie, brama."""
     evening = v.get("pora") == "wieczor"
     z, x0 = NEAR_Z, NEAR_X0
-    lit = 0.25 if evening else 0.0
+    lit = v.get("okna", 0.25 if evening else 0.0)
     side(d, x0, 0, 30, z, z + 9, "g5")                                       # ściana od rogu w głąb
     for f in range(6):
         y = 1.6 + f * 3.2
@@ -244,24 +276,30 @@ def near_house(d, v, rnd):
 def budka(d, v):
     """Pomarańczowa budka telefoniczna: szyby w ramach, w środku szary automat."""
     evening = v.get("pora") == "wieczor"
+    snow = v.get("snieg")
     x0, x1, z = BUDKA
     d1 = z + 1.0
-    poly(d, [pr(x0 - 0.1, 0, z), pr(x1 + 0.3, 0, z), pr(x1 + 0.4, 0, d1 + 0.2), pr(x0, 0, d1 + 0.2)], "g2", None)  # cień
+    poly(d, [pr(x0 - 0.1, 0, z), pr(x1 + 0.3, 0, z), pr(x1 + 0.4, 0, d1 + 0.2), pr(x0, 0, d1 + 0.2)],
+         "g5" if snow else "g2", None)                                       # cień
     side(d, x0, 0, 2.4, z, d1, "red3")                                       # lewa ściana (widoczna)
     front(d, x0, x1, 0, 2.4, z, "red3")
     front(d, x0 - 0.05, x1 + 0.05, 2.2, 2.5, z - 0.05, "red2")               # daszek
-    glass = "g4" if not evening else "g2"
+    glass = "g5" if snow else ("g2" if lamps_on(v) else "g4")              # o świcie ciemna, w śniegu szron
+    if v.get("budka_swiatlo"):
+        glass = "och3"                                                       # w dzwoniącej budce pali się światło
     for gx0, gx1 in ((x0 + 0.1, x1 - 0.1),):
         front(d, gx0, gx1, 0.9, 2.05, z, glass)                              # szyba w drzwiach
         line3(d, (gx0, 1.45, z), (gx1, 1.45, z), "red2")
     side(d, x0, 0.9, 2.05, z + 0.12, d1 - 0.12, glass)                       # szyba z boku
     front(d, x0 + 0.35, x0 + 0.65, 1.15, 1.75, z + 0.6, "g3")                # automat za szybą
-    if evening:
+    if evening or v.get("budka_swiatlo"):
         front(d, x0 + 0.3, x1 - 0.3, 2.0, 2.1, z + 0.5, "och3", None)        # lampka pod sufitem
+    if snow:
+        front(d, x0 - 0.05, x1 + 0.05, 2.5, 2.62, z - 0.05, "white", None)   # śnieg na daszku
     line3(d, (x1 - 0.15, 1.0, z), (x1 - 0.15, 1.3, z), "g5", 2)              # klamka
 
 
-def lamp(d, X, Z, evening):
+def lamp(d, X, Z, evening, snow=False):
     """Stara latarnia: żeliwny słup z lampą na wysięgniku."""
     w = 2 if Z < 25 else 1
     line3(d, (X, 0, Z), (X, 4.6, Z), "g1", w + 1)
@@ -270,6 +308,8 @@ def lamp(d, X, Z, evening):
     s = max(2, round(10 / Z * 3))
     d.polygon([(x - s, y), (x + s, y), (x + s // 2, y + s + 1), (x - s // 2, y + s + 1)], fill=P["g1"], outline=P["ink"])
     d.rectangle([x - s // 2, y + 1, x + s // 2, y + s], fill=P["och3" if evening else "g4"])
+    if snow:
+        d.line([(x - s, y - 1), (x + s, y - 1)], fill=P["white"], width=2)
 
 
 def tree(d, X, Z, hgt, wdt, rnd):
@@ -289,8 +329,25 @@ def tree(d, X, Z, hgt, wdt, rnd):
                 (round(xb + a * r * 0.7), round(yt + hh * rnd.uniform(0.05, 0.3)))], fill=P["g1"], width=2)
 
 
-def paving(d, rnd):
-    """Płyty rynku: szare kwadraty, spękania, łaty, kratka ściekowa."""
+def footprints(d, x_start, n):
+    """Ślady stóp przez śnieg: od lewej pierzei prosto do kamery. Dalsze są płytsze, bo je zasypało."""
+    a, b = (x_start, 34.0), (x_start * 0.04 + 0.4, 3.2)
+    for i in range(n):
+        t = i / (n - 1)
+        Z = a[1] + (b[1] - a[1]) * t ** 0.6                                   # kroki gęstsze w dali
+        X = a[0] + (b[0] - a[0]) * (a[1] - Z) / (a[1] - b[1]) + (0.12 if i % 2 else -0.12)
+        x0, y0 = pr(X - 0.09, 0, Z + 0.34)
+        x1, y1 = pr(X + 0.09, 0, Z)
+        d.ellipse([x0, y0, max(x1, x0 + 2), max(y1, y0 + 2)], fill=P["g5" if Z > 16 else "g4" if Z > 8 else "g3"])
+
+
+def paving(d, rnd, v=None):
+    """Płyty rynku: szare kwadraty, spękania, łaty, kratka ściekowa. Pod śniegiem tylko ślady."""
+    if v and v.get("snieg"):
+        poly(d, [(0, VY), (W, VY), (W, H), (0, H)], "white", None)
+        for n, x_start in enumerate((-19.0, -18.2)[:v.get("slady", 1)]):
+            footprints(d, x_start, 34 - n)
+        return
     poly(d, [(0, VY), (W, VY), (W, H), (0, H)], "g4", None)
     for X in np.arange(-30, 31, 2.0):
         line3(d, (X, 0, 3.0), (X, 0, 96), "g3")
@@ -311,18 +368,19 @@ def paving(d, rnd):
 
 def draw(v):
     evening = v.get("pora") == "wieczor"
+    snow = bool(v.get("snieg"))
     rnd = random.Random(1987)
     img = Image.new("RGB", (W, H), P["sky"])
     d = ImageDraw.Draw(img)
     sky(d, v)
-    lit = 0.3 if evening else 0.0
-    far_row(d, lit, rnd)
-    paving(d, rnd)
-    left_frontage(d, lit, rnd)
+    lit = v.get("okna", 0.3 if evening else 0.0)
+    far_row(d, lit, rnd, snow)
+    paving(d, rnd, v)
+    left_frontage(d, lit, rnd, snow)
     ratusz(d, v)
     near_house(d, v, rnd)
     for X, Z in LAMPS:
-        lamp(d, X, Z, evening)
+        lamp(d, X, Z, lamps_on(v), snow)
     budka(d, v)
     return img
 
@@ -334,6 +392,16 @@ def light(h, w, v):
         px, py = pr(X, Y, Z)
         return k * np.exp(-(np.hypot(x - px / 2, (y - py / 2) * flat) / r) ** 2)
 
+    if v.get("pora") in DAWN:                                                 # latarnie słabsze niż wieczorem
+        L = -0.04 * ((x - 160) / 160) ** 2
+        for X, Z in LAMPS:
+            L += pool(X + 0.6, 0, Z, 110 / Z, 0.14)
+            L += pool(X + 0.6, 4.6, Z, 40 / Z, 0.3, 1.0)
+        if v.get("budka_swiatlo"):                                            # dzwoniąca budka świeci
+            x0, x1, z = BUDKA
+            L += pool((x0 + x1) / 2, 1.5, z, 9, 0.32, 1.2)
+            L += pool((x0 + x1) / 2, 0, z - 0.8, 12, 0.16, 2.2)
+        return L
     if v.get("pora") == "wieczor":
         L = -0.05 * ((x - 160) / 160) ** 2
         for X, Z in LAMPS:

@@ -999,7 +999,7 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 - **Ciemność w grafice.** Pod ziemią renderer pracuje w trybie `"pora": "lampa"`: cały obraz ginie w zimnej ciemności, a materiał w pełnym kolorze wydobywa tylko światło z `light()`: plama lampy górniczej (białej, lekko ciepłej, o miękkiej krawędzi) i to, co świeci samo (świeca, iskry, ekran, żarówka). Tryb `"awaryjne"` to czerwone światło awaryjne w zalanym laboratorium, a `"jarzeniowki"` jasne wnętrze w zimnym, lekko zielonkawym świetle (stacja przy windzie przed tąpnięciem, laboratorium).
 - **Nowe rampy:** `violet` (bornit: fiolet, granat i miedź jak pawie pióro), `aura` (ruda świecąca od środka), `phosphor` (zielony ekran terminala), `alarm` (czerwone lampki) i `coldlight` (jarzeniówki). Rampy świecące (`GLOW` w `palette.py`) nie ciemnieją ani po zmroku, ani pod ziemią.
 - **Wspólne elementy kopalni** w `tools/graphics/mine.py` (jak rośliny we `flora.py`): ściana skały z warstwami rudy, kolumny z malowanym numerem, kotwy w stropie, rury, kable, lutnia wentylacyjna, rumowisko, czarna woda z odbiciem lampy i plama światła lampy do `light()`.
-- **K. tylko w komorze.** Rysowany jest raz, na pryczy w zamkniętej komorze. Gdy idzie z graczem, grafiki go nie pokazują.
+- **K. tylko w komorze.** Rysowany jest raz, na pryczy w zamkniętej komorze. Gdy idzie z graczem, grafiki go nie pokazują. Wyjątkiem jest epilog: na rynku o świcie K. stoi obok gracza (decyzja 7 kamienia milowego 7).
 - **Tablica pamiątkowa i mapa są nieczytelne.** Data z tablicy to szyfr do pracowni, więc jest tylko w tekście. Wydruki w archiwum to składany papier z perforacją: bez zdjęć, ludzi i twarzy (zasady wątku zbrodni).
 - **Nadszybie nocą.** Gra kończy akt II o 4:30, więc nadszybie jest nocne: lampy sodowe i oświetlone okno dyżurki. Teksty mówią „przed świtem”.
 - **Bez zdjęć wzorcowych.** Kopalnia jest rysowana z opisu w tym dokumencie.
@@ -1040,7 +1040,7 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 | Gniazdo bornitu | II | opis w dokumencie | Szkic gotowy: w świetle lampy ściana rudy w fioletowe, miedziane i granatowe pasy, elektrody, kable, skrzynka ze slotem, zawór na rurze; zasilane (lampki, iskry); bez zasilania (`flag:zasilanie_gniazda_odciete`); BORNIT wolny (żyły świecą, płytka modemu w slocie jako sprite) |
 | Szyb z drabiną | II | opis w dokumencie | Szkic gotowy: pomost z kraty, drabina w górę przez właz (słabe światło z góry), właz z barierką i drabiną w dół, numer „850” farbą, siatka do szybu windy z linami, krata ze stacji na jednym zawiasie |
 | Nadszybie | II | opis w dokumencie | Szkic gotowy: nocą, kamera nisko przy włazie przedziału drabinowego, nogi wieży poza kadr, klatka za bramką, dyżurka z oknem (puste krzesło, telefon), latarnie sodowe, druga wieża, gwiazdy; bez postaci (jedna grafika na trzy zakończenia) |
-| Rynek o świcie | epilog | Twoje zdjęcie rynku (`zdjecia/rynek.jpg`), światło świtu | Jest zdjęcie |
+| Rynek o świcie | epilog | Twoje zdjęcie rynku (`zdjecia/rynek.jpg`), światło świtu | Szkic gotowy: ten sam rynek o 7:20 (pora `swit`), latarnie jeszcze się palą; wolny BORNIT (pusto, w budce pali się światło), zatopione gniazdo (pora `swit_snieg`: śnieg na dachach i płycie, szron na budce, ślady stóp do kamery, padający śnieg), ucieczka (pod mięsnym pierwsi w kolejce); każde też z K. (sprite 13×33, profil, patrzy na ratusz) |
 
 **Efekty**
 

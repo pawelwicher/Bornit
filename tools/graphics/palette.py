@@ -33,6 +33,10 @@ RAMPS = {
     # Niebo po zmroku: od granatu u góry do ciepłej łuny nad horyzontem, i niebo nocne.
     "dusk": ["#0c0e1e", "#151c3a", "#1f2c58", "#2e3a6a", "#4a4a78", "#6e5a7a", "#a0707a", "#d08a6a"],
     "night": ["#07080f", "#0c0e1e", "#121834", "#1a2448", "#243058", "#2e3c66"],
+    # Świt (epilog): granat u góry, nad dachami liliowa i brzoskwiniowa łuna; przy śniegu szare,
+    # zaciągnięte niebo, jaśniejsze ku horyzontowi.
+    "dawn": ["#1a2048", "#253064", "#34427e", "#4c5a94", "#6e70a4", "#9682a8", "#be96a4", "#e0b0a0", "#f2cca8"],
+    "snowsky": ["#2a2c44", "#383a54", "#4a4a64", "#5e5c76", "#76728a", "#8e8a9e", "#a8a4b4", "#c0bcc8"],
     # Bornit: fiolet przechodzący w granat; miedź daje rampa "wood".
     "violet": ["#100a1c", "#1e1034", "#321a52", "#4a2672", "#663492", "#8448ae", "#a86cc8", "#d0a0e4"],
     # Rampy, które świecą same (bez ściemniania po zmroku i pod ziemią), jak "light".

@@ -3,6 +3,14 @@
     "id": "rynek_swit",
     "name": "Rynek o świcie",
     "aliases": ["miasto o świcie", "powrót do miasta"],
+    "scene": [
+      { "when": ["flag:zakonczenie_wolny", "flag:k_wyprowadzony"], "scene": "scenes/rynek_swit_wolny_k.png" },
+      { "when": ["flag:zakonczenie_wolny"], "scene": "scenes/rynek_swit_wolny.png" },
+      { "when": ["flag:zakonczenie_zatopione", "flag:k_wyprowadzony"], "scene": "scenes/rynek_swit_zatopione_k.png" },
+      { "when": ["flag:zakonczenie_zatopione"], "scene": "scenes/rynek_swit_zatopione.png" },
+      { "when": ["flag:k_wyprowadzony"], "scene": "scenes/rynek_swit_ucieczka_k.png" },
+      { "scene": "scenes/rynek_swit_ucieczka.png" }
+    ],
     "text": [
       { "when": ["flag:zakonczenie_wolny"], "text": "t.rynek_swit.opis_wolny" },
       { "when": ["flag:zakonczenie_zatopione"], "text": "t.rynek_swit.opis_zatopione" },

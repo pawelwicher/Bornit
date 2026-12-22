@@ -19,16 +19,17 @@ Na peronie stoi mężczyzna w skórzanej kurtce, ten sam, który w parku zapisa�
 i patrzy na ciebie. Nie woła, nie rusza się z miejsca. Kiedy oglądasz się po raz ostatni, wciąż patrzy.
 
 ## t.rynek_swit.opis_wolny
-Rynek o świcie, szary i pusty. Latarnie jeszcze się palą, a nad dachami kamienic jaśnieje niebo. Pod ratuszem stoi
-**budka** telefoniczna, a w niej dzwoni telefon. Nikogo w pobliżu. Telefon dzwoni i dzwoni.
+Rynek o świcie, szary i pusty. Latarnie jeszcze się palą, a nad dachami kamienic jaśnieje niebo. Przy rogu stoi
+pomarańczowa **budka** telefoniczna. Pali się w niej światło, a telefon dzwoni. Nikogo w pobliżu. Telefon dzwoni
+i dzwoni.
 
 ## t.rynek_swit.opis_zatopione
-Rynek o świcie, cichy i pusty. Pada śnieg, gęsty i powolny. Przykrywa płytę rynku, ławki i schody ratusza. W **budce**
-telefonicznej pod ratuszem szron rysuje kwiaty na szybach. Telefon milczy.
+Rynek o świcie, cichy i pusty. Pada śnieg, gęsty i powolny. Przykrywa płytę rynku i dachy kamienic. Na szybach
+pomarańczowej **budki** przy rogu szron rysuje kwiaty. Telefon milczy.
 
 ## t.rynek_swit.opis_ucieczka
-Rynek o świcie, szary i pusty. Ratusz, **budka** telefoniczna pod nim, zgaszone witryny. Gdzieś daleko jedzie pierwszy
-autobus. Wszystko wygląda tak samo jak wczoraj.
+Rynek o świcie, szary i zimny. Ratusz, pomarańczowa **budka** przy rogu, zgaszone witryny. Pod mięsnym stoją już
+pierwsi w kolejce. Wszystko wygląda tak samo jak wczoraj.
 
 ## t.rynek_swit.k
 Obok ciebie stoi **K.** Mruży oczy w szarym świetle, jakby od dawna nie widział dnia.
@@ -37,10 +38,11 @@ Obok ciebie stoi **K.** Mruży oczy w szarym świetle, jakby od dawna nie widzia
 Stoisz chwilę bez ruchu. Miasto jeszcze śpi.
 
 ## t.budka_o_swicie.dzwoni
-Zwykła budka z blachy i szkła. Telefon w środku dzwoni, a słuchawka drży na widełkach.
+Ta sama ciasna budka z zamazaną szybą co tydzień temu. W środku pali się światło, telefon dzwoni, a słuchawka drży
+na widełkach.
 
 ## t.budka_o_swicie.opis
-Zwykła budka z blachy i szkła. Telefon w środku milczy.
+Ta sama ciasna budka z zamazaną szybą co tydzień temu. Telefon w środku milczy.
 
 ## t.rynek_swit.budka
 Wchodzisz do budki. Telefon dzwoni ci tuż nad uchem.
@@ -67,7 +69,7 @@ dzwonić następny.
 Śnieg sypie dalej. Ślady, które zostawiłeś na płycie rynku, znikają jeden po drugim.
 
 ## t.rynek_swit.koniec_ucieczka
-Stoisz długo bez ruchu. Nad dachami robi się jasno, ktoś podnosi roletę w kiosku. Miasto budzi się, jakby w nocy nic
+Stoisz długo bez ruchu. Nad dachami robi się jasno, a kolejka pod mięsnym rośnie. Miasto budzi się, jakby w nocy nic
 się nie stało.
 
 <!-- K. na górze. Mówi tylko tekstem autorskim, bo nadszybie i rynek o świcie mają scriptOnly. -->

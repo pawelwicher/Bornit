@@ -704,6 +704,52 @@ K_SIEDZI_PAL = {"k": "#0e0c14", "h": "#33200f", "H": "#4e3016", "f": "#c89070", 
                 "e": "#1c1a26", "s": "#6e5a50", "w": "#9c98a6", "W": "#7d7a8c", "t": "#2e2c3c",
                 "T": "#1f1e2a", "b": "#1c1a26"}
 
+# K. na rynku o świcie (epilog), z profilu, patrzy w prawo, na ratusz: chudy, przygarbiony (głowa
+# wysunięta przed ramiona), zarośnięty (s), oczy zmrużone (e), ucho (F). Za duża pikowana kufajka
+# (j, J cień, q pikowanie, a rękaw) na szarej koszuli (w kołnierzyk), ręce w kieszeniach, ciemne
+# spodnie (t, T cień), buty (b). N i n to miejsca, gdzie przy śniegu leży śnieg (włosy i kołnierz);
+# bez śniegu mają kolor włosów i kufajki.
+K_STOI = [
+    "....kkkk.....",
+    "...kNNNNk....",
+    "..kNhhHhhk...",
+    "..khhhhhhhk..",
+    "..khhhhhhffk.",
+    "..khhFhhfefk.",
+    "..khhFFfffffk",
+    "..kkhhffffk..",
+    "...khsssssk..",
+    "....kssssk...",
+    "....kFFk.....",
+    "...knnjjwwk..",
+    "..knnnjjjjjk.",
+    ".kjjjJaaJjjk.",
+    ".kqqqJaaJqqk.",
+    ".kjjjJaaJjjk.",
+    ".kjjjJaaJjjk.",
+    ".kqqqJaaJqqk.",
+    ".kjjjJaaJjjk.",
+    ".kjjjJaaJjjk.",
+    ".kqqqkkkkqqk.",
+    ".kjjjjjjjjjk.",
+    "..kJjjjjjJk..",
+    "..kttttttk...",
+    "..ktttTtttk..",
+    "..kttkTtttk..",
+    "..kttkkTttk..",
+    "..kttk.kTtk..",
+    "..kttk.kTtk..",
+    "..kttk.kTtk..",
+    "..kbbk.kbbbk.",
+    ".kbbbk.kbbbbk",
+    ".kkkkk.kkkkkk",
+]
+K_STOI_PAL = {"k": "#0e0c14", "h": "#33200f", "H": "#4e3016", "N": "#33200f", "f": "#c89070",
+              "F": "#8a5a46", "e": "#1c1a26", "s": "#6e5a50", "w": "#9c98a6", "j": "#4a4434",
+              "J": "#2e2a20", "q": "#3a3528", "a": "#5a5442", "n": "#4a4434", "t": "#2e2c3c",
+              "T": "#1f1e2a", "b": "#1c1a26"}
+K_STOI_SNIEG = {"N": "#a8a8bc", "n": "#c8c8d6"}
+
 # Ekran terminala BORNIT-a (18x11): linijki tekstu z kursorem za znakiem zachęty; przewijane
 # kolumny numerów telefonów (BORNIT wolny); rwący się obraz z jasnymi pasami (gniazdo zalane).
 # d tło, g litery, G jaśniejsze (kursor, bieżąca linijka).

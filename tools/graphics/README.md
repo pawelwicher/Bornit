@@ -42,12 +42,13 @@ Wyniki:
 
 ## Pora dnia
 
-Parametr `"pora"` w wariancie: `"dzien"` (domyślnie), `"wieczor"` albo `"noc"`.
+Parametr `"pora"` w wariancie: `"dzien"` (domyślnie), `"wieczor"`, `"noc"`, `"swit"` albo `"swit_snieg"` (epilog: świt pod zaciągniętym niebem, ze śniegiem). Pod ziemią są jeszcze tryby `"lampa"`, `"awaryjne"` i `"jarzeniowki"` (opis w `render_px.py`).
 
 - Materiały ciemnieją proporcjonalnie (jasne ściany mocniej niż ciemne), a cienie przechodzą w granat (`NIGHT_TINT`).
 - Ciepłe kolory zostają tylko tam, gdzie `light()` daje światło: latarnia, okno, żarówka. Tam odcień ciągnie w stronę `LAMP_TINT`.
 - Materiał `och3` świeci sam: okna, lampy, żarówki rysuj nim.
-- Niebo bierze rampę `dusk` albo `night` i jaśnieje ku horyzontowi `VY`. Kałuże odbijają je lustrzanie.
+- Niebo bierze rampę `dusk`, `night`, `dawn` albo `snowsky` i jaśnieje ku horyzontowi `VY`. Kałuże odbijają je lustrzanie.
+- O świcie cienie przechodzą nie w granat, tylko w szary fiolet (`tint` w `PORY`), bo dzień już się zaczyna.
 - Sprite'y po zmroku przyciemnia `shade(paleta, k)`.
 
 ## Materiały (`palette.P`)
