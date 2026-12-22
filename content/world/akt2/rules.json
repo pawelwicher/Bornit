@@ -340,7 +340,7 @@
     "verb": ["wlacz", "uzyj"],
     "object": "ladowarka",
     "when": ["has:kluczyk", "flag:zna_instrukcje", "flag:droga_zasypana"],
-    "effects": [{"text": "t.ladowarka.odgarniasz"}, {"clearFlag": "droga_zasypana"}, {"setFlag": "rumowisko_odgarniete"}, {"moveItem": {"item": "kluczyk", "to": null}}, {"moveItem": {"item": "ladowarka", "to": "korytarz_z_rurami"}}, {"goto": "korytarz_z_rurami"}]
+    "effects": [{"text": "t.ladowarka.odgarniasz"}, {"clearFlag": "droga_zasypana"}, {"setFlag": "rumowisko_odgarniete"}, {"moveItem": {"item": "kluczyk", "to": null}}, {"moveItem": {"item": "ladowarka", "to": "korytarz_z_rurami"}}, {"moveItem": {"item": "tabliczka_instrukcji", "to": "korytarz_z_rurami"}}, {"goto": "korytarz_z_rurami"}]
   },
   {
     "id": "ladowarka_gasnie",
@@ -363,7 +363,7 @@
     "object": "kluczyk",
     "at": "warsztat",
     "when": ["flag:zna_instrukcje", "flag:droga_zasypana"],
-    "effects": [{"text": "t.ladowarka.odgarniasz"}, {"clearFlag": "droga_zasypana"}, {"setFlag": "rumowisko_odgarniete"}, {"moveItem": {"item": "kluczyk", "to": null}}, {"moveItem": {"item": "ladowarka", "to": "korytarz_z_rurami"}}, {"goto": "korytarz_z_rurami"}]
+    "effects": [{"text": "t.ladowarka.odgarniasz"}, {"clearFlag": "droga_zasypana"}, {"setFlag": "rumowisko_odgarniete"}, {"moveItem": {"item": "kluczyk", "to": null}}, {"moveItem": {"item": "ladowarka", "to": "korytarz_z_rurami"}}, {"moveItem": {"item": "tabliczka_instrukcji", "to": "korytarz_z_rurami"}}, {"goto": "korytarz_z_rurami"}]
   },
   {
     "id": "kluczyk_bez_instrukcji",

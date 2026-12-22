@@ -968,12 +968,12 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 | Winda | II | opis w dokumencie | Szkic gotowy: widok wzdłuż klatki z siatki, żarówka, operator przy kracie z ręką na lince |
 | Stacja przy windzie | II | opis w dokumencie | Szkic gotowy: w świetle jarzeniówek; po tąpnięciu w świetle lampy, krata na jednym zawiasie |
 | Korytarz z rurami | II | opis w dokumencie | Szkic gotowy: rumowisko; odgarnięte z ładowarką; ładowarka pod gruzem |
-| Hala, kolumna 12 | II | opis w dokumencie | Do narysowania: sucho i z wodą |
-| Hala, kolumna 27 | II | opis w dokumencie | Do narysowania: niski strop, rozwidlenie |
-| Hala, kolumna 40 | II | opis w dokumencie | Do narysowania: osiadły strop, płyty skały |
-| Hala, kolumna 31 | II | opis w dokumencie | Do narysowania: zwykła, z wodą, z wodą i pęknięciem |
-| Warsztat z ładowarką | II | opis w dokumencie | Do narysowania: z ładowarką i pusty |
-| Kapliczka św. Barbary | II | opis w dokumencie | Do narysowania: obrazek, kwiaty w słoiku, płomyk świecy |
+| Hala, kolumna 12 | II | opis w dokumencie | Szkic gotowy: skrzyżowanie w kształcie T, kolumna 12 z drzwiami warsztatu; sucho i z wodą w przejściu w dół |
+| Hala, kolumna 27 | II | opis w dokumencie | Szkic gotowy: niski strop, rozwidlenie |
+| Hala, kolumna 40 | II | opis w dokumencie | Szkic gotowy: osiadły strop, płyty skały |
+| Hala, kolumna 31 | II | opis w dokumencie | Szkic gotowy: telefon na kolumnie, płomyk we wnęce; zwykła, z wodą, z wodą i pęknięciem |
+| Warsztat z ładowarką | II | opis w dokumencie | Szkic gotowy: z ładowarką i pusty |
+| Kapliczka św. Barbary | II | opis w dokumencie | Szkic gotowy: obrazek, kwiaty w słoiku, płomyk świecy |
 | Przed Pracownią nr 7 | II | opis w dokumencie | Do narysowania: drzwi zamknięte i uchylone |
 | Laboratorium | II | opis w dokumencie | Do narysowania: komora zamknięta; otwarta; BORNIT wolny; zalane (komora zamknięta i otwarta) |
 | Archiwum pracowni | II | opis w dokumencie | Do narysowania: szafa zamknięta i otwarta z wydrukami |

@@ -68,6 +68,16 @@ PREVIEW = {
                                                                 "t.rumowisko.tutaj_odgarniete"]),
     "korytarz_z_rurami_zasypana_ladowarka": ("SOBOTA 05.12.1987  0:31", ["t.korytarz_z_rurami.opis",
                                                                          "t.rumowisko.tutaj_z_ladowarka"]),
+    "hala_z_kolumnami": ("PIĄTEK 04.12.1987  22:49", ["t.hala_z_kolumnami.opis"]),
+    "hala_z_kolumnami_woda": ("SOBOTA 05.12.1987  0:12", ["t.hala_z_kolumnami.opis_woda"]),
+    "hala_gorna": ("PIĄTEK 04.12.1987  23:05", ["t.hala_gorna.opis"]),
+    "hala_slepa": ("PIĄTEK 04.12.1987  23:07", ["t.hala_slepa.opis"]),
+    "hala_srodek": ("PIĄTEK 04.12.1987  22:51", ["t.hala_srodek.opis"]),
+    "hala_srodek_woda": ("SOBOTA 05.12.1987  0:15", ["t.hala_srodek.opis_woda"]),
+    "hala_srodek_pekniecie": ("SOBOTA 05.12.1987  0:40", ["t.hala_srodek.opis_woda", "t.pekniecie.tutaj"]),
+    "kapliczka": ("PIĄTEK 04.12.1987  22:53", ["t.kapliczka.opis"]),
+    "warsztat": ("PIĄTEK 04.12.1987  23:40", ["t.warsztat.opis"]),
+    "warsztat_pusty": ("SOBOTA 05.12.1987  0:05", ["t.warsztat.opis_pusty"]),
 }
 
 

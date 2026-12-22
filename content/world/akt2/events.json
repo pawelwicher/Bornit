@@ -41,7 +41,11 @@
   {
     "id": "ladowarka_pod_gruzem",
     "when": ["since:tapniecie>=80", "flag:rumowisko_odgarniete", "!flag:wstrzas_2"],
-    "effects": [{ "moveItem": { "item": "ladowarka", "to": null } }, { "setFlag": "ladowarka_zasypana" }]
+    "effects": [
+      { "moveItem": { "item": "ladowarka", "to": null } },
+      { "moveItem": { "item": "tabliczka_instrukcji", "to": null } },
+      { "setFlag": "ladowarka_zasypana" }
+    ]
   },
   {
     "id": "wstrzas_2",

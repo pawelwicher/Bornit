@@ -46,6 +46,10 @@ DIGITS = {
     "3": ["kkk", "..k", ".kk", "..k", "kkk"],
     "4": ["k.k", "k.k", "kkk", "..k", "..k"],
     "7": ["kkk", "..k", ".k.", ".k.", ".k."],
+    # Pozostałe cyfry: numery kolumn w hali (akt II), malowane pędzlem.
+    "0": ["kkk", "k.k", "k.k", "k.k", "kkk"], "2": ["kkk", "..k", "kkk", "k..", "kkk"],
+    "5": ["kkk", "k..", "kkk", "..k", "kkk"], "6": ["kkk", "k..", "kkk", "k.k", "kkk"],
+    "8": ["kkk", "k.k", "kkk", "k.k", "kkk"], "9": ["kkk", "k.k", "kkk", "..k", "kkk"],
 }
 # Wyrwana kłódka ze skoblem, leżąca w trawie (przed garażem 341).
 KLODKA = [
@@ -562,6 +566,53 @@ OPERATOR = [
 ]
 OPERATOR_PAL = {"k": "#0e0c14", "w": "#e6c650", "W": "#9a7422", "f": "#dc9a6a", "F": "#b8704a",
                 "e": "#1c1a26", "p": "#244a26", "P": "#18301e", "t": "#2e2c3c", "b": "#1c1a26"}
+
+
+# Obrazek świętej Barbary w drewnianej ramce (R, r), wyblakły od wilgoci: aureola (o), twarz (f),
+# włosy (h), czerwona suknia (c), niebieski płaszcz (g), wieża obok (t, T okienko), kielich (o).
+_BARBARA = [
+    "bbbooobbtb",
+    "bbbofobbtt",
+    "bbbhffhbtT",
+    "bbhhffhhtt",
+    "bbggccggtt",
+    "bgggccgggt",
+    "bggccccgTt",
+    "bggcoocgtt",
+    "bggcoocgtt",
+    "bggccccgtt",
+    "bggccccggt",
+    "bgcccccggt",
+    "bgccccccgg",
+    "bbbbbbbbbb",
+]
+OBRAZEK_BARBARY = (["R" * 14, "R" + "r" * 12 + "R"] + ["Rr" + row + "rR" for row in _BARBARA]
+                   + ["R" + "r" * 12 + "R", "R" * 14])
+OBRAZEK_BARBARY_PAL = {"R": "#33200f", "r": "#8f5d28", "b": "#9c98a6", "o": "#c49e30", "f": "#dc9a6a",
+                       "h": "#6e441e", "c": "#9c3229", "g": "#43589a", "t": "#7d7a8c", "T": "#2e2c3c"}
+
+# Goździki w słoiku po ogórkach: kwiaty (r, R cień), łodygi (s), szkło (j, J odblask), woda (w).
+GOZDZIKI = [
+    "..r..r...",
+    ".rRr.Rr.r",
+    "..r.r.rRr",
+    ".rRr.s..r",
+    "..s.s.s..",
+    "...sss.s.",
+    "..jjjjj..",
+    ".jJsssjj.",
+    ".jJsssjj.",
+    ".jJwwwjj.",
+    ".jJwwwjj.",
+    ".jjjjjjj.",
+    "..jjjjj..",
+]
+GOZDZIKI_PAL = {"r": "#bb4a31", "R": "#7c2424", "s": "#34662c", "j": "#7d7a8c", "J": "#dcd6d4",
+                "w": "#45435a"}
+
+# Ogarek świecy z płomykiem (y, Y środek), knot (k), wosk (w, W cień).
+OGAREK = [".y.", ".Y.", "yYy", ".k.", "www", "wwW", "wwW", "WWW"]
+OGAREK_PAL = {"y": "#e6c650", "Y": "#fffbe8", "k": "#1c1a26", "w": "#dcd6d4", "W": "#9c98a6"}
 
 
 # Font 3x5 na szyldy i tabliczki. Szósty wiersz to ogonek (Ę, Ą) pod linią.

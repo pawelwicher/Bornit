@@ -155,7 +155,10 @@
       { "when": ["here:ladowarka"], "scene": "scenes/warsztat.png" },
       { "scene": "scenes/warsztat_pusty.png" }
     ],
-    "text": "t.warsztat.opis",
+    "text": [
+      { "when": ["here:ladowarka"], "text": "t.warsztat.opis" },
+      { "text": "t.warsztat.opis_pusty" }
+    ],
     "exits": { "wyjdz": "hala_z_kolumnami" },
     "objects": ["ladowarka", "szafka_operatora", "tabliczka_instrukcji"],
     "npcs": []

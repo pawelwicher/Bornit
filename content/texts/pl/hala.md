@@ -120,6 +120,11 @@ Warsztat wykuty w skale: stoły z narzędziami, beczki z olejem, a na środku og
 oponach wyższych od człowieka, z łyżką szeroką jak garaż. Przy ścianie stoi blaszana **szafka operatora**.
 Na kabinie, przy fotelu, przykręcona jest **tabliczka z instrukcją**.
 
+<!-- Ładowarka pojechała odgarnąć rumowisko (razem z tabliczką na kabinie). -->
+## t.warsztat.opis_pusty
+Warsztat wykuty w skale: stoły z narzędziami i beczki z olejem. Na środku, gdzie stała ładowarka,
+zostały plamy oleju i ślady opon. Przy ścianie stoi blaszana **szafka operatora**.
+
 ## t.ladowarka.opis
 Ładowarka do urobku: niska kabina z fotelem, stacyjka, dwie dźwignie i łyżka na grubych siłownikach.
 

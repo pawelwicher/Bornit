@@ -296,6 +296,84 @@ def loader(d, x, y, s=1.0, body="och2", dark="och1"):
         poly(d, [(tx, y), (tx + S(7), y), (tx + S(3.5), y + S(5))], "g4")
 
 
+# ---------- hala z kolumnami: kamera w metrach ----------
+
+class Cam:
+    """Kamera jak w scenach na zewnątrz: X w prawo, Y w górę (spąg Y=0), Z w głąb, w metrach."""
+
+    def __init__(self, vx=320, vy=110, f=300, eye=1.6):
+        self.vx, self.vy, self.f, self.eye = vx, vy, f, eye
+
+    def pr(self, X, Y, Z):
+        return self.vx + self.f * X / Z, self.vy + self.f * (self.eye - Y) / Z
+
+    def poly(self, d, pts, fill, outline="ink"):
+        poly(d, [self.pr(*p) for p in pts], fill, outline)
+
+    def line(self, d, a, b, fill, width=1):
+        d.line([tuple(map(round, self.pr(*a))), tuple(map(round, self.pr(*b)))], fill=P[fill], width=width)
+
+
+def hall_shell(d, cam, roof, x0=-60, x1=60, z0=0.6, z1=200, floor="g2", ceiling="g2"):
+    """Strop na wysokości roof i spąg hali; w głębi ciemność."""
+    cam.poly(d, [(x0, roof, z0), (x1, roof, z0), (x1, roof, z1), (x0, roof, z1)], ceiling)
+    cam.poly(d, [(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], floor)
+    d.rectangle([0, round(cam.pr(0, roof, z1)[1]), 640, round(cam.pr(0, 0, z1)[1])], fill=P["ink"])
+
+
+def roof_bolts(d, cam, roof, xs, zs):
+    """Kotwy w stropie hali w siatce xs x zs."""
+    for Z in zs:
+        for X in xs:
+            x, y = cam.pr(X, roof, Z)
+            s = max(1.0, 9 / Z)
+            rect(d, x - s, y - s * 0.4, x + s, y + s * 0.4, "g4", "ink")
+
+
+# Warstwy na kolumnach hali: pasy łupka i miedzi wyżej niż oczy, żeby nie biegły kreską przez kadr.
+HALL_BANDS = [(0.0, 0.22, "g3"), (0.22, 0.28, "g2"), (0.28, 0.42, "g1"), (0.42, 0.45, "cu1"),
+              (0.58, 1.0, "g4")]
+
+
+def block(d, cam, x0, x1, z0, z1, roof, seed, face="g3", side="g2", base=0.0):
+    """Kolumna od spągu (base) do stropu (roof): przednia ściana na z0 i bok widoczny od strony
+    kamery, z warstwami skały. Zwraca narożniki przedniej ściany (x lewy, y góra, x prawy, y dół)."""
+    Y = lambda v: roof + (base - roof) * v  # noqa: E731
+    for xs, visible in ((x1, x1 < 0), (x0, x0 > 0)):        # bok zwrócony do kamery
+        if visible:
+            cam.poly(d, [(xs, base, z0), (xs, roof, z0), (xs, roof, z1), (xs, base, z1)], side)
+            fs = lambda s, v, xs=xs: cam.pr(xs, Y(v), z1 + (z0 - z1) * s)  # noqa: E731
+            strata(d, fs, HALL_BANDS[1:5], seed + 1, steps=5)
+            ore_flecks(d, fs, seed + 3, n=30, v0=0.28, v1=0.45)
+    fn = lambda s, v: cam.pr(x0 + (x1 - x0) * s, Y(v), z0)  # noqa: E731
+    cam.poly(d, [(x0, base, z0), (x1, base, z0), (x1, roof, z0), (x0, roof, z0)], face)
+    strata(d, fn, HALL_BANDS, seed, steps=8, wobble=0.008)
+    ore_flecks(d, fn, seed, n=50, v0=0.28, v1=0.45)
+    wet_streaks(d, fn, seed + 2, n=6)
+    pts = [cam.pr(x0, base, z0), cam.pr(x1, base, z0), cam.pr(x1, roof, z0), cam.pr(x0, roof, z0)]
+    d.polygon([tuple(map(round, p)) for p in pts], outline=P["ink"])
+    return pts[0][0], pts[3][1], pts[1][0], pts[0][1]
+
+
+def paint(d, rows, x0, y0, cell=4, mat="white"):
+    """Sprite z sprites.py namalowany w obrazie sceny (np. numer farbą na kolumnie): każdy znak
+    „k” to kwadrat cell x cell w materiale mat, więc renderer oświetla go razem ze sceną."""
+    x0, y0 = round(x0 / 2) * 2, round(y0 / 2) * 2
+    for dy, row in enumerate(rows):
+        for dx, ch in enumerate(row):
+            if ch == "k":
+                d.rectangle([x0 + dx * cell, y0 + dy * cell, x0 + dx * cell + cell - 1, y0 + dy * cell + cell - 1],
+                            fill=P[mat])
+
+
+def number(d, text, x, y, cell=4, mat="white"):
+    """Numer kolumny cyframi z sprites.DIGITS, środkiem w (x, y)."""
+    from sprites import DIGITS
+    w = len(text) * 4 * cell - cell
+    for i, ch in enumerate(text):
+        paint(d, DIGITS[ch], x - w / 2 + i * 4 * cell, y - 2.5 * cell, cell, mat)
+
+
 # ---------- światło ----------
 
 def grid(h, w):
