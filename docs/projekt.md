@@ -747,9 +747,9 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 | Aleja przed garażem 117 | I | Twoje zdjęcie Katangi (`zdjecia/katanga_garaze.jpg`) | Szkic gotowy: dzień i wieczór (garaż Henryka otwarty, żarówka) |
 | Przed garażem 341 | I | inne ujęcie alei na Katandze: rząd garaży na skos | Szkic gotowy: dzień i wieczór |
 | Garaż 341, wnętrze | I | jak garaż 117, inne ujęcie: drzwi na lewej ścianie, światło dnia | Szkic gotowy |
-| Giełda | I | Twoje zdjęcie (`zdjecia/gielda.jpg`), bez dzisiejszych busów | Jest zdjęcie |
-| Rynek, 16:00 | I | Twoje zdjęcie (`zdjecia/rynek.jpg`), zmierzch | Jest zdjęcie |
-| Budka telefoniczna na rynku | I | opis w dokumencie | Do narysowania |
+| Giełda | I | Twoje zdjęcie (`zdjecia/gielda.jpg`), bez dzisiejszych busów | Szkic gotowy: z tajniakiem przy Zenku, bez niego i od 16:00 (giełda się zwija) |
+| Rynek | I | Twoje zdjęcie (`zdjecia/rynek.jpg`), bez dzisiejszych bloków i fontanny | Szkic gotowy: sobota przed południem, zmierzch od 16:00, Barbórka (flagi) |
+| Budka telefoniczna na rynku | I | opis w dokumencie | Szkic gotowy: o zmierzchu, z lampką |
 | Park pod murami miejskimi | I | Twoje zdjęcie (`zdjecia/park_pod_murami.jpg`), noc, widok na dzwonnicę kościoła | Jest zdjęcie |
 | Park Jesionowy | I | Twoje zdjęcie (`zdjecia/park_jesionowy.jpg`), wieczór, bez dzisiejszej tablicy i znaków ścieżki rowerowej | Jest zdjęcie |
 | Droga nad rzeką | I | Twoje zdjęcie (`zdjecia/droga_nad_rzeka.jpg`), noc, mostek ze znakiem 6 t | Jest zdjęcie |

@@ -65,6 +65,7 @@
     "aliases": ["bazar", "targ"],
     "scene": [
       { "when": ["here:tajniak"], "scene": "scenes/gielda_tajniak.png" },
+      { "when": ["time>=16:00"], "scene": "scenes/gielda_wieczor.png" },
       { "scene": "scenes/gielda.png" }
     ],
     "text": [

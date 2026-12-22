@@ -37,6 +37,14 @@ PREVIEW = {
     "aleja_przed_341": ("SOBOTA 28.11.1987  8:25", ["t.aleja_przed_341.opis", "t.klodka_341.tutaj"]),
     "aleja_przed_341_wieczor": ("SOBOTA 28.11.1987 19:05", ["t.aleja_przed_341.opis", "t.klodka_341.tutaj"]),
     "garaz_341": ("SOBOTA 28.11.1987  8:26", ["t.garaz_341.opis", "t.stare_radio.tutaj"]),
+    "gielda_tajniak": ("SOBOTA 28.11.1987  10:40", ["t.gielda.opis", "t.zenek.tutaj", "t.tajniak.tutaj_gielda",
+                                                   "t.stragan.tutaj"]),
+    "gielda": ("SOBOTA 28.11.1987  11:25", ["t.gielda.opis", "t.zenek.tutaj", "t.stragan.tutaj", "t.zetony.tutaj"]),
+    "gielda_wieczor": ("SOBOTA 28.11.1987  16:40", ["t.gielda.opis_wieczor", "t.zenek.tutaj", "t.stragan.tutaj"]),
+    "rynek": ("SOBOTA 28.11.1987  11:50", ["t.rynek.opis"]),
+    "rynek_wieczor": ("SOBOTA 28.11.1987  16:00", ["t.rynek.opis_zmierzch"]),
+    "rynek_barborka": ("PIĄTEK 04.12.1987  9:30", ["t.rynek.opis_piatek"]),
+    "budka_na_rynku": ("SOBOTA 28.11.1987  16:02", ["t.budka_na_rynku.opis_dzwoni", "t.telefon_w_budce.dzwoni"]),
 }
 
 

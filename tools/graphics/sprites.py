@@ -60,6 +60,324 @@ KLODKA = [
 KLODKA_PAL = {"k": "#1c1a26", "b": "#9c98a6", "s": "#bdb8c0", "w": "#5f5d72"}
 
 
+# Zenek, handlarz kamieniami: chudy, kożuch z futrzanym kołnierzem, czapka z nausznikami.
+# Stoi za stoiskiem, więc scena zwykle stawia tylko górę (ZENEK[:n]).
+ZENEK = [
+    "......kkkk......",
+    ".....khhhHk.....",
+    "....khhhhhHk....",
+    "....kwwwwwwk....",
+    "...khkffffkhk...",
+    "...khkefefkhk...",
+    "...khkffFfkhk...",
+    "....kkfFFFkk....",
+    ".....kkFFkk.....",
+    "...kwwwwwwwwk...",
+    "..kccwwwwwwcck..",
+    ".kcccccwwcccCCk.",
+    ".kcccccwwccccCk.",
+    ".kcckccwwcckcCk.",
+    ".kcckcccCcckcCk.",
+    ".kcckcccCcckcCk.",
+    ".kwwkcccCcckwwk.",
+    ".kyykcccCccckyyk",
+    "..kkkcccCcccCkk.",
+    "....kcccCcccCk..",
+    "....kwwwwwwwwk..",
+    ".....kttkttk....",
+    ".....kttkttk....",
+    ".....kttkttk....",
+    ".....kttkttk....",
+    "....kbbbkbbbk...",
+    "...kbbbkkbbbbk..",
+]
+ZENEK_PAL = {"k": "#0e0c14", "h": "#6e441e", "H": "#4e3016", "w": "#dcd6d4", "f": "#dc9a6a",
+             "F": "#b8704a", "e": "#1c1a26", "c": "#b07a36", "C": "#8f5d28", "y": "#cf9a4c",
+             "t": "#2e2c3c", "b": "#33200f"}
+
+# Tajniak: skórzana kurtka z połyskiem, krótko ostrzyżony, ręce w kieszeniach. Stoi i patrzy.
+TAJNIAK = [
+    "......kkkk......",
+    ".....kddddk.....",
+    "....kddddddk....",
+    "....kdffffdk....",
+    "....kfeffefk....",
+    "....kffffFFk....",
+    ".....kfFFFk.....",
+    "......kFFk......",
+    "...kkjjjjjjkk...",
+    "..kjjjJjjJjjjk..",
+    ".kjjjjJjjJjjjjk.",
+    ".kjJkjjjzjjjkJk.",
+    ".kjJkjjjzjjjkJk.",
+    ".kjJkjjjzjjjkJk.",
+    ".kjjkjjjzjjjkjjk",
+    ".kjjjkjjzjjkjjk.",
+    "..kjjjkjzjkjjjk.",
+    "...kjjjjzjjjjk..",
+    "...kjjjjjjjjjk..",
+    "....kttttttttk..",
+    "....kttttkttttk.",
+    "....ktttk.ktttk.",
+    "....ktttk.ktttk.",
+    "....ktttk.ktttk.",
+    "....ktttk.ktttk.",
+    "....ktttk.ktttk.",
+    "...kssssk.kssssk",
+    "...kkkkk...kkkkk",
+]
+TAJNIAK_PAL = {"k": "#0e0c14", "d": "#33200f", "f": "#dc9a6a", "F": "#b8704a", "e": "#1c1a26",
+               "j": "#1e120c", "J": "#6e441e", "z": "#5f5d72", "t": "#2e2c3c", "s": "#0c0e1e"}
+
+# Starsza pani na składanym stołku przy straganie: chustka, płaszcz, ręce na kolanach.
+BABCIA = [
+    "....kkkkk...",
+    "...knnnnnk..",
+    "..knnffnnnk.",
+    "..knfeffnnk.",
+    "..knffFfnk..",
+    "...knFFnk...",
+    "..kkpppppk..",
+    ".kpppppppPk.",
+    ".kppkpppkPk.",
+    ".kppkpppkPk.",
+    ".kpffpppffk.",
+    "..kpppppppkk",
+    ".kpppppppppk",
+    ".kpppppppppk",
+    "..kkkkkkkkk.",
+    "...kl..kl...",
+    "..kl.kk.lk..",
+    ".kl.k..k.lk.",
+    ".kssk..kssk.",
+]
+BABCIA_PAL = {"k": "#0e0c14", "n": "#7c2424", "f": "#dc9a6a", "F": "#b8704a", "e": "#1c1a26",
+              "p": "#4e3016", "P": "#33200f", "l": "#7d7a8c", "s": "#1c1a26"}
+
+# Ludzie w tle: małe postacie w kilku krojach. Litery: g głowa (czapka, chustka, włosy), f twarz,
+# u ubranie, U cień ubrania, n spodnie albo spódnica, s buty, b siatka z zakupami.
+PEOPLE = {
+    "czapka": [
+        "..kk...",
+        ".kggk..",
+        ".kffk..",
+        "..kfk..",
+        ".kuuuk.",
+        "kuuuuUk",
+        "kuuuuUk",
+        "kfuuuUk",
+        ".kuuUk.",
+        ".knnnk.",
+        ".knknk.",
+        ".knknk.",
+        ".ksksk.",
+    ],
+    "chustka": [
+        "..kkk..",
+        ".kgggk.",
+        ".kgffk.",
+        "..kfk..",
+        ".kuuuk.",
+        "kuuuuUk",
+        "kuuuuUk",
+        "kfuuuUkb",
+        "kuuuuUkb",
+        "kuuuuUk",
+        ".knknk.",
+        ".knknk.",
+        ".ksksk.",
+    ],
+    "plaszcz": [
+        "..kk...",
+        ".kggk..",
+        ".kffk..",
+        "..kfk..",
+        ".kuuuk.",
+        "kuuuuUk",
+        "kuuuuUk",
+        "kuuuuUk",
+        "kfuuuUk",
+        "kuuuuUk",
+        ".kuuUk.",
+        ".knknk.",
+        ".ksksk.",
+    ],
+    "idzie": [
+        "..kk..",
+        ".kggk.",
+        ".kffk.",
+        "..kfk.",
+        ".kuuk.",
+        "kuuuUk",
+        "kuuuUk",
+        "kuuuUkb",
+        ".kfUkbb",
+        ".knnk.",
+        "knk.nk",
+        "kn..kn",
+        "ks..ks",
+    ],
+}
+PEOPLE_PALS = [
+    {"k": "#0e0c14", "g": "#2e2c3c", "f": "#dc9a6a", "u": "#2e4078", "U": "#1f2c58", "n": "#45435a", "s": "#1c1a26", "b": "#9c98a6"},
+    {"k": "#0e0c14", "g": "#bb4a31", "f": "#dc9a6a", "u": "#6e441e", "U": "#4e3016", "n": "#2e2c3c", "s": "#1c1a26", "b": "#c49e30"},
+    {"k": "#0e0c14", "g": "#5f5d72", "f": "#b8704a", "u": "#34662c", "U": "#244a26", "n": "#2e2c3c", "s": "#1c1a26", "b": "#9c98a6"},
+    {"k": "#0e0c14", "g": "#33200f", "f": "#dc9a6a", "u": "#7d7a8c", "U": "#5f5d72", "n": "#1f2c58", "s": "#1c1a26", "b": "#9a7422"},
+    {"k": "#0e0c14", "g": "#c2d6ee", "f": "#dc9a6a", "u": "#7c2424", "U": "#5a1a1e", "n": "#45435a", "s": "#1c1a26", "b": "#cf9a4c"},
+    {"k": "#0e0c14", "g": "#1e120c", "f": "#f2c08e", "u": "#9c98a6", "U": "#7d7a8c", "n": "#1c1a26", "s": "#1c1a26", "b": "#9c3229"},
+]
+
+# Ludzie daleko (około 35 m): bez konturów, bo kontur zlałby się z ubraniem. Litery jak w PEOPLE.
+PEOPLE_FAR = {
+    "stoi": [".g.", ".f.", "uuu", "uUu", "uUu", ".n.", "n.n", "s.s"],
+    "plaszcz": [".g.", ".f.", "uuu", "uUu", "uUu", "uUu", "n.n", "s.s"],
+}
+
+# Towar na giełdzie. Kamienie Zenka stoją rzędem na brzegu łóżka polowego, każdy z karteczką
+# z ceną (w): a ametyst, q kwarc, m malachit, wielkie litery to połysk.
+KAMIENIE = [
+    "..A.....Q.....M.....A.....Q..",
+    ".aAa...qQq...mMm...aAa...qQq.",
+    "kaaakwkqqqkwkmmmkwkaaakwkqqqk",
+]
+KAMIENIE_PAL = {"k": "#0e0c14", "a": "#5a3a78", "A": "#9a72b8", "q": "#bdb8c0", "Q": "#f2ece4",
+                "m": "#244a26", "M": "#6aa040", "w": "#f2ece4"}
+
+# Bornit zawinięty w gazetę: spod papieru wystaje fiolet, granat i miedź.
+GAZETA = [
+    "..kkkkk.",
+    ".kgGgGgk",
+    "kgPBgGgk",
+    "kgcPBggk",
+    ".kkkkkk.",
+]
+GAZETA_PAL = {"k": "#0e0c14", "g": "#dcd6d4", "G": "#7d7a8c", "P": "#7a4a9a", "B": "#2e4078",
+              "c": "#cf9a4c"}
+
+# Karton z częściami: lampy elektronowe i tranzystory wystają ponad brzeg.
+KARTON = [
+    "..g...gk.g..",
+    ".kGk.kGkkGk.",
+    "kcccccccccck",
+    "kcCcccccccCk",
+    "kcCcccccccCk",
+    "kcCcccccccCk",
+    "kkkkkkkkkkkk",
+]
+KARTON_PAL = {"k": "#0e0c14", "c": "#b07a36", "C": "#8f5d28", "g": "#dcd6d4", "G": "#7d7a8c"}
+
+# Stragan starszej pani na kocu: żarówki, żyletki, płaskie baterie, żetony w pudełku po
+# zapałkach i tektura z cenami wypisanymi flamastrem.
+ZAROWKI = [
+    ".w...w...w..",
+    "wWw.wWw.wWw.",
+    "www.www.www.",
+    ".s...s...s..",
+]
+ZAROWKI_PAL = {"w": "#dcd6d4", "W": "#fffbe8", "s": "#7d7a8c"}
+ZYLETKI = [
+    "bbbkbbbkbbb",
+    "bwbkbwbkbwb",
+]
+ZYLETKI_PAL = {"k": "#0e0c14", "b": "#2e4078", "w": "#f2ece4"}
+BATERIE = [
+    ".o.o..o.o.",
+    "rrrrkrrrrk",
+    "rwwrkrwwrk",
+    "rrrrkrrrrk",
+]
+BATERIE_PAL = {"o": "#e6c650", "r": "#9c3229", "w": "#e6c650", "k": "#0e0c14"}
+ZETONY = [
+    "kkkkkk",
+    "kcGgGk",
+    "kcgGgk",
+    "kkkkkk",
+]
+ZETONY_PAL = {"k": "#0e0c14", "c": "#cf9a4c", "g": "#9c98a6", "G": "#dcd6d4"}
+TEKTURA = [
+    "kkkkkkkkkkkk",
+    "kcssccsccsck",
+    "kcccccccccck",
+    "kcscsccsscck",
+    "kcccccccccck",
+    "kcsscccscsck",
+    "kkkkkkkkkkkk",
+]
+TEKTURA_PAL = {"k": "#4e3016", "c": "#cf9a4c", "s": "#1c1a26"}
+
+# Kasety magnetofonowe i dżinsy na kocu przy wejściu na plac.
+KASETY = [
+    "kkkkk.kkkkk",
+    "kwrwk.kwbwk",
+    "kgggk.kgggk",
+    "kkkkk.kkkkk",
+]
+KASETY_PAL = {"k": "#0e0c14", "w": "#f2ece4", "r": "#bb4a31", "b": "#43589a", "g": "#45435a"}
+
+
+# Flagi na Barbórkę: pionowa na fasadzie (biały pas po lewej) i flaga na maszcie.
+FLAGA_PION = ["kkkk", "kwrk", "kwrk", "kwrk", "kwrk", "kwrk", "kwrk", ".kk."]
+FLAGA = ["k.....", "kkkkkk", "kwwwwk", "kwwwwk", "krrrrk", "krrrrk", "kkkkkk", "k.....", "k.....", "k....."]
+FLAGA_PAL = {"k": "#1c1a26", "w": "#f2ece4", "r": "#bb4a31"}
+
+
+# Wydrapane w lakierze budki serce z inicjałami (jasne rysy gołej blachy).
+SERCE = [
+    "...sss.....sss...",
+    "..s...s...s...s..",
+    ".s.....s.s.....s.",
+    "s.......s.......s",
+    "s..sss......s...s",
+    "s...s...s..s.s..s",
+    "s...s..sss.sss..s",
+    ".s..s...s..s.s.s.",
+    "..s.s......s.ss..",
+    "...s.........s...",
+    "....s.......s....",
+    ".....s.....s.....",
+    "......s...s......",
+    ".......s.s.......",
+    "........s........",
+]
+SERCE_PAL = {"s": "#bdb8c0"}
+
+
+# Font 3x5 na szyldy i tabliczki. Szósty wiersz to ogonek (Ę, Ą) pod linią.
+FONT = {
+    "A": [".w.", "w.w", "www", "w.w", "w.w"], "E": ["www", "w..", "ww.", "w..", "www"],
+    "F": ["www", "w..", "ww.", "w..", "w.."], "I": ["w", "w", "w", "w", "w"],
+    "K": ["w..w", "w.w.", "ww..", "w.w.", "w..w"], "L": ["w..", "w..", "w..", "w..", "www"],
+    "M": ["w...w", "ww.ww", "w.w.w", "w...w", "w...w"], "N": ["w..w", "ww.w", "w.ww", "w..w", "w..w"],
+    "O": [".w.", "w.w", "w.w", "w.w", ".w."], "P": ["ww.", "w.w", "ww.", "w..", "w.."],
+    "R": ["ww.", "w.w", "ww.", "w.w", "w.w"], "S": [".ww", "w..", ".w.", "..w", "ww."],
+    "T": ["www", ".w.", ".w.", ".w.", ".w."], "U": ["w.w", "w.w", "w.w", "w.w", "www"],
+    "Ę": ["www", "w..", "ww.", "w..", "www", "..w"], "Ą": [".w.", "w.w", "www", "w.w", "w.w", "..w"],
+    " ": ["..", "..", "..", "..", ".."],
+}
+
+
+def sign(text, margin=1):
+    """Szyld z napisem: wiersze sprite'a, litery „w” na tle „r” (paleta wybiera kolory)."""
+    glyphs = [FONT[ch] for ch in text]
+    width = sum(len(g[0]) for g in glyphs) + len(glyphs) - 1 + 2 * margin
+    rows = []
+    for r in range(5 + 1 + 2 * margin - 1):
+        y = r - margin
+        line = "r" * margin
+        for i, g in enumerate(glyphs):
+            gw = len(g[0])
+            line += g[y].replace(".", "r") if 0 <= y < len(g) else "r" * gw
+            if i < len(glyphs) - 1:
+                line += "r"
+        rows.append((line + "r" * margin)[:width].ljust(width, "r"))
+    return rows
+
+
+# Szyld sklepu mięsnego na rynku: biały napis na czerwonym tle.
+MIESO = sign("MIĘSO")
+MIESO_PAL = {"r": "#9c3229", "w": "#f2ece4"}
+
+
 def shade(pal, k, tint=NIGHT_TINT):
     """Paleta sprite'a w półmroku: kolory zmieszane z granatem (k=0 bez zmian, k=1 sam granat)."""
     t = hx(tint).astype(float)
@@ -68,6 +386,7 @@ def shade(pal, k, tint=NIGHT_TINT):
 
 
 def stamp(img, rows, pal, x0, y0):
+    """Stawia sprite w obrazie (np.ndarray RGB), lewym górnym rogiem w (x0, y0)."""
     for dy, row in enumerate(rows):
         for dx, ch in enumerate(row):
             if ch in pal and 0 <= y0 + dy < img.shape[0] and 0 <= x0 + dx < img.shape[1]:
