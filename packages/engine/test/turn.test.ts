@@ -90,6 +90,19 @@ describe('silnik nie ufa parserowi', () => {
     expect(r.state.location).toBe('piwnica');
   });
 
+  it('idź z przedmiotem i bez kierunku: wyjście, które prowadzi przez ten przedmiot (via)', () => {
+    const yard = applyCommand(world, s, action('idz', { direction: 'wyjdz' })).state;
+    // „Przejdź przez bramę”: brama zamknięta, więc tekst wyjścia, a nie „tędy nigdzie nie dojdziesz”.
+    const shut = applyCommand(world, yard, action('idz', { object: 'brama' }));
+    expect(shut.command?.direction).toBe('brama');
+    expect(shut.texts.map((t) => t.text)).toEqual([world.texts['t.podworze.brama_zamknieta']]);
+    const open = applyCommand(world, { ...yard, flags: { ...yard.flags, brama_otwarta: true } }, action('idz', { object: 'brama' }));
+    expect(open.state.location).toBe('ulica');
+    // Przedmiot bez wyjścia: dalej nie ma przejścia.
+    const crate = applyCommand(world, s, action('idz', { object: 'skrzynia' }));
+    expect(crate.state.location).toBe('piwnica');
+  });
+
   it('stan wejściowy się nie zmienia', () => {
     const before = JSON.stringify(s);
     applyCommand(world, s, action('wez', { object: 'list' }));

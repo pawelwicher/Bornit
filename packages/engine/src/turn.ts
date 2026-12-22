@@ -6,7 +6,7 @@ import {
   advanceTime, commitCheckpoint, defaultAction, describeLocation, moveTo, runEvents, runRules, startTalk, SYS, TALK_VERBS,
   TurnOutput, type TurnText,
 } from './rules.ts';
-import { buildScope, type TurnScope } from './scope.ts';
+import { buildScope, visibleExits, type TurnScope } from './scope.ts';
 import { currentScene } from './scenes.ts';
 import { addMinutes, cloneState, type GameState } from './state.ts';
 import { heatDisplay, type HeatLevel } from './timeline.ts';
@@ -118,6 +118,17 @@ export function sanitizeCommand(world: World, scope: TurnScope, cmd: Command): C
 }
 
 /**
+ * „Wspinaj się po drabinie”, „przejdź przez pęknięcie”: parser daje `idz` z przedmiotem i bez kierunku.
+ * Gdy widoczne wyjście prowadzi przez ten przedmiot (`via`), silnik bierze to wyjście.
+ */
+export function exitVia(world: World, state: GameState, cmd: Command): Command {
+  const object = cmd.object;
+  if (cmd.verb !== 'idz' || cmd.direction !== null || object === null) return cmd;
+  const exit = visibleExits(world, state).find(([, e]) => e.via?.includes(object));
+  return exit ? { ...cmd, direction: exit[0] } : cmd;
+}
+
+/**
  * Parser myli role przy czynnościach z odbiorcą („sprzedaj interfejs Zenkowi” daje object=zenek,
  * tool=interfejs). Silnik poprawia tylko układy, które inaczej nie mają sensu:
  * - daj, sprzedaj, kup: postać w object, a rzecz w tool albo target, więc rzecz idzie do object,
@@ -125,7 +136,8 @@ export function sanitizeCommand(world: World, scope: TurnScope, cmd: Command): C
  * - wloz: narzędzie tu nic nie znaczy, a parser rozrzuca rzecz i pojemnik po object, tool i target.
  *   Silnik bierze ten układ, który zna jakaś reguła, a bez takiej reguły pierwszy sensowny;
  * - powiedz, zapytaj: przedmiot w tool i postać w object to pokazanie rzeczy (daj), chyba że gracz
- *   mówi coś innego niż nazwę tej rzeczy (wtedy to zwykła rozmowa).
+ *   mówi coś innego niż nazwę tej rzeczy (wtedy to zwykła rozmowa);
+ * - wpisz z postacią w object to rozmowa (zapytaj): gracz pisze do BORNIT-a na klawiaturze terminala.
  */
 export function normalizeRoles(world: World, cmd: Command): Command {
   const isNpc = (id: Id | null): id is Id => id !== null && id in world.npcs;
@@ -147,6 +159,9 @@ export function normalizeRoles(world: World, cmd: Command): Command {
       return { ...cmd, object: o, tool: null, target: t };
     }
   }
+  if (verb === 'wpisz' && isNpc(object) && 'zapytaj' in world.verbs) {
+    return normalizeRoles(world, { ...cmd, verb: 'zapytaj' });
+  }
   if ((verb === 'powiedz' || verb === 'zapytaj') && 'daj' in world.verbs && isNpc(object) && isItem(tool) && namesItem(world, tool, cmd.value ?? null)) {
     return { ...cmd, verb: 'daj', object: tool, tool: null, target: object, value: null };
   }
@@ -165,7 +180,7 @@ function namesItem(world: World, id: Id, value: string | null): boolean {
 export function applyCommand(world: World, before: GameState, raw: Command, parse: ParseResult | null = null): TurnResult {
   const state = cloneState(before);
   const out = new TurnOutput(world, state);
-  const cmd = normalizeRoles(world, sanitizeCommand(world, buildScope(world, before), raw));
+  const cmd = exitVia(world, before, normalizeRoles(world, sanitizeCommand(world, buildScope(world, before), raw)));
   const done = (understood: boolean) => result(world, before, state, out, { understood, command: cmd, parse });
 
   if (cmd.intent === 'meta') {
@@ -174,7 +189,8 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
     return done(false);
   }
   // Kierunek z parsera liczy się jako chęć ruchu, nawet gdy silnik go odrzucił (wyjście spoza zasięgu).
-  const wantsMove = raw.direction !== null && (cmd.verb === 'idz' || cmd.verb === null);
+  const named = raw.direction ?? cmd.direction;
+  const wantsMove = named !== null && (cmd.verb === 'idz' || cmd.verb === null);
   if (cmd.intent !== 'akcja' || (cmd.verb === null && !wantsMove)) {
     out.event('nie_rozumiem');
     out.sys(SYS.notUnderstood);
@@ -185,7 +201,7 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
     const exit = cmd.direction !== null ? world.locations[state.location]?.exits[cmd.direction] : undefined;
     // „Dokąd?” tylko przy gołym „idź”. Gdy gracz wymienił miejsce, którego nie ma wśród wyjść
     // (parser oddaje wtedy sam obiekt albo „inne”), przejścia po prostu nie ma.
-    if (raw.direction === null) out.sys(cmd.object !== null ? SYS.noExit : SYS.whereTo);
+    if (named === null) out.sys(cmd.object !== null ? SYS.noExit : SYS.whereTo);
     else if (!exit) out.sys(SYS.noExit);
     else if (!checkAll(world, state, exit.when ?? [])) {
       out.event(`zablokowane:${cmd.direction}`);

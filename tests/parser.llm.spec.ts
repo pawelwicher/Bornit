@@ -9,13 +9,15 @@
 // Każda linia to stan gry (lokacja, flagi, ekwipunek, rozmówca, miejsca postaci), polecenie gracza
 // i oczekiwana komenda. Pole w `expect` może mieć listę dopuszczalnych wartości. Dla akcji
 // niewymienione `object` i `direction` muszą być puste. Porównujemy tylko to, czego używa silnik:
-// przy verb=idz liczy się kierunek, a object silnik pomija; `value` porównujemy tak jak silnik
+// przy verb=idz liczy się kierunek, a object silnik pomija; przy innym czasowniku silnik pomija kierunek
+// („wpisz kod” z direction=pracownia otwiera drzwi tak samo); `value` porównujemy tak jak silnik
 // (kwota „tysiąc” to „1000”, hasło bez wielkości liter i znaków). Próg: 95% trafień, mediana < 1,5 s.
+// Najdłuższy prompt musi się zmieścić w num_ctx razem z odpowiedzią, bo Ollama obcina go bez ostrzeżenia.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  buildScope, createInitialState, loadWorld, normalizeRoles, normalizeValue, parseAmount, sanitizeCommand,
+  buildScope, createInitialState, exitVia, loadWorld, normalizeRoles, normalizeValue, parseAmount, sanitizeCommand,
   type Command, type GameState,
 } from '@bornit/engine';
 import { LlmParser, loadConfig, OllamaClient } from '@bornit/llm';
@@ -36,6 +38,8 @@ interface GoldenLine {
 
 const MIN_ACCURACY = 0.95;
 const MAX_MEDIAN_MS = 1500;
+/** Odpowiedź parsera (numPredict w parser-llm.ts). */
+const PARSER_OUTPUT_TOKENS = 160;
 
 const world = loadWorld(readContent());
 const readSet = (file: string): GoldenLine[] => readFileSync(path.join(REPO_ROOT, 'tests', file), 'utf8')
@@ -80,6 +84,7 @@ function compare(line: GoldenLine, got: Command): string[] {
   }
   const checks: Partial<Record<Field, string | string[] | null>> = { object: null, direction: null, ...exp };
   if (got.verb === 'idz') delete checks.object;
+  else if (got.verb !== null && !('direction' in line.expect)) delete checks.direction;
   const diffs: string[] = [];
   for (const [field, want] of Object.entries(checks) as [Field, string | string[] | null][]) {
     const have = got[field];
@@ -102,16 +107,19 @@ describe(`parser LLM (${config.model})`, () => {
   it.each(SETS)(`zestaw $name: co najmniej ${MIN_ACCURACY * 100}% trafień, mediana poniżej ${MAX_MEDIAN_MS} ms`, async ({ name, lines }) => {
     const misses: string[] = [];
     const times: number[] = [];
+    let longest = { tokens: 0, at: '' };
     for (const line of lines) {
-      const scope = buildScope(world, stateFor(line));
+      const state = stateFor(line);
+      const scope = buildScope(world, state);
       const r = await parser.parse(line.say, scope);
       if (r.ms !== undefined) times.push(r.ms);
+      if (r.ok && r.promptTokens !== undefined && r.promptTokens > longest.tokens) longest = { tokens: r.promptTokens, at: line.at };
       if (!r.ok) {
         misses.push(`✗ [${line.at}] „${line.say}”: parser ${r.reason} (${r.detail ?? ''})`);
         continue;
       }
-      // Porównujemy komendę tak, jak zobaczy ją silnik: po sprawdzeniu zasięgu i poprawce ról.
-      const diffs = compare(line, normalizeRoles(world, sanitizeCommand(world, scope, r.command)));
+      // Porównujemy komendę tak, jak zobaczy ją silnik: po sprawdzeniu zasięgu, poprawce ról i wyjściu przez przedmiot.
+      const diffs = compare(line, exitVia(world, state, normalizeRoles(world, sanitizeCommand(world, scope, r.command))));
       if (diffs.length) misses.push(`✗ [${line.at}] „${line.say}”: ${diffs.join(', ')}   ${r.raw ?? ''}`);
     }
     times.sort((a, b) => a - b);
@@ -121,11 +129,13 @@ describe(`parser LLM (${config.model})`, () => {
     const accuracy = hits / lines.length;
     console.log([
       '',
-      `Parser LLM, zestaw ${name}: ${hits}/${lines.length} trafień (${(accuracy * 100).toFixed(1)}%), mediana ${median} ms, maksimum ${max} ms`,
+      `Parser LLM, zestaw ${name}: ${hits}/${lines.length} trafień (${(accuracy * 100).toFixed(1)}%), mediana ${median} ms, maksimum ${max} ms, ` +
+        `najdłuższy prompt ${longest.tokens} tok. (${longest.at}, num_ctx ${config.numCtx})`,
       ...misses,
       '',
     ].join('\n'));
     expect(accuracy).toBeGreaterThanOrEqual(MIN_ACCURACY);
     expect(median).toBeLessThan(MAX_MEDIAN_MS);
+    expect(longest.tokens + PARSER_OUTPUT_TOKENS).toBeLessThan(config.numCtx);
   });
 });

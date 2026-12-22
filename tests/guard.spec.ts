@@ -1,7 +1,7 @@
 // Strażnik na prawdziwej treści aktu I: plan w radiu, garaż 341, mostek, kod z aktu II.
 import { describe, expect, it } from 'vitest';
 import {
-  action, applyCommand, createInitialState, fillPrices, loadWorld, stripMarks, type Command, type GameState, type TurnResult,
+  action, applyCommand, createInitialState, fillPrices, INVENTORY, loadWorld, stripMarks, type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
 import { checkFinal, checkSentence, completingSentences, guardContext, splitSentences } from '@bornit/llm';
 import { readContent } from '@bornit/content';
@@ -50,11 +50,14 @@ describe('strażnik zdanie po zdaniu', () => {
     expect(reason('Między lampami tkwi zwinięty rulon kalki.', opened)).toBe('ok');
   });
 
-  it('sekrety z secrets.json: mostek do rozmowy z Henrykiem, kod z aktu II zawsze', () => {
+  it('sekrety z secrets.json: mostek do rozmowy z Henrykiem, kod z aktu II do otwarcia pracowni', () => {
     expect(reason('K. łowił ryby pod mostkiem.', alley)).toBe('sekret: mostek');
     const told = play({}, action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'henryk' }));
     expect(reason('K. łowił ryby pod mostkiem.', told)).toBe('ok');
     expect(reason('Na ścianie ktoś napisał 20.03.1963.', garage)).toBe('sekret: kod_drzwi');
+    // Gracz sam wpisał kod i drzwi się otworzyły: narrator może go powtórzyć.
+    const opened = { ...garage, state: { ...garage.state, flags: { ...garage.state.flags, pracownia_otwarta: true as const } } };
+    expect(reason('Ustawiasz zamek szyfrowy na 20031963.', opened)).toBe('ok');
   });
 
   it('zbrodnia z 1982 roku: Bielik nie mówi o niej ani słowa, w żadnej chwili gry', () => {
@@ -122,7 +125,7 @@ describe('strażnik zdanie po zdaniu', () => {
     expect(reason('Na kartce ktoś napisał „Nie mogę dłużej czekać”.', garage)).toBe('ok');
   });
 
-  it('teksty autorskie przechodzą przez strażnika, gdy nic nie jest ukryte (poza komunikatami i wypowiedziami)', () => {
+  it('teksty autorskie przechodzą przez strażnika, gdy nic nie jest ukryte (poza komunikatami, wypowiedziami i wiedzą postaci)', () => {
     // Każdy tekst jest tu źródłem sam dla siebie, więc brak, o którym mówi, wolno powtórzyć.
     const open = {
       voice: 'narrator' as const, secrets: [], hidden: [], facts: [], quotes: [], maxChars: Number.MAX_SAFE_INTEGER, prices: null, absence: true,
@@ -139,12 +142,85 @@ describe('strażnik zdanie po zdaniu', () => {
       }
     };
     collect([world.rules, world.events, world.locations]);
+    // Wiedza postaci (t.….wie.…) trafia tylko do promptu, gracz jej nie widzi.
+    for (const npc of Object.values(world.npcs)) for (const f of npc.facts) spoken.add(f.text);
     const rejected = Object.entries(world.texts)
       .filter(([key, text]) => !/^t\.(ui|sys)\./.test(key) && !text.trimStart().startsWith('—') && !spoken.has(key))
       .flatMap(([key, text]) => splitSentences(fillPrices(world, start, stripMarks(text))).map((s) => ({ key, s, v: checkSentence(s, open) })))
       .filter((r) => !r.v.ok)
       .map((r) => `${r.key}: ${r.s}`);
     expect(rejected).toEqual([]);
+  });
+});
+
+describe('strażnik w akcie II', () => {
+  const down = { tapniecie: true, pracownia_otwarta: true, zna_pracownie: true } as const;
+  const lab = (flags: Record<string, true> = {}) =>
+    play({ location: 'laboratorium', visited: ['stacja_przy_windzie', 'hala_srodek', 'przed_pracownia', 'laboratorium'], flags: { ...down, ...flags } },
+      action('patrz'));
+
+  it('Pracownia nr 7 przy kolumnie 44: gracz zna ją dopiero od głosu w słuchawce albo z planu w hali', () => {
+    const station: Partial<GameState> = { location: 'stacja_przy_windzie', visited: ['stacja_przy_windzie'], flags: { tapniecie: true } };
+    const quiet = play(station, action('patrz'));
+    expect(reason('Idź do Pracowni nr 7, przy kolumnie 44.', quiet, 'character')).toMatch(/^nieodkryte: przed_pracownia/);
+    const called = play(station, action('odbierz'));
+    expect(called.state.flags['zna_pracownie']).toBe(true);
+    expect(reason('Idź do Pracowni nr 7, przy kolumnie 44.', called, 'character')).toBe('ok');
+  });
+
+  it('cel BORNIT-a i głos w słuchawce: tajemnica, dopóki maska nie opadnie', () => {
+    for (const s of ['BORNIT chce się dostać do sieci telefonicznej.', 'Będę w każdym telefonie.', 'Słyszę miliony linii.']) {
+      expect(reason(s, lab(), 'character')).toBe('sekret: cel_bornitu');
+      expect(reason(s, lab({ maska_opadla: true }), 'character')).toBe('ok');
+    }
+    expect(reason('To komputer dzwonił do ciebie.', lab())).toBe('sekret: glos_w_telefonie');
+    expect(reason('To komputer dzwonił do ciebie.', lab({ maska_opadla: true }))).toBe('ok');
+    for (const s of ['Tak, to ja dzwoniłem.', 'Dzwoniłem do ciebie, bo cię potrzebuję.']) {
+      expect(reason(s, lab(), 'character'), s).toBe('sekret: glos_w_telefonie');
+      expect(reason(s, lab({ maska_opadla: true }), 'character'), s).toBe('ok');
+    }
+    expect(reason('Ja do ciebie nie dzwoniłem.', lab(), 'character')).toBe('ok');
+    expect(reason('Nie dzwoniłem do ciebie.', lab(), 'character')).toBe('ok');
+    expect(reason('W każdej budce telefonicznej na rynku śmierdzi.', play({}, action('patrz')))).toBe('ok');
+    // Powierzchnię gracz zna, choć nadszybia jeszcze nie: „na górze” to zwykłe słowa.
+    expect(reason('Do zobaczenia na górze.', lab({ maska_opadla: true }), 'character')).toBe('ok');
+  });
+
+  it('maska opada po wydrukach, po uwolnieniu K., po włożeniu płytki i po zalaniu', () => {
+    const archive = play({ location: 'archiwum_pracowni', visited: ['laboratorium', 'archiwum_pracowni'], flags: { ...down, szafa_otwarta: true } },
+      action('przeczytaj', { object: 'wydruki' }));
+    expect(archive.state.flags['maska_opadla']).toBe(true);
+    const cell = play({ location: 'laboratorium', visited: ['laboratorium'], flags: { ...down, drzwi_komory_otwarte: true } },
+      action('idz', { direction: 'komora' }));
+    expect(cell.state.location).toBe('zamknieta_komora');
+    expect(cell.state.flags['maska_opadla']).toBe(true);
+    const rules = world.rules.filter((r) => ['modem_do_slotu', 'otworz_zawor'].includes(r.id));
+    expect(rules.map((r) => r.effects.some((e) => 'setFlag' in e && e.setFlag === 'maska_opadla'))).toEqual([true, true]);
+  });
+
+  it('K. za ścianą: tajemnica do uwolnienia, ale garaż K. i pukanie wolno opisać', () => {
+    for (const s of ['Za ścianą siedzi K.', 'To K. puka w ścianę.', 'BORNIT zamknął K. w komorze.', 'Puka inżynier.']) {
+      expect(reason(s, lab()), s).toBe('sekret: k_uwieziony');
+      expect(reason(s, lab({ k_uwolniony: true, maska_opadla: true })), s).toBe('ok');
+    }
+    expect(reason('Zza ściany ktoś odpowiada na pukanie.', lab())).toBe('ok');
+    const known341 = play({ location: 'aleja_przed_341', visited: ['garaz_117', 'aleja_przed_341'], flags: { zna_garaz_341: true } },
+      action('patrz'));
+    for (const s of ['Garaż K. jest zamknięty na kłódkę.', 'Pukasz do garażu K., ale nikt nie otwiera.', 'Zamknięty garaż K. stoi na końcu rzędu.']) {
+      expect(reason(s, known341), s).toBe('ok');
+    }
+  });
+
+  it('procedura: zalanie pamięci to tajemnica do kartki zza obrazka (albo do samego zalania)', () => {
+    for (const s of ['Trzeba zalać gniazdo wodą.', 'Woda zniszczy jego pamięć.', 'Jak pamięć pójdzie pod wodę, BORNIT zginie.']) {
+      expect(reason(s, lab(), 'character'), s).toBe('sekret: procedura');
+      expect(reason(s, lab({ zna_procedure: true }), 'character'), s).toBe('ok');
+    }
+    expect(reason('Gruba rura z wodą biegnie prosto do gniazda.', lab())).toBe('ok');
+    const note = play({ location: 'kapliczka', visited: ['kapliczka'], items: { ...createInitialState(world).items, kartka_z_procedura: INVENTORY }, flags: down },
+      action('przeczytaj', { object: 'kartka_z_procedura' }));
+    expect(note.state.flags['zna_procedure']).toBe(true);
+    expect(note.texts.map((t) => t.key)).toEqual(['t.kartka_z_procedura.tresc']);
   });
 });
 

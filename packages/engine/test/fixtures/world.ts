@@ -307,7 +307,7 @@ export function fixtureBundle(): ContentBundle {
         text: [{ when: ['flag:brama_otwarta'], text: 't.podworze.opis_otwarta' }, { text: 't.podworze.opis' }],
         exits: {
           wejdz: 'piwnica',
-          brama: { to: 'ulica', when: ['flag:brama_otwarta'], else: 't.podworze.brama_zamknieta' },
+          brama: { to: 'ulica', via: ['brama'], when: ['flag:brama_otwarta'], else: 't.podworze.brama_zamknieta' },
           ogrod: { to: 'ogrod', visibleWhen: ['flag:zna_ogrod'] },
         },
         objects: ['brama'], npcs: ['dozorca'],

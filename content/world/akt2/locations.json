@@ -35,7 +35,7 @@
     ],
     "exits": {
       "korytarz": "korytarz_z_rurami",
-      "drabina": { "to": "szyb_z_drabina", "when": ["flag:tapniecie"], "else": "t.krata.zamknieta" }
+      "drabina": { "to": "szyb_z_drabina", "via": ["krata"], "when": ["flag:tapniecie"], "else": "t.krata.zamknieta" }
     },
     "objects": ["telefon_przy_windzie", "mapa_kopalni", "szafka_z_aparatami", "aparat", "tablica_pamiatkowa", "krata", "szyb_windy"],
     "npcs": []
@@ -120,7 +120,7 @@
       "kolumna_44": "przed_pracownia",
       "kolumna_19": { "to": "hala_z_kolumnami", "when": ["!flag:woda_w_hali"], "else": "t.hala.zalane" },
       "kolumna_35": "hala_gorna",
-      "pekniecie": { "to": "szyb_z_drabina", "visibleWhen": ["flag:pekniecie_otwarte"] }
+      "pekniecie": { "to": "szyb_z_drabina", "via": ["pekniecie"], "visibleWhen": ["flag:pekniecie_otwarte"] }
     },
     "objects": ["kolumna_31", "telefon_w_hali", "pekniecie"],
     "npcs": []
@@ -147,10 +147,11 @@
     "id": "przed_pracownia",
     "name": "Przed Pracownią nr 7",
     "aliases": ["kolumna 44", "drzwi pracowni", "przed pracownią"],
+    "knownWhen": ["flag:zna_pracownie"],
     "text": "t.przed_pracownia.opis",
     "exits": {
       "kolumna_31": "hala_srodek",
-      "pracownia": { "to": "laboratorium", "when": ["flag:pracownia_otwarta"], "else": "t.drzwi_pracowni.zamkniete" }
+      "pracownia": { "to": "laboratorium", "via": ["drzwi_pracowni"], "when": ["flag:pracownia_otwarta"], "else": "t.drzwi_pracowni.zamkniete" }
     },
     "objects": ["drzwi_pracowni", "zamek_szyfrowy", "kolumna_44"],
     "npcs": []
@@ -170,8 +171,8 @@
       "archiwum": "archiwum_pracowni",
       "rozdzielnia": { "to": "rozdzielnia", "when": ["has:aparat", "count:powietrze>=1"], "else": "t.laboratorium.dym" },
       "gniazdo": { "to": "gniazdo", "when": ["!flag:gniazdo_zalane"], "else": "t.laboratorium.gniazdo_zalane" },
-      "komora": { "to": "zamknieta_komora", "when": ["flag:drzwi_komory_otwarte"], "else": "t.drzwi_komory.zamkniete" },
-      "drzwi_awaryjne": { "to": "szyb_z_drabina", "when": ["flag:bornit_wolny"], "else": "t.drzwi_awaryjne.zamkniete" }
+      "komora": { "to": "zamknieta_komora", "via": ["drzwi_komory"], "when": ["flag:drzwi_komory_otwarte"], "else": "t.drzwi_komory.zamkniete" },
+      "drzwi_awaryjne": { "to": "szyb_z_drabina", "via": ["drzwi_awaryjne"], "when": ["flag:bornit_wolny"], "else": "t.drzwi_awaryjne.zamkniete" }
     },
     "objects": ["szafy_z_elektronika", "sciana_komory", "drzwi_komory", "drzwi_awaryjne"],
     "npcs": ["terminal"]
@@ -200,7 +201,7 @@
   {
     "id": "zamknieta_komora",
     "name": "Zamknięta komora",
-    "aliases": ["komora za ścianą", "komora K."],
+    "aliases": ["komora za ścianą"],
     "text": "t.zamknieta_komora.opis",
     "exits": { "wyjdz": "laboratorium" },
     "objects": ["prycza"],
@@ -227,7 +228,7 @@
       "krata": "stacja_przy_windzie",
       "pekniecie": { "to": "hala_srodek", "visibleWhen": ["flag:pekniecie_otwarte"] },
       "drzwi_awaryjne": { "to": "laboratorium", "visibleWhen": ["flag:bornit_wolny"] },
-      "gora": "nadszybie"
+      "gora": { "to": "nadszybie", "via": ["drabina"] }
     },
     "objects": ["drabina"],
     "npcs": []
@@ -235,7 +236,7 @@
   {
     "id": "nadszybie",
     "name": "Nadszybie",
-    "aliases": ["wyjście na powierzchnię", "na górze", "wieża szybu od środka"],
+    "aliases": ["wyjście na powierzchnię", "wieża szybu od środka", "w górę po drabinie"],
     "text": [
       { "when": ["flag:zakonczenie_wolny"], "text": "t.nadszybie.opis_wolny" },
       { "when": ["flag:zakonczenie_zatopione"], "text": "t.nadszybie.opis_zatopione" },

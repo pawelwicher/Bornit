@@ -4,7 +4,7 @@ import {
   action, applyCommand, createInitialState, INVENTORY, loadWorld, type GameState, type TurnResult,
 } from '@bornit/engine';
 import {
-  Characters, decodeJsonStringPrefix, Narrator, OllamaClient, SpeechJsonReader, type NarrationEvent,
+  Characters, decodeJsonStringPrefix, Narrator, OllamaClient, promptClock, SpeechJsonReader, type NarrationEvent,
 } from '@bornit/llm';
 import { fixtureBundle } from '../../engine/test/fixtures/world.ts';
 import { fakeOllama } from './fake-ollama.ts';
@@ -136,6 +136,23 @@ describe('postać', () => {
     const client = new OllamaClient({ url: 'http://x', model: 'm', keepAlive: '1m', numCtx: 1024 });
     const opts = { personas: PERSONAS, firstTokenTimeoutMs: 1, totalTimeoutMs: 1 };
     expect(() => new Characters(client, { ...opts, promptTemplate: 'Gracz: {{polecenie}}' })).toThrow(/=== TURA ===/);
+  });
+
+  it('czas w prompcie postaci to dzień i pora dnia, bez godziny', () => {
+    const texts = {
+      ...world.texts,
+      't.ui.dni_tygodnia': 'NIEDZIELA, PONIEDZIAŁEK, WTOREK, ŚRODA, CZWARTEK, PIĄTEK, SOBOTA',
+      't.ui.pory_dnia': 'noc, rano, przed południem, po południu, wieczór',
+    };
+    const w = { ...world, texts };
+    expect(promptClock(w, '1987-11-28T08:15')).toBe('sobota 28.11.1987, rano');
+    expect(promptClock(w, '1987-11-28T11:59')).toBe('sobota 28.11.1987, przed południem');
+    expect(promptClock(w, '1987-11-28T16:00')).toBe('sobota 28.11.1987, po południu');
+    expect(promptClock(w, '1987-11-28T17:00')).toBe('sobota 28.11.1987, wieczór');
+    expect(promptClock(w, '1987-12-04T22:47')).toBe('piątek 04.12.1987, noc');
+    expect(promptClock(w, '1987-12-05T04:30')).toBe('sobota 05.12.1987, noc');
+    // Świat bez tych tekstów: sama data.
+    expect(promptClock(world, '1987-11-28T08:15')).toBe('28.11.1987');
   });
 });
 

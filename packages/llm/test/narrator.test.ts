@@ -9,7 +9,7 @@ import { fakeOllama } from './fake-ollama.ts';
 
 const world = loadWorld(fixtureBundle());
 const TEMPLATE = 'Miejsce: {{miejsce}}. Obiekty: {{obiekty}}. Masz: {{ekwipunek}}.\n=== TURA ===\n'
-  + 'Gracz próbuje: {{polecenie}}\nFakty:\n{{fakty}}\nObowiązkowe: {{obowiazkowe}}. Długość: {{dlugosc}}.{{uwaga}}';
+  + 'Gracz próbuje: {{polecenie}}{{przejscie}}\nFakty:\n{{fakty}}\nObowiązkowe: {{obowiazkowe}}. Długość: {{dlugosc}}.{{uwaga}}';
 
 function play(...cmds: Command[]): TurnResult {
   let state: GameState = createInitialState(world);
@@ -54,6 +54,16 @@ describe('narrator', () => {
     expect(prompt).not.toMatch(/klucz/); // klucz leży w zamkniętej skrzyni
     expect(prompt).toContain('<|im_start|>user\nGracz próbuje: rozejrzyj się\nFakty:\nCiemna piwnica.');
     expect(prompt).toContain('Masz: nic.<|im_end|>');
+  });
+
+  it('po przejściu w inne miejsce prompt mówi, dokąd gracz doszedł („wyjdź” to nie nieudana próba)', async () => {
+    const out = await tell(play(action('idz', { direction: 'wyjdz' })), ['Wychodzisz na podwórze.'], 'wyjdź');
+    expect(out.prompts[0]).toContain('Gracz próbuje: wyjdź\nGracz przechodzi do miejsca: Podwórze.\nFakty:');
+    const stay = await tell(play(action('patrz')), ['Ciemna piwnica.'], 'rozejrzyj się');
+    expect(stay.prompts[0]).not.toContain('przechodzi');
+    // Początek gry to też wejście, ale gracz nic nie wpisał.
+    const start = await tell(startGame(world, createInitialState(world)), ['Ciemna piwnica.'], '');
+    expect(start.prompts[0]).toContain('Gracz próbuje: rozejrzeć się\nFakty:');
   });
 
   it('szablon bez linii === TURA === jest błędem już przy tworzeniu narratora', () => {

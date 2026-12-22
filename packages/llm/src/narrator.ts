@@ -70,6 +70,12 @@ const WARNINGS: Record<GuardReason, string> = {
   zaprzeczenie: 'poprzednia wersja twierdziła, że czegoś nie ma, a fakty tego nie mówią. Opowiedz tylko to, co jest w faktach.',
 };
 
+/** Licznik bloków tury i to, czy gracz w tej turze przeszedł w inne miejsce. */
+interface TellCounter {
+  block: number;
+  moved: boolean;
+}
+
 export class Narrator {
   private readonly client: OllamaClient;
   private readonly opts: NarratorOptions;
@@ -86,16 +92,16 @@ export class Narrator {
    * `signal` przerywa turę (gracz zamknął kartę): Bielik przestaje pisać, a dalsze fragmenty przepadają.
    */
   async *tell(world: World, turn: TurnResult, input: string, signal?: AbortSignal): AsyncGenerator<NarrationEvent, GameState> {
-    return yield* this.tellTexts(world, turn.state, turn.texts, input, { block: 0 }, signal);
+    return yield* this.tellTexts(world, turn.state, turn.texts, input, { block: 0, moved: turn.moved }, signal);
   }
 
-  private async *tellTexts(world: World, start: GameState, texts: TurnText[], input: string, counter: { block: number }, signal?: AbortSignal): AsyncGenerator<NarrationEvent, GameState> {
+  private async *tellTexts(world: World, start: GameState, texts: TurnText[], input: string, counter: TellCounter, signal?: AbortSignal): AsyncGenerator<NarrationEvent, GameState> {
     let state = start;
     for (const part of parts(texts)) {
       if (signal?.aborted) return state;
       const block = counter.block++;
       if (part.narrate) {
-        yield* this.narrate(world, state, part.texts, input, block, signal);
+        yield* this.narrate(world, state, part.texts, input, block, counter.moved, signal);
         continue;
       }
       const t = part.text;
@@ -110,7 +116,7 @@ export class Narrator {
     return state;
   }
 
-  private async *narrate(world: World, state: GameState, texts: TurnText[], input: string, block: number, signal?: AbortSignal): AsyncGenerator<NarrationEvent> {
+  private async *narrate(world: World, state: GameState, texts: TurnText[], input: string, block: number, moved: boolean, signal?: AbortSignal): AsyncGenerator<NarrationEvent> {
     const ctx = guardContext(world, state, texts);
     const kind: TurnTextKind = texts.some((t) => t.kind === 'narration') ? 'narration' : 'description';
     const shown: string[] = [];
@@ -119,7 +125,7 @@ export class Narrator {
 
     for (let attempt = 1; attempt <= 2; attempt++) {
       const messages = narratorMessages({
-        template: this.opts.promptTemplate, world, state, texts, input, ...(warning ? { warning } : {}),
+        template: this.opts.promptTemplate, world, state, texts, input, moved, ...(warning ? { warning } : {}),
       });
       let buffer = '';
       let rejected: GuardReason | null = null;

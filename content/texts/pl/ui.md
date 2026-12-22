@@ -36,6 +36,11 @@ koniec, quit, exit
 ## t.ui.dni_tygodnia
 NIEDZIELA, PONIEDZIAŁEK, WTOREK, ŚRODA, CZWARTEK, PIĄTEK, SOBOTA
 
+<!-- Pory dnia dla promptu postaci („teraz jest sobota 28.11.1987, rano”), po przecinku:
+     noc (do 5:00), rano (do 10:00), przed południem (do 12:00), po południu (do 17:00), wieczór (do 22:00). -->
+## t.ui.pory_dnia
+noc, rano, przed południem, po południu, wieczór
+
 <!-- Gra w przeglądarce. Klient dostaje te teksty z public/ui.json (tools/export-web-assets.ts), także gdy serwer nie działa.
      Listę kluczy klienta trzyma apps/web/src/app/ui-keys.ts. -->
 ## t.ui.wskazowka_ekran

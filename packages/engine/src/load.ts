@@ -48,6 +48,7 @@ export function loadWorld(bundle: ContentBundle): World {
     scriptOnly: d.scriptOnly ?? false,
     defaultText: d.defaultText ?? null,
     travel: d.travel ?? null,
+    knownWhen: d.knownWhen ?? [],
     onEnter: d.onEnter ?? [],
   })));
   addTravelExits(locations);
@@ -84,6 +85,7 @@ export function loadWorld(bundle: ContentBundle): World {
     memory: d.memory?.lastExchanges ?? DEFAULT_MEMORY,
     topics: (d.topics ?? []).map((t) => ({ id: t.id, name: t.name, aliases: t.aliases ?? [], when: t.when ?? [] })),
     phone: d.phone ?? false,
+    uppercase: d.uppercase ?? false,
   })));
 
   // Przedmioty i postacie dzielą jedną przestrzeń nazw: parser LLM dostaje je w jednym enumie.

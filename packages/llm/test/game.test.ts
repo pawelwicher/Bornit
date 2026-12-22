@@ -87,6 +87,30 @@ describe('tura gry (game.ts)', () => {
     ]);
   });
 
+  it('postać z ekranu (uppercase) mówi wielkimi literami, bez myślnika, a pamięta zwykłymi', async () => {
+    const bundle = fixtureBundle();
+    const postman = bundle.npcs.find((n) => n.id === 'listonosz');
+    if (!postman) throw new Error('brak listonosza w fixturze');
+    postman.uppercase = true;
+    const screen = loadWorld(bundle);
+    const p = parser(action('zapytaj', { object: 'listonosz' }));
+    const { llm } = withNarrator(p, [JSON.stringify({ akcja: 'nic', mowa: 'Paczka jest na piwnicę. Wydam ją lokatorowi.' })]);
+    const { events, state } = await collect(playTurn(screen, onStreet(), 'dzień dobry', llm));
+    expect(events.filter((e) => e.type === 'text').map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
+      'PACZKA JEST NA PIWNICĘ.', 'WYDAM JĄ LOKATOROWI.',
+    ]);
+    expect(state.talk.memory['listonosz']?.[0]?.npc).toBe('Paczka jest na piwnicę. Wydam ją lokatorowi.');
+    // Bez narratora tekst autorski postaci też idzie wielkimi literami, a opis lokacji zwyczajnie.
+    const { events: plain } = await collect(playTurn(screen, onStreet(), 'dzień dobry', { parser: p, narrator: null }));
+    const texts = plain.flatMap((e) => (e.type === 'text' ? [[e.speaker ?? null, e.text]] : []));
+    expect(texts.length).toBeGreaterThan(0);
+    for (const [speaker, text] of texts) {
+      if (speaker === 'listonosz') expect(text).toBe(text?.toLocaleUpperCase('pl-PL'));
+      else expect(text).not.toBe(text?.toLocaleUpperCase('pl-PL'));
+    }
+    expect(texts.some(([speaker]) => speaker === 'listonosz')).toBe(true);
+  });
+
   it('przerwanie w trakcie opowieści zamyka strumień Bielika', async () => {
     const { llm, ollama } = withNarrator(parser(action('patrz')), ['Pierwsze zdanie opisu. Drugie zdanie opisu. Trzecie zdanie, bardzo długie.']);
     const it = playTurn(world, onStreet(), 'rozejrzyj się', llm);

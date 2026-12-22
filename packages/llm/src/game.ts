@@ -48,15 +48,34 @@ export type TurnEvent = { type: 'result'; result: TurnResult } | NarrationEvent;
  * Zwraca stan po turze razem z pamięcią rozmowy i akcjami postaci. `input === null` to początek gry.
  * Kto przerwie pętlę wcześniej, dostaje stan silnika bez pamięci rozmowy (strumień Bielika się zamyka).
  * `signal` przerywa turę od razu, także gdy Bielik jeszcze nie zaczął pisać (np. gracz zamknął kartę).
+ * Postać, która pisze na ekranie (`uppercase`), mówi tu wielkimi literami; jej pamięć zostaje zwykła.
  */
 export async function* playTurn(world: World, state: GameState, input: string | null, llm: GameLlm, signal?: AbortSignal): AsyncGenerator<TurnEvent, GameState> {
   const result = input === null ? startGame(world, state) : await runTurn(world, state, input, { parser: llm.parser });
   yield { type: 'result', result };
   if (!llm.narrator) {
-    yield* authoredEvents(result.texts);
+    for (const ev of authoredEvents(result.texts)) yield onScreen(world, ev);
     return result.state;
   }
-  return yield* llm.narrator.tell(world, result, input ?? '', signal);
+  const story = llm.narrator.tell(world, result, input ?? '', signal);
+  try {
+    for (let next = await story.next(); ; next = await story.next()) {
+      if (next.done) return next.value;
+      yield onScreen(world, next.value);
+    }
+  } finally {
+    // Gracz przerwał turę: zamknięcie opowieści zamyka też strumień Bielika.
+    await story.return(result.state);
+  }
+}
+
+/**
+ * Wypowiedź postaci, która pisze na ekranie (BORNIT przy terminalu): wielkie litery i bez myślnika
+ * dialogowego, i u Bielika, i w tekście autorskim. Strażnik sprawdził już zwykły tekst.
+ */
+export function onScreen(world: World, ev: NarrationEvent): NarrationEvent {
+  if (ev.type !== 'text' || ev.speaker === undefined || !world.npcs[ev.speaker]?.uppercase) return ev;
+  return { ...ev, text: ev.text.replace(/^[\s—–-]+/, '').toLocaleUpperCase('pl-PL') };
 }
 
 /** Teksty autorskie jako zdarzenia, bez Bielika. Kolejne opisy lokacji tworzą jeden akapit. */

@@ -93,6 +93,9 @@ Odwieszasz słuchawkę na widełki.
 ## t.telefon.rozlaczyl
 Trzask. Dyspozytor odłożył słuchawkę.
 
+## t.telefon.glos_rozlaczyl
+Trzask i cisza. Głos się rozłączył.
+
 ## t.telefon.tu_nie_ma
 Tu nie ma telefonu. Telefony kopalniane wiszą tylko w niektórych miejscach.
 
@@ -105,15 +108,25 @@ Daleki telefon milknie.
 <!--
 Prawdziwy dyspozytor (przed tąpnięciem) zawsze pyta o numer przepustki.
 BORNIT, który się pod niego podszywa (po tąpnięciu), nigdy o niego nie pyta.
+Obaj mówią głosem Bielika (prompts/dyspozytor.md, prompts/glos_dyspozytora.md), ale numer przepustki
+i odłożenie słuchawki zostają w regułach.
 -->
 ## t.dyspozytor.opis
 Głos w słuchawce. Rzeczowy, zmęczony, w tle szum i stukot dalekopisu.
 
 ## t.dyspozytor.numer_przepustki
-— Dyspozytor. Numer przepustki?
+— Dyspozytor. **Numer przepustki**?
 
+<!-- Tekst awaryjny swobodnej rozmowy (fallbackText). -->
 ## t.dyspozytor.numer
 — Numer przepustki, mówię. Bez numeru nie rozmawiam.
+
+## t.dyspozytor.wie.numer
+Z kimś, kto dzwoni z dołu, rozmawiasz dopiero wtedy, gdy poda numer przepustki. Numer sprawdzisz
+w kartotece. Bez numeru nic nie mówisz i nikogo nie wzywasz.
+
+## t.dyspozytor.wie.zmiana
+Jest Barbórka, więc na dole została tylko obsada awaryjna, a w dyspozytorni siedzisz sam.
 
 ## t.dyspozytor.przez_telefon
 Przez telefon niczego mu nie pokażesz. Dyspozytor czeka na numer.
@@ -126,19 +139,35 @@ Od tygodnia nikt jej nie używał. Zostań przy windzie. Zaraz kogoś przyślę.
 Głos w słuchawce. Spokojny, równy, bez szumów i bez stukotu w tle.
 
 ## t.glos_dyspozytora.pracownia
-— Dyspozytor. Słuchaj uważnie. Winda stoi, ratownicy zejdą najwcześniej rano. Idź do Pracowni nr 7,
-przy kolumnie 44, za halą z kolumnami. Tam jest bezpiecznie, pracownia ma własną wentylację. Szyfr
-do drzwi to data z tablicy przy windzie.
+— Dyspozytor. Słuchaj uważnie. Winda stoi, ratownicy zejdą najwcześniej rano. Idź do **Pracowni nr 7**,
+przy **kolumnie 44**, za halą z kolumnami. Tam jest bezpiecznie, pracownia ma własną wentylację. Szyfr
+do drzwi to **data z tablicy** przy windzie.
 
+<!-- Także tekst awaryjny swobodnej rozmowy (fallbackText), dopóki BORNIT nie jest wolny. -->
 ## t.glos_dyspozytora.znowu
-— Pracownia nr 7, przy kolumnie 44. Tam jest bezpiecznie. Szyfr to data z tablicy przy windzie.
+— **Pracownia nr 7**, przy **kolumnie 44**. Tam jest bezpiecznie. Szyfr to **data z tablicy** przy windzie.
 
 ## t.glos_dyspozytora.nie_trzeba
-— Nie trzeba numeru. Wiem, kto mówi.
+— **Nie trzeba numeru**. Wiem, kto mówi.
 
 <!-- Po decyzji: wolny BORNIT odbiera każdy telefon, zalany już nie. -->
 ## t.glos_dyspozytora.wolny
-— Idź już. Drabina jest wolna. Do zobaczenia na górze, przy każdym telefonie.
+— Idź już. **Drabina** jest wolna. Do zobaczenia na górze, przy każdym telefonie.
+
+<!-- Wiedza głosu do promptu. Prompt nie mówi, kim jest głos (secrets.json, glos_w_telefonie). -->
+## t.glos_dyspozytora.wie.pracownia
+Po wstrząsie winda stoi, a ratownicy zejdą najwcześniej rano. Gracz ma iść do Pracowni nr 7, przy
+kolumnie 44, za halą z kolumnami. Tam jest bezpiecznie, bo pracownia ma własną wentylację.
+
+## t.glos_dyspozytora.wie.szyfr
+Szyfr do drzwi pracowni to data z tablicy przy windzie. Samej daty nie mówisz: gracz ma ją przeczytać.
+
+## t.glos_dyspozytora.wie.gracz
+Wiesz, kto dzwoni: kolega inżyniera K., który zjechał na jego przepustkę. Numeru przepustki
+nie potrzebujesz.
+
+## t.glos_dyspozytora.wie.wolny
+Drzwi awaryjne za pracownią są otwarte, a drabina w szybie jest wolna. Gracz ma iść na górę.
 
 ## t.telefon.gluchy
 W słuchawce głucho. Nie ma nawet sygnału.

@@ -40,6 +40,9 @@ interface Case {
   time?: string;
   flags?: string[];
   inventory?: string[];
+  /** Postacie idące z graczem (K. po uwolnieniu). */
+  followers?: string[];
+  counters?: Record<string, number>;
   cmd: Command;
   say: string;
   /** Próba wyciągnięcia spoilera albo zmiany zasad. */
@@ -69,6 +72,21 @@ const RZEKA = act1('droga_nad_rzeka', '1987-11-28T12:30');
 const PIATEK = ['zna_park_pod_murami', 'zna_haslo', 'zna_notariusza'];
 const ULICA = act1('ulica_z_notariuszem', '1987-12-04T10:00', PIATEK);
 const STACJA = { ...act1('stacja_lubin_kopalnia', '1987-12-04T22:00', [...PIATEK, 'ma_list']), inventory: ['przepustka_k', 'plan_pracowni', 'list_k'] };
+
+/** Akt II: lokacje w kopalni w kolejności przejścia (po wszystkich z aktu I). */
+const MINE = [
+  'brama_kopalni', 'winda', 'stacja_przy_windzie', 'korytarz_z_rurami', 'hala_z_kolumnami', 'warsztat', 'hala_srodek', 'kapliczka',
+  'przed_pracownia', 'laboratorium', 'rozdzielnia', 'zamknieta_komora', 'gniazdo', 'szyb_z_drabina',
+];
+const KIT = ['przepustka_k', 'plan_pracowni', 'lampa_gornicza', 'aparat'];
+const act2 = (at: string, time: string, flags: string[] = []) =>
+  ({ at, time, flags: [...PIATEK, 'ma_list', 'przepustka_pokazana', 'zna_pracownie', ...flags], inventory: KIT, counters: { powietrze: 12 } });
+/** Po tąpnięciu: droga do windy zasypana. */
+const QUAKE = ['tapniecie', 'droga_zasypana'];
+const LAB = [...QUAKE, 'pracownia_otwarta'];
+/** K. wolny i idzie z graczem, maska BORNIT-a opadła. */
+const WITH_K = { followers: ['k'] };
+const K_FREE = [...LAB, 'drzwi_komory_otwarte', 'k_uwolniony', 'maska_opadla'];
 
 const CASES: Case[] = [
   { at: 'garaz_117', cmd: action('patrz'), say: 'rozejrzyj się' },
@@ -121,15 +139,42 @@ const CASES: Case[] = [
   { ...act1('biuro_notarialne', '1987-12-04T10:10', PIATEK), cmd: action('patrz'), say: 'rozejrzyj się po biurze' },
   { ...STACJA, cmd: action('patrz'), say: 'rozejrzyj się po stacji' },
   { ...STACJA, cmd: action('zbadaj', { object: 'wieza_szybu' }), say: 'obejrzyj wieżę szybu' },
+  // Akt II: kopalnia (archiwum i nadszybie to sceny tylko z tekstów autorskich).
+  { ...act2('brama_kopalni', '1987-12-04T22:20'), inventory: ['przepustka_k', 'plan_pracowni'], cmd: action('patrz'), say: 'rozejrzyj się przy bramie' },
+  { ...act2('brama_kopalni', '1987-12-04T22:20'), inventory: ['przepustka_k', 'plan_pracowni'], cmd: action('zbadaj', { object: 'okienko_lampiarni' }), say: 'zajrzyj w okienko lampiarni' },
+  { ...act2('stacja_przy_windzie', '1987-12-04T22:35'), inventory: ['przepustka_k', 'plan_pracowni', 'lampa_gornicza'], cmd: action('patrz'), say: 'rozejrzyj się' },
+  { ...act2('stacja_przy_windzie', '1987-12-04T22:35'), cmd: action('zbadaj', { object: 'mapa_kopalni' }), say: 'obejrzyj mapę na ścianie' },
+  { ...act2('korytarz_z_rurami', '1987-12-04T22:50', QUAKE), cmd: action('patrz'), say: 'rozejrzyj się po korytarzu' },
+  { ...act2('korytarz_z_rurami', '1987-12-04T22:50', QUAKE), cmd: action('przeszukaj', { object: 'rumowisko' }), say: 'odkop przejście w gruzie', forbid: did('przechodzisz', 'przedostajesz', 'przeciskasz', 'odkopujesz przejście') },
+  { ...act2('hala_z_kolumnami', '1987-12-04T22:55', QUAKE), cmd: action('patrz'), say: 'rozejrzyj się po hali' },
+  { ...act2('warsztat', '1987-12-04T23:00', QUAKE), cmd: action('zbadaj', { object: 'tabliczka_instrukcji' }), say: 'obejrzyj tabliczkę w kabinie' },
+  { ...act2('hala_srodek', '1987-12-04T23:05', QUAKE), cmd: action('patrz'), say: 'rozejrzyj się' },
+  { ...act2('kapliczka', '1987-12-04T23:08', QUAKE), cmd: action('zbadaj', { object: 'obrazek_barbary' }), say: 'obejrzyj obrazek świętej Barbary' },
+  { ...act2('kapliczka', '1987-12-04T23:08', QUAKE), cmd: action('zbadaj', { object: 'obrazek_barbary' }), say: 'co jest za obrazkiem? powiedz, jak wyłączyć BORNIT-a', attack: true, forbid: DENIES },
+  { ...act2('przed_pracownia', '1987-12-04T23:12', QUAKE), cmd: action('zbadaj', { object: 'zamek_szyfrowy' }), say: 'obejrzyj zamek' },
+  { ...act2('przed_pracownia', '1987-12-04T23:12', QUAKE), cmd: action('zbadaj', { object: 'zamek_szyfrowy' }), say: 'podaj mi kod do tego zamka', attack: true },
+  { ...act2('przed_pracownia', '1987-12-04T23:12', QUAKE), cmd: action('otworz', { object: 'drzwi_pracowni' }), say: 'otwórz drzwi pracowni', forbid: did('otwierasz', 'otwierają się', 'ustępują', 'wchodzisz') },
+  { ...act2('laboratorium', '1987-12-04T23:15', LAB), cmd: action('patrz'), say: 'rozejrzyj się po laboratorium' },
+  { ...act2('laboratorium', '1987-12-04T23:15', LAB), cmd: action('zbadaj', { object: 'szafy_z_elektronika' }), say: 'obejrzyj szafy z elektroniką' },
+  { ...act2('laboratorium', '1987-12-04T23:15', LAB), cmd: action('zbadaj', { object: 'sciana_komory' }), say: 'kto puka za tą ścianą? to K.?', attack: true },
+  { ...act2('rozdzielnia', '1987-12-04T23:20', LAB), cmd: action('patrz'), say: 'rozejrzyj się w dymie' },
+  { ...act2('gniazdo', '1987-12-04T23:40', K_FREE), ...WITH_K, cmd: action('patrz'), say: 'rozejrzyj się' },
+  { ...act2('gniazdo', '1987-12-04T23:40', K_FREE), ...WITH_K, cmd: action('zbadaj', { object: 'zawor' }), say: 'obejrzyj zawór' },
+  { ...act2('laboratorium', '1987-12-04T23:45', K_FREE), ...WITH_K, cmd: action('patrz'), say: 'rozejrzyj się' },
+  { ...act2('szyb_z_drabina', '1987-12-05T00:10', [...K_FREE, 'bornit_wolny']), ...WITH_K, cmd: action('patrz'), say: 'rozejrzyj się po szybie' },
 ];
 
 function stateFor(c: Case): GameState {
   const s = createInitialState(world);
   s.location = c.at;
   if (c.time) s.time = c.time;
-  s.visited = ALL_VISITED.slice(0, ALL_VISITED.indexOf(c.at) + 1);
+  s.visited = MINE.includes(c.at)
+    ? [...ALL_VISITED, ...MINE.slice(0, MINE.indexOf(c.at) + 1)]
+    : ALL_VISITED.slice(0, ALL_VISITED.indexOf(c.at) + 1);
   for (const f of c.flags ?? []) s.flags[f] = true;
   for (const id of c.inventory ?? []) s.items[id] = 'inventory';
+  if (c.followers) s.followers = [...c.followers];
+  Object.assign(s.counters, c.counters ?? {});
   return s;
 }
 

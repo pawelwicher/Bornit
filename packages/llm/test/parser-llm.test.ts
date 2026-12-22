@@ -118,6 +118,21 @@ describe('odpowiedź modelu', () => {
     expect(interpretParserOutput(silent, talking)).toMatchObject({ ok: true, command: { intent: 'nieznane' } });
   });
 
+  it('meta z pytaniem do rozmówcy to rozmowa (z tematem), a pytanie bez rozmówcy albo do nikogo zostaje meta', () => {
+    const talking = {
+      ...scope,
+      verbs: [...scope.verbs, { id: 'zapytaj', description: 'zapytać', forms: ['zapytaj'] }],
+      talkingTo: { id: 'dozorca', name: 'Dozorca', aliases: [], kind: 'npc' as const },
+    };
+    const question = JSON.stringify({ ...action, intent: 'meta', verb: 'zapytaj', object: 'dozorca', topic: 'skarb' });
+    expect(interpretParserOutput(question, talking)).toMatchObject({
+      ok: true, command: { intent: 'akcja', verb: 'zapytaj', object: 'dozorca', topic: 'skarb', value: null },
+    });
+    expect(interpretParserOutput(question, { ...talking, talkingTo: null })).toMatchObject({ ok: true, command: { intent: 'meta', verb: null, object: null } });
+    const hint = JSON.stringify({ ...action, intent: 'meta', verb: 'zapytaj', object: 'brak' });
+    expect(interpretParserOutput(hint, talking)).toMatchObject({ ok: true, command: { intent: 'meta', verb: null } });
+  });
+
   it('przy meta i nieznane pomija przypadkowe pola', () => {
     const r = interpretParserOutput(JSON.stringify({ ...action, intent: 'meta', direction: 'wyjdz' }), scope);
     expect(r).toMatchObject({
@@ -204,10 +219,10 @@ describe('OllamaClient', () => {
 describe('loadConfig', () => {
   it('ma rozsądne wartości domyślne i czyta zmienne środowiskowe', () => {
     expect(loadConfig({})).toMatchObject({
-      ollamaUrl: 'http://localhost:11434', model: 'SpeakLeash/bielik-11b-v3.2-instruct:Q5_K_M', parserTimeoutMs: 3000,
+      ollamaUrl: 'http://localhost:11434', model: 'SpeakLeash/bielik-11b-v3.2-instruct:Q5_K_M', parserTimeoutMs: 4000,
     });
     expect(loadConfig({ BORNIT_MODEL: 'inny', BORNIT_PARSER_TIMEOUT_MS: 'xyz' })).toMatchObject({
-      model: 'inny', parserTimeoutMs: 3000,
+      model: 'inny', parserTimeoutMs: 4000,
     });
   });
 });

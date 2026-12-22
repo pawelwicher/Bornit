@@ -55,6 +55,39 @@ describe('silnik poprawia role pomylone przez parser (przypadki z gry w terminal
     expect(r.events).toContain('sprzedaj:interfejs_joysticka:3000');
   });
 
+  it('„wpisz na terminalu: kim jesteś”: pisanie do BORNIT-a to rozmowa, a „wpisz kod” przy drzwiach zostaje', () => {
+    const lab = at('laboratorium', [], ['tapniecie', 'pracownia_otwarta', 'bornit_przywital']);
+    const r = applyCommand(world, lab, action('wpisz', { object: 'terminal', value: 'kim jesteś' }));
+    expect(r.command).toMatchObject({ verb: 'zapytaj', object: 'terminal', value: 'kim jesteś' });
+    expect(r.state.talk.with).toBe('terminal');
+    expect(r.texts.map((t) => [t.key, t.speaker, t.improvise ?? false])).toEqual([['t.terminal.namawia', 'terminal', true]]);
+    const door = applyCommand(world, at('przed_pracownia', [], ['tapniecie']), action('wpisz', { value: '12345678' }));
+    expect(door.command).toMatchObject({ verb: 'wpisz', object: null });
+    expect(door.texts.map((t) => t.key)).toEqual(['t.zamek_szyfrowy.zly_kod']);
+  });
+
+  it('K.: najpierw prawda dosłownie, potem tematy (procedura, wyjście), po decyzji swobodna rozmowa', () => {
+    const freed = at('laboratorium', [], ['tapniecie', 'pracownia_otwarta', 'k_uwolniony', 'maska_opadla', 'drzwi_komory_otwarte']);
+    freed.npcs['k'] = 'laboratorium';
+    freed.followers = ['k'];
+    const ask = (topic?: string) => action('zapytaj', { object: 'k', ...(topic ? { topic } : {}) });
+    const truth = applyCommand(world, freed, ask('procedura'));
+    expect(truth.texts.map((t) => [t.key, t.voice])).toEqual([['t.k.prawda', false]]);
+    expect(truth.state.flags['zna_procedure']).toBeUndefined();
+    const procedure = applyCommand(world, truth.state, ask('procedura'));
+    expect(procedure.texts.map((t) => [t.key, t.voice])).toEqual([['t.k.procedura', true]]);
+    expect(procedure.state.flags['zna_procedure']).toBe(true);
+    const exit = applyCommand(world, procedure.state, ask('wyjscie'));
+    expect(exit.texts.map((t) => t.key)).toEqual(['t.k.wyjscie']);
+    expect(exit.state.flags['k_mowil_o_wyjsciu']).toBe(true);
+    const free = applyCommand(world, exit.state, ask());
+    expect(free.texts.map((t) => [t.key, t.improvise ?? false])).toEqual([['t.k.decyzja', true]]);
+    exit.state.flags['bornit_wolny'] = true;
+    exit.state.fired.push('k_o_modemie'); // K. już zareagował na płytkę w slocie
+    const late = applyCommand(world, exit.state, ask('procedura'));
+    expect(late.texts.map((t) => [t.key, t.improvise ?? false])).toEqual([['t.k.po_wolnym', true]]);
+  });
+
   it('„kupuję kamień”: postać w object, kamień w target, kartka w tool', () => {
     const r = applyCommand(world, at('gielda', ['kartka_od_k'], ['zna_gielde']),
       action('kup', { object: 'zenek', tool: 'kartka_od_k', target: 'bornit' }));

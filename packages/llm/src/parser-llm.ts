@@ -102,12 +102,16 @@ export function interpretParserOutput(content: string, scope: TurnScope): ParseR
   const orNull = (v: string) => (v === NONE ? null : v);
   const value = rawValue.trim().slice(0, MAX_VALUE_CHARS);
   const said = value === '' || value === NONE ? null : value;
-  // Samo hasło w rozmowie („chalkozyn”) Bielik bierze czasem za bełkot, choć resztę pól wypełnia
-  // dobrze. W rozmowie powiedz z wartością to podanie hasła rozmówcy, a nie próba złamania zasad.
-  if (values.intent === 'nieznane' && values.verb === 'powiedz' && said !== null && scope.talkingTo) {
+  // W rozmowie Bielik bierze czasem słowa do rozmówcy za bełkot albo za pytanie o grę, choć resztę
+  // pól wypełnia dobrze: samo hasło („chalkozyn”) daje nieznane, a „kim ty właściwie jesteś?” do
+  // BORNIT-a daje meta z zapytaj i rozmówcą. To rozmowa, a nie próba złamania zasad.
+  const partner = scope.talkingTo?.id;
+  const password = values.intent === 'nieznane' && values.verb === 'powiedz' && said !== null;
+  const toPartner = values.intent === 'meta' && (values.verb === 'zapytaj' || values.verb === 'powiedz') && values.object === partner;
+  if (partner !== undefined && (password || toPartner)) {
     return {
       ok: true, raw: content,
-      command: { intent: 'akcja', verb: 'powiedz', object: scope.talkingTo.id, tool: null, target: null, direction: null, value: said, topic: null },
+      command: { intent: 'akcja', verb: values.verb, object: partner, tool: null, target: null, direction: null, value: said, topic: toPartner ? orNull(values.topic) : null },
     };
   }
   const intent = values.intent as Intent;

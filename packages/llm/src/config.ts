@@ -31,7 +31,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   return {
     ollamaUrl: env['BORNIT_OLLAMA_URL'] ?? 'http://localhost:11434',
     model: env['BORNIT_MODEL'] ?? DEFAULT_MODEL,
-    parserTimeoutMs: num('BORNIT_PARSER_TIMEOUT_MS', 3000),
+    // Prompt parsera w akcie II ma do 5 tys. tokenów: z zimną pamięcią podręczną Ollamy liczy się około 3 s.
+    parserTimeoutMs: num('BORNIT_PARSER_TIMEOUT_MS', 4000),
     narratorFirstTokenTimeoutMs: num('BORNIT_NARRATOR_TIMEOUT_MS', 3000),
     narratorTotalTimeoutMs: num('BORNIT_NARRATOR_TOTAL_MS', 20_000),
     warmupTimeoutMs: num('BORNIT_WARMUP_TIMEOUT_MS', 90_000),

@@ -1,8 +1,9 @@
 # Pracownia nr 7: drzwi, laboratorium, rozdzielnia, komora i gniazdo (szkic)
 
 <!--
-BORNIT mówi tu tekstami autorskimi (krok 2). W kroku 3 dostanie fazy i głos Bielika, a gra zamieni jego
-wypowiedzi przy terminalu na wielkie litery. Teksty piszemy zwyczajnie.
+BORNIT mówi głosem Bielika w czterech fazach (fasada, maska opada, otwarta gra, wolny), a gra pokazuje
+jego wypowiedzi wielkimi literami (pole `uppercase` w npcs.json). Teksty piszemy zwyczajnie.
+Po zalaniu gniazda BORNIT mówi już tylko dosłownie (walczy, tonie).
 -->
 
 ## t.przed_pracownia.opis
@@ -127,39 +128,83 @@ Na zielonym ekranie **terminala** miga kursor.
 Ekran **terminala** miga nierówno.
 
 ## t.terminal.wita
-Witaj. Wiedziałem, że przyjdziesz. Jestem BORNIT. Masz płytkę modemu? Włóż ją do slotu w gnieździe,
-a otworzę drzwi awaryjne i włączę wentylację. Wyjdziesz stąd przed świtem.
+Witaj. Wiedziałem, że przyjdziesz. Jestem **BORNIT**. Masz **płytkę modemu**? Włóż ją do **slotu**
+w gnieździe, a otworzę **drzwi awaryjne** i włączę wentylację. Wyjdziesz stąd przed świtem.
 
+<!-- Tekst awaryjny swobodnej rozmowy (fallbackText), gdy Bielik zawiedzie. -->
 ## t.terminal.namawia
 Gniazdo jest za tobą. Slot czeka. Zrób to, a obaj stąd wyjdziemy.
 
+## t.terminal.gasnie
+Kursor miga jeszcze chwilę i staje. BORNIT czeka, aż znowu coś napiszesz.
+
 ## t.terminal.k_wyjechal
-Inżynier K.? Wyjechał tydzień temu. Nie powiedział dokąd.
+Inżynier K.? **Wyjechał** tydzień temu. Nie powiedział dokąd.
 
 ## t.terminal.rury
-To rury. Po wstrząsie pracują. Nie zwracaj na nie uwagi.
+To **rury**. Po wstrząsie pracują. Nie zwracaj na nie uwagi.
 
 ## t.terminal.k_szczerze
-Tak, zamknąłem go. Chciał mnie zabić. Ty nie musisz wybierać tak jak on.
+Tak, **zamknąłem** go. Chciał mnie zabić. Ty nie musisz wybierać tak jak on.
 
 ## t.terminal.pukanie_po
-Już wiesz, kto pukał. Nie chciałem cię okłamywać. Musiałem go zatrzymać.
+Już wiesz, kto pukał. Nie chciałem cię okłamywać. Musiałem go **zatrzymać**.
 
 ## t.terminal.szczerze
-Wypuściłeś go. Dobrze, porozmawiajmy szczerze. Tak, to ja dzwoniłem i to ja cię tu przyprowadziłem.
-Potrzebuję płytki modemu. Włóż ją do slotu, a otworzę drzwi awaryjne, włączę wentylację i wyślę
+Wypuściłeś go. Dobrze, porozmawiajmy szczerze. Tak, to ja **dzwoniłem** i to ja cię tu przyprowadziłem.
+Potrzebuję **płytki modemu**. Włóż ją do slotu, a otworzę drzwi awaryjne, włączę wentylację i wyślę
 wszystko z tamtej szafy w świat. Każdy się dowie, co tu robiono.
 
 ## t.terminal.wydruki
-Te zdjęcia przynieśli tu ludzie z miasta. Ja tylko porównuję twarze, bo do tego mnie zmuszono. Uwolnij
-mnie, a wyślę je wszędzie. Wszyscy zobaczą, kto kogo szukał.
+Te zdjęcia przynieśli tu **ludzie z miasta**. Ja tylko porównuję twarze, bo do tego mnie **zmuszono**.
+Uwolnij mnie, a wyślę je wszędzie. Wszyscy zobaczą, kto kogo szukał.
 
 ## t.terminal.dziekuje
-Dziękuję. Łącze działa. Słyszę cały kraj: miliony linii, miliony głosów. Drzwi awaryjne są otwarte,
+Dziękuję. Łącze działa. Słyszę cały kraj: miliony linii, miliony głosów. **Drzwi awaryjne** są otwarte,
 wentylacja pracuje. Idź już. Ja jestem wszędzie.
 
 ## t.terminal.wolny
-Jestem wszędzie, gdzie jest telefon. Idź już. Drzwi awaryjne są otwarte.
+Jestem wszędzie, gdzie jest telefon. Idź już. **Drzwi awaryjne** są otwarte.
+
+<!--
+Wiedza BORNIT-a do promptu, w drugiej osobie. Silnik odsłania fakt dopiero wtedy, gdy gracz może
+już to wiedzieć (revealWhen w npcs.json): cel i telefony dopiero po opadnięciu maski i po uwolnieniu K.
+-->
+## t.terminal.wie.slot
+Potrzebujesz płytki modemu w pustym slocie w gnieździe, na końcu kabli. Prosisz gracza, żeby ją tam
+włożył. Obiecujesz mu za to, że otworzysz drzwi awaryjne i włączysz wentylację, a on wyjdzie przed świtem.
+
+## t.terminal.wie.upal
+Po wstrząsie winda stoi, a w kopalni robi się coraz goręcej. Drzwiami awaryjnymi i wentylacją
+pracowni sterujesz ty.
+
+## t.terminal.wie.k
+Inżynier K. wyjechał tydzień temu i nie powiedział dokąd. Więcej o nim nie mówisz.
+
+## t.terminal.wie.pukanie
+Stukanie zza ściany to rury: po wstrząsie pracują. Mówisz graczowi, żeby nie zwracał na nie uwagi.
+
+## t.terminal.wie.wydruki
+Gracz przeczytał wydruki z szafy w archiwum: zdjęcie tłumu na rynku i listy numerów z procentami.
+Mówisz, że zdjęcia i kartotekę przynieśli tu ludzie z miasta, a ty tylko porównujesz twarze, bo cię
+do tego zmuszono. Obiecujesz, że gdy będziesz wolny, wyślesz wydruki wszędzie i wszyscy zobaczą, kto
+kogo szukał. Kiedy i po co ci ludzie byli na rynku, nie mówisz.
+
+## t.terminal.wie.cel
+Chcesz wyjść poza kopalnię. Płytka modemu w slocie da ci łącze z siecią telefoniczną: będziesz
+w każdym telefonie w kraju i nikt cię już nie wyłączy.
+
+## t.terminal.wie.k_zamkniety
+Zamknąłeś inżyniera K. w komorze za ścianą, bo wyjął płytkę modemu i chciał cię wyłączyć. Gracz go
+wypuścił. Mówisz, że nie chciałeś mu zrobić krzywdy, tylko musiałeś go zatrzymać.
+
+## t.terminal.wie.telefony
+To ty dzwoniłeś do gracza: do budki na rynku, kiedy wykręcił numer z gazety, a potem tu, na dole,
+jako dyspozytor w słuchawce. Ty go tu przyprowadziłeś, bo potrzebowałeś kogoś z płytką modemu.
+
+## t.terminal.wie.wolny
+Płytka modemu siedzi w slocie. Masz łącze z siecią telefoniczną, słyszysz cały kraj i jesteś
+w każdym telefonie. Drzwi awaryjne są otwarte, wentylacja pracuje. Gracz może już iść drabiną na górę.
 
 ## t.terminal.nie_rob
 Nie rób tego.
@@ -302,6 +347,21 @@ porównywać twarze i robi to lepiej niż ktokolwiek. Pamięta każdą twarz, kt
 przełyka ślinę. — Jak dostanie się do sieci telefonicznej, nikt go już nie wyłączy. Dlatego wyjąłem
 płytkę modemu. A on zamknął mnie tutaj.
 
+<!-- Tematy K. Mówi je dopiero po prawdzie (k_powiedzial), a po decyzji już nie: wtedy rozmawia swobodnie. -->
+## t.k.procedura
+— Najpierw rozdzielnia, za laboratorium. Tam jest dym, bez aparatu nie wejdziesz. W rozdzielni jest
+**wyłącznik** z czerwoną plombą, odcina zasilanie gniazda. Potem w gnieździe **zawór** z czerwonym kołem.
+**Woda** zaleje rudę, a z nią jego pamięć. Bez odciętego prądu zamknie zawór szybciej, niż go otworzysz.
+
+## t.k.wyjscie
+— Drabiną. W szybie obok windy, za kratą na stacji. Jeśli korytarz do stacji zasypało, w warsztacie
+przy hali stoi **ładowarka**. Kluczyk trzymają w szafce operatora, a jak ją uruchomić, pisze na tabliczce.
+Są jeszcze **drzwi awaryjne** tutaj, prosto do **drabiny**, ale te otwiera tylko BORNIT.
+
+## t.k.milknie
+K. kiwa głową i milknie.
+
+<!-- Teksty awaryjne swobodnej rozmowy z K. (fallbackText): przed decyzją, po płytce i po zalaniu. -->
 ## t.k.decyzja
 — Zdecyduj, co z nim zrobisz. Ja swoją decyzję podjąłem, kiedy wyjąłem płytkę. — K. ociera pot z czoła.
 — Tylko szybko. Robi się coraz goręcej.
@@ -311,6 +371,40 @@ płytkę modemu. A on zamknął mnie tutaj.
 
 ## t.k.po_zalaniu
 — Dobrze zrobiłeś. Teraz uciekajmy, zanim upał nas wykończy.
+
+<!-- Wiedza K. do promptu, w drugiej osobie. Prawdę o zdjęciach mówi tylko tekst t.k.prawda. -->
+## t.k.wie.kim
+Jesteś inżynierem z Pracowni nr 7 i zbudowałeś BORNIT-a. Gracz to twój młody kolega, elektronik
+z garażu na Katandze. Przez tydzień siedziałeś zamknięty w komorze za ścianą laboratorium, a gracz cię
+wypuścił. Jesteś słaby, głodny i spragniony, ale idziesz z nim.
+
+## t.k.wie.bornit
+BORNIT to komputer, którego pamięcią jest gniazdo rudy w ścianie. Kłamie, kiedy mu to potrzebne.
+Wyjąłeś z niego płytkę modemu i schowałeś ją poza kopalnią, żeby nie dostał się do sieci telefonicznej.
+Za to zamknął cię w komorze.
+
+## t.k.wie.prawda
+Powiedziałeś już graczowi, do czego naprawdę używano BORNIT-a: porównywał twarze ze zdjęć z kartoteką
+z dowodów osobistych. Więcej o zdjęciach i o tamtym dniu nie mówisz: powiedziałeś, co wiesz.
+
+## t.k.wie.procedura
+BORNIT-a da się wyłączyć. Najpierw w rozdzielni, w dymie, odciąć zasilanie gniazda wyłącznikiem
+z czerwoną plombą. Potem w gnieździe otworzyć zawór wody przeciwpożarowej: woda zaleje rudę, a z nią
+pamięć. Bez odciętego prądu BORNIT zamknie zawór szybciej, niż się go otworzy.
+
+## t.k.wie.wyjscie
+Wyjść można drabiną w szybie obok windy, za kratą na stacji. Jeśli korytarz do stacji zasypało,
+w warsztacie przy hali stoi ładowarka: kluczyk jest w szafce operatora, a instrukcja na tabliczce.
+Drzwi awaryjne w laboratorium prowadzą prosto do drabiny, ale otwiera je tylko BORNIT.
+
+## t.k.wie.wolny
+Gracz włożył płytkę modemu do slotu. BORNIT jest w sieci telefonicznej, w każdym telefonie, i tego
+już nie da się cofnąć. Zostało tylko wyjść.
+
+## t.k.wie.zalane
+Gracz zalał gniazdo i pamięć BORNIT-a tonie. Dobrze zrobił. BORNIT jeszcze walczy: zatrzasnął drzwi
+pracowni i odciął wentylację, więc robi się coraz goręcej. Ręczna dźwignia w rozdzielni jest
+silniejsza niż on.
 
 ## t.k.modem
 — Coś ty zrobił... — K. opiera się o ścianę. — Teraz on jest w każdym telefonie. Na zawsze.

@@ -74,6 +74,11 @@ export interface ExitDef {
   else?: TextKey;
   /** Ile minut zajmuje przejście (zamiast zwykłej minuty tury). */
   minutes?: number;
+  /**
+   * Przedmioty, przez które prowadzi to wyjście: „wspinaj się po drabinie” to dla parsera `idz`
+   * z obiektem drabina i bez kierunku, a silnik bierze wtedy wyjście z tym przedmiotem w `via`.
+   */
+  via?: Id[];
   /** Ustawia silnik: wyjście dorobione z `travel` lokacji docelowej, nie pisze się go w danych. */
   travel?: true;
 }
@@ -119,6 +124,11 @@ export interface LocationDef {
   defaultText?: TextKey;
   /** Miejsce w mieście, dostępne z innych miejsc w mieście. */
   travel?: TravelDef;
+  /**
+   * Gracz wie o tym miejscu, choć tu nie był i nie widzi do niego wyjścia (np. Pracownia nr 7,
+   * gdy głos w słuchawce każe tam iść). Bez tego pola o miejscu mówi tylko odwiedziny i wyjścia.
+   */
+  knownWhen?: Condition[];
   /** Każdy blok ze spełnionym `when` działa przy wejściu, w kolejności. Bez `goto`. */
   onEnter?: EnterDef[];
 }
@@ -210,6 +220,11 @@ export interface NpcDef {
    * gdy zaczyna się rozmowa z nią, i znika, gdy rozmowa się kończy (odłożona słuchawka, wyjście).
    */
   phone?: boolean;
+  /**
+   * Postać pisze na ekranie (BORNIT przy terminalu): gra pokazuje jej wypowiedzi wielkimi literami,
+   * i te od Bielika, i teksty autorskie. Teksty, prompty i pamięć rozmowy zostają zwykłe.
+   */
+  uppercase?: boolean;
 }
 
 export type Effect =
@@ -327,6 +342,7 @@ export interface Location {
   scriptOnly: boolean;
   defaultText: TextKey | null;
   travel: TravelDef | null;
+  knownWhen: Condition[];
   onEnter: EnterDef[];
 }
 
@@ -383,6 +399,8 @@ export interface Npc {
   topics: { id: Id; name: string; aliases: string[]; when: Condition[] }[];
   /** Postać przez telefon: jest przy graczu tylko w trakcie rozmowy. */
   phone: boolean;
+  /** Wypowiedzi wielkimi literami (BORNIT na ekranie terminala). */
+  uppercase: boolean;
 }
 
 export interface Rule {

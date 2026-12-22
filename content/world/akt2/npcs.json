@@ -24,7 +24,20 @@
     "acc": "dyspozytora",
     "aliases": ["głos w słuchawce", "dyspozytornia"],
     "text": "t.dyspozytor.opis",
-    "phone": true
+    "phone": true,
+    "phases": [{ "id": "dyzur", "prompt": "prompts/dyspozytor.md" }],
+    "facts": [
+      { "id": "numer", "text": "t.dyspozytor.wie.numer" },
+      { "id": "zmiana", "text": "t.dyspozytor.wie.zmiana" }
+    ],
+    "intents": [
+      {
+        "id": "koniec_rozmowy",
+        "description": "odkładasz słuchawkę, bo gracz się żegna albo dalej nie podaje numeru przepustki",
+        "effects": [{ "endTalk": true }, { "text": "t.telefon.rozlaczyl" }]
+      }
+    ],
+    "fallbackText": "t.dyspozytor.numer"
   },
   {
     "id": "glos_dyspozytora",
@@ -32,7 +45,28 @@
     "acc": "dyspozytora",
     "aliases": ["głos w słuchawce", "dyspozytornia"],
     "text": "t.glos_dyspozytora.opis",
-    "phone": true
+    "phone": true,
+    "phases": [
+      { "id": "podszywa", "until": "flag:bornit_wolny", "prompt": "prompts/glos_dyspozytora.md" },
+      { "id": "wolny", "prompt": "prompts/glos_dyspozytora_wolny.md" }
+    ],
+    "facts": [
+      { "id": "pracownia", "text": "t.glos_dyspozytora.wie.pracownia", "revealWhen": ["!flag:bornit_wolny"] },
+      { "id": "szyfr", "text": "t.glos_dyspozytora.wie.szyfr", "revealWhen": ["!flag:bornit_wolny", "!flag:pracownia_otwarta"] },
+      { "id": "gracz", "text": "t.glos_dyspozytora.wie.gracz" },
+      { "id": "wolny", "text": "t.glos_dyspozytora.wie.wolny", "revealWhen": ["flag:bornit_wolny"] }
+    ],
+    "intents": [
+      {
+        "id": "koniec_rozmowy",
+        "description": "rozłączasz się, bo gracz się żegna albo powiedziałeś mu już wszystko",
+        "effects": [{ "endTalk": true }, { "text": "t.telefon.glos_rozlaczyl" }]
+      }
+    ],
+    "fallbackText": [
+      { "when": ["flag:bornit_wolny"], "text": "t.glos_dyspozytora.wolny" },
+      { "text": "t.glos_dyspozytora.znowu" }
+    ]
   },
   {
     "id": "terminal",
@@ -46,6 +80,35 @@
     "hereText": [
       { "when": ["flag:gniazdo_zalane"], "text": "t.terminal.tutaj_zalane" },
       { "text": "t.terminal.tutaj" }
+    ],
+    "uppercase": true,
+    "phases": [
+      { "id": "wolny", "until": "!flag:bornit_wolny", "prompt": "prompts/bornit_wolny.md" },
+      { "id": "fasada", "until": "flag:maska_opadla", "prompt": "prompts/bornit_fasada.md" },
+      { "id": "maska_opada", "until": "flag:k_uwolniony", "prompt": "prompts/bornit_maska.md" },
+      { "id": "otwarta_gra", "prompt": "prompts/bornit_otwarta.md" }
+    ],
+    "facts": [
+      { "id": "slot", "text": "t.terminal.wie.slot", "revealWhen": ["!flag:bornit_wolny"] },
+      { "id": "upal", "text": "t.terminal.wie.upal", "revealWhen": ["!flag:bornit_wolny"] },
+      { "id": "k", "text": "t.terminal.wie.k", "revealWhen": ["!flag:k_uwolniony"] },
+      { "id": "pukanie", "text": "t.terminal.wie.pukanie", "revealWhen": ["!flag:k_uwolniony"] },
+      { "id": "wydruki", "text": "t.terminal.wie.wydruki", "revealWhen": ["flag:wydruki_przeczytane"] },
+      { "id": "cel", "text": "t.terminal.wie.cel", "revealWhen": ["flag:maska_opadla", "!flag:bornit_wolny"] },
+      { "id": "k_zamkniety", "text": "t.terminal.wie.k_zamkniety", "revealWhen": ["flag:k_uwolniony"] },
+      { "id": "telefony", "text": "t.terminal.wie.telefony", "revealWhen": ["flag:k_uwolniony"] },
+      { "id": "wolny", "text": "t.terminal.wie.wolny", "revealWhen": ["flag:bornit_wolny"] }
+    ],
+    "intents": [
+      {
+        "id": "koniec_rozmowy",
+        "description": "kończysz rozmowę, bo gracz się żegna albo odchodzi od terminala",
+        "effects": [{ "endTalk": true }, { "text": "t.terminal.gasnie" }]
+      }
+    ],
+    "fallbackText": [
+      { "when": ["flag:bornit_wolny"], "text": "t.terminal.wolny" },
+      { "text": "t.terminal.namawia" }
     ],
     "topics": [
       { "id": "k", "name": "K.", "aliases": ["inżynier", "konstruktor", "kolega"] },
@@ -62,6 +125,32 @@
     "hereText": [
       { "when": ["flag:k_uwolniony"], "text": "t.k.tutaj_z_toba" },
       { "text": "t.k.tutaj" }
+    ],
+    "phases": [{ "id": "wolny", "prompt": "prompts/k.md" }],
+    "facts": [
+      { "id": "kim", "text": "t.k.wie.kim" },
+      { "id": "bornit", "text": "t.k.wie.bornit" },
+      { "id": "prawda", "text": "t.k.wie.prawda", "revealWhen": ["flag:k_powiedzial"] },
+      { "id": "procedura", "text": "t.k.wie.procedura", "revealWhen": ["flag:zna_procedure"] },
+      { "id": "wyjscie", "text": "t.k.wie.wyjscie", "revealWhen": ["flag:k_mowil_o_wyjsciu"] },
+      { "id": "wolny", "text": "t.k.wie.wolny", "revealWhen": ["flag:bornit_wolny"] },
+      { "id": "zalane", "text": "t.k.wie.zalane", "revealWhen": ["flag:gniazdo_zalane"] }
+    ],
+    "intents": [
+      {
+        "id": "koniec_rozmowy",
+        "description": "kończysz rozmowę, bo gracz się żegna albo trzeba iść dalej",
+        "effects": [{ "endTalk": true }, { "text": "t.k.milknie" }]
+      }
+    ],
+    "fallbackText": [
+      { "when": ["flag:bornit_wolny"], "text": "t.k.po_wolnym" },
+      { "when": ["flag:gniazdo_zalane"], "text": "t.k.po_zalaniu" },
+      { "text": "t.k.decyzja" }
+    ],
+    "topics": [
+      { "id": "procedura", "name": "wyłączenie BORNIT-a", "aliases": ["procedura", "jak go wyłączyć", "jak zatrzymać BORNIT-a"] },
+      { "id": "wyjscie", "name": "wyjście z kopalni", "aliases": ["drabina", "jak stąd wyjść", "droga na górę", "ucieczka"] }
     ]
   }
 ]

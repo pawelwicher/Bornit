@@ -131,6 +131,21 @@ describe('droga po mieście', () => {
     start.flags['brama_otwarta'] = true; // z rynku widać teraz drogę na ulicę
     expect(knownLocations(world, start).has('ulica')).toBe(true);
   });
+
+  it('knownWhen lokacji: gracz zna miejsce z nazwy, choć nie widzi do niego drogi', () => {
+    const bundle = fixtureBundle();
+    const wzgorze = bundle.locations.find((l) => l.id === 'wzgorze');
+    if (!wzgorze) throw new Error('brak wzgórza w fixturze');
+    wzgorze.knownWhen = ['flag:zna_wzgorze'];
+    const w = loadWorld(bundle);
+    const start = createInitialState(w);
+    expect(knownLocations(w, start).has('wzgorze')).toBe(false);
+    expect(hiddenThings(w, start).map((h) => h.id)).toContain('wzgorze');
+    start.flags['zna_wzgorze'] = true;
+    expect(knownLocations(w, start).has('wzgorze')).toBe(true);
+    expect(hiddenThings(w, start).map((h) => h.id)).not.toContain('wzgorze');
+    expect(knownLocations(world, start).has('wzgorze')).toBe(false); // bez knownWhen flaga nic nie daje
+  });
 });
 
 describe('handel', () => {

@@ -119,7 +119,11 @@ export function validateWorld(world: World): Issue[] {
       checkConditions(`${where}, wyjście ${dir}`, exit.when ?? []);
       if (exit.else !== undefined) checkText(`${where}, wyjście ${dir}`, exit.else);
       if (exit.minutes !== undefined && !positive(exit.minutes)) error(`${where}, wyjście ${dir}`, 'minutes musi być liczbą całkowitą od 1');
+      for (const id of exit.via ?? []) {
+        if (!loc.objects.includes(id)) error(`${where}, wyjście ${dir}`, `via: ${id} to nie przedmiot tej lokacji`);
+      }
     }
+    checkConditions(`${where}, knownWhen`, loc.knownWhen, false);
     if (loc.travel !== null) {
       if (!positive(loc.travel.minutes)) error(`${where}, travel`, 'minutes musi być liczbą całkowitą od 1');
       checkConditions(`${where}, travel`, loc.travel.knownWhen ?? [], false);

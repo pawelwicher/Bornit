@@ -5,10 +5,28 @@
 // akcje, o które może poprosić, i ostatnie wymiany. Nigdy rozwiązania, innych lokacji, ukrytych
 // przedmiotów ani przyszłych zdarzeń: wszystko pochodzi z buildScope, z wyniku tury i z danych postaci.
 import {
-  availableIntents, buildScope, fillPrices, revealedFacts, stripMarks, type GameState, type Id, type TurnText, type World,
+  availableIntents, buildScope, fillPrices, formatClock, revealedFacts, stripMarks, uiList,
+  type GameState, type Id, type TurnText, type World,
 } from '@bornit/engine';
 import type { ChatMessage } from './chatml.ts';
 import { splitSentences } from './sentences.ts';
+
+/** Godziny, od których zaczyna się kolejna pora dnia z t.ui.pory_dnia (noc, rano, …, wieczór, potem znowu noc). */
+const DAY_PARTS_FROM = [0, 5, 10, 12, 17, 22];
+
+/**
+ * Kiedy toczy się rozmowa: „sobota 28.11.1987, rano”. Bez godziny, bo wiadomość systemowa zmieniałaby
+ * się co turę, a wtedy Ollama liczy cały prompt postaci od nowa. Nazwy dni i pór są w ui.md.
+ */
+export function promptClock(world: World, time: string): string {
+  const names = (key: string) => (world.texts[key] ? uiList(world, key).map((n) => n.toLocaleLowerCase('pl-PL')) : []);
+  const date = formatClock(time, names('t.ui.dni_tygodnia')).replace(/\s+\d{1,2}:\d{2}$/, '');
+  const hour = Number(/T(\d{2})/.exec(time)?.[1] ?? 0);
+  const parts = names('t.ui.pory_dnia');
+  const index = DAY_PARTS_FROM.findLastIndex((h) => hour >= h);
+  const part = parts[index === DAY_PARTS_FROM.length - 1 ? 0 : index]; // po 22:00 znowu noc
+  return part ? `${date}, ${part}` : date;
+}
 
 /** Polska odmiana liczebnika: 1 zdanie, 2 zdania, 5 zdań. */
 function sentencesWord(n: number): string {
@@ -72,6 +90,11 @@ export interface NarratorInput {
   input: string;
   /** Uwaga przy drugiej próbie, gdy strażnik odrzucił pierwszą. */
   warning?: string;
+  /**
+   * Gracz w tej turze przeszedł w inne miejsce. Bez tej informacji „wyjdź” z opisem laboratorium
+   * w faktach Bielik opowiadał jako nieudaną próbę wyjścia z laboratorium.
+   */
+  moved?: boolean;
 }
 
 export function narratorMessages(n: NarratorInput): ChatMessage[] {
@@ -80,6 +103,7 @@ export function narratorMessages(n: NarratorInput): ChatMessage[] {
   const facts = n.texts.flatMap((t) => t.facts);
   const values: Record<string, string> = {
     polecenie: n.input.trim() || 'rozejrzeć się',
+    przejscie: n.moved && n.input.trim() ? `\nGracz przechodzi do miejsca: ${scope.location.name}.` : '',
     miejsce: scope.location.name,
     obiekty: list(scope.visible.map((o) => o.name), 'nic szczególnego'),
     ekwipunek: list(scope.inventory.map((o) => o.name), 'nic'),
@@ -133,6 +157,7 @@ export function characterMessages(c: CharacterInput): ChatMessage[] {
   const { system, turn, say } = splitCharacterTemplate(c.template);
   const values: Record<string, string> = {
     imie: npc.name,
+    czas: promptClock(c.world, c.state.time),
     postac: c.persona.trim(),
     wiedza: facts.length ? facts.map((f) => `- ${f}`).join('\n') : '(nic szczególnego)',
     akcje: intents.map((i) => `- ${i.id}: ${i.description}`).join('\n'),

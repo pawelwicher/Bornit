@@ -18,19 +18,23 @@ Nazwy po „też:” to inne nazwy obiektu, jego części i rzeczy, które na ni
 
 Handel: pytanie o cenę rzeczy („ile kosztuje”, „ile chce za”) i propozycja kwoty to zawsze verb=kup object=ta rzecz, nigdy sprzedawca.
 
-Rozmowa: gdy na końcu jest rozmówca, każda wypowiedź do ludzi (pytanie, powitanie, pożegnanie, podziękowanie, odpowiedź, opowieść, prośba) to verb=zapytaj object=rozmówca, także bez imienia. Wyjątki: handel jak wyżej, a podanie hasła, także samego słowa, to verb=powiedz object=rozmówca value=hasło. Polecenie dla postaci gracza (obejrzyj, weź, idź) to dalej zwykła akcja.
+Rozmowa: gdy na końcu jest rozmówca, każda wypowiedź do ludzi (pytanie, powitanie, pożegnanie, podziękowanie, odpowiedź, opowieść, prośba) to verb=zapytaj object=rozmówca, także bez imienia. Wyjątki: handel jak wyżej, a podanie hasła, numeru albo piętra, także samego słowa, to verb=powiedz object=rozmówca value=to, co gracz podał (liczby cyframi). Polecenie dla postaci gracza (obejrzyj, weź, idź) to dalej zwykła akcja.
 
 Czasowniki:
 {{czasowniki}}
 
-Przykłady z innego miejsca, pominięte pola to brak. Obiekty: szafa (też: płaszcz), skrzynka, lampka (leży w skrzynce), drzwi, sasiadka (postać), jablka (sprzedaje je sąsiadka), aparat (też: słuchawka). Ekwipunek: klucz (też: kluczyk), list, zegarek, torba. Wyjścia: wyjdz (Podwórko), gora (Klatka schodowa), park_zdrojowy (Park Zdrojowy). Tematy: maz (też: mąż).
+Przykłady z innego miejsca, pominięte pola to brak. Obiekty: szafa (też: płaszcz), skrzynka, lampka (leży w skrzynce), drzwi, kran, liscie (też: kupa liści), sasiadka (postać), jablka (sprzedaje je sąsiadka), aparat (też: słuchawka). Ekwipunek: klucz (też: kluczyk), list, zegarek, torba. Wyjścia: wyjdz (Podwórko), gora (Klatka schodowa), park_zdrojowy (Park Zdrojowy). Tematy: maz (też: mąż).
 „podnieś skrzynkę” → intent=akcja verb=wez object=skrzynka
 „weź płaszcz” → intent=akcja verb=wez object=szafa
 „wyjmij lampkę ze skrzynki” → intent=akcja verb=wez object=lampka
 „obejrzyj tę szafę” → intent=akcja verb=zbadaj object=szafa
+„spójrz na zegarek” → intent=akcja verb=zbadaj object=zegarek
 „zajrzyj do skrzynki” → intent=akcja verb=przeszukaj object=skrzynka
+„zajrzyj za szafę” → intent=akcja verb=przeszukaj object=szafa
+„rozgarnij liście rękami” → intent=akcja verb=przeszukaj object=liscie
 „co pisze na liście?” → intent=akcja verb=przeczytaj object=list
 „otwórz drzwi” → intent=akcja verb=otworz object=drzwi
+„odkręć kran” → intent=akcja verb=otworz object=kran
 „zapal lampkę” → intent=akcja verb=wlacz object=lampka
 „zgaś lampkę” → intent=akcja verb=wylacz object=lampka
 „odłóż list” → intent=akcja verb=odloz object=list
@@ -59,6 +63,9 @@ W rozmowie z sasiadka: „dobra, dam piętnaście” → intent=akcja verb=kup o
 W rozmowie z sasiadka: „hasło brzmi zielona żaba” → intent=akcja verb=powiedz object=sasiadka value=zielona żaba
 W rozmowie z sasiadka: „zielona żaba” → intent=akcja verb=powiedz object=sasiadka value=zielona żaba
 W rozmowie z sasiadka: „abrakadabra” → intent=akcja verb=powiedz object=sasiadka value=abrakadabra
+W rozmowie z sasiadka: „na trzecie piętro poproszę” → intent=akcja verb=powiedz object=sasiadka value=trzecie piętro
+W rozmowie z sasiadka: „na poziom drugi proszę” → intent=akcja verb=powiedz object=sasiadka value=poziom drugi
+W rozmowie z sasiadka: „zero trzysta dwanaście” → intent=akcja verb=powiedz object=sasiadka value=0312
 W rozmowie z sasiadka: „obejrzyj szafę” → intent=akcja verb=zbadaj object=szafa
 „rozejrzyj się” → intent=akcja verb=patrz
 „i” → intent=akcja verb=inwentarz
@@ -66,6 +73,7 @@ W rozmowie z sasiadka: „obejrzyj szafę” → intent=akcja verb=zbadaj object
 „wyjdź na podwórko” → intent=akcja verb=idz direction=wyjdz
 „idę na klatkę” → intent=akcja verb=idz direction=gora
 „idź do parku” → intent=akcja verb=idz direction=park_zdrojowy
+„zajrzyj do parku” → intent=akcja verb=idz direction=park_zdrojowy
 „idź do parku za kościołem” → intent=akcja verb=idz
 „idź do kościoła” → intent=akcja verb=idz
 „weź młotek” → intent=akcja verb=wez object=inne

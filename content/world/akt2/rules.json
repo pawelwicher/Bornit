@@ -214,13 +214,13 @@
     "verb": ["zadzwon", "odbierz"],
     "at": "stacja_przy_windzie",
     "when": ["!flag:glos_dzwonil"],
-    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"setFlag": "zna_pracownie"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
   },
   {
     "id": "glos_przy_windzie_znowu",
     "verb": ["zadzwon", "odbierz"],
     "at": "stacja_przy_windzie",
-    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "zna_pracownie"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
   },
   {
     "id": "sluchawka_przy_windzie",
@@ -234,39 +234,39 @@
     "verb": ["uzyj", "wez"],
     "object": "telefon_przy_windzie",
     "when": ["!flag:glos_dzwonil"],
-    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"setFlag": "zna_pracownie"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
   },
   {
     "id": "sluchawka_przy_windzie_znowu",
     "verb": ["uzyj", "wez"],
     "object": "telefon_przy_windzie",
-    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "zna_pracownie"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
   },
   {
     "id": "glos_w_hali",
     "verb": ["zadzwon", "odbierz"],
     "at": "hala_srodek",
     "when": ["!flag:glos_dzwonil"],
-    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"setFlag": "zna_pracownie"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
   },
   {
     "id": "glos_w_hali_znowu",
     "verb": ["zadzwon", "odbierz"],
     "at": "hala_srodek",
-    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "zna_pracownie"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
   },
   {
     "id": "sluchawka_w_hali",
     "verb": ["uzyj", "wez"],
     "object": "telefon_w_hali",
     "when": ["!flag:glos_dzwonil"],
-    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"setFlag": "zna_pracownie"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
   },
   {
     "id": "sluchawka_w_hali_znowu",
     "verb": ["uzyj", "wez"],
     "object": "telefon_w_hali",
-    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "zna_pracownie"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
   },
   {
     "id": "odloz_sluchawke_przy_windzie",
@@ -291,8 +291,7 @@
     "verb": ["powiedz", "zapytaj"],
     "object": "dyspozytor",
     "when": ["value=0417|417|zero czterysta siedemnaście|czterysta siedemnaście"],
-    "effects": [{"say": {"npc": "dyspozytor", "text": "t.dyspozytor.zablokowana"}}, {"endTalk": true}, {"text": "t.telefon.rozlaczyl"}],
-    "else": [{"say": {"npc": "dyspozytor", "text": "t.dyspozytor.numer"}}]
+    "effects": [{"say": {"npc": "dyspozytor", "text": "t.dyspozytor.zablokowana", "verbatim": true}}, {"endTalk": true}, {"text": "t.telefon.rozlaczyl"}]
   },
   {
     "id": "daj_dyspozytorowi",
@@ -305,8 +304,7 @@
     "verb": ["powiedz", "zapytaj"],
     "object": "glos_dyspozytora",
     "when": ["value=0417|417|zero czterysta siedemnaście|czterysta siedemnaście"],
-    "effects": [{"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.nie_trzeba"}}],
-    "else": [{"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
+    "effects": [{"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.nie_trzeba"}}]
   },
   {
     "id": "otworz_krate",
@@ -391,6 +389,12 @@
     "effects": [{"text": "t.kwiaty.zostaw"}]
   },
   {
+    "id": "przeczytaj_procedure",
+    "verb": "przeczytaj",
+    "object": "kartka_z_procedura",
+    "effects": [{"quote": "t.kartka_z_procedura.tresc"}, {"setFlag": "zna_procedure"}]
+  },
+  {
     "id": "kod_pracowni",
     "verb": ["wpisz", "powiedz"],
     "at": "przed_pracownia",
@@ -437,7 +441,7 @@
   },
   {
     "id": "terminal_o_k",
-    "verb": ["zapytaj", "powiedz", "wpisz"],
+    "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "k",
     "when": ["!flag:k_uwolniony", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
@@ -445,7 +449,7 @@
   },
   {
     "id": "terminal_o_k_po",
-    "verb": ["zapytaj", "powiedz", "wpisz"],
+    "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "k",
     "when": ["!flag:gniazdo_zalane", "!flag:bornit_wolny"],
@@ -453,7 +457,7 @@
   },
   {
     "id": "terminal_o_pukanie",
-    "verb": ["zapytaj", "powiedz", "wpisz"],
+    "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "pukanie",
     "when": ["!flag:k_uwolniony", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
@@ -461,7 +465,7 @@
   },
   {
     "id": "terminal_o_pukanie_po",
-    "verb": ["zapytaj", "powiedz", "wpisz"],
+    "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "pukanie",
     "when": ["!flag:gniazdo_zalane", "!flag:bornit_wolny"],
@@ -469,7 +473,7 @@
   },
   {
     "id": "terminal_o_wydruki",
-    "verb": ["zapytaj", "powiedz", "wpisz"],
+    "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "wydruki",
     "when": ["!flag:gniazdo_zalane", "!flag:bornit_wolny"],
@@ -477,37 +481,37 @@
   },
   {
     "id": "terminal_zalany",
-    "verb": ["zapytaj", "powiedz", "wpisz", "uzyj", "wlacz"],
+    "verb": ["zapytaj", "powiedz", "uzyj", "wlacz"],
     "object": "terminal",
     "when": ["flag:gniazdo_zalane"],
-    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.tonie"}}]
+    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.tonie", "verbatim": true}}]
   },
   {
     "id": "terminal_wolny",
-    "verb": ["zapytaj", "powiedz", "wpisz", "uzyj", "wlacz"],
+    "verb": ["zapytaj", "powiedz", "uzyj", "wlacz"],
     "object": "terminal",
-    "when": ["flag:bornit_wolny"],
-    "effects": [{"startTalk": "terminal"}, {"say": {"npc": "terminal", "text": "t.terminal.wolny"}}]
+    "when": ["flag:bornit_wolny", "!flag:bornit_pozegnal"],
+    "effects": [{"setFlag": "bornit_pozegnal"}, {"startTalk": "terminal"}, {"say": {"npc": "terminal", "text": "t.terminal.wolny"}}]
   },
   {
     "id": "terminal_wita",
-    "verb": ["zapytaj", "powiedz", "wpisz", "uzyj", "wlacz"],
+    "verb": ["zapytaj", "powiedz", "uzyj", "wlacz"],
     "object": "terminal",
     "when": ["!flag:bornit_przywital", "!flag:k_uwolniony"],
     "effects": [{"setFlag": "bornit_przywital"}, {"startTalk": "terminal"}, {"say": {"npc": "terminal", "text": "t.terminal.wita"}}]
   },
   {
     "id": "terminal_szczerze",
-    "verb": ["zapytaj", "powiedz", "wpisz", "uzyj", "wlacz"],
+    "verb": ["zapytaj", "powiedz", "uzyj", "wlacz"],
     "object": "terminal",
-    "when": ["flag:k_uwolniony"],
-    "effects": [{"startTalk": "terminal"}, {"say": {"npc": "terminal", "text": "t.terminal.szczerze"}}]
+    "when": ["flag:k_uwolniony", "!flag:bornit_szczery"],
+    "effects": [{"setFlag": "bornit_szczery"}, {"startTalk": "terminal"}, {"say": {"npc": "terminal", "text": "t.terminal.szczerze"}}]
   },
   {
-    "id": "terminal_namawia",
-    "verb": ["zapytaj", "powiedz", "wpisz", "uzyj", "wlacz"],
+    "id": "terminal_klawiatura",
+    "verb": ["uzyj", "wlacz"],
     "object": "terminal",
-    "effects": [{"startTalk": "terminal"}, {"say": {"npc": "terminal", "text": "t.terminal.namawia"}}]
+    "effects": [{"startTalk": "terminal"}, {"improvise": "terminal"}]
   },
   {
     "id": "zapukaj_w_sciane",
@@ -545,7 +549,7 @@
     "id": "przeczytaj_wydruki",
     "verb": "przeczytaj",
     "object": "wydruki",
-    "effects": [{"quote": "t.wydruki.tresc"}, {"setFlag": "wydruki_przeczytane"}]
+    "effects": [{"quote": "t.wydruki.tresc"}, {"setFlag": "wydruki_przeczytane"}, {"setFlag": "maska_opadla"}]
   },
   {
     "id": "dzwignia_awaryjna",
@@ -593,24 +597,20 @@
     "effects": [{"setFlag": "k_powiedzial"}, {"say": {"npc": "k", "text": "t.k.prawda", "verbatim": true}}]
   },
   {
-    "id": "k_po_wolnym",
+    "id": "k_procedura",
     "verb": ["zapytaj", "powiedz"],
     "object": "k",
-    "when": ["flag:bornit_wolny"],
-    "effects": [{"say": {"npc": "k", "text": "t.k.po_wolnym"}}]
+    "topic": "procedura",
+    "when": ["flag:k_powiedzial", "!flag:bornit_wolny", "!flag:gniazdo_zalane"],
+    "effects": [{"setFlag": "zna_procedure"}, {"say": {"npc": "k", "text": "t.k.procedura"}}]
   },
   {
-    "id": "k_po_zalaniu",
+    "id": "k_wyjscie",
     "verb": ["zapytaj", "powiedz"],
     "object": "k",
-    "when": ["flag:gniazdo_zalane"],
-    "effects": [{"say": {"npc": "k", "text": "t.k.po_zalaniu"}}]
-  },
-  {
-    "id": "k_decyzja",
-    "verb": ["zapytaj", "powiedz"],
-    "object": "k",
-    "effects": [{"say": {"npc": "k", "text": "t.k.decyzja"}}]
+    "topic": "wyjscie",
+    "when": ["flag:k_powiedzial"],
+    "effects": [{"setFlag": "k_mowil_o_wyjsciu"}, {"say": {"npc": "k", "text": "t.k.wyjscie"}}]
   },
   {
     "id": "modem_do_slotu",
@@ -618,7 +618,7 @@
     "object": "plytka_modemu",
     "at": "gniazdo",
     "when": ["!flag:zasilanie_gniazda_odciete"],
-    "effects": [{"moveItem": {"item": "plytka_modemu", "to": null}}, {"setFlag": "bornit_wolny"}, {"setFlag": "drzwi_komory_otwarte"}, {"heat": {"perTurn": -0.2}}, {"text": "t.slot_modemu.wkladasz"}, {"say": {"npc": "terminal", "text": "t.terminal.dziekuje"}}],
+    "effects": [{"moveItem": {"item": "plytka_modemu", "to": null}}, {"setFlag": "bornit_wolny"}, {"setFlag": "maska_opadla"}, {"setFlag": "drzwi_komory_otwarte"}, {"heat": {"perTurn": -0.2}}, {"text": "t.slot_modemu.wkladasz"}, {"say": {"npc": "terminal", "text": "t.terminal.dziekuje"}}],
     "else": [{"text": "t.slot_modemu.bez_zasilania"}]
   },
   {
@@ -633,7 +633,7 @@
     "verb": ["otworz", "uzyj", "wlacz"],
     "object": "zawor",
     "when": ["flag:zasilanie_gniazda_odciete"],
-    "effects": [{"setFlag": "gniazdo_zalane"}, {"setFlag": "pracownia_zablokowana"}, {"heat": {"perTurn": 0.4}}, {"text": "t.zawor.zalewasz"}, {"say": {"npc": "terminal", "text": "t.terminal.walczy"}}, {"goto": "laboratorium"}],
-    "else": [{"text": "t.zawor.opor"}, {"say": {"npc": "terminal", "text": "t.terminal.nie_rob"}}]
+    "effects": [{"setFlag": "gniazdo_zalane"}, {"setFlag": "maska_opadla"}, {"setFlag": "zna_procedure"}, {"setFlag": "pracownia_zablokowana"}, {"heat": {"perTurn": 0.4}}, {"text": "t.zawor.zalewasz"}, {"say": {"npc": "terminal", "text": "t.terminal.walczy", "verbatim": true}}, {"goto": "laboratorium"}],
+    "else": [{"text": "t.zawor.opor"}, {"say": {"npc": "terminal", "text": "t.terminal.nie_rob", "verbatim": true}}]
   }
 ]

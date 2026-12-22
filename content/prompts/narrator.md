@@ -19,7 +19,7 @@ Miejsce: {{miejsce}}
 Obiekty tutaj: {{obiekty}}
 Gracz ma przy sobie: {{ekwipunek}}
 === TURA ===
-Gracz próbuje: {{polecenie}}
+Gracz próbuje: {{polecenie}}{{przejscie}}
 
 Fakty tej tury:
 {{fakty}}
