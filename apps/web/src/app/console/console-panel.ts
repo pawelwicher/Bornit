@@ -4,6 +4,7 @@
 // chyba że gracz przewinął go w górę (kółko myszy, PgUp, PgDn).
 import {
   afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, signal, untracked, viewChild,
+  type Signal,
 } from '@angular/core';
 import { GameStore } from '../game.store';
 import { colorOf, logEnd } from '../log';
@@ -53,6 +54,8 @@ export class ConsolePanel {
   protected readonly store = inject(GameStore);
   /** Pozycja maszyny do pisania w całym dzienniku. Dziennik z sessionStorage widać od razu w całości. */
   private readonly revealed = signal(logEnd(this.store.log().paragraphs));
+  /** Dokąd doszła maszyna do pisania (np. plansza wchodzi na scenę, gdy maszyna do niej dojdzie). */
+  readonly position: Signal<number> = this.revealed.asReadonly();
   private readonly logBox = viewChild.required<ElementRef<HTMLElement>>('log');
   private readonly caret = viewChild<ElementRef<HTMLElement>>('caret');
   private follow = true;

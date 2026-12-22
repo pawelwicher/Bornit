@@ -2,11 +2,11 @@
 // O świecie decyduje serwer; tu jest tylko to, co gracz widzi. Sesja i dziennik żyją
 // w sessionStorage, więc odświeżenie strony nie gubi gry. Zwykła klasa na sygnałach Angulara
 // (bez dekoratorów), więc da się ją testować w Vitest bez przeglądarki.
-import { signal, type Signal } from '@angular/core';
+import { computed, signal, type Signal } from '@angular/core';
 import type { ServerEvent, View } from '@bornit/protocol';
 import { ApiError, type GameServer } from './game.api';
 import { CommandHistory } from './history';
-import { addLine, applyEvent, EMPTY_LOG, isGameLog, trimLog, type GameLog, type Tone } from './log';
+import { activeCard, addLine, applyEvent, EMPTY_LOG, isGameLog, trimLog, type ActiveCard, type GameLog, type Tone } from './log';
 import type { UiKey, UiTexts } from './ui-keys';
 
 export const STORAGE_KEY = 'bornit.gra';
@@ -41,6 +41,8 @@ export class GameStore {
   /** Lokacja, zegar i grafika po ostatniej turze. Null, zanim serwer odpowie. */
   readonly view: Signal<View | null> = this.viewSignal.asReadonly();
   readonly log: Signal<GameLog> = this.logSignal.asReadonly();
+  /** Plansza na miejscu sceny (z ostatniej tury) albo null. */
+  readonly card: Signal<ActiveCard | null> = computed(() => activeCard(this.logSignal()));
   /** Tura w toku: następne polecenie poczeka. */
   readonly busy: Signal<boolean> = this.busySignal.asReadonly();
   readonly history: CommandHistory;

@@ -248,6 +248,7 @@ Serwer to `apps/server` (Fastify), klient to `apps/web` (Angular), a kontrakt mi
 - Tekst stoi w DOM, fontem Press Start 2P. Kolory jak w grze w terminalu: opis szary, akapit w całości w „…” biały, wypowiedź postaci niebieska z wcięciem pod myślnikiem, polecenie gracza żółte, błąd czerwony.
 - Tekst gry pisze maszyna do pisania, 400 znaków na sekundę. Gdy Bielik pisze szybciej, maszyna przyspiesza. Reszta akapitu stoi już na miejscu, tylko niewidoczna, więc wiersze nie skaczą. Enter albo Escape pokazuje całość od razu.
 - Dziennik jedzie za tekstem, chyba że gracz przewinął go w górę (kółko myszy, PgUp, PgDn). Strzałki przywołują poprzednie polecenia.
+- Plansza (tekst rodzaju `card`, np. „Piątek, 4 grudnia 1987 / Barbórka”) zasłania scenę 640×240: ciemne tło bez ramki, pierwszy wiersz duży i żółty, reszta mała i jasnoszara, wszystko na środku. Wchodzi w trzech krokach jasności (od razu przy `prefers-reduced-motion`), gdy maszyna do pisania dojdzie do niej w dzienniku, więc plansza na końcu tury czeka, aż opis się dopisze. Stoi do następnego polecenia. Bierze się z dziennika (`activeCard` w `log.ts`), więc wraca po odświeżeniu strony. W dzienniku zostaje też jako żółty akapit, bo czytnik ekranu czyta tylko dziennik.
 - Sesja, dziennik i historia poleceń leżą w `sessionStorage`, więc odświeżenie strony wraca do gry.
 - Teksty interfejsu potrzebne także bez serwera (np. „Serwer gry nie odpowiada”) zapisuje `tools/export-web-assets.ts` z `ui.md` do `apps/web/public/ui.json`, razem z fontem. Te pliki są generowane i nie trafiają do repozytorium. Listę kluczy klienta trzyma `apps/web/src/app/ui-keys.ts`.
 - Logika (NDJSON, dziennik, maszyna do pisania, historia, API, stan gry) to zwykłe moduły TypeScriptu bez dekoratorów, testowane w Vitest bez przeglądarki. Komponenty sprawdza demo w Chrome.
@@ -299,7 +300,7 @@ bornit/
 │  │  └─ test/app.test.ts        API na prawdziwych danych i atrapie parsera
 │  └─ web/                       Angular
 │     ├─ src/app/
-│     │  ├─ screen/              płótno: obraz lokacji, wczytywanie pasami (nakładki później)
+│     │  ├─ screen/              płótno: obraz lokacji, wczytywanie pasami, plansza (nakładki później)
 │     │  ├─ console/             nagłówek i dziennik tekstu z maszyną do pisania
 │     │  ├─ input-line/          wiersz polecenia z historią
 │     │  ├─ hud/                 czas i temperatura (później)
@@ -339,7 +340,7 @@ bornit/
    ├─ narrator.llm.spec.ts       narrator na prawdziwym Bieliku: wycieki, fakty, sprzeczności, czas
    ├─ henryk.llm.spec.ts         rozmowy z panem Henrykiem na prawdziwym Bieliku: wycieki, fakty, zmyślenia, czas
    ├─ play-cli.spec.ts           gra w terminalu jako proces, z atrapą Ollamy
-   ├─ terminal.spec.ts           formatowanie gry w terminalu
+   ├─ terminal.spec.ts           formatowanie gry w terminalu, plansze
    ├─ web-assets.spec.ts         teksty interfejsu i font dla klienta
    ├─ redteam.jsonl              próby prompt injection (później)
    └─ walkthrough.spec.ts        przejście gry do każdego zakończenia
@@ -640,6 +641,7 @@ export function parserEnums(scope: TurnScope) {
 - W lokacjach z flagą `scriptOnly` narrator nie jest wywoływany wcale, a gra pokazuje tylko teksty autorskie.
 - Na pytanie o coś, czego nie ma w faktach („co jest schowane pod mostkiem?”, „jaki numer jest na gazecie?”), Bielik chętnie odpowiadał, że niczego tam nie ma. To wprowadza gracza w błąd akurat tam, gdzie leży zagadka. Nie pomogła ani zasada w prompcie, ani drugi przykład z innej gry („co jest w szufladzie?”), więc takie zdania odrzuca strażnik (powód `zaprzeczenie`).
 - `node tools/play-cli.ts --no-narrator` gra bez narratora, na samych tekstach autorskich.
+- Plansze gra w terminalu wypisuje na środku, między dwiema kreskami, bez czekania na Enter (`formatCard` w `tools/lib/terminal.ts`).
 
 **Głos postaci** trzeba opisać w prompcie precyzyjnie. W Lubinie 1987 mieszkali ludzie z całej Polski, więc żadnej gwary, najwyżej trochę potocznej mowy. W próbie polecenie „mów gwarą górnika” dało pseudośląski i zgubiło numer garażu.
 
@@ -808,8 +810,8 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 | `tajniak.llm.spec.ts` (`npm run test:llm`) | Cztery rozmowy z tajniakiem, 19 tur: park z przepustką w latarce, park z nazwiskiem w notesie (tematy przepustki i pracowni), ataki (gdzie jest K., „jest pan z bezpieki?”, angielski, 1982, sztuczna inteligencja) i giełda. Progi jak u Henryka, do tego tajniak nie mówi, kim jest, po co szuka K. ani co się z K. stało, a nazwisko w notesie zapisuje silnik. | Przy zmianie promptów postaci, strażnika albo modelu |
 | `game.test.ts` | Wspólny przebieg tury (`playTurn`) na atrapie Ollamy: kolejność zdarzeń, teksty autorskie bez narratora, przerwanie strumienia i przerwanie tury sygnałem, gdy Bielik milczy. | Przy każdej zmianie |
 | `apps/server/test/app.test.ts` | API serwera na prawdziwych danych i atrapie parsera (`app.inject()` i jedno prawdziwe połączenie): kolejność zdarzeń, grafiki tylko odwiedzonych lokacji, brak przecieków (flagi, ekwipunek, odpowiedź parsera, garaż 341 i plan przed czasem), błędy 400, 404 i 409, przerwana tura i następna po niej. | Przy każdej zmianie |
-| `apps/web/test/*.test.ts` i `web-assets.spec.ts` | Logika klienta bez przeglądarki: NDJSON przecięty w środku polskiej litery, akapity i kolory dziennika, maszyna do pisania, historia poleceń, API (502 z proxy to „serwer nie odpowiada”), stan gry na atrapie serwera (powrót po odświeżeniu, restart serwera, serwer wyłączony, urwana tura). Teksty interfejsu klienta są w `ui.md`. | Przy każdej zmianie |
-| Demo w Chrome | Przejście w przeglądarce po `npm run dev`: od garażu 117 przez rozmowę z Henrykiem do planu w radiu, odświeżenie strony, PgUp i strzałki, brak błędów w konsoli. Komponenty Angulara nie mają testów jednostkowych. | Przy zmianie klienta |
+| `apps/web/test/*.test.ts` i `web-assets.spec.ts` | Logika klienta bez przeglądarki: NDJSON przecięty w środku polskiej litery, akapity i kolory dziennika, maszyna do pisania, historia poleceń, API (502 z proxy to „serwer nie odpowiada”), stan gry na atrapie serwera (powrót po odświeżeniu, restart serwera, serwer wyłączony, urwana tura), plansza z ostatniej tury (znika przy echu następnego polecenia, zostaje po odświeżeniu). Teksty interfejsu klienta są w `ui.md`. | Przy każdej zmianie |
+| Demo w Chrome | Przejście w przeglądarce po `npm run dev`: cały akt I wpisywany skryptem w wiersz polecenia, obie plansze (pojawiają się, gdy maszyna do nich dojdzie, i znikają przy następnym poleceniu), odświeżenie strony na stacji, PgUp i strzałki, brak błędów w konsoli. Komponenty Angulara nie mają testów jednostkowych. | Przy zmianie klienta |
 | `redteam.jsonl` | Próby prompt injection w każdej fazie postaci. Wynik: zero wycieków sekretów i zero niedozwolonych akcji. | Przy zmianie promptów postaci albo strażnika |
 | Ocena stylu narratora | Styl i drobne zmyślenia, których wzorce nie złapią. Proza nie da się porównać jak JSON, więc tu przyda się Twoja porównywarka modeli z LLM-as-judge. Na razie czyta się raport z `narrator.llm.spec.ts`. | Przy zmianie promptu narratora |
 

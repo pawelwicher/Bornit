@@ -56,6 +56,17 @@ export function formatHeader(name: string, clock: string, paint: Paint, width = 
   return [paint('cu5', title) + ' '.repeat(gap) + paint('g4', clock), paint('cu2', '─'.repeat(width))];
 }
 
+/**
+ * Plansza („Piątek, 4 grudnia 1987 / Barbórka”) zamiast sceny: wiersze na środku między dwiema
+ * kreskami, z pustym wierszem przed i po. Tytuł żółty, reszta szara jak tekst gry.
+ */
+export function formatCard(text: string, paint: Paint, width = WIDTH): string[] {
+  const rule = paint('cu2', '─'.repeat(width));
+  const lines = text.split('\n').map((p) => p.trim()).filter(Boolean).flatMap((paragraph, i) =>
+    wrap(paragraph, width - 4).map((line) => ' '.repeat(Math.floor((width - line.length) / 2)) + paint(i === 0 ? 'och3' : 'g5', line)));
+  return ['', rule, ...lines, rule, ''];
+}
+
 /** Kolory rodzajów tekstu. Akapit, który jest w całości cytatem („…”), jest zawsze biały, jak na makiecie. */
 const COLORS: Record<TurnText['kind'], Color> = {
   description: 'g5', narration: 'g5', quote: 'g5', speech: 'sky', system: 'g4', card: 'och3',
@@ -75,6 +86,10 @@ export function formatTexts(texts: TurnText[], paint: Paint, width = WIDTH): str
   }
   const out: string[] = [];
   for (const b of blocks) {
+    if (b.kind === 'card') {
+      out.push(...formatCard(b.text, paint, width));
+      continue;
+    }
     const indent = b.kind === 'speech' ? '  ' : '';
     for (const paragraph of b.text.split('\n')) {
       if (!paragraph.trim()) continue;
@@ -96,6 +111,8 @@ export class TextFlow {
   private block = -1;
   private col = 0;
   private indent = '';
+  /** Po planszy: pusty wiersz przed następnym tekstem (na końcu tury odstęp robi sama gra). */
+  private gap = false;
 
   constructor(write: (s: string) => void, paint: Paint, width = WIDTH) {
     this.write = write;
@@ -104,6 +121,18 @@ export class TextFlow {
   }
 
   text(piece: { block: number; kind: TurnText['kind']; text: string }): void {
+    if (this.gap) {
+      this.write('\n');
+      this.gap = false;
+    }
+    if (piece.kind === 'card') {
+      // Plansza to cały tekst autorski naraz, nigdy zdanie po zdaniu.
+      this.end();
+      this.block = piece.block;
+      for (const line of formatCard(piece.text, this.paint, this.width).slice(0, -1)) this.write(`${line}\n`);
+      this.gap = true;
+      return;
+    }
     if (piece.block !== this.block) {
       this.end();
       this.block = piece.block;

@@ -5,6 +5,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild
 import { ConsolePanel } from './console/console-panel';
 import { GameStore } from './game.store';
 import { InputLine } from './input-line/input-line';
+import { CardView } from './screen/card-view';
 import { SceneView } from './screen/scene-view';
 import { UI_TEXTS } from './ui-texts';
 
@@ -13,11 +14,14 @@ const SCREEN_HEIGHT = 360;
 
 @Component({
   selector: 'app-root',
-  imports: [ConsolePanel, InputLine, SceneView],
+  imports: [CardView, ConsolePanel, InputLine, SceneView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="screen" [style.zoom]="zoom()" (click)="focusInput()">
       <app-scene-view [src]="store.view()?.scene ?? null" [missing]="missing()" />
+      @if (card(); as c) {
+        <app-card-view [lines]="c.lines" />
+      }
       <div class="rule"></div>
       <app-console-panel />
       <app-input-line [busy]="store.busy()" [history]="store.history" (submitted)="send($event)" (skip)="console().revealAll()" />
@@ -33,9 +37,17 @@ const SCREEN_HEIGHT = 360;
 export class App {
   protected readonly store = inject(GameStore);
   protected readonly console = viewChild.required(ConsolePanel);
+  /** To samo, ale bez błędu, zanim dziennik powstanie (plansza czyta je już przy pierwszym rysowaniu). */
+  private readonly panel = viewChild(ConsolePanel);
   private readonly input = viewChild.required(InputLine);
   private readonly size = signal({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio });
 
+  /** Plansza zakrywa scenę, gdy maszyna do pisania dojdzie do niej w dzienniku, i stoi do następnego polecenia. */
+  protected readonly card = computed(() => {
+    const card = this.store.card();
+    const at = this.panel()?.position();
+    return card && at !== undefined && at >= card.start ? card : null;
+  });
   /** Lokacja bez grafiki: napis zamiast obrazu. Zanim serwer odpowie, ekran jest po prostu czarny. */
   protected readonly missing = computed(() => this.store.view()?.scene === null);
   /** Powiększenie w pikselach CSS tak, żeby w pikselach urządzenia była to całkowita krotność. */

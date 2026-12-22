@@ -43,7 +43,8 @@ class FakeServer implements GameServer {
     if (!this.sessions.has(session)) throw new ApiError(404, 'Nie ma takiej gry.');
     yield { type: 'turn', view: view('Aleja'), moved: true };
     if (this.hold) await this.hold;
-    yield { type: 'text', block: 0, kind: 'description', text: `Po „${input}”.` };
+    if (input === 'śpij') yield { type: 'text', block: 0, kind: 'card', text: 'Piątek, 4 grudnia 1987\n\nBarbórka' };
+    yield { type: 'text', block: 1, kind: 'description', text: `Po „${input}”.` };
     if (this.breakTurn) return;
     yield { type: 'end' };
   }
@@ -104,6 +105,27 @@ describe('stan gry w przeglądarce', () => {
     expect(server.calls.slice(-1)).toEqual(['widok s1']);
     expect(second.view()?.location.name).toBe('Aleja');
     expect(second.history.entries).toEqual(['wyjdź']);
+  });
+
+  it('plansza po turze zostaje po odświeżeniu, a znika przy następnym poleceniu', async () => {
+    const server = new FakeServer();
+    const storage = memoryStorage();
+    const first = new GameStore({ server, ui: UI, storage });
+    await first.start();
+    expect(first.card()).toBeNull();
+    await first.send('śpij');
+    expect(first.card()?.lines).toEqual(['Piątek, 4 grudnia 1987', 'Barbórka']);
+    const second = new GameStore({ server, ui: UI, storage });
+    await second.start();
+    expect(second.card()).toEqual(first.card());
+    let release = () => {};
+    server.hold = new Promise((r) => (release = r));
+    const turn = second.send('wyjdź');
+    // Polecenie już jest w dzienniku, a serwer jeszcze nie odpowiedział: planszy już nie ma.
+    expect(second.card()).toBeNull();
+    release();
+    await turn;
+    expect(second.card()).toBeNull();
   });
 
   it('serwer gry wystartował od nowa: komunikat i nowa gra, przy wejściu i w trakcie', async () => {

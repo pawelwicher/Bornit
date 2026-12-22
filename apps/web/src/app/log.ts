@@ -73,6 +73,31 @@ function addText(log: GameLog, tone: Tone, text: string, block?: number): GameLo
   return { ...log, paragraphs, nextId };
 }
 
+/** Plansza na miejscu sceny, np. „Piątek, 4 grudnia 1987 / Barbórka”. */
+export interface ActiveCard {
+  /** Wiersze planszy: akapity tekstu `card`. Pierwszy to tytuł. */
+  readonly lines: readonly string[];
+  /** Pozycja pierwszego znaku planszy w dzienniku: plansza wchodzi na scenę, gdy dojdzie tu maszyna do pisania. */
+  readonly start: number;
+}
+
+/**
+ * Plansza z ostatniej tury. Znika, gdy gracz wyśle następne polecenie (wiersz `echo`) albo gdy
+ * zacznie się następna tura. Wynika z samego dziennika, więc po odświeżeniu strony wraca razem z nim.
+ */
+export function activeCard(log: GameLog): ActiveCard | null {
+  let last: Paragraph | null = null;
+  for (let i = log.paragraphs.length - 1; i >= 0 && !last; i--) {
+    const p = log.paragraphs[i];
+    if (!p || p.tone === 'echo' || (p.turn !== undefined && p.turn !== log.turn)) break;
+    if (p.tone === 'card') last = p;
+  }
+  if (!last) return null;
+  // Cała plansza to jeden fragment tury, a jej wiersze to kolejne akapity tego fragmentu.
+  const card = log.paragraphs.filter((p) => p.tone === 'card' && p.turn === last.turn && p.block === last.block);
+  return { lines: card.map((p) => p.text), start: card[0]?.start ?? last.start };
+}
+
 /** Najwyżej `max` ostatnich akapitów. */
 export function trimLog(log: GameLog, max: number): GameLog {
   return log.paragraphs.length <= max ? log : { ...log, paragraphs: log.paragraphs.slice(-max) };

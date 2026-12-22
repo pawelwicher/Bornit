@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ServerEvent } from '@bornit/protocol';
-import { addLine, applyEvent, colorOf, EMPTY_LOG, isGameLog, logEnd, trimLog, type GameLog } from '../src/app/log';
+import { activeCard, addLine, applyEvent, colorOf, EMPTY_LOG, isGameLog, logEnd, trimLog, type GameLog } from '../src/app/log';
 
 const apply = (events: ServerEvent[], log: GameLog = EMPTY_LOG) => events.reduce(applyEvent, log);
 const turn: ServerEvent = {
@@ -10,6 +10,7 @@ const turn: ServerEvent = {
 const text = (block: number, t: string, kind: 'description' | 'speech' | 'quote' = 'description'): ServerEvent => ({
   type: 'text', block, kind, text: t,
 });
+const card = (block: number, t: string): ServerEvent => ({ type: 'text', block, kind: 'card', text: t });
 
 describe('dziennik', () => {
   it('zdania jednego fragmentu tury łączą się w akapit, nowy fragment to nowy akapit', () => {
@@ -51,6 +52,24 @@ describe('dziennik', () => {
     log = addLine(log, 'echo', '> „cytat”');
     log = addLine(log, 'error', 'Serwer gry nie odpowiada.');
     expect(log.paragraphs.map(colorOf)).toEqual(['g5', 'white', 'sky', 'och3', 'red3']);
+  });
+
+  it('plansza z ostatniej tury: wiersze i miejsce w dzienniku', () => {
+    const sleep = apply([turn, card(0, 'Piątek, 4 grudnia 1987\n\nBarbórka'), text(1, 'Budzisz się.')]);
+    expect(activeCard(sleep)).toEqual({ lines: ['Piątek, 4 grudnia 1987', 'Barbórka'], start: 0 });
+    // Na stacji plansza przychodzi po opisie.
+    const station = apply([turn, text(0, 'Stacja nocą.'), card(1, 'Piątek, 4 grudnia 1987, 22:10\n\nKoniec aktu I')]);
+    expect(activeCard(station)).toEqual({ lines: ['Piątek, 4 grudnia 1987, 22:10', 'Koniec aktu I'], start: 12 });
+    expect(activeCard(apply([turn, text(0, 'Opis.')]))).toBeNull();
+  });
+
+  it('plansza znika przy następnym poleceniu i w następnej turze, komunikat jej nie zasłania', () => {
+    const sleep = apply([turn, card(0, 'Piątek\n\nBarbórka'), text(1, 'Budzisz się.')]);
+    expect(activeCard(addLine(sleep, 'notice', '(Bielik nie zdążył.)'))?.lines).toEqual(['Piątek', 'Barbórka']);
+    expect(activeCard(addLine(sleep, 'echo', '> wyjdź'))).toBeNull();
+    expect(activeCard(apply([turn, text(0, 'Aleja.')], sleep))).toBeNull();
+    // Przycięty dziennik: plansza bez pierwszych wierszy dalej jest planszą.
+    expect(activeCard(trimLog(sleep, 2))).toEqual({ lines: ['Barbórka'], start: 6 });
   });
 
   it('sprawdza kształt dziennika z sessionStorage', () => {

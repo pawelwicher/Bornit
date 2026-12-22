@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadWorld, type TurnText } from '@bornit/engine';
 import { readContent } from '@bornit/content';
 import {
-  formatClock, formatHeader, formatTexts, painter, TextFlow, UI_KEYS, uiList, uiText, wrap,
+  formatCard, formatClock, formatHeader, formatTexts, painter, TextFlow, UI_KEYS, uiList, uiText, wrap,
 } from '../tools/lib/terminal.ts';
 
 const plain = painter(false);
@@ -70,6 +70,47 @@ describe('tekst płynący zdanie po zdaniu', () => {
       '— K.? Od tygodnia go nie', '  widziałem.',
       'Ołówkiem:', '„K.”', '',
     ]);
+  });
+});
+
+describe('plansza', () => {
+  const rule = (n: number) => '─'.repeat(n);
+
+  it('wiersze na środku między kreskami, z pustym wierszem przed i po', () => {
+    expect(formatCard('Piątek, 4 grudnia 1987\n\nBarbórka', plain, 30)).toEqual([
+      '', rule(30), '    Piątek, 4 grudnia 1987', '           Barbórka', rule(30), '',
+    ]);
+  });
+
+  it('za długi wiersz zawija się i każdy kawałek stoi na środku', () => {
+    const lines = formatCard('Piątek, 4 grudnia 1987, 22:10', plain, 20).slice(2, -2);
+    expect(lines).toEqual(['     Piątek, 4', '   grudnia 1987,', '       22:10']);
+  });
+
+  it('tytuł żółty, reszta szara', () => {
+    const [, , title, rest] = formatCard('Koniec\n\nAkt I', painter(true), 24);
+    expect(title).toContain('\x1b[38;2;240;210;100mKoniec');
+    expect(rest).toContain('\x1b[38;2;201;199;205mAkt I');
+  });
+
+  it('w tekstach tury i w tekście płynącym plansza przerywa akapity', () => {
+    expect(formatTexts([tt('narration', 'Zasypiasz.'), tt('card', 'Piątek\n\nBarbórka'), tt('narration', 'Budzisz się.')], plain, 24))
+      .toEqual(['Zasypiasz.', '', rule(24), '         Piątek', '        Barbórka', rule(24), '', 'Budzisz się.']);
+    let out = '';
+    const flow = new TextFlow((s) => { out += s; }, plain, 24);
+    flow.text({ block: 0, kind: 'description', text: 'Stoisz na stacji.' });
+    flow.text({ block: 1, kind: 'card', text: 'Koniec\n\nAkt I' });
+    flow.text({ block: 2, kind: 'narration', text: 'Cisza.' });
+    flow.end();
+    expect(out.split('\n')).toEqual([
+      'Stoisz na stacji.', '', rule(24), '         Koniec', '         Akt I', rule(24), '', 'Cisza.', '',
+    ]);
+    // Plansza na końcu tury: bez pustego wiersza pod spodem, bo odstęp po turze robi gra.
+    out = '';
+    const last = new TextFlow((s) => { out += s; }, plain, 24);
+    last.text({ block: 0, kind: 'card', text: 'Koniec' });
+    last.end();
+    expect(out.split('\n')).toEqual(['', rule(24), '         Koniec', rule(24), '']);
   });
 });
 
