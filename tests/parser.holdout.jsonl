@@ -23,3 +23,23 @@
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"no to na razie","expect":{"verb":"zapytaj","object":"henryk"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"rozejrzyj się","expect":{"verb":"patrz"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"cześć","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"za ile pan sprzedaje ten fioletowy?","expect":{"verb":"kup","object":"bornit"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"talk":"zenek","say":"dwa tysiące i ani grosza więcej","expect":{"verb":"kup","object":"bornit","value":"2000"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"chcę sprzedać interfejs","expect":{"verb":"sprzedaj","object":"interfejs_joysticka"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"biorę baterie","expect":{"verb":["kup","wez"],"object":"baterie"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"talk":"zenek","say":"co z tym K.?","expect":{"verb":"zapytaj","object":"zenek","topic":"k"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["bornit","gazeta_z_numerem"],"say":"co jest napisane na marginesie gazety?","expect":{"verb":["przeczytaj","zbadaj"],"object":"gazeta_z_numerem"}}
+{"at":"budka_na_rynku","flags":["zna_gielde","zna_numer"],"inventory":["zetony","gazeta_z_numerem","bornit"],"say":"wrzuć żeton i zadzwoń","expect":{"verb":"zadzwon","object":["telefon_w_budce",null]}}
+{"at":"budka_na_rynku","flags":["zna_gielde","zna_numer"],"inventory":["zetony","gazeta_z_numerem","bornit"],"say":"zadzwoń pod 46 31 07","expect":{"verb":"zadzwon","object":["telefon_w_budce",null],"value":"46-31-07"}}
+{"at":"budka_na_rynku","flags":["zna_numer","budka_dzwoni"],"inventory":["zetony","gazeta_z_numerem","bornit"],"say":"podnieś słuchawkę","expect":{"verb":["odbierz","wez"],"object":"telefon_w_budce"}}
+{"at":"park_pod_murami","flags":["zna_park_pod_murami","latarka_z_bateriami"],"inventory":["latarka","zetony"],"say":"pogrzeb w murze pod basztą","expect":{"verb":"przeszukaj","object":"mur_miejski"}}
+{"at":"park_pod_murami","flags":["zna_park_pod_murami","latarka_z_bateriami"],"inventory":["latarka","przepustka_k"],"say":"ukryj przepustkę w latarce","expect":{"verb":"wloz","object":"przepustka_k","target":"latarka"}}
+{"at":"garaz_117","flags":["zna_haslo"],"inventory":["przepustka_k"],"say":"kładę się spać","expect":{"verb":"spij"}}
+{"at":"biuro_notarialne","flags":["zna_notariusza","zna_haslo"],"inventory":["kartka_ze_schowka","przepustka_k"],"talk":"notariusz","say":"hasło: chalkozyn","expect":{"verb":"powiedz","object":"notariusz","value":"chalkozyn"}}
+{"at":"biuro_notarialne","flags":["zna_notariusza","zna_haslo"],"inventory":["kartka_ze_schowka","przepustka_k"],"say":"wręcz notariuszowi kartkę ze schowka","expect":{"verb":"daj","object":"kartka_ze_schowka","target":"notariusz"}}
+{"at":"rynek","flags":["zna_gielde"],"say":"chodź na bazar","expect":{"verb":"idz","direction":"gielda"}}
+{"at":"aleja_przed_117","flags":["zna_mostek"],"say":"pójdę pod mostek nad rzeką","expect":{"verb":"idz","direction":"droga_nad_rzeka"}}
+{"at":"aleja_przed_117","say":"idź pod mury miejskie","expect":{"verb":"idz","direction":null}}
+{"at":"droga_nad_rzeka","flags":["zna_mostek","puszka_znaleziona"],"inventory":["latarka"],"say":"co jest w puszce?","expect":{"verb":["przeszukaj","otworz","zbadaj"],"object":"puszka"}}
+{"at":"park_jesionowy","flags":["zna_gielde","tajniak_odszedl","tajniak_legitymowal"],"inventory":["latarka","przepustka_k","plan_pracowni"],"npcs":{"tajniak":"park_jesionowy"},"talk":"tajniak","say":"znalazłem plan pracowni","expect":{"verb":["zapytaj","powiedz"],"object":"tajniak","topic":"pracownia"}}
+{"at":"ulica_z_notariuszem","flags":["zna_notariusza"],"say":"wejdź do biura notarialnego","expect":{"verb":"idz","direction":"wejdz"}}

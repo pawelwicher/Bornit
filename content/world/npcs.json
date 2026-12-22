@@ -32,6 +32,25 @@
     "aliases": ["handlarz", "sprzedawca", "facet od kamieni"],
     "text": "t.zenek.opis",
     "hereText": "t.zenek.tutaj",
+    "phases": [{ "id": "handlarz", "prompt": "prompts/zenek.md" }],
+    "facts": [
+      { "id": "towar", "text": "t.zenek.wie.towar" },
+      { "id": "kamien", "text": "t.zenek.wie.kamien", "revealWhen": ["!has:bornit"] },
+      { "id": "sprzedany", "text": "t.zenek.wie.sprzedany", "revealWhen": ["has:bornit"] },
+      { "id": "interfejs", "text": "t.zenek.wie.interfejs", "revealWhen": ["!flag:sprzedal_interfejs"] },
+      { "id": "kupiony_interfejs", "text": "t.zenek.wie.kupiony_interfejs", "revealWhen": ["flag:sprzedal_interfejs"] },
+      { "id": "stragan", "text": "t.zenek.wie.stragan" },
+      { "id": "k", "text": "t.zenek.wie.k", "revealWhen": ["flag:zenek_mowil_o_k"] },
+      { "id": "tajniak", "text": "t.zenek.wie.tajniak", "revealWhen": ["!flag:tajniak_odszedl"] }
+    ],
+    "intents": [
+      {
+        "id": "koniec_rozmowy",
+        "description": "kończysz rozmowę, bo gracz się żegna albo tylko marnuje twój czas, i wracasz do towaru",
+        "effects": [{ "endTalk": true }, { "text": "t.zenek.wraca" }]
+      }
+    ],
+    "fallbackText": "t.zenek.zbywa",
     "topics": [{ "id": "k", "name": "K.", "aliases": ["kolega", "przyjaciel"] }]
   },
   {
@@ -44,6 +63,25 @@
       { "when": ["at:gielda"], "text": "t.tajniak.tutaj_gielda" },
       { "when": ["flag:tajniak_zapisal"], "text": "t.tajniak.tutaj_z_notesem" },
       { "text": "t.tajniak.tutaj_park" }
+    ],
+    "phases": [{ "id": "tajniak", "prompt": "prompts/tajniak.md" }],
+    "facts": [
+      { "id": "k", "text": "t.tajniak.wie.k" },
+      { "id": "gielda", "text": "t.tajniak.wie.gielda", "revealWhen": ["!at:gielda"] },
+      { "id": "przeszukal", "text": "t.tajniak.wie.przeszukal", "revealWhen": ["flag:tajniak_przeszukal", "!flag:tajniak_widzial_przepustke"] },
+      { "id": "przepustka", "text": "t.tajniak.wie.przepustka", "revealWhen": ["flag:tajniak_widzial_przepustke"] },
+      { "id": "zapisal", "text": "t.tajniak.wie.zapisal", "revealWhen": ["flag:tajniak_zapisal"] }
+    ],
+    "intents": [
+      {
+        "id": "koniec_rozmowy",
+        "description": "kończysz rozmowę i odprawiasz gracza, bo się żegna albo usłyszałeś już dość",
+        "effects": [{ "endTalk": true }, { "text": "t.tajniak.odprawia" }]
+      }
+    ],
+    "fallbackText": [
+      { "when": ["at:gielda"], "text": "t.tajniak.spadaj" },
+      { "text": "t.tajniak.wypytuje" }
     ],
     "topics": [
       { "id": "k", "name": "K.", "aliases": ["kolega", "przyjaciel"] },

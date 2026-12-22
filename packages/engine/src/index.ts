@@ -1,5 +1,6 @@
 // Publiczne API silnika BORNIT-a.
 export * from './world.ts';
+export * from './amount.ts';
 export * from './state.ts';
 export * from './texts.ts';
 export * from './load.ts';

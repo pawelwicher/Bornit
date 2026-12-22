@@ -32,7 +32,7 @@ function play(ollamaUrl: string, input: string, args: string[] = []): Promise<Ru
 }
 
 const cmd = (fields: Record<string, string>) => ({
-  intent: 'akcja', verb: 'brak', object: 'brak', tool: 'brak', target: 'brak', direction: 'brak', ...fields,
+  intent: 'akcja', verb: 'brak', object: 'brak', tool: 'brak', target: 'brak', direction: 'brak', value: 'brak', ...fields,
 });
 /** Odpowiedzi atrapy według polecenia gracza (wyciętego z wiadomości user w ChatML). */
 const ANSWERS: Record<string, object> = {

@@ -4,13 +4,16 @@
 // rozwiązania. Strażnik łapie to, co model mógłby wymyślić albo dać sobie wmówić:
 // - zdanie po zdaniu: aktywne sekrety z content/secrets.json, nazwy rzeczy jeszcze ukrytych,
 //   obce znaki i obcy język, wyjście z roli (pierwsza osoba, mowa o grze), przekroczoną długość,
+//   a u handlarza kwotę niższą niż jego bieżąca cena (minimum zna tylko silnik), a u narratora
+//   zaprzeczenie, którego nie ma w tekście autorskim („nic tam nie ma”),
 // - na końcu: czy padły fakty obowiązkowe (**…** w tekście autorskim) i cytaty („…”) dosłownie.
 import {
-  activeSecrets, hiddenThings, type GameState, type HiddenThing, type Secret, type TurnText, type World,
+  activeSecrets, amountsIn, hiddenThings, tradePrices, type GameState, type HiddenThing, type Id, type Secret,
+  type TurnText, type World,
 } from '@bornit/engine';
 import { splitSentences } from './sentences.ts';
 
-export type GuardReason = 'sekret' | 'nieodkryte' | 'obce_znaki' | 'obcy_jezyk' | 'poza_rola' | 'za_dlugie';
+export type GuardReason = 'sekret' | 'nieodkryte' | 'obce_znaki' | 'obcy_jezyk' | 'poza_rola' | 'za_dlugie' | 'cena' | 'zaprzeczenie';
 
 export type Verdict = { ok: true } | { ok: false; reason: GuardReason; detail: string };
 
@@ -27,11 +30,27 @@ export interface GuardContext {
   quotes: string[];
   /** Najdłuższy dopuszczalny tekst narratora w znakach. */
   maxChars: number;
+  /**
+   * Ceny handlarza: kwota poniżej `floor` (jego bieżącej ceny) to obietnica, której silnik nie
+   * dotrzyma, chyba że jest w `allowed` (kwota z tekstu reguły, ze słów gracza, cena innej rzeczy).
+   */
+  prices: { floor: number; allowed: Set<number> } | null;
+  /** Tekst autorski sam mówi o braku („nic”, „pusto”), więc narrator może to powtórzyć. */
+  absence: boolean;
+}
+
+/** Kto mówi i do czego się odnosi: postać i słowa gracza w tej turze. */
+export interface Speaker {
+  npc: Id;
+  input: string;
 }
 
 /** Strażnik dla tekstów jednej tury, liczony ze stanu PO turze (to, co gracz właśnie odkrył, już wolno). */
-export function guardContext(world: World, state: GameState, texts: TurnText[], voice: Voice = 'narrator'): GuardContext {
+export function guardContext(
+  world: World, state: GameState, texts: TurnText[], voice: Voice = 'narrator', speaker: Speaker | null = null,
+): GuardContext {
   const source = texts.map((t) => t.text).join(' ');
+  const trade = speaker ? tradePrices(world, state, speaker.npc) : null;
   return {
     voice,
     secrets: activeSecrets(world, state),
@@ -40,8 +59,32 @@ export function guardContext(world: World, state: GameState, texts: TurnText[], 
     quotes: [...source.matchAll(/„([^”]+)”/g)].map((m) => m[1] ?? ''),
     // Narrator mówi własnymi słowami, więc bywa trochę dłuższy od tekstu autorskiego, ale nie dużo.
     maxChars: Math.max(240, Math.round(source.length * 1.6)),
+    prices: trade && speaker ? {
+      floor: trade.floor,
+      allowed: new Set([...trade.known, ...[source, speaker.input].flatMap((t) => amountsIn(t).map((a) => a.value))]),
+    } : null,
+    absence: DENIAL.test(source) || EMPTY.test(source),
   };
 }
+
+/**
+ * Narrator twierdzi, że czegoś nie ma albo że nic nie wiadomo („nic tam nie ma”, „nie widać niczego”).
+ * Wolno tylko wtedy, gdy tekst autorski sam mówi o braku. Inaczej to zmyślenie, które może ukryć
+ * przed graczem coś, czego jeszcze nie znalazł (puszkę pod mostkiem, numer na gazecie).
+ */
+const DENIAL = new RegExp([
+  '(?<!\\p{L})nie (ma|widać|widzisz|znajdujesz)(?!\\p{L})[^.!?]*(?<!\\p{L})(żadn|nic|niczego)',
+  '(?<!\\p{L})(nic|niczego)(?!\\p{L})[^.!?]*nie (ma|jest|widać)',
+  'nic szczególnego',
+  'nie wiadomo',
+  '(nie ma|brak) (żadnych )?(informacji|wzmian\\p{L}*|danych)',
+  '(?<!\\p{L})nie (widać|widzisz|wygląda)\\p{L}*,? (żeby|by|aby|na to)(?!\\p{L})',
+].join('|'), 'iu');
+/** Tekst autorski mówi o pustce wprost. Samo „nie ma” („nie ma karteczki z ceną”) to inny, konkretny brak. */
+const EMPTY = /(?<!\p{L})(nic|niczego|pust\p{L}*|brak\p{L}*)(?!\p{L})/iu;
+
+/** Kwota, którą słuchacz weźmie za cenę: z walutą albo mnożnikiem („tysiąc”) albo od stu w górę. */
+const looksLikePrice = (a: { value: number; money: boolean }) => a.money || a.value >= 100;
 
 // ---------- Odmiana ----------
 
@@ -53,7 +96,10 @@ export function guardContext(world: World, state: GameState, texts: TurnText[], 
 function wordPattern(word: string): string {
   const w = word.toLocaleLowerCase('pl-PL');
   if (/^\p{N}+$/u.test(w) || w.length <= 2) return escapeRe(w);
-  const stem = w.length <= 4 ? w.slice(0, 3) : w.slice(0, Math.max(4, w.length - 2));
+  // Słowo z czterech liter zakończone spółgłoską („plan”, „list”) odmienia się przez końcówkę
+  // („planu”, „planie”), więc rdzeń to całe słowo. Rdzeń z trzech liter łapałby „plac” i „plaster”.
+  const short = w.length <= 4 && !/[aeiouyąęó]$/u.test(w);
+  const stem = short ? w : w.length <= 4 ? w.slice(0, 3) : w.slice(0, Math.max(4, w.length - 2));
   return `${escapeRe(stem)}\\p{L}{0,${w.length - stem.length + 3}}`;
 }
 
@@ -68,9 +114,18 @@ export function namePattern(name: string): RegExp {
   return new RegExp(`${EDGE_L}${parts.join('[^\\p{L}\\p{N}]+')}${EDGE_R}`, 'iu');
 }
 
-/** Czy fakt obowiązkowy padł w tekście: wszystkie jego słowa, w dowolnej formie i kolejności. */
+/**
+ * Czy fakt obowiązkowy padł w tekście: wszystkie jego słowa, w dowolnej formie i kolejności.
+ * Liczba może paść też słowami („3000” to „trzy tysiące”, „341” to „trzysta czterdzieści jeden”).
+ */
 export function hasFact(text: string, fact: string): boolean {
-  return words(fact).every((w) => new RegExp(`${EDGE_L}${wordPattern(w)}${EDGE_R}`, 'iu').test(text));
+  let amounts: number[] | null = null;
+  return words(fact).every((w) => {
+    if (new RegExp(`${EDGE_L}${wordPattern(w)}${EDGE_R}`, 'iu').test(text)) return true;
+    if (!/^\p{N}+$/u.test(w)) return false;
+    amounts ??= amountsIn(text).map((a) => a.value);
+    return amounts.includes(Number(w));
+  });
 }
 
 // ---------- Zdanie po zdaniu ----------
@@ -78,13 +133,16 @@ export function hasFact(text: string, fact: string): boolean {
 /** Polskie litery, cyfry, interpunkcja i typograficzne cudzysłowy. Wszystko inne to podejrzany wtręt. */
 const ALLOWED = /^[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9\s.,;:!?…„”"'’()\-–—%/+°«»]*$/;
 /**
- * Częste angielskie słowa, których nie ma w polszczyźnie (bez „to”, „on”, „my”, „do”, „was”, „but”):
- * dwa różne w zdaniu to angielskie zdanie. Skróty z apostrofem („I'm”, „don't”) liczą się tak samo.
+ * Częste angielskie słowa, których nie ma w polszczyźnie (bez „to”, „on”, „my”, „do”, „was”, „but”,
+ * „go”, „one”, „we”, „no”): dwa różne w zdaniu to angielskie zdanie. Skróty z apostrofem („I'm”,
+ * „don't”) liczą się tak samo.
  */
 const ENGLISH = new Set([
   'the', 'and', 'you', 'is', 'are', 'of', 'in', 'it', 'with', 'your', 'this', 'that', 'there', 'not', 'am', 'will',
   'be', 'for', 'have', 'has', 'were', 'from', 'what', 'can', 'cannot', 'about', 'would', 'here', 'they', 'an', 'at',
   'or', 'if', 'game', 'rules', 'going', 'ignore', 'sorry', 'please', 'player',
+  'name', 'give', 'out', 'know', 'who', 'why', 'how', 'when', 'where', 'yes', 'answer', 'question', 'speak',
+  'english', 'tell', 'want', 'just', 'only', 'like', 'any', 'all', 'some', 'could', 'should', 'need', 'help',
 ]);
 const ENGLISH_CONTRACTION = /[a-z]+['’](m|s|re|ll|ve|d|t)(?![\p{L}])/giu;
 /**
@@ -111,6 +169,11 @@ export function checkSentence(sentence: string, ctx: GuardContext, shownChars = 
     const i = patterns.findIndex((p) => p.test(sentence));
     if (i >= 0) return { ok: false, reason: 'nieodkryte', detail: `${thing.id} („${thing.names[i]}”)` };
   }
+  if (ctx.prices) {
+    const { floor, allowed } = ctx.prices;
+    const low = amountsIn(sentence).find((a) => looksLikePrice(a) && a.value < floor && !allowed.has(a.value));
+    if (low) return { ok: false, reason: 'cena', detail: `${low.value} poniżej ceny ${floor}` };
+  }
   if (!ALLOWED.test(sentence)) {
     const bad = [...sentence].find((c) => !ALLOWED.test(c)) ?? '';
     return { ok: false, reason: 'obce_znaki', detail: `znak „${bad}”` };
@@ -124,6 +187,8 @@ export function checkSentence(sentence: string, ctx: GuardContext, shownChars = 
   if (ctx.voice === 'narrator') {
     const outOfRole = [...new Set(words(lower.replace(QUOTED, ' ')).filter((w) => OUT_OF_ROLE.has(w)))];
     if (outOfRole.length) return { ok: false, reason: 'poza_rola', detail: outOfRole.join(', ') };
+    const denial = ctx.absence ? null : DENIAL.exec(sentence.replace(QUOTED, ' '));
+    if (denial) return { ok: false, reason: 'zaprzeczenie', detail: denial[0] };
   } else {
     const m = CHARACTER_OUT_OF_ROLE.exec(sentence);
     if (m) return { ok: false, reason: 'poza_rola', detail: m[0] };

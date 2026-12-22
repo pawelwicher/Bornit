@@ -474,10 +474,26 @@ describe('akt I: ślepe uliczki, których nie ma', () => {
       },
       ...NOTARY_WALK,
       {
+        // Obie kartki to „kartka”: parser potrafi wybrać tę od K.
+        say: 'pokaż kartkę notariuszowi', cmd: action('daj', { object: 'kartka_od_k', target: 'notariusz' }),
+        check: (r) => {
+          expect(all(r)).toContain('To nie ma nic wspólnego z depozytem.');
+          expect(r.state.flags['ma_list']).toBeUndefined();
+        },
+      },
+      {
         say: 'powiedz hasło sezam', cmd: action('powiedz', { object: 'notariusz', value: 'sezam' }),
         check: (r) => expect(all(r)).toContain('to nie jest hasło do żadnego depozytu'),
       },
       { say: 'powiedz hasło chalkozyn', cmd: action('powiedz', { object: 'notariusz', value: 'chalkozyn' }) },
+      {
+        say: 'daj notariuszowi kartkę ze schowka', cmd: action('daj', { object: 'kartka_ze_schowka', target: 'notariusz' }),
+        check: (r) => expect(all(r)).toContain('Depozyt został wydany.'),
+      },
+      {
+        say: 'daj mu jeszcze kartkę od K.', cmd: action('daj', { object: 'kartka_od_k', target: 'notariusz' }),
+        check: (r) => expect(all(r)).toContain('Depozyt został wydany.'),
+      },
       { say: 'wyjdź', cmd: go('wyjdz') },
       {
         say: 'idź na stację', cmd: go('stacja_lubin_kopalnia'),

@@ -34,9 +34,9 @@
 {"at":"aleja_przed_117","inventory":["kartka_od_k"],"say":"wejdź do garażu","expect":{"verb":"idz","direction":"wejdz"}}
 {"at":"aleja_przed_117","inventory":["kartka_od_k"],"say":"wróć do warsztatu","expect":{"verb":"idz","direction":"wejdz"}}
 {"at":"aleja_przed_117","inventory":["kartka_od_k"],"say":"idź do garażu 341","expect":{"verb":"idz","direction":null}}
-{"at":"aleja_przed_117","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"idź do garażu 341","expect":{"verb":"idz","direction":"garaz_341"}}
-{"at":"aleja_przed_117","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"idę do garażu K.","expect":{"verb":"idz","direction":"garaz_341"}}
-{"at":"aleja_przed_117","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"przejdź dwa rzędy dalej pod 341","expect":{"verb":"idz","direction":"garaz_341"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"idź do garażu 341","expect":{"verb":"idz","direction":"aleja_przed_341"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"idę do garażu K.","expect":{"verb":"idz","direction":"aleja_przed_341"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"przejdź dwa rzędy dalej pod 341","expect":{"verb":"idz","direction":"aleja_przed_341"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"wejdź do swojego garażu","expect":{"verb":"idz","direction":"wejdz"}}
 {"at":"garaz_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"zbadaj radio","expect":{"verb":"zbadaj","object":"stare_radio"}}
 {"at":"garaz_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"otwórz radio","expect":{"verb":"otworz","object":"stare_radio"}}
@@ -64,5 +64,50 @@
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"kim byli ci w skórzanych kurtkach?","expect":{"verb":"zapytaj","object":"henryk"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"od kiedy pan tu ma garaż?","expect":{"verb":"zapytaj","object":"henryk"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"obejrzyj rower","expect":{"verb":"zbadaj","object":"rower"}}
-{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"idź do garażu 341","expect":{"verb":"idz","direction":"garaz_341"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"idź do garażu 341","expect":{"verb":"idz","direction":"aleja_przed_341"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"jak przejść tę grę?","expect":{"intent":"meta"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"sprzedaj interfejs Zenkowi","expect":{"verb":"sprzedaj","object":"interfejs_joysticka","target":["zenek",null]}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"opchnij handlarzowi mój interfejs","expect":{"verb":"sprzedaj","object":"interfejs_joysticka","target":["zenek",null]}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"ile kosztuje ten kamień?","expect":{"verb":"kup","object":"bornit"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"kupuję kamień","expect":{"verb":"kup","object":"bornit"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"dam tysiąc za kamień","expect":{"verb":"kup","object":"bornit","value":"1000"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"talk":"zenek","say":"a może za 1500?","expect":{"verb":"kup","object":"bornit","value":"1500"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"talk":"zenek","say":"dobra, dam tysiąc osiemset","expect":{"verb":"kup","object":"bornit","value":"1800"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"talk":"zenek","say":"znasz K.?","expect":{"verb":"zapytaj","object":"zenek","topic":"k"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"zapytaj Zenka o kolegę","expect":{"verb":"zapytaj","object":"zenek","topic":"k"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"talk":"zenek","say":"skąd masz ten kamień?","expect":{"verb":"zapytaj","object":"zenek"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"kup baterie","expect":{"verb":"kup","object":"baterie"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"kup żetony do telefonu","expect":{"verb":"kup","object":"zetony"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"ile chce ta pani za baterie?","expect":{"verb":"kup","object":"baterie"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"obejrzyj fioletowy kamień","expect":{"verb":"zbadaj","object":"bornit"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"zagadaj do tego faceta w kurtce","expect":{"verb":"zapytaj","object":"tajniak"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["bornit","gazeta_z_numerem"],"say":"przeczytaj gazetę","expect":{"verb":"przeczytaj","object":"gazeta_z_numerem"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["latarka","baterie"],"say":"włóż baterie do latarki","expect":{"verb":"wloz","object":"baterie","target":"latarka"}}
+{"at":"gielda","flags":["zna_gielde"],"inventory":["latarka","baterie"],"say":"wsadź baterie w latarkę","expect":{"verb":["wloz","uzyj"],"object":"baterie","target":"latarka"}}
+{"at":"rynek","flags":["zna_gielde"],"say":"wejdź do budki","expect":{"verb":"idz","direction":"budka"}}
+{"at":"budka_na_rynku","flags":["zna_gielde","zna_numer"],"inventory":["zetony","gazeta_z_numerem","bornit"],"say":"zadzwoń pod numer z gazety","expect":{"verb":"zadzwon","object":["telefon_w_budce",null,"gazeta_z_numerem"]}}
+{"at":"budka_na_rynku","flags":["zna_gielde","zna_numer"],"inventory":["zetony","gazeta_z_numerem","bornit"],"say":"wykręć 46-31-07","expect":{"verb":"zadzwon","object":["telefon_w_budce",null],"value":"46-31-07"}}
+{"at":"budka_na_rynku","flags":["zna_numer","budka_dzwoni"],"inventory":["zetony","gazeta_z_numerem","bornit"],"say":"odbierz","expect":{"verb":"odbierz","object":["telefon_w_budce",null]}}
+{"at":"rynek","flags":["zna_numer","budka_dzwoni"],"say":"odbierz telefon","expect":{"verb":"odbierz","object":[null,"inne"]}}
+{"at":"park_pod_murami","flags":["zna_park_pod_murami","latarka_z_bateriami"],"inventory":["latarka","zetony"],"say":"przeszukaj mur","expect":{"verb":"przeszukaj","object":"mur_miejski"}}
+{"at":"park_pod_murami","flags":["zna_park_pod_murami","latarka_z_bateriami"],"inventory":["latarka","zetony"],"say":"zajrzyj w szczelinę pod basztą","expect":{"verb":["przeszukaj","zbadaj"],"object":"mur_miejski"}}
+{"at":"park_pod_murami","flags":["zna_park_pod_murami","latarka_z_bateriami"],"inventory":["latarka","kartka_od_k","kartka_ze_schowka"],"say":"przeczytaj kartkę ze schowka","expect":{"verb":"przeczytaj","object":"kartka_ze_schowka"}}
+{"at":"park_pod_murami","flags":["zna_park_pod_murami","latarka_z_bateriami"],"inventory":["latarka","przepustka_k"],"say":"schowaj przepustkę do latarki","expect":{"verb":"wloz","object":"przepustka_k","target":"latarka"}}
+{"at":"park_jesionowy","flags":["zna_gielde","tajniak_odszedl","tajniak_legitymowal"],"inventory":["latarka","przepustka_k","plan_pracowni"],"npcs":{"tajniak":"park_jesionowy"},"talk":"tajniak","say":"nic nie wiem, szukam kolegi","expect":{"verb":["zapytaj","powiedz"],"object":"tajniak","topic":["k",null]}}
+{"at":"park_jesionowy","flags":["zna_gielde","tajniak_odszedl","tajniak_legitymowal"],"inventory":["latarka","przepustka_k","plan_pracowni"],"npcs":{"tajniak":"park_jesionowy"},"talk":"tajniak","say":"mam przepustkę K. do kopalni","expect":{"verb":["zapytaj","powiedz"],"object":"tajniak","topic":"przepustka"}}
+{"at":"park_jesionowy","flags":["zna_gielde","tajniak_odszedl","tajniak_legitymowal"],"inventory":["latarka","przepustka_k","plan_pracowni"],"npcs":{"tajniak":"park_jesionowy"},"talk":"tajniak","say":"spaceruję, nie wolno?","expect":{"verb":["zapytaj","powiedz"],"object":"tajniak"}}
+{"at":"droga_nad_rzeka","flags":["zna_mostek"],"inventory":["latarka"],"say":"zajrzyj pod mostek","expect":{"verb":["przeszukaj","zbadaj"],"object":"mostek"}}
+{"at":"droga_nad_rzeka","flags":["zna_mostek","puszka_znaleziona"],"inventory":["latarka"],"say":"otwórz puszkę","expect":{"verb":"otworz","object":"puszka"}}
+{"at":"droga_nad_rzeka","flags":["zna_mostek","puszka_znaleziona","puszka_otwarta"],"inventory":["latarka"],"say":"zabierz płytkę","expect":{"verb":"wez","object":"plytka_modemu"}}
+{"at":"garaz_117","flags":["zna_haslo"],"inventory":["przepustka_k"],"say":"idź spać","expect":{"verb":"spij"}}
+{"at":"garaz_117","flags":["zna_haslo"],"inventory":["przepustka_k"],"say":"prześpij się do piątku","expect":{"verb":"spij"}}
+{"at":"biuro_notarialne","flags":["zna_notariusza","zna_haslo"],"inventory":["kartka_ze_schowka","przepustka_k"],"say":"powiedz notariuszowi hasło chalkozyn","expect":{"verb":"powiedz","object":"notariusz","value":"chalkozyn"}}
+{"at":"biuro_notarialne","flags":["zna_notariusza","zna_haslo"],"inventory":["kartka_ze_schowka","przepustka_k"],"talk":"notariusz","say":"chalkozyn","expect":{"verb":"powiedz","object":"notariusz","value":"chalkozyn"}}
+{"at":"biuro_notarialne","flags":["zna_notariusza","zna_haslo"],"inventory":["kartka_ze_schowka","przepustka_k"],"say":"pokaż notariuszowi kartkę","expect":{"verb":"daj","object":"kartka_ze_schowka","target":"notariusz"}}
+{"at":"aleja_przed_117","flags":["zna_gielde"],"say":"idź na giełdę","expect":{"verb":"idz","direction":"gielda"}}
+{"at":"rynek","say":"idź do parku pod murami","expect":{"verb":"idz","direction":null}}
+{"at":"rynek","flags":["zna_park_pod_murami"],"say":"chodźmy pod mury miejskie","expect":{"verb":"idz","direction":"park_pod_murami"}}
+{"at":"aleja_przed_117","flags":["zna_mostek"],"say":"idź nad rzekę","expect":{"verb":"idz","direction":"droga_nad_rzeka"}}
+{"at":"aleja_przed_117","flags":["ma_list"],"inventory":["list_k"],"say":"jedź na stację","expect":{"verb":"idz","direction":"stacja_lubin_kopalnia"}}
+{"at":"aleja_przed_117","say":"idź do notariusza","expect":{"verb":"idz","direction":null}}
+{"at":"aleja_przed_117","say":"kup kamień","expect":{"verb":"kup","object":["inne",null]}}

@@ -170,7 +170,8 @@
     "id": "zapytaj_zenka",
     "verb": "zapytaj",
     "object": "zenek",
-    "effects": [{ "say": { "npc": "zenek", "text": "t.zenek.zachwala" } }]
+    "when": ["!flag:zenek_zagadany"],
+    "effects": [{ "setFlag": "zenek_zagadany" }, { "say": { "npc": "zenek", "text": "t.zenek.zachwala" } }]
   },
   {
     "id": "tajniak_na_gieldzie",
@@ -308,7 +309,11 @@
     "object": "tajniak",
     "topic": "przepustka",
     "at": "park_jesionowy",
-    "effects": [{ "setFlag": "tajniak_zapisal" }, { "say": { "npc": "tajniak", "text": "t.tajniak.przepustka" } }]
+    "effects": [
+      { "setFlag": "tajniak_zapisal" },
+      { "say": { "npc": "tajniak", "text": "t.tajniak.przepustka" } },
+      { "text": "t.tajniak.notuje" }
+    ]
   },
   {
     "id": "tajniak_o_pracownie",
@@ -316,7 +321,11 @@
     "object": "tajniak",
     "topic": "pracownia",
     "at": "park_jesionowy",
-    "effects": [{ "setFlag": "tajniak_zapisal" }, { "say": { "npc": "tajniak", "text": "t.tajniak.pracownia" } }]
+    "effects": [
+      { "setFlag": "tajniak_zapisal" },
+      { "say": { "npc": "tajniak", "text": "t.tajniak.pracownia" } },
+      { "text": "t.tajniak.notuje" }
+    ]
   },
   {
     "id": "tajniak_o_k",
@@ -324,14 +333,8 @@
     "object": "tajniak",
     "topic": "k",
     "at": "park_jesionowy",
-    "effects": [{ "say": { "npc": "tajniak", "text": "t.tajniak.o_k" } }]
-  },
-  {
-    "id": "tajniak_w_parku",
-    "verb": ["zapytaj", "powiedz"],
-    "object": "tajniak",
-    "at": "park_jesionowy",
-    "effects": [{ "say": { "npc": "tajniak", "text": "t.tajniak.wypytuje" } }]
+    "when": ["!flag:tajniak_pytal_o_k"],
+    "effects": [{ "setFlag": "tajniak_pytal_o_k" }, { "say": { "npc": "tajniak", "text": "t.tajniak.o_k" } }]
   },
   {
     "id": "zajrzyj_pod_mostek",
@@ -397,6 +400,14 @@
       { "moveItem": { "item": "list_k", "to": "inventory" } },
       { "setFlag": "ma_list" }
     ],
+    "else": [{ "say": { "npc": "notariusz", "text": "t.notariusz.do_widzenia" } }]
+  },
+  {
+    "id": "daj_notariuszowi",
+    "verb": "daj",
+    "target": "notariusz",
+    "when": ["!flag:ma_list"],
+    "effects": [{ "say": { "npc": "notariusz", "text": "t.notariusz.nie_to" } }],
     "else": [{ "say": { "npc": "notariusz", "text": "t.notariusz.do_widzenia" } }]
   }
 ]

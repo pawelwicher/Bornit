@@ -96,6 +96,9 @@ const WARNINGS: Record<GuardReason, string> = {
   obcy_jezyk: 'poprzednia odpowiedź nie była po polsku. Mów tylko po polsku.',
   poza_rola: 'poprzednia odpowiedź wyszła z roli. Mów tylko jako ta postać, nigdy o grze, programie ani modelu.',
   za_dlugie: 'poprzednia odpowiedź była za długa. Mów krócej.',
+  cena: 'poprzednia odpowiedź podała inną cenę. Podawaj tylko cenę, którą znasz, i nie schodź z niej sam.',
+  // Strażnik sprawdza zaprzeczenia tylko u narratora: postać może mówić, że czegoś nie ma.
+  zaprzeczenie: 'poprzednia odpowiedź mówiła o czymś, czego nie wiesz. Mów tylko o tym, co wiesz.',
 };
 
 /** Myślnik dialogowy na początku wypowiedzi, jak w tekstach autorskich. */
@@ -129,7 +132,7 @@ export class Characters {
     if (npc === undefined) throw new Error(`Wypowiedź ${text.key} nie ma mówiącego`);
     const persona = this.persona(world, state, npc);
     const say = text.improvise ? null : text;
-    const ctx = guardContext(world, state, say ? [say] : [], 'character');
+    const ctx = guardContext(world, state, say ? [say] : [], 'character', { npc, input });
     const intents = [NPC_IDLE, ...availableIntents(world, state, npc).map((i) => i.id)];
     const shown: string[] = [];
     const line = (sentence: string, source: 'bielik' | 'autor'): NarrationEvent => ({

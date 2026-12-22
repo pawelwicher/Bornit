@@ -13,7 +13,11 @@ export interface LlmConfig {
   /** Limit czasu pierwszego wywołania, które ładuje model do pamięci karty. */
   warmupTimeoutMs: number;
   keepAlive: string;
-  /** Okno kontekstu. Stałe, bo jego zmiana przeładowuje model. */
+  /**
+   * Okno kontekstu. Stałe, bo jego zmiana przeładowuje model. Prompt parsera w akcie I ma około
+   * 4400 tokenów (pomiar 22 grudnia 2026), więc 4096 już nie wystarcza. Przy 6144 Bielik zajmuje
+   * 9,2 GB i cały mieści się na karcie (RTX 4070, 12 GB).
+   */
   numCtx: number;
 }
 
@@ -32,6 +36,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     narratorTotalTimeoutMs: num('BORNIT_NARRATOR_TOTAL_MS', 20_000),
     warmupTimeoutMs: num('BORNIT_WARMUP_TIMEOUT_MS', 90_000),
     keepAlive: '30m',
-    numCtx: 4096,
+    numCtx: num('BORNIT_NUM_CTX', 6144),
   };
 }

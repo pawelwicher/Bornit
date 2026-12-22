@@ -3,8 +3,8 @@
 <!--
 Tajniak przychodzi tu w sobotę po 16:00 (events.json). Legitymuje gracza i przeszukuje kieszenie:
 przepustka, która nie jest schowana w latarce, kończy się zapisaniem nazwiska (flaga tajniak_zapisal,
-bez konfiskaty). To samo, gdy gracz sam wspomni o przepustce albo pracowni. W kroku 3 rozmowę
-poprowadzi Bielik, a te teksty zostaną awaryjne.
+bez konfiskaty). To samo, gdy gracz sam wspomni o przepustce albo pracowni. Rozmowę prowadzi
+Bielik (prompts/tajniak.md), a teksty z reguł mówi po swojemu. Wiedza tajniaka: t.tajniak.wie.*.
 -->
 
 ## t.park_jesionowy.opis
@@ -46,8 +46,35 @@ ciekawego nie znajduje i oddaje ci dowód.
 — Kolega, mówi pan? A kiedy go pan ostatnio widział? Nie mówił, dokąd się wybiera? Niech się pan
 dobrze zastanowi.
 
+<!--
+Teksty, które tajniak mówi głosem Bielika, to sama mowa. Czynność idzie osobno (t.tajniak.notuje),
+bo narracja w środku wypowiedzi uczy Bielika dopisywać do mowy własne czynności.
+-->
 ## t.tajniak.przepustka
-— Przepustka, mówi pan? Do kopalni? Ciekawe. — Mężczyzna notuje coś w notesie. — Nazwisko już mam.
+— Przepustka, mówi pan? Do kopalni? Ciekawe. Nazwisko już mam.
 
 ## t.tajniak.pracownia
-— Pracownia? A co pan wie o pracowni? — Mężczyzna wyjmuje notes i coś zapisuje.
+— Pracownia? A co pan wie o pracowni?
+
+## t.tajniak.notuje
+Mężczyzna w skórzanej kurtce wyjmuje notes i coś w nim zapisuje.
+
+## t.tajniak.odprawia
+Mężczyzna w skórzanej kurtce chowa notes do kieszeni i odwraca wzrok. Rozmowa skończona.
+
+## t.tajniak.wie.k
+Szukasz człowieka, którego wszyscy nazywają K. Od tygodnia nikt go nie widział. Nie mówisz, po co
+go szukasz ani co zrobił.
+
+## t.tajniak.wie.gielda
+Rano widziałeś gracza na giełdzie przy stoisku z kamieniami. Wiesz, że to kolega K.
+
+## t.tajniak.wie.przeszukal
+Przejrzałeś dowód gracza i poklepałeś go po kieszeniach. Nic ciekawego nie znalazłeś.
+
+## t.tajniak.wie.przepustka
+Przy przeszukaniu znalazłeś u gracza przepustkę K. do kopalni. Oddałeś mu ją, ale wiesz już,
+że gracz coś ukrywa.
+
+## t.tajniak.wie.zapisal
+Nazwisko gracza masz zapisane w notesie.

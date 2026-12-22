@@ -6,14 +6,17 @@
 // - parser.holdout.jsonl: zestaw kontrolny, na którym promptu NIE stroimy. Pokazuje, czy poprawki
 //   uogólniają się na nowe polecenia, czy tylko uczą model zestawu strojenia.
 //
-// Każda linia to stan gry (lokacja, flagi, ekwipunek), polecenie gracza i oczekiwana komenda. Pole w `expect` może mieć listę dopuszczalnych wartości. Dla akcji
+// Każda linia to stan gry (lokacja, flagi, ekwipunek, rozmówca, miejsca postaci), polecenie gracza
+// i oczekiwana komenda. Pole w `expect` może mieć listę dopuszczalnych wartości. Dla akcji
 // niewymienione `object` i `direction` muszą być puste. Porównujemy tylko to, czego używa silnik:
-// przy verb=idz liczy się kierunek, a object silnik pomija. Próg: 95% trafień, mediana < 1,5 s.
+// przy verb=idz liczy się kierunek, a object silnik pomija; `value` porównujemy tak jak silnik
+// (kwota „tysiąc” to „1000”, hasło bez wielkości liter i znaków). Próg: 95% trafień, mediana < 1,5 s.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  buildScope, createInitialState, loadWorld, type Command, type GameState,
+  buildScope, createInitialState, loadWorld, normalizeRoles, normalizeValue, parseAmount, sanitizeCommand,
+  type Command, type GameState,
 } from '@bornit/engine';
 import { LlmParser, loadConfig, OllamaClient } from '@bornit/llm';
 import { readContent, readPrompt, REPO_ROOT } from '@bornit/content';
@@ -25,6 +28,8 @@ interface GoldenLine {
   inventory?: string[];
   /** Postać, z którą gracz właśnie rozmawia. */
   talk?: string;
+  /** Postacie przeniesione w inne miejsce niż na starcie (null: poza grą). */
+  npcs?: Record<string, string | null>;
   say: string;
   expect: Partial<Record<Field, string | string[] | null>>;
 }
@@ -51,8 +56,17 @@ function stateFor(line: GoldenLine): GameState {
   s.location = line.at;
   for (const f of line.flags ?? []) s.flags[f] = true;
   for (const id of line.inventory ?? []) s.items[id] = 'inventory';
+  for (const [id, at] of Object.entries(line.npcs ?? {})) s.npcs[id] = at;
   if (line.talk) s.talk.with = line.talk;
   return s;
+}
+
+/** Wartość z polecenia pasuje tak, jak sprawdzi ją silnik: kwota po kwocie, tekst po normalizacji. */
+function sameValue(have: string | null, want: string | null): boolean {
+  if (have === null || want === null) return have === want;
+  const amount = parseAmount(want);
+  if (amount !== null && /^[\d\s.,-]+$/.test(want) && !/-/.test(want)) return parseAmount(have) === amount;
+  return normalizeValue(have) === normalizeValue(want);
 }
 
 /** Lista rozbieżności między komendą a oczekiwaniem (pusta = trafienie). */
@@ -69,7 +83,8 @@ function compare(line: GoldenLine, got: Command): string[] {
   const diffs: string[] = [];
   for (const [field, want] of Object.entries(checks) as [Field, string | string[] | null][]) {
     const have = got[field];
-    const ok = Array.isArray(want) ? want.includes(have as string) : have === want;
+    const same = (w: string | null) => (field === 'value' ? sameValue(have as string | null, w) : have === w);
+    const ok = Array.isArray(want) ? want.some(same) : same(want);
     if (!ok) diffs.push(`${field}: ${have ?? 'brak'} zamiast ${Array.isArray(want) ? want.join('|') : want ?? 'brak'}`);
   }
   return diffs;
@@ -88,13 +103,15 @@ describe(`parser LLM (${config.model})`, () => {
     const misses: string[] = [];
     const times: number[] = [];
     for (const line of lines) {
-      const r = await parser.parse(line.say, buildScope(world, stateFor(line)));
+      const scope = buildScope(world, stateFor(line));
+      const r = await parser.parse(line.say, scope);
       if (r.ms !== undefined) times.push(r.ms);
       if (!r.ok) {
         misses.push(`✗ [${line.at}] „${line.say}”: parser ${r.reason} (${r.detail ?? ''})`);
         continue;
       }
-      const diffs = compare(line, r.command);
+      // Porównujemy komendę tak, jak zobaczy ją silnik: po sprawdzeniu zasięgu i poprawce ról.
+      const diffs = compare(line, normalizeRoles(world, sanitizeCommand(world, scope, r.command)));
       if (diffs.length) misses.push(`✗ [${line.at}] „${line.say}”: ${diffs.join(', ')}   ${r.raw ?? ''}`);
     }
     times.sort((a, b) => a - b);

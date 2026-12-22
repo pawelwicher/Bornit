@@ -33,6 +33,10 @@ describe('odmiana nazw', () => {
     ['plan', 'To chyba jakiś plan.', true],
     ['plan', 'Patrzysz na planie numer.', true],
     ['plan', 'Nikt tego nie planował.', false],
+    ['plan', 'Plac pod blokami zastawiony łóżkami.', false],
+    ['plan', 'Na planach są strzałki.', true],
+    ['mapa', 'Coś zaznaczono na mapie.', true],
+    ['list', 'Czytasz listy od K.', true],
     ['garaż 341', 'Idziesz pod garaż 341.', true],
     ['garaż 341', 'Stoisz w garażu numer 3410.', false],
     ['341', 'Numer 341 na drzwiach.', true],
@@ -52,5 +56,11 @@ describe('fakty obowiązkowe', () => {
     expect(hasFact('Rozmawiasz z panem Henrykiem.', 'pan Henryk')).toBe(true);
     expect(hasFact('Garaż ma numer 341.', '341')).toBe(true);
     expect(hasFact('Garaż ma numer 314.', '341')).toBe(false);
+    // Kwota z faktu może paść słowami.
+    expect(hasFact('Trzy tysiące złotych, kolego!', '3000')).toBe(true);
+    expect(hasFact('Dwa tysiące, szefie?', '2000')).toBe(true);
+    expect(hasFact('Dwa tysiące, szefie?', '1800')).toBe(false);
+    expect(hasFact('Za tysiąc osiemset oddam.', '1800')).toBe(true);
+    expect(hasFact('Garaż trzysta czterdzieści jeden.', 'garaż 341')).toBe(true);
   });
 });

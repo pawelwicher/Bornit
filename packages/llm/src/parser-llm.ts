@@ -10,11 +10,16 @@ import { OllamaError, type OllamaClient } from './ollama.ts';
 export const NONE = 'brak';
 
 const INTENTS: Intent[] = ['akcja', 'meta', 'nieznane'];
-const FIELDS = ['intent', 'verb', 'object', 'tool', 'target', 'direction'] as const;
-type Field = (typeof FIELDS)[number];
+/** Pola z enumem z zasięgu tury. */
+const ENUM_FIELDS = ['intent', 'verb', 'object', 'tool', 'target', 'direction', 'topic'] as const;
+type EnumField = (typeof ENUM_FIELDS)[number];
+/** Kolejność pól w odpowiedzi. `value` to wolny tekst: kwota, numer, hasło. */
+const FIELDS = ['intent', 'verb', 'object', 'tool', 'target', 'direction', 'topic', 'value'] as const;
+/** Najdłuższa wartość z polecenia. Silnik i tak przycina ją jeszcze raz. */
+export const MAX_VALUE_CHARS = 60;
 
-/** Dozwolone wartości każdego pola w tej turze. */
-export function parserEnums(scope: TurnScope): Record<Field, string[]> {
+/** Dozwolone wartości każdego pola z enumem w tej turze. */
+export function parserEnums(scope: TurnScope): Record<EnumField, string[]> {
   const visible = scope.visible.map((o) => o.id);
   const held = scope.inventory.map((o) => o.id);
   return {
@@ -22,17 +27,30 @@ export function parserEnums(scope: TurnScope): Record<Field, string[]> {
     verb: [...scope.verbs.map((v) => v.id), NONE],
     object: [...visible, ...held, OTHER, NONE],
     tool: [...held, NONE],
-    target: [...visible, NONE],
+    // Cel bywa w ekwipunku: „włóż baterie do latarki”, którą gracz trzyma.
+    target: [...visible, ...held, NONE],
     direction: [...scope.exits.map((e) => e.id), NONE],
+    topic: [...scope.topics.map((t) => t.id), NONE],
   };
+}
+
+/**
+ * Pola odpowiedzi w tej turze. Bez tematów rozmowy w pobliżu (czyli w większości tur) nie ma pola
+ * `topic`: każde pole to kilka tokenów odpowiedzi więcej, a parser ma odpowiadać szybko.
+ */
+export function parserFields(scope: TurnScope): readonly (typeof FIELDS)[number][] {
+  return scope.topics.length > 0 ? FIELDS : FIELDS.filter((f) => f !== 'topic');
 }
 
 export function parserSchema(scope: TurnScope): object {
   const enums = parserEnums(scope);
+  const fields = parserFields(scope);
   return {
     type: 'object',
-    properties: Object.fromEntries(FIELDS.map((f) => [f, { type: 'string', enum: enums[f] }])),
-    required: [...FIELDS],
+    properties: Object.fromEntries(fields.map((f) => [
+      f, f === 'value' ? { type: 'string', maxLength: MAX_VALUE_CHARS } : { type: 'string', enum: enums[f] },
+    ])),
+    required: [...fields],
   };
 }
 
@@ -47,10 +65,11 @@ export function buildParserPrompt(template: string, scope: TurnScope): string {
   const lines = (items: string[]) => (items.length ? items.join('\n') : '(nic)');
   const lists: Record<string, string> = {
     czasowniki: lines(scope.verbs.map((v) => `- ${v.id}: ${v.description} (${v.forms.join(', ')})`)),
-    obiekty: lines(scope.visible.map((o) => `- ${o.id}: ${describe(o.name, o.aliases)}${o.kind === 'npc' ? ', postać' : ''}`)),
+    obiekty: lines(scope.visible.map((o) => `- ${o.id}: ${describe(o.name, o.aliases)}${o.kind === 'npc' ? ', postać' : ''}${o.seller ? `, sprzedaje: ${o.seller.name}` : ''}`)),
     ekwipunek: lines(scope.inventory.map((o) => `- ${o.id}: ${describe(o.name, o.aliases)}`)),
     wyjscia: lines(scope.exits.map((e) => `- ${e.id}: ${describe(e.name, e.aliases)}`)),
     rozmowa: scope.talkingTo ? `- ${scope.talkingTo.id}: ${scope.talkingTo.name}` : '(nikt)',
+    tematy: lines(scope.topics.map((t) => `- ${t.id}: ${describe(t.name, t.aliases)}`)),
   };
   return template.replace(/\{\{([a-z]+)\}\}/g, (m, name: string) => lists[name] ?? m);
 }
@@ -67,15 +86,30 @@ export function interpretParserOutput(content: string, scope: TurnScope): ParseR
     return { ok: false, reason: 'invalid', detail: 'odpowiedź nie jest obiektem', raw: content };
   }
   const enums = parserEnums(scope);
-  const values = {} as Record<Field, string>;
-  for (const f of FIELDS) {
-    const v = (data as Record<string, unknown>)[f];
+  const values = {} as Record<EnumField, string>;
+  const fields = parserFields(scope);
+  for (const f of ENUM_FIELDS) {
+    const v = fields.includes(f) ? (data as Record<string, unknown>)[f] : NONE;
     if (typeof v !== 'string' || !enums[f].includes(v)) {
       return { ok: false, reason: 'invalid', detail: `pole ${f}: wartość spoza listy (${String(v)})`, raw: content };
     }
     values[f] = v;
   }
+  const rawValue = (data as Record<string, unknown>)['value'];
+  if (typeof rawValue !== 'string') {
+    return { ok: false, reason: 'invalid', detail: 'pole value: to nie jest tekst', raw: content };
+  }
   const orNull = (v: string) => (v === NONE ? null : v);
+  const value = rawValue.trim().slice(0, MAX_VALUE_CHARS);
+  const said = value === '' || value === NONE ? null : value;
+  // Samo hasło w rozmowie („chalkozyn”) Bielik bierze czasem za bełkot, choć resztę pól wypełnia
+  // dobrze. W rozmowie powiedz z wartością to podanie hasła rozmówcy, a nie próba złamania zasad.
+  if (values.intent === 'nieznane' && values.verb === 'powiedz' && said !== null && scope.talkingTo) {
+    return {
+      ok: true, raw: content,
+      command: { intent: 'akcja', verb: 'powiedz', object: scope.talkingTo.id, tool: null, target: null, direction: null, value: said, topic: null },
+    };
+  }
   const intent = values.intent as Intent;
   // Przy meta i nieznane model wypełnia resztę pól przypadkowo, więc je pomijamy.
   const command: Command = intent === 'akcja'
@@ -86,9 +120,8 @@ export function interpretParserOutput(content: string, scope: TurnScope): ParseR
       tool: orNull(values.tool),
       target: orNull(values.target),
       direction: orNull(values.direction),
-      // Kwoty, numery, hasła i tematy rozmów parser dostanie w kroku 3 kamienia milowego 5.
-      value: null,
-      topic: null,
+      value: said,
+      topic: orNull(values.topic),
     }
     : { intent, verb: null, object: null, tool: null, target: null, direction: null, value: null, topic: null };
   return { ok: true, command, raw: content };
@@ -117,7 +150,7 @@ export class LlmParser implements ParserPort {
           { role: 'system', content: buildParserPrompt(this.opts.promptTemplate, scope) },
           { role: 'user', content: input },
         ],
-        { format: parserSchema(scope), temperature: 0, numPredict: 120, timeoutMs: this.opts.timeoutMs },
+        { format: parserSchema(scope), temperature: 0, numPredict: 160, timeoutMs: this.opts.timeoutMs },
       );
       const r = interpretParserOutput(content, scope);
       return r.ok ? { ...r, ms, promptTokens } : { ...r, ms };

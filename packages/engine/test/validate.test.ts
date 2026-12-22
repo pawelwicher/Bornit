@@ -145,6 +145,16 @@ describe('validateWorld', () => {
     expect(m).toContain('error: handel: brak tekstu t.sys.kup.obraza');
   });
 
+  it('sprawdza ceny wstawiane do tekstów', () => {
+    const b = fixtureBundle();
+    b.texts.push({ name: 'ceny.md', content: '## t.sys.cennik\nLampa {cena:lampa}, moneta {cena:moneta}, lampa w skupie {skup:lampa}, {cena:duch}.' });
+    const m = messages(b);
+    expect(m).not.toContain('error: t.sys.cennik: {cena:lampa}: przedmiot nie ma ceny (price)');
+    expect(m).toContain('error: t.sys.cennik: {cena:moneta}: przedmiot nie ma ceny (price)');
+    expect(m).toContain('error: t.sys.cennik: {skup:lampa}: nikt tego nie kupuje (sellTo)');
+    expect(m).toContain('error: t.sys.cennik: {cena:duch}: nieznany przedmiot');
+  });
+
   it('wymaga czasowników i tekstów systemowych oraz pilnuje zarezerwowanych id', () => {
     const b = fixtureBundle();
     b.verbs = b.verbs.filter((v) => v.id !== 'wez');

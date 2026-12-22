@@ -278,7 +278,7 @@
     "id": "kartka_ze_schowka",
     "name": "kartka ze schowka",
     "acc": "kartkę ze schowka",
-    "aliases": ["kartka", "druga kartka", "liścik", "hasło"],
+    "aliases": ["kartka", "druga kartka", "liścik", "kartka z hasłem"],
     "text": "t.kartka_ze_schowka.opis",
     "readText": "t.kartka_ze_schowka.tresc",
     "portable": true

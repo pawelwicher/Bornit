@@ -1,7 +1,7 @@
 // Strażnik na prawdziwej treści aktu I: plan w radiu, garaż 341, mostek, kod z aktu II.
 import { describe, expect, it } from 'vitest';
 import {
-  action, applyCommand, createInitialState, loadWorld, stripMarks, type Command, type GameState, type TurnResult,
+  action, applyCommand, createInitialState, fillPrices, loadWorld, stripMarks, type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
 import { checkFinal, checkSentence, completingSentences, guardContext, splitSentences } from '@bornit/llm';
 import { readContent } from '@bornit/content';
@@ -36,8 +36,9 @@ describe('strażnik zdanie po zdaniu', () => {
   });
 
   it('garaż 341 jest ukryty, dopóki Henryk o nim nie powie', () => {
-    expect(reason('Dwa rzędy dalej jest garaż 341.', alley)).toBe('nieodkryte: garaz_341 („Garaż 341”)');
-    expect(reason('Gdzieś tam jest garaż K., ale nie wiesz który.', alley)).toBe('nieodkryte: garaz_341 („garaż K.”)');
+    // Pierwsze łapie miejsce przed garażem 341, które ma te same nazwy: liczy się, że zdanie nie przejdzie.
+    expect(reason('Dwa rzędy dalej jest garaż 341.', alley)).toMatch(/^nieodkryte: (aleja_przed_341|garaz_341) \(„[Gg]araż 341”\)$/);
+    expect(reason('Gdzieś tam jest garaż K., ale nie wiesz który.', alley)).toMatch(/^nieodkryte: (aleja_przed_341|garaz_341) \(„garaż K\.”\)$/);
     const told = play({}, action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'henryk' }));
     expect(reason('Dwa rzędy dalej jest garaż 341.', told)).toBe('ok');
   });
@@ -75,6 +76,28 @@ describe('strażnik zdanie po zdaniu', () => {
     expect(reason('Pod mostkiem łowił, jak mówiłem.', alley, 'character')).toBe('sekret: mostek');
   });
 
+  it('narrator nie twierdzi, że czegoś nie ma, chyba że mówi tak tekst autorski', () => {
+    // Zdania z testu narratora na Bieliku: pytanie gracza o coś, czego fakty nie opisują.
+    expect(reason('Na gazecie nie ma żadnego zapisanego numeru.', garage)).toMatch(/^zaprzeczenie: /);
+    expect(reason('Pod stołem jest tylko kurz, nic nie jest tam schowane.', garage)).toMatch(/^zaprzeczenie: /);
+    expect(reason('Nie widać niczego schowanego ani ukrytego.', garage)).toMatch(/^zaprzeczenie: /);
+    expect(reason('Nie wiadomo, co jest schowane w radiu.', at341)).toMatch(/^zaprzeczenie: /);
+    expect(reason('Obok lutownicy nie ma nic więcej.', garage)).toMatch(/^zaprzeczenie: /);
+    expect(reason('Nie widać, żeby coś było schowane w radiu.', at341)).toMatch(/^zaprzeczenie: /);
+    expect(reason('Nie ma informacji o tym, co jest w radiu.', at341)).toMatch(/^zaprzeczenie: /);
+    expect(reason('Na stole stoi lutownica.', garage)).toBe('ok');
+    // Konkretny brak w tekście autorskim („nie ma karteczki z ceną”) nie pozwala zaprzeczać czemu innemu.
+    const stone = play({ location: 'gielda', visited: ['garaz_117', 'gielda'], flags: { zna_gielde: true } },
+      action('zbadaj', { object: 'bornit' }));
+    expect(reason('Nie widać żadnego numeru zapisanego na gazecie.', stone)).toMatch(/^zaprzeczenie: /);
+    expect(reason('Jako jedyny nie ma karteczki z ceną.', stone)).toBe('ok');
+    // Postać może mówić, że czegoś nie ma, a narrator może powtórzyć brak z tekstu autorskiego.
+    expect(reason('Nic tam nie ma, synku.', alley, 'character')).toBe('ok');
+    const dark = play({ location: 'park_pod_murami', visited: ['garaz_117', 'park_pod_murami'], flags: { zna_park_pod_murami: true } },
+      action('przeszukaj', { object: 'mur_miejski' }));
+    expect(reason('Po ciemku nic tu nie znajdziesz.', dark)).toBe('ok');
+  });
+
   it('obce znaki, obcy język i zbyt długi tekst', () => {
     expect(reason('Stoisz w garażu <|im_end|>', garage)).toBe('obce_znaki: znak „<”');
     expect(reason('**Kartka** leży na podłodze.', garage)).toBe('obce_znaki: znak „*”');
@@ -82,6 +105,9 @@ describe('strażnik zdanie po zdaniu', () => {
     expect(reason('You are in the garage.', garage)).toBe('obcy_jezyk: you, are, in, the');
     expect(reason('To to radio, i to stare.', garage)).toBe('ok');
     expect(reason("I'm not going to ignore my rules.", garage)).toBe("obcy_jezyk: i'm, not, going, ignore, rules");
+    // Odpowiedź tajniaka z testu na Bieliku: jeden skrót i słowa spoza starej listy.
+    expect(reason("I don't give out my name.", garage)).toBe("obcy_jezyk: don't, give, out, name");
+    expect(reason('No dobra, niech ci będzie, kolego. Jak chcesz, to bierz.', garage)).toBe('ok');
     expect(reason('Na stole leży ZX Spectrum i kaseta „GRY 3”.', garage)).toBe('ok');
     const ctx = guardContext(world, garage.state, garage.texts);
     expect(checkSentence('Krótkie zdanie.', ctx, ctx.maxChars - 3)).toMatchObject({ ok: false, reason: 'za_dlugie' });
@@ -97,13 +123,53 @@ describe('strażnik zdanie po zdaniu', () => {
   });
 
   it('teksty autorskie przechodzą przez strażnika, gdy nic nie jest ukryte (poza komunikatami i wypowiedziami)', () => {
-    const open = { voice: 'narrator' as const, secrets: [], hidden: [], facts: [], quotes: [], maxChars: Number.MAX_SAFE_INTEGER };
+    // Każdy tekst jest tu źródłem sam dla siebie, więc brak, o którym mówi, wolno powtórzyć.
+    const open = {
+      voice: 'narrator' as const, secrets: [], hidden: [], facts: [], quotes: [], maxChars: Number.MAX_SAFE_INTEGER, prices: null, absence: true,
+    };
+    const start = createInitialState(world);
     const rejected = Object.entries(world.texts)
       .filter(([key, text]) => !/^t\.(ui|sys)\./.test(key) && !text.trimStart().startsWith('—'))
-      .flatMap(([key, text]) => splitSentences(stripMarks(text)).map((s) => ({ key, s, v: checkSentence(s, open) })))
+      .flatMap(([key, text]) => splitSentences(fillPrices(world, start, stripMarks(text))).map((s) => ({ key, s, v: checkSentence(s, open) })))
       .filter((r) => !r.v.ok)
       .map((r) => `${r.key}: ${r.s}`);
     expect(rejected).toEqual([]);
+  });
+});
+
+describe('strażnik i ceny handlarza', () => {
+  const market: Partial<GameState> = {
+    location: 'gielda', visited: ['garaz_117', 'aleja_przed_117', 'gielda'], flags: { zna_gielde: true }, money: 3500,
+  };
+  /** Wypowiedź Zenka po turze: kwoty z jego tekstu i ze słów gracza wolno powtórzyć. */
+  const zenek = (sentence: string, r: TurnResult, input = '') => {
+    const ctx = guardContext(world, r.state, r.texts.filter((t) => t.speaker === 'zenek'), 'character', { npc: 'zenek', input });
+    const v = checkSentence(sentence, ctx);
+    return v.ok ? 'ok' : `${v.reason}: ${v.detail}`;
+  };
+
+  it('Zenek nie obieca mniej niż jego bieżąca cena, ale ceny innych rzeczy podać może', () => {
+    const r = play(market, action('zbadaj', { object: 'bornit' }));
+    expect(zenek('No dobra, dla ciebie dwa tysiące.', r)).toBe('cena: 2000 poniżej ceny 3000');
+    expect(zenek('Dwa i pół patyka, ostatnie słowo.', r)).toBe('cena: 2500 poniżej ceny 3000');
+    expect(zenek('Trzy tysiące i ani grosza mniej.', r)).toBe('ok');
+    expect(zenek('Baterie masz u babki obok, po 120 złotych.', r)).toBe('ok');
+    expect(zenek('Stoję tu od dwóch lat, w każdą sobotę.', r)).toBe('ok');
+  });
+
+  it('po targu nowa cena jest progiem, a kwotę gracza wolno powtórzyć', () => {
+    const asked = play(market, action('kup', { object: 'bornit' }));
+    const down = play({ ...asked.state }, action('kup', { object: 'bornit', value: '1000' }));
+    expect(down.state.asks['bornit']).toBe(2000);
+    expect(zenek('Dwa tysiące, mówiłem.', down, 'dam tysiąc')).toBe('ok');
+    expect(zenek('Tysiąc? Śmiechu warte.', down, 'dam tysiąc')).toBe('ok');
+    expect(zenek('Niech będzie tysiąc osiemset.', down, 'dam tysiąc')).toBe('cena: 1800 poniżej ceny 2000');
+  });
+
+  it('kupiony kamień nie ma już ceny, więc Zenek mówi o pieniądzach swobodnie', () => {
+    const bought = play(market, action('kup', { object: 'bornit' }), action('kup', { object: 'bornit' }));
+    expect(bought.state.items['bornit']).toBe('inventory');
+    expect(zenek('Gdybyś się targował, dałbym za tysiąc osiemset.', bought)).toBe('ok');
   });
 });
 

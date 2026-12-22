@@ -1,6 +1,7 @@
 // Warunki, reguły, efekty i zachowania domyślne czasowników.
 // Wszystko tu jest synchroniczne i deterministyczne: ten sam stan i ta sama komenda
 // zawsze dają ten sam wynik.
+import { parseAmount } from './amount.ts';
 import { checkAll, isVisibleHere } from './conditions.ts';
 import { npcsHere, visibleItemsHere } from './scope.ts';
 import { addMinutes, laterTime, type GameState } from './state.ts';
@@ -69,7 +70,7 @@ export class TurnOutput {
     const raw = this.world.texts[key];
     if (raw === undefined) throw new Error(`Brak tekstu: ${key}`);
     // Szablon może zacząć zdanie od nazwy pisanej małą literą („{name} wzrusza ramionami”).
-    const filled = fillTemplate(raw, vars);
+    const filled = fillPrices(this.world, this.state, fillTemplate(raw, vars));
     const plain = stripMarks(filled);
     const scriptOnly = this.world.locations[this.state.location]?.scriptOnly ?? false;
     // Ten sam warunek co isVoiced w npc.ts (tu bez importu, bo npc.ts sam korzysta z rules.ts).
@@ -344,12 +345,52 @@ export function runEvents(world: World, state: GameState, out: TurnOutput): void
 
 // ---------- Handel ----------
 
-/** Kwota z wartości polecenia: „1500”, „1 500 zł”, „1.500” to 1500. Bez cyfr: null. */
-export function parseAmount(value: string | null | undefined): number | null {
-  const m = /\d[\d .]*/.exec(value ?? '');
-  if (!m) return null;
-  const n = Number(m[0].replace(/[ .]/g, ''));
-  return Number.isSafeInteger(n) ? n : null;
+/** Bieżąca cena przedmiotu na sprzedaż (po targowaniu) albo null, gdy nie jest już na sprzedaż. */
+export function currentAsk(world: World, state: GameState, id: Id): number | null {
+  const item = world.items[id];
+  if (!item || item.price === null || state.items[id] === INVENTORY) return null;
+  return state.asks[id] ?? item.price;
+}
+
+const PRICE_REF = /\{(cena|skup):([a-z0-9_]+)\}/g;
+
+/**
+ * Wstawia ceny z items.json w miejsce `{cena:przedmiot}` (bieżąca cena sprzedawcy, także po
+ * targowaniu) i `{skup:przedmiot}` (ile kupiec da graczowi). Dzięki temu liczby żyją tylko
+ * w danych przedmiotów, a teksty i wiedza postaci zawsze podają aktualną cenę.
+ */
+export function fillPrices(world: World, state: GameState, text: string): string {
+  return text.replace(PRICE_REF, (m, kind: string, id: string) => {
+    const item = world.items[id];
+    const n = kind === 'cena' ? currentAsk(world, state, id) ?? item?.price ?? null : item?.sellTo?.price ?? null;
+    return n === null ? m : String(n);
+  });
+}
+
+/** Odwołania do cen w tekście (do walidacji). */
+export function priceRefs(text: string): { kind: 'cena' | 'skup'; id: Id }[] {
+  return [...text.matchAll(PRICE_REF)].map((m) => ({ kind: m[1] as 'cena' | 'skup', id: m[2] ?? '' }));
+}
+
+/**
+ * Ceny w rozmowie z postacią, dla strażnika. `floor` to najniższa bieżąca cena tego, co postać
+ * sprzedaje: postać nie może obiecać mniej, niż silnik przyjmie. `known` to kwoty, które wolno
+ * powiedzieć mimo to (ceny innych rzeczy w zasięgu, skup od gracza). Null: postać nic nie sprzedaje.
+ */
+export function tradePrices(world: World, state: GameState, npc: Id): { floor: number; known: number[] } | null {
+  const asks = Object.values(world.items)
+    .filter((i) => i.seller === npc)
+    .map((i) => currentAsk(world, state, i.id))
+    .filter((n): n is number => n !== null);
+  if (asks.length === 0) return null;
+  const known = Object.values(world.items).flatMap((i) => {
+    const out: number[] = [];
+    if (i.sellTo?.buyer === npc) out.push(i.sellTo.price);
+    const ask = i.seller !== npc && isVisibleHere(world, state, i.id) ? currentAsk(world, state, i.id) : null;
+    if (ask !== null) out.push(ask);
+    return out;
+  });
+  return { floor: Math.min(...asks), known };
 }
 
 /**

@@ -48,6 +48,11 @@ zalakowaną kopertę. — List dla okaziciela hasła. Proszę.
 ## t.notariusz.zle_haslo
 — Przykro mi, to nie jest hasło do żadnego depozytu.
 
+<!-- Gracz pokazuje coś innego niż kartkę ze schowka (np. kartkę od K., bo obie są „kartką”). -->
+## t.notariusz.nie_to
+— Notariusz zerka na to, co mu podajesz, i kręci głową. — To nie ma nic wspólnego z depozytem.
+Proszę podać hasło albo pokazać, gdzie jest zapisane.
+
 ## t.notariusz.do_widzenia
 — Depozyt został wydany. Do widzenia panu.
 

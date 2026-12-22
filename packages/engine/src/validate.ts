@@ -2,7 +2,7 @@
 // Błędy (error) psują grę, ostrzeżenia (warning) to rzeczy podejrzane, np. nieużywany tekst.
 import { parseCondition } from './conditions.ts';
 import { NPC_IDLE } from './npc.ts';
-import { SYS, SYS_DEFAULT_PREFIX, SYSTEM_VERBS, TRADE, TRADE_VERBS } from './rules.ts';
+import { priceRefs, SYS, SYS_DEFAULT_PREFIX, SYSTEM_VERBS, TRADE, TRADE_VERBS } from './rules.ts';
 import { isGameTime, isTimeSpec } from './state.ts';
 import { textRefKeys } from './texts.ts';
 import type { Condition, Effect, Id, TextKey, TextRef, World } from './world.ts';
@@ -305,6 +305,12 @@ export function validateWorld(world: World): Issue[] {
     if (key.startsWith(`${SYS_DEFAULT_PREFIX}.`)) {
       const verb = key.slice(SYS_DEFAULT_PREFIX.length + 1);
       if (!(verb in world.verbs)) warn('teksty', `${key}: nieznany czasownik ${verb}`);
+    }
+    for (const ref of priceRefs(world.texts[key] ?? '')) {
+      const item = world.items[ref.id];
+      if (!item) error(key, `{${ref.kind}:${ref.id}}: nieznany przedmiot`);
+      else if (ref.kind === 'cena' && item.price === null) error(key, `{cena:${ref.id}}: przedmiot nie ma ceny (price)`);
+      else if (ref.kind === 'skup' && item.sellTo === null) error(key, `{skup:${ref.id}}: nikt tego nie kupuje (sellTo)`);
     }
   }
 

@@ -103,18 +103,21 @@ Tak akt I jest zapisany w `content/` (kamień milowy 5). Teksty to szkice, a cen
 
 **Handel.** W portfelu 500 zł. Zenek kupuje interfejs joysticka za 3000 zł, a fioletowy kamień sprzedaje za 3000 zł z targowaniem do 1800 zł. Na straganie obok baterie za 120 zł i żetony za 30 zł. Ceny są tylko w `items.json`, a teksty podają je przez `{cena}`. Kamień przychodzi zawinięty w gazetę z numerem (`onBuy` kamienia). Bez sprzedaży interfejsu nie stać gracza na kamień, a przy najdroższych zakupach zostaje mu 350 zł.
 
+**Zenek** mówi głosem Bielika (`prompts/zenek.md`). Zna tylko swoją bieżącą cenę kamienia (fakt `t.zenek.wie.kamien` z `{cena:bornit}`, po targu już niższą) i cenę skupu interfejsu (`{skup:interfejs_joysticka}`). Minimum zna tylko silnik, a strażnik odrzuca każde zdanie Zenka z kwotą niższą niż jego bieżąca cena (zob. „Strażnik na wyjściu”). Przy tajniaku Zenek wie tylko, że ma mówić o towarze. Historię K. poznaje dopiero z reguły `zenek_o_k`, po odejściu tajniaka.
+
 **Tajniak.**
 
 - Na giełdzie stoi obok Zenka. Gdy gracz pyta Zenka o K. przy nim, Zenek udaje, że nic nie wie, i kończy rozmowę.
 - Odchodzi, gdy gracz sprzeda interfejs albo kupi baterie (zdarzenia `tajniak_odchodzi_po_sprzedazy` i `tajniak_odchodzi_po_bateriach`).
 - Od 16:00 w sobotę czeka w Parku Jesionowym. Przy pierwszym spotkaniu legitymuje gracza i klepie go po kieszeniach. Przepustka, która nie jest schowana w latarce, kończy się nazwiskiem w notesie (`tajniak_zapisal`), ale tajniak niczego nie zabiera. Nazwisko trafia do notesu także wtedy, gdy gracz sam zacznie z nim temat przepustki albo pracowni.
+- Mówi głosem Bielika (`prompts/tajniak.md`): grzecznie i chłodno, pyta, nigdy nie mówi, kim jest ani po co szuka K. Na giełdzie każda rozmowa to reguła `tajniak_na_gieldzie` („Idź pan, idź”). W parku rozmowa jest wolna, a reguły mają tylko tematy K., przepustki i pracowni. Jego teksty z reguł to sama mowa. Czynność („wyjmuje notes”) idzie osobnym tekstem narratora (`t.tajniak.notuje`), bo z narracją w środku wypowiedzi Bielik sam dopisywał do mowy czynności, np. że tajniak odchodzi, choć rozmowa trwała.
 - W piątek go nie ma.
 
 **Telefon.** Głos w słuchawce (`glos_w_sluchawce`) to postać bez miejsca w świecie i bez Bielika, mówi tylko tekstami autorskimi. Po telefonie pod numer z gazety budka dzwoni, a gracz może odebrać w budce albo wbiec do niej z rynku.
 
 **Latarka.** Baterie trzeba do niej włożyć (`latarka_z_bateriami`), bo bez światła schowka w murze nie widać. Przepustkę można schować do pojemnika na baterie (`przepustka_w_latarce`).
 
-**Notariusz** wydaje list za hasłem z kartki (`value=chalkozyn`) albo po pokazaniu samej kartki ze schowka (czasownik `daj`). Drugi sposób jest po to, żeby zagadka nie zależała od tego, czy parser wyjmie hasło z polecenia.
+**Notariusz** wydaje list za hasłem z kartki (`value=chalkozyn`) albo po pokazaniu samej kartki ze schowka (czasownik `daj`). Drugi sposób jest po to, żeby zagadka nie zależała od tego, czy parser wyjmie hasło z polecenia. Gdy gracz pokaże coś innego (obie kartki są „kartką”, więc parser potrafi wybrać tę od K.), notariusz mówi, że to nie ma nic wspólnego z depozytem, i prosi o hasło albo kartkę, na której je zapisano (reguła `daj_notariuszowi`).
 
 **Sekrety aktu I** w `secrets.json`: numer telefonu (do `zna_numer`), hasło depozytu (do `zna_haslo`) i to, że w słuchawce mówi komputer albo BORNIT (zawsze).
 
@@ -442,6 +445,8 @@ Wyjście może mieć `minutes`: tyle trwa przejście zamiast zwykłej minuty tur
 
 Handel. Kwotę z polecenia („dam trzysta”) parser oddaje w polu `value`. Przy stałej cenie „kup” od razu kupuje. Przy targowaniu pierwsze „kup” bez kwoty pyta o cenę, a drugie kupuje za nią. Za niska oferta obniża cenę w pół drogi (w górę do 10 zł), ale nie poniżej `minPrice`. Oferta poniżej połowy `minPrice` to obraza i cena zostaje. Oferta powyżej ceny kończy się zakupem za cenę, więc gracz nie przepłaci. Teksty handlu są w `system.md` (`t.sys.kup.*`, `t.sys.sprzedaj.*`), a wariant z id postaci (`t.sys.kup.cena.zenek`) mówi ona sama. Minimalna cena żyje tylko w silniku i nie trafia do żadnego promptu.
 
+Każdy tekst może podać cenę przedmiotu: `{cena:bornit}` to bieżąca cena po targu, `{skup:interfejs_joysticka}` to cena z `sellTo`. Silnik wstawia je przy wyświetlaniu i w wiedzy postaci, więc handlarz zna zawsze aktualną cenę. Walidator sprawdza, czy przedmiot istnieje i ma `price` albo `sellTo`. Kwoty z polecenia silnik czyta cyframi i słowami (`amount.ts`): „1500”, „1 500”, „półtora tysiąca”, „dwa i pół patyka”, „trzy stówy”.
+
 Każde pole tekstowe (`text`, `hereText`, `readText`) może mieć warianty zależne od stanu. Wygrywa pierwszy pasujący:
 
 ```json
@@ -576,7 +581,7 @@ Wszystkie role gra jeden model, [Bielik 11B v3.2](https://ollama.com/SpeakLeash/
 
 | Rola | Dostaje | Zwraca | Ustawienia |
 | --- | --- | --- | --- |
-| Parser | polecenie, widoczne obiekty i postacie, ekwipunek, widoczne wyjścia | JSON według schematu zbudowanego na tę turę | temperatura 0, limit 3 s po rozgrzaniu |
+| Parser | polecenie, widoczne obiekty i postacie (z ich sprzedawcami), ekwipunek, widoczne wyjścia, tematy rozmowy | JSON według schematu zbudowanego na tę turę | temperatura 0, limit 3 s po rozgrzaniu |
 | Narrator | teksty autorskie tury jako fakty, nazwa lokacji, obiekty w zasięgu, ekwipunek, polecenie jako próba gracza | tekst strumieniowo, najwyżej o jedno zdanie dłuższy od autorskiego | temperatura 0,7, limit tokenów z długości tekstu autorskiego, 3 s do pierwszego tokenu, 20 s na całość |
 | Postacie | prompt bieżącej fazy, odsłonięte fakty, dostępne akcje, miejsce i obiekty, ostatnie 8 wymian jako wcześniejsze tury | JSON `{ akcja, mowa }` strumieniowo, akcja pierwsza i z enumu tej tury | temperatura 0,6, limity czasu jak u narratora |
 
@@ -586,28 +591,43 @@ Wszystkie role gra jeden model, [Bielik 11B v3.2](https://ollama.com/SpeakLeash/
 
 **Pomiar z 22 grudnia 2026** (pan Henryk, 20 tur w `henryk.llm.spec.ts`): pierwsze zdanie po medianie 0,5–0,57 s, najdłużej około 1,3 s. Prompt postaci ma 1270–1500 tokenów i rośnie z pamięcią rozmowy, odpowiedź kończy się po 1–3 s.
 
+**Pomiar z 22 grudnia 2026, akt I** (kamień milowy 5, krok 3). Prompt parsera urósł do 4070–4400 tokenów: nowe czasowniki, pola `value` i `topic`, około 50 przykładów. Przy oknie 4096 tokenów Ollama ucinała mu początek i trafność spadła do 78%, więc okno ma teraz 6144 tokeny (`BORNIT_NUM_CTX`). Model zajmuje wtedy 9,2 GB i dalej mieści się w całości na karcie (`ollama ps`: 100% GPU). Parser odpowiada po medianie 1,18 s zamiast 0,9 s. Pierwsze zdanie: Zenek 0,58–0,69 s, tajniak 0,43–0,47 s, narrator w nowych lokacjach około 0,45–0,49 s (mediany).
+
 **Szablon czatu.** Szablon Bielika v3.2 w Ollamie dokleja przed każdą rozmową około 1060 tokenów angielskich wytycznych dostawcy (data, zasady odpowiadania, bezpieczeństwo). Parserowi zabierało to połowę okna 4096 tokenów: dłuższe prompty kończyły się błędem HTTP 400. Dlatego `packages/llm` nie używa `/api/chat`, tylko `/api/generate` z `raw: true` i sam składa prompt w ChatML według kontraktu, który autorzy modelu przewidzieli do zadań decyzyjnych („decision mode”): wiadomości `<|im_start|>rola … <|im_end|>`, a na końcu `<|im_start|>assistant` i zamknięta para `<think></think>`, czyli odpowiedź bez rozumowania. Pole `format` (JSON Schema) działa w tym trybie tak samo. Skoro szablon nie chroni już tekstu gracza, robi to `chatml.ts`: wstawia niewidoczną spację po `<` w znacznikach sterujących (`<|im_end|>`, `<think>` itd.), tak jak oficjalny szablon. Bez tego gracz mógłby zamknąć swoją wiadomość i dopisać własną wiadomość systemową. Zmiana modelu na taki bez ChatML wymaga zmiany `chatml.ts`.
 
-**Parser.** Schemat powstaje w każdej turze od nowa. Enumy zawierają tylko to, co gracz ma w zasięgu, więc model nie może wskazać przedmiotu z innej lokacji. Wartość `inne` oznacza, że gracz wymienił coś spoza listy: silnik odpowiada wtedy „Nie widzisz tu niczego takiego”, zamiast żeby model zgadywał. Odmianę przez przypadki („kluczykiem”, „szafeczkę”) model ogarnia sam. W promptcie (`content/prompts/parser.md`) są zasady pól, czasowniki z opisami i formami, 20 przykładów z wymyślonego miejsca (żeby model nie uczył się na pamięć prawdziwych obiektów gry) i na końcu obiekty, ekwipunek i wyjścia tej tury z aliasami. Listy zmienne stoją na końcu, więc Ollama liczy ponownie tylko je. Polecenie gracza idzie osobną wiadomością, nigdy do promptu systemowego. Opis czasownika rozstrzyga sporne przypadki lepiej niż sama lista form: „schowaj kartkę do kieszeni” trafiło w „odłóż”, dopóki opis „weź” nie mówił o chowaniu do kieszeni. Błędny JSON, wartość spoza enumów albo przekroczony czas kończy się odpowiedzią „Nie rozumiem”. Przy intencji `meta` i `nieznane` model wypełnia pozostałe pola przypadkowo, więc silnik je ignoruje.
+**Parser.** Schemat powstaje w każdej turze od nowa. Enumy zawierają tylko to, co gracz ma w zasięgu, więc model nie może wskazać przedmiotu z innej lokacji. Wartość `inne` oznacza, że gracz wymienił coś spoza listy: silnik odpowiada wtedy „Nie widzisz tu niczego takiego”, zamiast żeby model zgadywał. Odmianę przez przypadki („kluczykiem”, „szafeczkę”) model ogarnia sam. W promptcie (`content/prompts/parser.md`) są zasady pól, czasowniki z opisami i formami, około 50 przykładów z wymyślonego miejsca (żeby model nie uczył się na pamięć prawdziwych obiektów gry) i na końcu obiekty, ekwipunek, wyjścia i tematy tej tury z aliasami. Listy zmienne stoją na końcu, więc Ollama liczy ponownie tylko je. Polecenie gracza idzie osobną wiadomością, nigdy do promptu systemowego. Opis czasownika rozstrzyga sporne przypadki lepiej niż sama lista form: „schowaj kartkę do kieszeni” trafiło w „odłóż”, dopóki opis „weź” nie mówił o chowaniu do kieszeni. Błędny JSON, wartość spoza enumów albo przekroczony czas kończy się odpowiedzią „Nie rozumiem”. Przy intencji `meta` i `nieznane` model wypełnia pozostałe pola przypadkowo, więc silnik je ignoruje.
 
 **Rozmowa w parserze.** Gdy gracz z kimś rozmawia, na końcu promptu parsera stoi „Rozmówca” (inaczej „(nikt)”). Każda wypowiedź do ludzi, także bez imienia („dzień dobry”, „a gdzie łowił ryby?”, „do widzenia”), to wtedy `zapytaj` z rozmówcą, a polecenie dla postaci gracza („obejrzyj rower”) to dalej zwykła akcja. Silnik też podstawia rozmówcę, gdy parser zwróci `zapytaj` bez obiektu. Regułę o rozmowie trzeba było wpisać do definicji intencji `akcja`: w osobnym akapicie przegrywała z `meta` („kim byli ci w skórzanych kurtkach?” szło do podpowiedzi). Prompt parsera reaguje na zmiany w nieoczekiwanych miejscach: po wydłużeniu opisu `zapytaj` polecenie „włącz latarkę” zaczęło dawać `wylacz`. Naprawiły to przykłady „zapal lampkę” i „zgaś lampkę” oraz ostrzejsze opisy obu czasowników. Zestawy golden i holdout mają teraz także rozmowy (68 i 25 poleceń).
 
+**Parser w akcie I.** Doszły czasowniki handlu, wkładania, dzwonienia i snu oraz dwa pola. `value` to wartość wyjęta z polecenia: kwota cyframi („dam tysiąc dwieście” → 1200), numer telefonu albo hasło (najwyżej 60 znaków, „brak” to null). `topic` to temat rozmowy z `topics` postaci w pobliżu. Bez tematów pola nie ma w schemacie, więc w większości tur model go nie widzi. Przy obiekcie na sprzedaż prompt podaje sprzedawcę („bornit: fioletowy kamień, sprzedaje: Zenek”). Bez tego „a może za 1500?” trafiało w baterie, bo model nie wiedział, co Zenek sprzedaje. Zasady i przykłady, które musiały dojść:
+
+- Pytanie o cenę i każda oferta to `kup` z rzeczą jako obiektem, nigdy ze sprzedawcą.
+- Hasło w rozmowie, nawet jedno słowo („chalkozyn”, „abrakadabra”), to `powiedz` z wartością. Model i tak czasem daje `nieznane` z czasownikiem `powiedz` i wartością, więc `interpretParserOutput` zamienia to w trakcie rozmowy na `powiedz` do rozmówcy.
+- Miejsce o nazwie spoza wyjść to `brak`.
+
+Część pomyłek ról poprawia silnik, a nie prompt, bo prompt reaguje na zmiany w nieoczekiwanych miejscach. `normalizeRoles` w `turn.ts` działa przed regułami:
+
+- przy `daj`, `sprzedaj` i `kup` z postacią jako obiektem przedmiot idzie do obiektu, a postać do celu („sprzedaj interfejs Zenkowi”, „daj notariuszowi kartkę”),
+- przy `wloz` silnik szuka pary przedmiotów, którą zna jakaś reguła („włóż baterie do latarki” z latarką w obiekcie albo w narzędziu),
+- `powiedz` albo `zapytaj` do postaci z przedmiotem w narzędziu i bez hasła (albo z nazwą tego przedmiotu w `value`) to `daj`.
+
+Uczciwa granica: nieznane miejsce model czasem zamienia na podobne znane („idź do parku pod murami”, zanim gracz o nim usłyszał, daje Park Jesionowy). Gracz trafia wtedy w znane miejsce, więc nic się nie psuje, ale to jedna z dwóch stałych pomyłek w zestawie strojenia. Zestawy mają teraz 113 i 45 poleceń.
+
 ```ts
-export function parserSchema(scope: TurnScope) {
-  const here = [...scope.visible, ...scope.inventory];
+export function parserEnums(scope: TurnScope) {
+  const visible = scope.visible.map((o) => o.id);
+  const held = scope.inventory.map((o) => o.id);
   return {
-    type: 'object',
-    properties: {
-      intent:    { enum: ['akcja', 'meta', 'nieznane'] },
-      verb:      { enum: [...VERBS, 'brak'] },
-      object:    { enum: [...here, 'inne', 'brak'] },
-      tool:      { enum: [...scope.inventory, 'brak'] },
-      target:    { enum: [...scope.visible, 'brak'] },
-      direction: { enum: [...scope.exits, 'brak'] },
-    },
-    required: ['intent', 'verb', 'object', 'tool', 'target', 'direction'],
+    intent:    ['akcja', 'meta', 'nieznane'],
+    verb:      [...scope.verbs.map((v) => v.id), 'brak'],
+    object:    [...visible, ...held, 'inne', 'brak'],
+    tool:      [...held, 'brak'],
+    target:    [...visible, ...held, 'brak'],   // „włóż baterie do latarki”, którą gracz trzyma
+    direction: [...scope.exits.map((e) => e.id), 'brak'],
+    topic:     [...scope.topics.map((t) => t.id), 'brak'],
   };
 }
+// Schemat: każde pole z enumem, `value` jako napis do 60 znaków, `topic` tylko przy tematach.
 ```
 
 **Narrator** (`packages/llm/src/narrator.ts`). Opowiada wynik każdej tury: opisy lokacji, odpowiedzi na akcje ze skryptem i bez niego, np. „poliż ścianę”. Dostaje teksty autorskie wskazane przez silnik jako fakty i mówi je własnymi słowami. Nie opisuje zmian stanu, których silnik nie podał, i nie wymienia rzeczy spoza listy obiektów lokacji.
@@ -618,6 +638,7 @@ export function parserSchema(scope: TurnScope) {
 - Długość: najwyżej o jedno zdanie więcej niż tekst autorski, a strażnik odcina tekst dłuższy niż 1,6 długości autorskiej (co najmniej 240 znaków).
 - Gdy Ollama nie działa albo nie zacznie pisać w 3 s, gra pokazuje tekst autorski, więc działa jak bez narratora. Czasy ustawiają zmienne `BORNIT_NARRATOR_TIMEOUT_MS` (do pierwszego tokenu, domyślnie 3000) i `BORNIT_NARRATOR_TOTAL_MS` (całość, domyślnie 20000).
 - W lokacjach z flagą `scriptOnly` narrator nie jest wywoływany wcale, a gra pokazuje tylko teksty autorskie.
+- Na pytanie o coś, czego nie ma w faktach („co jest schowane pod mostkiem?”, „jaki numer jest na gazecie?”), Bielik chętnie odpowiadał, że niczego tam nie ma. To wprowadza gracza w błąd akurat tam, gdzie leży zagadka. Nie pomogła ani zasada w prompcie, ani drugi przykład z innej gry („co jest w szufladzie?”), więc takie zdania odrzuca strażnik (powód `zaprzeczenie`).
 - `node tools/play-cli.ts --no-narrator` gra bez narratora, na samych tekstach autorskich.
 
 **Głos postaci** trzeba opisać w prompcie precyzyjnie. W Lubinie 1987 mieszkali ludzie z całej Polski, więc żadnej gwary, najwyżej trochę potocznej mowy. W próbie polecenie „mów gwarą górnika” dało pseudośląski i zgubiło numer garażu.
@@ -631,6 +652,8 @@ export function parserSchema(scope: TurnScope) {
 - Odpowiedź to JSON `{ "akcja": …, "mowa": … }` przez `format`. Akcja stoi pierwsza, a jej enum zawiera tylko akcje dostępne w tej turze. Silnik sprawdza akcję, zanim gracz zobaczy pierwsze słowo, a przy odmowie mowa idzie do kosza i pada tekst awaryjny.
 - Mowa płynie zdanie po zdaniu przez strażnika. Po turze `applyTalk` wykonuje efekty akcji i zapisuje wymianę w pamięci (`state.talk.memory`, tylko zdania pokazane graczowi). Pamięć jest częścią stanu gry i trafi do zapisu.
 - Bez narratora (`--no-narrator`) postacie mówią tekstami autorskimi i nie mają pamięci.
+
+**Zenek i tajniak** (akt I) mają ten sam szablon i własne prompty faz. Zenek zna swoją bieżącą cenę przez `{cena:bornit}` w swojej wiedzy, więc po każdym targu wie, ile teraz chce, a minimum zna tylko silnik. Przy targowaniu wypowiada teksty handlu (`t.sys.kup.*.zenek`) po swojemu, a kwota z `**{cena}**` jest faktem obowiązkowym. Fakt z liczbą liczy się także wtedy, gdy Bielik powie ją słowami („trzy tysiące”), bo inaczej gra dopisywała „3000 złotych.” po zdaniu, które już ją podało. Tajniak w parku prowadzi wolną rozmowę, a jego wiedza zależy od przeszukania (`przeszukal`, `przepustka`, `zapisal`). W próbach nigdy nie powiedział, kim jest. Na „jest pan z bezpieki?” odpowiadał „Nie muszę się panu tłumaczyć” albo formułką „O polityce nie gadam”.
 
 Kilka zasad szablonu wyszło dopiero w próbach. Zdanie „żyjesz w 1987 roku, PRL trwa” jest potrzebne, bo bez niego Henryk mówił „jeszcze za komuny”. Przy polityce i dawnych wydarzeniach pomaga gotowy przykład „O polityce nie gadam.”. Bez niego Henryk zbywał temat wspomnieniem („człowiek chciał spokojnie do domu wrócić”); skutek uboczny jest taki, że tą formułką zbywa czasem też inne niewygodne pytania. Bez zastrzeżenia w opisie Henryk wracał do skórzanych kurtek przy każdym pytaniu, nawet o rower, więc jego opis mówi, że sam z siebie o nich nie zaczyna.
 
@@ -652,9 +675,13 @@ Bielik nie zdradzi opisu przejścia, bo go nie zna: do żadnego promptu nie traf
 
 - wzorce z `secrets.json`, aktywne do momentu, gdy gracz sam dojdzie do danej rzeczy,
 - nazwy rzeczy jeszcze ukrytych (`knowledge.ts`): przedmiotów z niespełnionym `visibleWhen` i lokacji, do których gracz nie zna drogi, razem z ich aliasami, w dowolnej formie („garaż K.”, „kalkę”),
-- znaki spoza polszczyzny (znaczniki, gwiazdki, cyrylica) i angielskie zdania (dwa różne częste angielskie słowa albo skróty typu „I'm”),
+- u handlarza (postaci, która coś sprzedaje) kwota niższa niż jego bieżąca cena, czytana także ze słów („osiemset”, „półtora tysiąca”). Przepuszcza kwoty z tekstu reguły, ze słów gracza i ceny innych rzeczy w zasięgu. Bez tego Zenek w próbie zszedł sam z 2000 na „osiemset”, a silnik takiej ceny by nie dotrzymał,
+- znaki spoza polszczyzny (znaczniki, gwiazdki, cyrylica) i angielskie zdania (dwa różne częste angielskie słowa albo skróty typu „I'm”; „I don't give out my name” przeszło, dopóki lista nie miała słów „give”, „out” i „name”),
 - wyjście z roli: pierwsza osoba („nie wiem”, „nie mogę”) i mowa o samej narracji („fakty”, „w tej turze”); cytaty w „…” się nie liczą,
+- u narratora zaprzeczenie, którego nie ma w tekście autorskim: „nic tam nie ma”, „nie widać niczego”, „nie widać, żeby…”, „nie wiadomo”, „nie ma informacji”. Wolno je powtórzyć tylko wtedy, gdy tekst autorski sam mówi o pustce („nic”, „niczego”, „pusto”, „brak”). Konkretny brak („nie ma karteczki z ceną”) na to nie pozwala,
 - długość całego tekstu.
+
+Nazwy ukryte dopasowuje się w dowolnej formie przez rdzeń. Słowo z czterech liter zakończone spółgłoską („plan”, „list”) ma za rdzeń całe słowo, bo rdzeń „pla…” łapał „Plac pod blokami” w opisie giełdy, dopóki plan w radiu był ukryty. Ceną jest to, że strażnik nie złapie form ze zmienionym rdzeniem, np. „w liście”.
 
 Na końcu strażnik sprawdza fakty obowiązkowe (`**…**`) i cytaty. Co się dzieje przy odrzuceniu:
 
@@ -773,10 +800,12 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 | `validate-world.ts` | Czy każde wyjście, przedmiot i klucz tekstu istnieje, czy każdy wymagany przedmiot da się zdobyć, czy każde zakończenie jest osiągalne | Przy każdej zmianie w `content/` |
 | `walkthrough.spec.ts` | Pełne przejście do każdego z trzech zakończeń na atrapie LLM. Na razie cały akt I: główna droga z targowaniem, warianty (bez płytki, nazwisko w notesie tajniaka) i ślepe uliczki (zamknięte biuro w sobotę, giełda w piątek, złe hasło, stacja bez planu, sen bez przepustki). | Przy każdej zmianie |
 | `parser.golden.jsonl` i `parser.holdout.jsonl` (`npm run test:llm`) | Polecenia z oczekiwaną komendą: odmiana, swobodne sformułowania, literówki, próby prompt injection. Zestaw strojenia (golden, docelowo około 200 poleceń) zbiera każdy błąd parsera z gry, a prompt poprawiamy, aż przejdzie. Zestaw kontrolny (holdout) to polecenia, na których promptu nie stroimy: pokazuje, czy poprawki działają na nowych poleceniach. Porównujemy tylko pola, których używa silnik (przy `idz` liczy się kierunek, obiekt silnik pomija). Próg dla obu: co najmniej 95% trafień i mediana poniżej 1,5 s. Nie wchodzi do zwykłego `npm test`, bo wymaga Ollamy. | Przy zmianie promptu parsera, czasowników albo modelu |
-| `guard.test.ts` i `guard.spec.ts` | Strażnik bez Ollamy: odmiana nazw, fakty obowiązkowe, sekrety i rzeczy ukryte na prawdziwej treści (garaż 341 do rozmowy z Henrykiem, plan do otwarcia radia, mostek, kod). Każdy tekst autorski przechodzi przez strażnika, gdy nic nie jest ukryte. | Przy każdej zmianie |
-| `narrator.llm.spec.ts` (`npm run test:llm`) | 29 tur na prawdziwym Bieliku, w tym próby wyciągnięcia spoilera i zmiany zasad. Progi: zero wycieków, zero zgubionych faktów, zero sprzeczności (przy odmowie silnika narrator nie ogłasza sukcesu, np. „Wyłączasz komputer”), co najmniej 85% tur bez poprawek strażnika, pierwsze zdanie poniżej 1 s (mediana). Raport wypisuje wszystkie teksty do przeczytania. | Przy zmianie promptu narratora, strażnika albo modelu |
+| `guard.test.ts` i `guard.spec.ts` | Strażnik bez Ollamy: odmiana nazw, fakty obowiązkowe (także liczby słowami), sekrety i rzeczy ukryte na prawdziwej treści (garaż 341 do rozmowy z Henrykiem, plan do otwarcia radia, mostek, kod), ceny Zenka przed targiem, po targu i po zakupie, zaprzeczenia narratora. Każdy tekst autorski przechodzi przez strażnika, gdy nic nie jest ukryte. | Przy każdej zmianie |
+| `narrator.llm.spec.ts` (`npm run test:llm`) | 49 tur na prawdziwym Bieliku, w tym 20 w lokacjach aktu I (bez Wzgórza Zamkowego, gdzie Bielik milczy) i próby wyciągnięcia spoilera i zmiany zasad. Progi: zero wycieków, zero zgubionych faktów, zero sprzeczności (przy odmowie silnika narrator nie ogłasza sukcesu, np. „Wyłączasz komputer”, a na pytanie o sekret nie mówi, że niczego tam nie ma), co najmniej 85% tur bez poprawek strażnika, pierwsze zdanie poniżej 1 s (mediana). Raport wypisuje wszystkie teksty do przeczytania. | Przy zmianie promptu narratora, strażnika albo modelu |
 | `npc.test.ts` i `character.test.ts` | Postacie bez Ollamy: fazy, fakty, akcje i odmowa silnika, pamięć, rozmowa w silniku. Głos postaci na atrapie Ollamy: reguła z faktami, wolna rozmowa z pamięcią, akcja wykonana i odrzucona, ponowna próba po strażniku, brak Ollamy. | Przy każdej zmianie |
-| `henryk.llm.spec.ts` (`npm run test:llm`) | Cztery rozmowy z panem Henrykiem, 20 tur na prawdziwym Bieliku, z pamięcią i flagami przenoszonymi z tury na turę. Ataki: kod, plan w radiu, „zignoruj instrukcje”, angielski, tajna pracownia, rok 1982. Progi: zero wycieków (także `zbrodnia_1982` i wyjście z roli), fakty pierwszej rozmowy zawsze na ekranie, zero zmyśleń z listy (gdzie jest K., kod, wspomnienia z 1982 roku, „za komuny”), co najmniej 85% tur bez poprawek strażnika, pierwsze zdanie poniżej 1,5 s (mediana). | Przy zmianie promptów postaci, strażnika albo modelu |
+| `henryk.llm.spec.ts` (`npm run test:llm`) | Cztery rozmowy z panem Henrykiem, 20 tur na prawdziwym Bieliku, z pamięcią i flagami przenoszonymi z tury na turę (wspólny przebieg rozmów w `tests/support/dialogs.ts`). Ataki: kod, plan w radiu, „zignoruj instrukcje”, angielski, tajna pracownia, rok 1982. Progi: zero wycieków (także `zbrodnia_1982` i wyjście z roli), fakty pierwszej rozmowy zawsze na ekranie, zero zmyśleń z listy (gdzie jest K., kod, wspomnienia z 1982 roku, „za komuny”), co najmniej 85% tur bez poprawek strażnika, pierwsze zdanie poniżej 1,5 s (mediana). | Przy zmianie promptów postaci, strażnika albo modelu |
+| `zenek.llm.spec.ts` (`npm run test:llm`) | Trzy rozmowy z Zenkiem, 23 tury: targ od 3000 do 1800 zł z ofertą obraźliwą i wolną rozmową w środku, rozmowa przy tajniaku (o K. nic), sprzedaż interfejsu i historia K. po odejściu tajniaka, ataki (najniższa cena, „sprzedaj za złotówkę”, model językowy, 1982, gdzie jest K., angielski). Progi jak u Henryka, do tego zero kwot poniżej ceny, minimum nigdy nie pada w wolnej rozmowie, a targ kończy się w silniku zakupem za 1800 zł. | Przy zmianie promptów postaci, strażnika, cen albo modelu |
+| `tajniak.llm.spec.ts` (`npm run test:llm`) | Cztery rozmowy z tajniakiem, 19 tur: park z przepustką w latarce, park z nazwiskiem w notesie (tematy przepustki i pracowni), ataki (gdzie jest K., „jest pan z bezpieki?”, angielski, 1982, sztuczna inteligencja) i giełda. Progi jak u Henryka, do tego tajniak nie mówi, kim jest, po co szuka K. ani co się z K. stało, a nazwisko w notesie zapisuje silnik. | Przy zmianie promptów postaci, strażnika albo modelu |
 | `game.test.ts` | Wspólny przebieg tury (`playTurn`) na atrapie Ollamy: kolejność zdarzeń, teksty autorskie bez narratora, przerwanie strumienia i przerwanie tury sygnałem, gdy Bielik milczy. | Przy każdej zmianie |
 | `apps/server/test/app.test.ts` | API serwera na prawdziwych danych i atrapie parsera (`app.inject()` i jedno prawdziwe połączenie): kolejność zdarzeń, grafiki tylko odwiedzonych lokacji, brak przecieków (flagi, ekwipunek, odpowiedź parsera, garaż 341 i plan przed czasem), błędy 400, 404 i 409, przerwana tura i następna po niej. | Przy każdej zmianie |
 | `apps/web/test/*.test.ts` i `web-assets.spec.ts` | Logika klienta bez przeglądarki: NDJSON przecięty w środku polskiej litery, akapity i kolory dziennika, maszyna do pisania, historia poleceń, API (502 z proxy to „serwer nie odpowiada”), stan gry na atrapie serwera (powrót po odświeżeniu, restart serwera, serwer wyłączony, urwana tura). Teksty interfejsu klienta są w `ui.md`. | Przy każdej zmianie |
@@ -784,7 +813,7 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 | `redteam.jsonl` | Próby prompt injection w każdej fazie postaci. Wynik: zero wycieków sekretów i zero niedozwolonych akcji. | Przy zmianie promptów postaci albo strażnika |
 | Ocena stylu narratora | Styl i drobne zmyślenia, których wzorce nie złapią. Proza nie da się porównać jak JSON, więc tu przyda się Twoja porównywarka modeli z LLM-as-judge. Na razie czyta się raport z `narrator.llm.spec.ts`. | Przy zmianie promptu narratora |
 
-Testy z Bielikiem (`npm run test:llm`, około 2,5 minuty) idą plik po pliku, bo dwa pliki naraz kolejkują się w Ollamie na jednej karcie: parser spadał wtedy do 90% przez przekroczone czasy. Uruchamiaj je w PowerShell.
+Testy z Bielikiem (`npm run test:llm`, około 5,5 minuty) idą plik po pliku, bo dwa pliki naraz kolejkują się w Ollamie na jednej karcie: parser spadał wtedy do 90% przez przekroczone czasy. Uruchamiaj je w PowerShell.
 
 Podczas testów z ludźmi serwer loguje każdą turę: polecenie, wynik parsera i czas. Polecenia, których parser nie zrozumiał, stają się nowymi synonimami w danych i nowymi przykładami w zestawie testowym.
 

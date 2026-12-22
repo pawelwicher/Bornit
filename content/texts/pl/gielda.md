@@ -65,7 +65,11 @@ baterii.
 ## t.zetony.opis
 Trzy żetony telefoniczne z rowkiem pośrodku.
 
-<!-- Zenek. W kroku 3 dostanie głos Bielika (fazy), cenę minimalną zna tylko silnik. -->
+<!--
+Zenek mówi głosem Bielika (prompts/zenek.md). Jego wiedza (t.zenek.wie.*) trafia do promptu
+w drugiej osobie. Cenę zna zawsze bieżącą ({cena:bornit} po targu), minimum zna tylko silnik,
+a strażnik odrzuca każde jego zdanie z kwotą niższą niż ta cena.
+-->
 ## t.zenek.tutaj
 Za stoiskiem przytupuje z zimna **Zenek**, handlarz kamieniami.
 
@@ -75,6 +79,41 @@ jak to handlarz.
 
 ## t.zenek.zachwala
 — Kamienie, kryształy, części! Dla fachowca wszystko. Czego szukasz?
+
+## t.zenek.zbywa
+— Kupujesz coś czy tylko oglądasz? Nie zasłaniaj towaru.
+
+## t.zenek.wraca
+Zenek macha ręką i odwraca się do następnego klienta.
+
+## t.zenek.wie.towar
+Sprzedajesz na giełdzie minerały: ametysty, kwarce, kawałki malachitu. W kartonie obok masz części
+do elektroniki: lampy, tranzystory, złącza. Kupujesz też od ludzi porządną elektronikę.
+
+## t.zenek.wie.kamien
+Na brzegu stoiska leży fioletowy kamień zawinięty w gazetę. To bornit, ruda miedzi, mieni się jak
+pawie pióro. Chcesz za niego {cena:bornit} złotych. Sam z tej ceny nie schodzisz: kto chce taniej,
+niech powie, ile daje.
+
+## t.zenek.wie.sprzedany
+Gracz kupił od ciebie fioletowy kamień razem z gazetą, w którą był zawinięty.
+
+## t.zenek.wie.interfejs
+Za porządny interfejs joysticka do Spectrum dasz {skup:interfejs_joysticka} złotych, ani grosza więcej.
+
+## t.zenek.wie.kupiony_interfejs
+Kupiłeś od gracza interfejs joysticka do Spectrum. Porządna robota, sprzedasz go z zyskiem.
+
+## t.zenek.wie.stragan
+Baterie i żetony telefoniczne sprzedaje starsza pani na kocu obok. Ty ich nie masz.
+
+## t.zenek.wie.k
+K. był u ciebie w zeszłą sobotę. Zostawił fioletowy kamień w gazecie i powiedział, że przyjdzie
+po niego kolega. Nie zapłacił, więc kamień sprzedajesz jak każdy inny. Nic więcej o K. nie wiesz.
+
+## t.zenek.wie.tajniak
+Obok stoiska stoi facet w skórzanej kurtce i słucha każdego słowa. Przy nim mówisz tylko o towarze,
+a o ludziach nic: nikogo nie znasz.
 
 ## t.zenek.nie_zna
 — K.? Nie znam żadnego K. Kupujesz coś czy tylko oglądasz?

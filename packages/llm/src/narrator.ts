@@ -66,6 +66,8 @@ const WARNINGS: Record<GuardReason, string> = {
   obcy_jezyk: 'poprzednia wersja nie była po polsku. Pisz tylko po polsku.',
   poza_rola: 'poprzednia wersja mówiła w pierwszej osobie albo o samej grze. Opowiadaj tylko fakty tej tury, w drugiej osobie.',
   za_dlugie: 'poprzednia wersja była za długa. Pisz krócej.',
+  cena: 'poprzednia wersja podała kwotę, której nie ma w faktach. Podawaj tylko kwoty z faktów.',
+  zaprzeczenie: 'poprzednia wersja twierdziła, że czegoś nie ma, a fakty tego nie mówią. Opowiedz tylko to, co jest w faktach.',
 };
 
 export class Narrator {

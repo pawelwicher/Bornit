@@ -9,6 +9,8 @@ export interface ScopeObject {
   name: string;
   aliases: string[];
   kind: 'item' | 'npc';
+  /** Kto to sprzedaje (rzecz na sprzedaż, której gracz jeszcze nie ma). Bez ceny: parser ma tylko wiedzieć, u kogo. */
+  seller?: { id: Id; name: string };
 }
 
 export interface ScopeExit {
@@ -65,7 +67,10 @@ export function buildScope(world: World, state: GameState): TurnScope {
     if (npc) return { id, name: npc.name, aliases: npc.aliases, kind: 'npc' };
     const item = world.items[id];
     if (!item) throw new Error(`Nieznany obiekt: ${id}`);
-    return { id, name: item.name, aliases: item.aliases, kind: 'item' };
+    const obj: ScopeObject = { id, name: item.name, aliases: item.aliases, kind: 'item' };
+    const seller = item.seller !== null && item.price !== null && state.items[id] !== INVENTORY ? item.seller : null;
+    if (seller !== null) obj.seller = { id: seller, name: world.npcs[seller]?.name ?? world.items[seller]?.name ?? seller };
+    return obj;
   };
   // Jak talkPartner w npc.ts (bez importu, bo npc.ts korzysta z tego modułu): rozmówca musi stać obok.
   const partner = state.talk.with !== null && npcsHere(world, state).includes(state.talk.with) ? state.talk.with : null;

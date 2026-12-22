@@ -2,8 +2,8 @@
 // tematy rozmowy, wartość z polecenia (hasło), zdarzenia po turze i plansze.
 import { describe, expect, it } from 'vitest';
 import {
-  action, applyCommand, buildScope, checkCondition, createInitialState, haggle, hiddenThings, INVENTORY,
-  isTimeSpec, knownLocations, laterTime, loadWorld, normalizeValue, parseAmount,
+  action, amountsIn, applyCommand, buildScope, checkCondition, createInitialState, currentAsk, fillPrices, haggle, hiddenThings, INVENTORY,
+  isTimeSpec, knownLocations, laterTime, loadWorld, normalizeValue, parseAmount, tradePrices,
   type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
 import { fixtureBundle } from './fixtures/world.ts';
@@ -237,6 +237,44 @@ describe('handel', () => {
     expect([parseAmount('1500'), parseAmount('1 500 zł'), parseAmount('dam 1.500'), parseAmount('dużo')])
       .toEqual([1500, 1500, 1500, null]);
     expect([haggle(500, 200, 300), haggle(350, 300, 300), haggle(350, 100, 300)]).toEqual([350, 330, 300]);
+  });
+
+  it('kwoty słownie i potocznie, także bez polskich liter', () => {
+    const cases: [string, number | null][] = [
+      ['tysiąc osiemset', 1800], ['dam dwa tysiące', 2000], ['2 tys.', 2000], ['1,5 tysiąca', 1500],
+      ['półtora tysiąca', 1500], ['dwie stówy', 200], ['półtorej stówy', 150], ['trzy patyki', 3000],
+      ['tysiac piecset zl', 1500], ['dwiescie piecdziesiat', 250], ['nie dam więcej niż dwóch tysięcy', 2000],
+      ['3 tys. 500', 3500], ['dwa i pół patyka', 2500], ['pół tysiąca', 500], ['sto', 100], ['kamień', null],
+    ];
+    expect(cases.map(([text]) => parseAmount(text))).toEqual(cases.map(([, n]) => n));
+  });
+
+  it('kwoty w zdaniu: każda osobno, z walutą albo mnożnikiem jako pieniądze', () => {
+    expect(amountsIn('Dam ci 1500 zł, a nie dwa tysiące. O 16:00 zamykam.')).toEqual([
+      { value: 1500, money: true }, { value: 2000, money: true }, { value: 16, money: false }, { value: 0, money: false },
+    ]);
+    expect(amountsIn('Numer 46-31-07.').map((a) => a.value)).toEqual([46, 31, 7]);
+  });
+
+  it('ceny w tekstach: {cena:…} po targu, {skup:…} z danych', () => {
+    const b = fixtureBundle();
+    b.texts.push({ name: 'cennik.md', content: '## t.lampa.cennik\nLampa za {cena:lampa} zł, moneta w skupie po {skup:moneta} zł.' });
+    const w = loadWorld(b);
+    const s = standingAt('targ');
+    expect(fillPrices(w, s, w.texts['t.lampa.cennik'] ?? '')).toBe('Lampa za 500 zł, moneta w skupie po 150 zł.');
+    s.asks['lampa'] = 400;
+    expect(fillPrices(w, s, w.texts['t.lampa.cennik'] ?? '')).toBe('Lampa za 400 zł, moneta w skupie po 150 zł.');
+    expect(currentAsk(w, s, 'lampa')).toBe(400);
+    s.items['lampa'] = INVENTORY;
+    expect(currentAsk(w, s, 'lampa')).toBeNull();
+  });
+
+  it('ceny w rozmowie: najniższa cena handlarza i kwoty, które wolno mu powiedzieć', () => {
+    const s = standingAt('targ');
+    expect(tradePrices(world, s, 'handlarz')).toEqual({ floor: 2, known: [150] });
+    s.items['gazeta'] = INVENTORY;
+    expect(tradePrices(world, s, 'handlarz')?.floor).toBe(500);
+    expect(tradePrices(world, s, 'duch')).toBeNull();
   });
 });
 

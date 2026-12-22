@@ -1,6 +1,6 @@
 // Pętla tury: jedyne miejsce, gdzie składa się tura. Polecenie gracza rozumie parser
 // (port, w grze Bielik), a silnik sprawdza jego odpowiedź, zanim cokolwiek zmieni.
-import { checkAll } from './conditions.ts';
+import { checkAll, normalizeValue } from './conditions.ts';
 import { talkPartner } from './npc.ts';
 import {
   advanceTime, defaultAction, describeLocation, moveTo, runEvents, runRules, startTalk, SYS, TALK_VERBS, TurnOutput,
@@ -114,11 +114,55 @@ export function sanitizeCommand(world: World, scope: TurnScope, cmd: Command): C
   };
 }
 
+/**
+ * Parser myli role przy czynnościach z odbiorcą („sprzedaj interfejs Zenkowi” daje object=zenek,
+ * tool=interfejs). Silnik poprawia tylko układy, które inaczej nie mają sensu:
+ * - daj, sprzedaj, kup: postać w object, a rzecz w tool albo target, więc rzecz idzie do object,
+ *   a postać do target;
+ * - wloz: narzędzie tu nic nie znaczy, a parser rozrzuca rzecz i pojemnik po object, tool i target.
+ *   Silnik bierze ten układ, który zna jakaś reguła, a bez takiej reguły pierwszy sensowny;
+ * - powiedz, zapytaj: przedmiot w tool i postać w object to pokazanie rzeczy (daj), chyba że gracz
+ *   mówi coś innego niż nazwę tej rzeczy (wtedy to zwykła rozmowa).
+ */
+export function normalizeRoles(world: World, cmd: Command): Command {
+  const isNpc = (id: Id | null): id is Id => id !== null && id in world.npcs;
+  const isItem = (id: Id | null): id is Id => id !== null && id in world.items;
+  const { verb, object, tool, target } = cmd;
+  if ((verb === 'daj' || verb === 'sprzedaj' || verb === 'kup') && isNpc(object)) {
+    const thing = verb === 'kup' ? [target, tool].find(isItem) : [tool, target].find(isItem);
+    if (thing !== undefined) return { ...cmd, object: thing, tool: null, target: object };
+  }
+  if (verb === 'wloz') {
+    const candidates: [Id | null, Id | null][] = [
+      [object, target], [tool, object], [tool, target], [object, tool], [target, object], [target, tool],
+    ];
+    const pairs = candidates.filter((p): p is [Id, Id] => isItem(p[0]) && isItem(p[1]) && p[0] !== p[1]);
+    const known = pairs.find(([o, t]) => world.rules.some((r) => r.verbs.includes('wloz') && r.object === o && (r.target ?? t) === t));
+    if (known) return { ...cmd, object: known[0], tool: null, target: known[1] };
+    if (isItem(tool)) {
+      const [o, t] = pairs[0] ?? [tool, object];
+      return { ...cmd, object: o, tool: null, target: t };
+    }
+  }
+  if ((verb === 'powiedz' || verb === 'zapytaj') && 'daj' in world.verbs && isNpc(object) && isItem(tool) && namesItem(world, tool, cmd.value ?? null)) {
+    return { ...cmd, verb: 'daj', object: tool, tool: null, target: object, value: null };
+  }
+  return cmd;
+}
+
+/** Wartość z polecenia jest pusta albo to tylko nazwa przedmiotu („kartka ze schowka”). */
+function namesItem(world: World, id: Id, value: string | null): boolean {
+  if (value === null) return true;
+  const item = world.items[id];
+  const v = normalizeValue(value);
+  return item !== undefined && [item.name, item.acc, ...item.aliases].some((n) => normalizeValue(n) === v);
+}
+
 /** Wykonuje zrozumianą komendę. Synchronicznie i deterministycznie, bez LLM. */
 export function applyCommand(world: World, before: GameState, raw: Command, parse: ParseResult | null = null): TurnResult {
   const state = cloneState(before);
   const out = new TurnOutput(world, state);
-  const cmd = sanitizeCommand(world, buildScope(world, before), raw);
+  const cmd = normalizeRoles(world, sanitizeCommand(world, buildScope(world, before), raw));
   const done = (understood: boolean) => result(world, before, state, out, { understood, command: cmd, parse });
 
   if (cmd.intent === 'meta') {

@@ -29,7 +29,7 @@
   {
     "id": "aleja_przed_341",
     "name": "Przed garażem 341",
-    "aliases": ["drugi rząd garaży"],
+    "aliases": ["drugi rząd garaży", "garaż 341", "garaż K.", "garaż kolegi"],
     "scene": "scenes/aleja_przed_341.png",
     "text": "t.aleja_przed_341.opis",
     "exits": {

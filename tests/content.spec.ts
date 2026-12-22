@@ -1,6 +1,8 @@
 // Prawdziwe dane gry z content/ muszą się wczytać i przejść walidację.
 import { describe, expect, it } from 'vitest';
-import { buildScope, createInitialState, loadWorld, startGame, validateWorld } from '@bornit/engine';
+import {
+  action, applyCommand, buildScope, createInitialState, INVENTORY, loadWorld, startGame, validateWorld, type GameState,
+} from '@bornit/engine';
 import { readContent } from '@bornit/content';
 
 const world = loadWorld(readContent());
@@ -32,5 +34,77 @@ describe('dane gry', () => {
     s.location = 'aleja_przed_117';
     // Z alei widać miejsca w mieście, które zna każdy w Lubinie, ale nie te, o których gracz jeszcze nie wie.
     expect(buildScope(world, s).exits.map((e) => e.id)).toEqual(['wejdz', 'rynek', 'park_jesionowy', 'wzgorze_zamkowe']);
+  });
+});
+
+describe('silnik poprawia role pomylone przez parser (przypadki z gry w terminalu)', () => {
+  const at = (location: string, held: string[], flags: string[] = []): GameState => {
+    const s = createInitialState(world);
+    s.location = location;
+    s.visited.push(location);
+    s.money = 3500;
+    for (const id of held) s.items[id] = INVENTORY;
+    for (const f of flags) s.flags[f] = true;
+    return s;
+  };
+
+  it('„sprzedaj interfejs Zenkowi”: postać w object, interfejs w tool', () => {
+    const r = applyCommand(world, at('gielda', ['interfejs_joysticka'], ['zna_gielde']),
+      action('sprzedaj', { object: 'zenek', tool: 'interfejs_joysticka', target: 'zenek' }));
+    expect(r.command).toMatchObject({ verb: 'sprzedaj', object: 'interfejs_joysticka', tool: null, target: 'zenek' });
+    expect(r.events).toContain('sprzedaj:interfejs_joysticka:3000');
+  });
+
+  it('„kupuję kamień”: postać w object, kamień w target, kartka w tool', () => {
+    const r = applyCommand(world, at('gielda', ['kartka_od_k'], ['zna_gielde']),
+      action('kup', { object: 'zenek', tool: 'kartka_od_k', target: 'bornit' }));
+    expect(r.command).toMatchObject({ verb: 'kup', object: 'bornit', tool: null, target: 'zenek' });
+    expect(r.state.asks['bornit']).toBe(3000);
+  });
+
+  it('„włóż baterie do latarki”: latarka w object, baterie w tool', () => {
+    const r = applyCommand(world, at('gielda', ['latarka', 'baterie'], ['zna_gielde']),
+      action('wloz', { object: 'latarka', tool: 'baterie', target: 'bornit' }));
+    expect(r.command).toMatchObject({ verb: 'wloz', object: 'baterie', tool: null, target: 'latarka' });
+    expect(r.state.flags['latarka_z_bateriami']).toBe(true);
+  });
+
+  it('„wsadź baterie w latarkę” i „włóż baterie do latarki” w innych układach', () => {
+    const s = at('gielda', ['latarka', 'baterie'], ['zna_gielde']);
+    for (const roles of [
+      { object: 'baterie', tool: 'latarka', target: 'latarka' },
+      { object: 'latarka', target: 'baterie' },
+      { object: 'latarka', tool: 'baterie' },
+    ]) {
+      const r = applyCommand(world, s, action('wloz', roles));
+      expect(r.command).toMatchObject({ object: 'baterie', tool: null, target: 'latarka' });
+    }
+  });
+
+  it('wartość z nazwą rzeczy nie przeszkadza w pokazaniu, ale inne słowa to rozmowa', () => {
+    const friday = at('biuro_notarialne', ['kartka_ze_schowka'], ['zna_notariusza', 'zna_haslo']);
+    friday.time = '1987-12-04T08:30';
+    const shown = applyCommand(world, friday, action('powiedz', { object: 'notariusz', tool: 'kartka_ze_schowka', value: 'kartka ze schowka' }));
+    expect(shown.command).toMatchObject({ verb: 'daj', object: 'kartka_ze_schowka', value: null });
+    const said = applyCommand(world, friday, action('powiedz', { object: 'notariusz', tool: 'kartka_ze_schowka', value: 'chalkozyn' }));
+    expect(said.command).toMatchObject({ verb: 'powiedz', object: 'notariusz', value: 'chalkozyn' });
+    expect(said.state.items['list_k']).toBe(INVENTORY);
+  });
+
+  it('parser dostaje informację, kto co sprzedaje (bez cen)', () => {
+    const scope = buildScope(world, at('gielda', [], ['zna_gielde']));
+    expect(scope.visible.find((o) => o.id === 'bornit')?.seller).toEqual({ id: 'zenek', name: 'Zenek' });
+    expect(scope.visible.find((o) => o.id === 'baterie')?.seller).toEqual({ id: 'stragan', name: 'stragan z drobiazgami' });
+    expect(scope.visible.find((o) => o.id === 'stoisko_zenka')?.seller).toBeUndefined();
+  });
+
+  it('„daj notariuszowi kartkę” i „pokaż notariuszowi kartkę” (jako powiedz z kartką w tool)', () => {
+    const friday = at('biuro_notarialne', ['kartka_ze_schowka'], ['zna_notariusza', 'zna_haslo']);
+    friday.time = '1987-12-04T08:30';
+    for (const verb of ['daj', 'powiedz']) {
+      const r = applyCommand(world, friday, action(verb, { object: 'notariusz', tool: 'kartka_ze_schowka', target: 'notariusz' }));
+      expect(r.command).toMatchObject({ verb: 'daj', object: 'kartka_ze_schowka', tool: null, target: 'notariusz' });
+      expect(r.state.items['list_k']).toBe(INVENTORY);
+    }
   });
 });
