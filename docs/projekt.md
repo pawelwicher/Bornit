@@ -750,10 +750,10 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 | Giełda | I | Twoje zdjęcie (`zdjecia/gielda.jpg`), bez dzisiejszych busów | Szkic gotowy: z tajniakiem przy Zenku, bez niego i od 16:00 (giełda się zwija) |
 | Rynek | I | Twoje zdjęcie (`zdjecia/rynek.jpg`), bez dzisiejszych bloków i fontanny | Szkic gotowy: sobota przed południem, zmierzch od 16:00, Barbórka (flagi) |
 | Budka telefoniczna na rynku | I | opis w dokumencie | Szkic gotowy: o zmierzchu, z lampką |
-| Park pod murami miejskimi | I | Twoje zdjęcie (`zdjecia/park_pod_murami.jpg`), noc, widok na dzwonnicę kościoła | Jest zdjęcie |
-| Park Jesionowy | I | Twoje zdjęcie (`zdjecia/park_jesionowy.jpg`), wieczór, bez dzisiejszej tablicy i znaków ścieżki rowerowej | Jest zdjęcie |
-| Droga nad rzeką | I | Twoje zdjęcie (`zdjecia/droga_nad_rzeka.jpg`), noc, mostek ze znakiem 6 t | Jest zdjęcie |
-| Wzgórze Zamkowe | I | Twoje zdjęcie (`zdjecia/wzgorze_zamkowe.jpg`), kaplica, bez dzisiejszego pomnika | Jest zdjęcie |
+| Park pod murami miejskimi | I | Twoje zdjęcie (`zdjecia/park_pod_murami.jpg`), noc, widok na dzwonnicę kościoła | Szkic gotowy: w dzień i nocą (latarnia, tarcza zegara) |
+| Park Jesionowy | I | Twoje zdjęcie (`zdjecia/park_jesionowy.jpg`), wieczór, bez dzisiejszej tablicy i znaków ścieżki rowerowej | Szkic gotowy: w dzień (matka z wózkiem), po zmroku, po zmroku z tajniakiem na ławce |
+| Droga nad rzeką | I | Twoje zdjęcie (`zdjecia/droga_nad_rzeka.jpg`), noc, mostek ze znakiem 6 t | Szkic gotowy: w dzień i o zmierzchu, bez puszki pod mostkiem |
+| Wzgórze Zamkowe | I | Twoje zdjęcie (`zdjecia/wzgorze_zamkowe.jpg`), kaplica, bez dzisiejszego pomnika | Szkic gotowy: w dzień i o zmierzchu; tylko kaplica, resztki murów, drzewa i jeden znicz |
 | Ulica z notariuszem | I | Twoje zdjęcie (`zdjecia/ulica_z_notariuszem.jpg`), kamienice i lipy | Jest zdjęcie |
 | Biuro notarialne, wnętrze | I | opis w dokumencie | Do narysowania |
 | Stacja Lubin Kopalnia | I | Twoje zdjęcie (`zdjecia/stacja_lubin_kopalnia.jpg`), noc, bez nowego budynku: z kadru zostają tory, wagony z rudą i wieża szybu w tle | Jest zdjęcie |

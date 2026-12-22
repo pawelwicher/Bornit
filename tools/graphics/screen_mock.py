@@ -44,6 +44,15 @@ PREVIEW = {
     "rynek": ("SOBOTA 28.11.1987  11:50", ["t.rynek.opis"]),
     "rynek_wieczor": ("SOBOTA 28.11.1987  16:00", ["t.rynek.opis_zmierzch"]),
     "rynek_barborka": ("PIĄTEK 04.12.1987  9:30", ["t.rynek.opis_piatek"]),
+    "park_pod_murami": ("PIĄTEK 04.12.1987  8:40", ["t.park_pod_murami.opis"]),
+    "park_pod_murami_wieczor": ("SOBOTA 28.11.1987  18:00", ["t.park_pod_murami.opis", "t.park_pod_murami.szosta"]),
+    "park_jesionowy": ("SOBOTA 28.11.1987  12:30", ["t.park_jesionowy.opis"]),
+    "park_jesionowy_wieczor": ("SOBOTA 28.11.1987  19:10", ["t.park_jesionowy.opis_wieczor"]),
+    "park_jesionowy_tajniak": ("SOBOTA 28.11.1987  16:50", ["t.park_jesionowy.opis_wieczor", "t.tajniak.tutaj_park"]),
+    "droga_nad_rzeka": ("SOBOTA 28.11.1987  13:10", ["t.droga_nad_rzeka.opis"]),
+    "droga_nad_rzeka_wieczor": ("SOBOTA 28.11.1987  19:40", ["t.droga_nad_rzeka.opis"]),
+    "wzgorze_zamkowe": ("SOBOTA 28.11.1987  12:00", ["t.wzgorze_zamkowe.opis"]),
+    "wzgorze_zamkowe_wieczor": ("SOBOTA 28.11.1987  16:30", ["t.wzgorze_zamkowe.opis"]),
     "budka_na_rynku": ("SOBOTA 28.11.1987  16:02", ["t.budka_na_rynku.opis_dzwoni", "t.telefon_w_budce.dzwoni"]),
 }
 

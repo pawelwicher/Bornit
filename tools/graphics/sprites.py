@@ -129,6 +129,46 @@ TAJNIAK = [
 TAJNIAK_PAL = {"k": "#0e0c14", "d": "#33200f", "f": "#dc9a6a", "F": "#b8704a", "e": "#1c1a26",
                "j": "#1e120c", "J": "#6e441e", "z": "#5f5d72", "t": "#2e2c3c", "s": "#0c0e1e"}
 
+# Tajniak siedzi na ławce przodem do gracza, ręce w kieszeniach (paleta TAJNIAK_PAL).
+TAJNIAK_SIEDZI = [
+    "......kkkk......",
+    ".....kddddk.....",
+    "....kddddddk....",
+    "....kdffffdk....",
+    "....kfeffefk....",
+    "....kffffFFk....",
+    ".....kfFFFk.....",
+    "......kFFk......",
+    "...kkjjjjjjkk...",
+    "..kjjjJjjJjjjk..",
+    ".kjjjjJjjJjjjjk.",
+    ".kjJkjjjzjjjkJk.",
+    ".kjJkjjjzjjjkJk.",
+    ".kjjjkjjzjjkjjk.",
+    "..kjjjjjzjjjjk..",
+    "..kttttttttttk..",
+    "..kttttkkttttk..",
+    "...ktttk.ktttk..",
+    "...ktttk.ktttk..",
+    "...ktttk.ktttk..",
+    "..kssssk.kssssk.",
+]
+
+# Głęboki wózek dziecięcy z budką, do spacerujących w parku (litery jak w PEOPLE: b budka, g koła).
+WOZEK = [
+    "...kkkkk....",
+    "..kbbbbbk...",
+    ".kbbbbbbbk.k",
+    "kbbbbbbbbbkk",
+    "kUUUUUUUUUk.",
+    ".kkkkkkkkk..",
+    "..k.....k...",
+    ".kgk...kgk..",
+    "..k.....k...",
+]
+WOZEK_PAL = {"k": "#0e0c14", "b": "#2e4078", "U": "#1f2c58", "g": "#7d7a8c"}
+
+
 # Starsza pani na składanym stołku przy straganie: chustka, płaszcz, ręce na kolanach.
 BABCIA = [
     "....kkkkk...",
@@ -340,6 +380,36 @@ SERCE = [
     "........s........",
 ]
 SERCE_PAL = {"s": "#bdb8c0"}
+
+
+# Blaszany znak „6 t” przy mostku: czerwona obwódka, rdza na brzegach (c).
+ZNAK_6T = [
+    "....kkkkk....",
+    "..kkrrrrrck..",
+    ".kcrwwwwwrrk.",
+    ".krwwwwwwwrk.",
+    "kcwkkkwwkwwrk",
+    "krwkwwwkkkwrk",
+    "krwkkkwwkwwrk",
+    "krwkwkwwkwwrk",
+    "krwkkkwwwkwck",
+    ".crwwwwwwwrk.",
+    ".krrwwwwwrck.",
+    "..kcrrrrrkk..",
+    "....kkkkk....",
+]
+ZNAK_6T_PAL = {"k": "#1c1a26", "r": "#9c3229", "w": "#dcd6d4", "c": "#8f5d28"}
+
+
+# Szklany znicz: czerwone szkło, metalowa pokrywka, w środku płomień (O).
+ZNICZ = [
+    ".g.",
+    "ggg",
+    "rOr",
+    "rOr",
+    "rrr",
+]
+ZNICZ_PAL = {"g": "#9c98a6", "r": "#9c3229", "O": "#e6c650"}
 
 
 # Font 3x5 na szyldy i tabliczki. Szósty wiersz to ogonek (Ę, Ą) pod linią.
