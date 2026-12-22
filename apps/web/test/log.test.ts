@@ -5,7 +5,7 @@ import { activeCard, addLine, applyEvent, colorOf, EMPTY_LOG, isGameLog, logEnd,
 const apply = (events: ServerEvent[], log: GameLog = EMPTY_LOG) => events.reduce(applyEvent, log);
 const turn: ServerEvent = {
   type: 'turn', moved: false,
-  view: { location: { id: 'garaz_117', name: 'Garaż 117' }, time: '1987-11-28T08:15', clock: 'SOBOTA 28.11.1987  8:15', scene: null },
+  view: { location: { id: 'garaz_117', name: 'Garaż 117' }, time: '1987-11-28T08:15', clock: 'SOBOTA 28.11.1987  8:15', heat: null, scene: null },
 };
 const text = (block: number, t: string, kind: 'description' | 'speech' | 'quote' = 'description'): ServerEvent => ({
   type: 'text', block, kind, text: t,

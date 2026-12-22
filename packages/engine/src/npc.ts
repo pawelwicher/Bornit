@@ -5,7 +5,7 @@
 // Fakty potrzebne do zagadek (np. numer garażu K.) podają reguły, a nie swobodna rozmowa,
 // więc postęp w grze nigdy nie zależy od tego, co Bielik zechce powiedzieć.
 import { checkAll, checkCondition } from './conditions.ts';
-import { applyEffects, TurnOutput, type TurnText } from './rules.ts';
+import { applyEffects, commitCheckpoint, TurnOutput, type TurnText } from './rules.ts';
 import { npcsHere } from './scope.ts';
 import { cloneState, type GameState } from './state.ts';
 import type { Id, Npc, NpcFact, NpcIntent, NpcPhase, World } from './world.ts';
@@ -92,7 +92,11 @@ export function applyTalk(world: World, before: GameState, outcome: TalkOutcome)
       intent = NPC_IDLE;
     }
   }
-  const memory = [...(state.talk.memory[npc.id] ?? []), { player: outcome.player, npc: outcome.said, intent }];
-  state.talk.memory[npc.id] = memory.slice(-npc.memory);
+  commitCheckpoint(state, out);
+  // Po powrocie do punktu zapisu rozmowy z tej tury nie było, więc nie trafia do pamięci.
+  if (!out.restored) {
+    const memory = [...(state.talk.memory[npc.id] ?? []), { player: outcome.player, npc: outcome.said, intent }];
+    state.talk.memory[npc.id] = memory.slice(-npc.memory);
+  }
   return { state, texts: out.texts, events: out.events, refused };
 }

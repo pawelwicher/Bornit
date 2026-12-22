@@ -8,16 +8,32 @@ export interface Exchange {
   intent: Id;
 }
 
+/** Punkt zapisu: stan gry po turze, w której go ustawiono (bez poprzedniego punktu zapisu). */
+export interface Checkpoint {
+  id: Id;
+  state: Omit<GameState, 'checkpoint'>;
+}
+
 export interface GameState {
-  version: 1;
+  version: 2;
   /** Bieżąca lokacja gracza. */
   location: Id;
   /** Liczba zrozumianych tur. */
   turn: number;
   /** Czas gry, lokalny, bez strefy: `1987-11-28T08:15`. */
   time: string;
-  /** Temperatura w akcie II, wcześniej null. */
+  /** Temperatura w °C (akt II), wcześniej null. */
   temperature: number | null;
+  /** O ile stopni rośnie temperatura po każdej zrozumianej turze. */
+  heatRate: number;
+  /** Znaczniki tur (efekt `mark`): numer tury, w której padł znacznik. */
+  marks: Record<Id, number>;
+  /** Liczniki (efekt `counter`), np. powietrze w aparacie. */
+  counters: Record<Id, number>;
+  /** Postacie, które idą z graczem, w kolejności dołączenia. */
+  followers: Id[];
+  /** Ostatni punkt zapisu albo null. */
+  checkpoint: Checkpoint | null;
   flags: Record<string, true>;
   /** Gdzie jest przedmiot: id lokacji, `inventory` albo null (zniknął z gry). */
   items: Record<Id, Id | null>;
@@ -50,11 +66,16 @@ export function createInitialState(world: World): GameState {
   const flags: Record<string, true> = {};
   for (const f of world.game.flags) flags[f] = true;
   return {
-    version: 1,
+    version: 2,
     location: world.game.start.location,
     turn: 0,
     time: world.game.start.time,
     temperature: null,
+    heatRate: 0,
+    marks: {},
+    counters: {},
+    followers: [],
+    checkpoint: null,
     flags,
     items,
     npcs,

@@ -27,6 +27,14 @@ export function validateWorld(world: World): Issue[] {
   const usedTexts = new Set<TextKey>();
   const flagsRead = new Map<string, string>();
   const flagsSet = new Set<string>(world.game.flags);
+  // Znaczniki tur i liczniki: jak flagi, czytane bez ustawiania to literówka.
+  const marksRead = new Map<string, string>();
+  const marksSet = new Set<string>();
+  const countersRead = new Map<string, string>();
+  const countersSet = new Set<string>();
+  /** Gdzie dane wracają do punktu zapisu i czy jakiś punkt w ogóle powstaje. */
+  let restoreAt: string | null = null;
+  let checkpointSet = false;
 
   const checkId = (where: string, id: Id) => {
     if (!ID_RE.test(id)) error(where, `id „${id}” musi być w snake_case bez polskich znaków`);
@@ -45,7 +53,9 @@ export function validateWorld(world: World): Issue[] {
         if (!allowValue) error(where, `warunek ${cond}: value= działa tylko w regułach`);
         continue;
       }
-      if (c.kind === 'money' || c.kind === 'time') continue;
+      if (c.kind === 'money' || c.kind === 'time' || c.kind === 'temp') continue;
+      if (c.kind === 'since') { if (!marksRead.has(c.arg)) marksRead.set(c.arg, where); continue; }
+      if (c.kind === 'count') { if (!countersRead.has(c.arg)) countersRead.set(c.arg, where); continue; }
       if (c.kind === 'flag' && !flagsRead.has(c.arg)) flagsRead.set(c.arg, where);
       if (c.kind === 'has' && !(c.arg in world.items)) error(where, `warunek ${cond}: nieznany przedmiot`);
       if (c.kind === 'here' && !(c.arg in world.items) && !(c.arg in world.npcs)) {
@@ -67,6 +77,8 @@ export function validateWorld(world: World): Issue[] {
   if (!isGameTime(start.time)) error('game.json', `zły czas startu „${start.time}” (wzór: 1987-11-28T08:15)`);
   if (!(minutesPerTurn > 0)) error('game.json', 'minutesPerTurn musi być większe od zera');
   if (!Number.isInteger(money) || money < 0) error('game.json', 'money musi być liczbą całkowitą od 0');
+  const { warm, hot } = world.game.heatLevels;
+  if (!Number.isFinite(warm) || !Number.isFinite(hot) || warm >= hot) error('game.json', 'heatLevels: warm musi być niższe niż hot');
   const positive = (n: number) => Number.isInteger(n) && n > 0;
 
   // Czasowniki
@@ -286,6 +298,27 @@ export function validateWorld(world: World): Issue[] {
       if (!npc) error(where, `improvise: nieznana postać ${e.improvise}`);
       else if (npc.phases.length === 0) warn(where, `improvise: postać ${e.improvise} nie ma faz, więc nie odpowie od siebie`);
     }
+    else if ('mark' in e) { checkId(where, e.mark); marksSet.add(e.mark); }
+    else if ('heat' in e) {
+      const { set, perTurn } = e.heat;
+      if (set === undefined && perTurn === undefined) error(where, 'heat: podaj set albo perTurn');
+      if ((set !== undefined && !Number.isFinite(set)) || (perTurn !== undefined && !Number.isFinite(perTurn))) {
+        error(where, 'heat: set i perTurn muszą być liczbami');
+      }
+    }
+    else if ('counter' in e) {
+      const { id, set, add } = e.counter;
+      checkId(where, id);
+      countersSet.add(id);
+      if (set === undefined && add === undefined) error(where, `counter ${id}: podaj set albo add`);
+      if ((set !== undefined && !Number.isInteger(set)) || (add !== undefined && !Number.isInteger(add))) {
+        error(where, `counter ${id}: set i add muszą być liczbami całkowitymi`);
+      }
+    }
+    else if ('checkpoint' in e) { checkId(where, e.checkpoint); checkpointSet = true; }
+    else if ('restore' in e) restoreAt ??= where;
+    else if ('follow' in e) { if (!(e.follow in world.npcs)) error(where, `follow: nieznana postać ${e.follow}`); }
+    else if ('unfollow' in e) { if (!(e.unfollow in world.npcs)) error(where, `unfollow: nieznana postać ${e.unfollow}`); }
   }
 
   // Zdarzenia po turze
@@ -312,6 +345,13 @@ export function validateWorld(world: World): Issue[] {
   for (const flag of flagsSet) {
     if (!flagsRead.has(flag)) warn('flagi', `flaga ${flag} jest ustawiana, ale jeszcze nic jej nie sprawdza`);
   }
+  for (const [mark, where] of marksRead) {
+    if (!marksSet.has(mark)) error(where, `znacznik ${mark} jest sprawdzany (since:), ale nic go nie ustawia (mark)`);
+  }
+  for (const [counter, where] of countersRead) {
+    if (!countersSet.has(counter)) error(where, `licznik ${counter} jest sprawdzany (count:), ale nic go nie zmienia (counter)`);
+  }
+  if (restoreAt !== null && !checkpointSet) error(restoreAt, 'restore: żaden efekt nie ustawia punktu zapisu (checkpoint)');
 
   // Teksty systemowe z wariantami (t.sys.*) i interfejsu (t.ui.*) silnik i klient biorą po nazwie.
   for (const key of Object.keys(world.texts)) {

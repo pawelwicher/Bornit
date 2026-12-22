@@ -52,11 +52,16 @@ describe('stan gry', () => {
   it('stan początkowy rozkłada przedmioty i postacie według lokacji', () => {
     const s = createInitialState(loadWorld(fixtureBundle()));
     expect(s).toEqual({
-      version: 1,
+      version: 2,
       location: 'piwnica',
       turn: 0,
       time: '2000-01-01T23:58',
       temperature: null,
+      heatRate: 0,
+      marks: {},
+      counters: {},
+      followers: [],
+      checkpoint: null,
       flags: {},
       items: {
         skrzynia: 'piwnica', klucz: 'piwnica', list: 'piwnica', moneta: null, brama: 'podworze', krzyz: 'wzgorze', paczka: null,

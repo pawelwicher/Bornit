@@ -4,7 +4,8 @@
 import { Readable } from 'node:stream';
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
 import {
-  createInitialState, currentScene, formatClock, sceneName, uiList, uiText, type TextKey, type TurnResult, type World,
+  createInitialState, currentScene, formatClock, heatDisplay, sceneName, uiList, uiText, type TextKey, type TurnResult,
+  type World,
 } from '@bornit/engine';
 import { describeEvent, describeResult, playTurn, type GameLlm } from '@bornit/llm';
 import {
@@ -61,6 +62,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       location: { id: s.state.location, name: loc?.name ?? s.state.location },
       time: s.state.time,
       clock: formatClock(s.state.time, days),
+      heat: heatDisplay(world, s.state),
       scene: name ? `/api/games/${s.id}/scenes/${name}` : null,
     };
   };

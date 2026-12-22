@@ -8,7 +8,7 @@ import { WEB_UI_KEYS, type UiTexts } from '../src/app/ui-keys';
 const UI = Object.fromEntries(WEB_UI_KEYS.map((k) => [k, k])) as unknown as UiTexts;
 
 const view = (name: string): View => ({
-  location: { id: name, name }, time: '1987-11-28T08:15', clock: 'SOBOTA 28.11.1987  8:15', scene: null,
+  location: { id: name, name }, time: '1987-11-28T08:15', clock: 'SOBOTA 28.11.1987  8:15', heat: null, scene: null,
 });
 
 /** Serwer gry w pamięci. `restart()` gubi sesje jak prawdziwy serwer po ponownym starcie. */

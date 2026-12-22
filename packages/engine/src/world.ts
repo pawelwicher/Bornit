@@ -11,7 +11,11 @@ export type TextKey = string;
  * - `money>=500`, `money<500`: pieniądze gracza w złotych,
  * - `time>=16:00`, `time<16:00`: godzina dnia gry; `time>=1987-12-04T22:47`: pełny czas,
  * - `value=hasło`: to, co gracz podał w poleceniu (kwota, numer, hasło), bez wielkości liter,
- *   spacji i znaków przestankowych. Tylko w regułach, bo tylko tam jest polecenie.
+ *   spacji i znaków przestankowych. Tylko w regułach, bo tylko tam jest polecenie,
+ * - `since:tapniecie>=30`, `since:tapniecie<30`: ile tur minęło od znacznika (efekt `mark`).
+ *   Bez znacznika oba są fałszywe,
+ * - `temp>=40`, `temp<40`: temperatura w °C (akt II). Bez temperatury oba są fałszywe,
+ * - `count:aparat>=1`, `count:aparat<1`: licznik (efekt `counter`), nieustawiony ma wartość 0.
  */
 export type Condition = string;
 
@@ -44,6 +48,11 @@ export interface GameDef {
   flags?: string[];
   /** Pieniądze gracza na starcie, w złotych. */
   money?: number;
+  /**
+   * Progi temperatury dla HUD-u w °C: od `warm` liczba na ekranie zmienia kolor na ostrzegawczy,
+   * od `hot` na alarmowy. Same progi nic nie robią w świecie, od tego są zdarzenia z `temp>=`.
+   */
+  heatLevels?: { warm: number; hot: number };
 }
 
 export interface VerbDef {
@@ -218,7 +227,23 @@ export type Effect =
   /** Postać odpowiada od siebie (Bielik), np. po regule, która tylko ustawiła flagę. */
   | { improvise: Id }
   | { overlay: { scene: string; layer: string } }
-  | { sound: string };
+  | { sound: string }
+  /** Znacznik tury, np. tąpnięcie: od niego liczą się warunki `since:tapniecie>=30`. */
+  | { mark: Id }
+  /**
+   * Temperatura (akt II): `set` ustawia ją od razu, `perTurn` mówi, o ile rośnie po każdej zrozumianej
+   * turze (ujemne: spada). Pole pominięte zostaje bez zmian, np. wentylacja zmienia samo tempo.
+   */
+  | { heat: { set?: number; perTurn?: number } }
+  /** Licznik, np. powietrze w aparacie: `set` ustawia wartość, `add` dodaje (ujemne: odejmuje). */
+  | { counter: { id: Id; set?: number; add?: number } }
+  /** Punkt zapisu: stan po tej turze. Omdlenie (`restore`) wraca do ostatniego. */
+  | { checkpoint: Id }
+  /** Powrót do ostatniego punktu zapisu, np. po omdleniu z upału. Kolejne efekty i zdarzenia tej tury przepadają. */
+  | { restore: true }
+  /** Postać idzie z graczem: przechodzi z nim do każdej lokacji, aż do `unfollow` albo `moveNpc`. */
+  | { follow: Id }
+  | { unfollow: Id };
 
 export interface RuleDef {
   id: Id;

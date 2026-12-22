@@ -20,7 +20,7 @@ const PAGE = 6;
   template: `
     <header>
       <span class="place">{{ place() }}</span>
-      <span class="clock">{{ store.view()?.clock }}</span>
+      <span class="clock">{{ store.view()?.clock }}@if (heat(); as h) {<span class="temp" [class]="h.level">{{ h.celsius }}°C</span>}</span>
     </header>
     <div #log class="log" role="log" (scroll)="onScroll()">
       @for (line of lines(); track line.id) {
@@ -33,6 +33,11 @@ const PAGE = 6;
     header { display: flex; justify-content: space-between; height: 12px; white-space: nowrap; overflow: hidden; }
     .place { color: var(--cu5); }
     .clock { color: var(--g4); }
+    /* Dwa znaki odstępu od zegara (font 8 px). */
+    .temp { margin-left: 16px; }
+    .normal { color: var(--g5); }
+    .warm { color: var(--och3); }
+    .hot { color: var(--red3); }
     .log {
       position: relative; margin-top: 4px; height: 84px;
       overflow-y: auto; scrollbar-width: none; overflow-wrap: anywhere;
@@ -62,6 +67,8 @@ export class ConsolePanel {
   private frame = 0;
 
   protected readonly place = computed(() => this.store.view()?.location.name.toLocaleUpperCase('pl-PL') ?? '');
+  /** Temperatura w akcie II: kolor zależy od poziomu (progi w game.json). */
+  protected readonly heat = computed(() => this.store.view()?.heat ?? null);
   protected readonly lines = computed(() => {
     const paragraphs = this.store.log().paragraphs;
     const at = this.revealed();

@@ -38,7 +38,8 @@ function loadGame(): World | null {
 function showResult(world: World, r: TurnResult): void {
   if (debug) for (const line of describeResult(r)) dim(line);
   if (r.moved) {
-    print('', ...formatHeader(r.location.name, formatClock(r.hud.time, uiList(world, 't.ui.dni_tygodnia')), paint));
+    const clock = formatClock(r.hud.time, uiList(world, 't.ui.dni_tygodnia'));
+    print('', ...formatHeader(r.location.name, clock, paint, WIDTH, r.hud.heat));
   }
 }
 

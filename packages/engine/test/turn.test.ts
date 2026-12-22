@@ -106,6 +106,6 @@ describe('startGame', () => {
       'Ciemna piwnica. Pachnie kartoflami.', 'W kącie stoi skrzynia.', 'Na podłodze leży list.',
     ]);
     expect(r.state.turn).toBe(0);
-    expect(r.hud).toEqual({ time: '2000-01-01T23:58', temperature: null });
+    expect(r.hud).toEqual({ time: '2000-01-01T23:58', heat: null });
   });
 });

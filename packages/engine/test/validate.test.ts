@@ -177,4 +177,30 @@ describe('validateWorld', () => {
       'warning: teksty: tekst t.zapomniany nie jest nigdzie używany',
     ]);
   });
+
+  it('akt II: znaczniki, liczniki, temperatura, punkty zapisu i postacie idące z graczem', () => {
+    const b = fixtureBundle();
+    b.game.heatLevels = { warm: 40, hot: 40 };
+    b.rules.push(
+      {
+        id: 'zle_czasy', verb: 'czekaj', when: ['since:wstrzas>=3', 'count:powietrze<1', 'temp>=40.5'],
+        effects: [{ heat: {} }, { counter: { id: 'Powietrze', add: 0.5 } }, { restore: true }, { follow: 'duch' }, { unfollow: 'zjawa' }],
+      },
+      { id: 'liczniki', verb: 'patrz', effects: [{ counter: { id: 'woda' } }, { heat: { perTurn: Number.NaN } }, { mark: 'Zle' }] },
+    );
+    expect(messages(b)).toEqual([
+      'error: game.json: heatLevels: warm musi być niższe niż hot',
+      'error: reguła zle_czasy: heat: podaj set albo perTurn',
+      'error: reguła zle_czasy: id „Powietrze” musi być w snake_case bez polskich znaków',
+      'error: reguła zle_czasy: counter Powietrze: set i add muszą być liczbami całkowitymi',
+      'error: reguła zle_czasy: follow: nieznana postać duch',
+      'error: reguła zle_czasy: unfollow: nieznana postać zjawa',
+      'error: reguła liczniki: counter woda: podaj set albo add',
+      'error: reguła liczniki: heat: set i perTurn muszą być liczbami',
+      'error: reguła liczniki: id „Zle” musi być w snake_case bez polskich znaków',
+      'error: reguła zle_czasy: znacznik wstrzas jest sprawdzany (since:), ale nic go nie ustawia (mark)',
+      'error: reguła zle_czasy: licznik powietrze jest sprawdzany (count:), ale nic go nie zmienia (counter)',
+      'error: reguła zle_czasy: restore: żaden efekt nie ustawia punktu zapisu (checkpoint)',
+    ]);
+  });
 });

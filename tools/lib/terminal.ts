@@ -1,6 +1,6 @@
 // Gra w terminalu: nagłówek jak na ekranie z makiety (docs/grafika), zawijanie wierszy i kolory.
 // Same czyste funkcje, bez wejścia i wyjścia, więc da się je testować bez Ollamy.
-import type { TextKey, TurnText } from '@bornit/engine';
+import type { HeatLevel, TextKey, TurnText } from '@bornit/engine';
 
 /** Szerokość tekstu: tyle znaków mieści dolna część ekranu 640×360. */
 export const WIDTH = 78;
@@ -49,11 +49,20 @@ export function wrap(text: string, width = WIDTH, indent = ''): string[] {
   return lines;
 }
 
-/** Nagłówek lokacji: nazwa wielkimi literami z lewej, data i godzina z prawej, kreska pod spodem. */
-export function formatHeader(name: string, clock: string, paint: Paint, width = WIDTH): string[] {
+/** Kolor temperatury w nagłówku, jak w przeglądarce. */
+const HEAT_COLORS: Record<HeatLevel, Color> = { normal: 'g5', warm: 'och3', hot: 'red3' };
+
+/**
+ * Nagłówek lokacji: nazwa wielkimi literami z lewej, data i godzina z prawej, kreska pod spodem.
+ * W akcie II za zegarem stoi temperatura, kolorowana według poziomu.
+ */
+export function formatHeader(name: string, clock: string, paint: Paint, width = WIDTH,
+  heat: { celsius: number; level: HeatLevel } | null = null): string[] {
   const title = name.toLocaleUpperCase('pl-PL');
-  const gap = Math.max(2, width - title.length - clock.length);
-  return [paint('cu5', title) + ' '.repeat(gap) + paint('g4', clock), paint('cu2', '─'.repeat(width))];
+  const temp = heat !== null ? `  ${heat.celsius}°C` : '';
+  const gap = Math.max(2, width - title.length - clock.length - temp.length);
+  const right = paint('g4', clock) + (heat !== null ? paint(HEAT_COLORS[heat.level], temp) : '');
+  return [paint('cu5', title) + ' '.repeat(gap) + right, paint('cu2', '─'.repeat(width))];
 }
 
 /**

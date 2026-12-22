@@ -26,6 +26,14 @@ describe('nagłówek', () => {
     expect(line).toHaveLength(78);
     expect(rule).toBe('─'.repeat(78));
   });
+
+  it('w akcie II za zegarem stoi temperatura w kolorze poziomu', () => {
+    const [line] = formatHeader('Korytarz z rurami', 'PIĄTEK 04.12.1987  23:05', plain, 78, { celsius: 31, level: 'normal' });
+    expect(line).toMatch(/^KORYTARZ Z RURAMI +PIĄTEK 04\.12\.1987 {2}23:05 {2}31°C$/);
+    expect(line).toHaveLength(78);
+    const [hot] = formatHeader('Gniazdo', 'SOBOTA 05.12.1987  0:40', painter(true), 78, { celsius: 44, level: 'hot' });
+    expect(hot).toContain('\x1b[38;2;196;69;58m  44°C');
+  });
 });
 
 describe('teksty tury', () => {

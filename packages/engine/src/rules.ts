@@ -3,9 +3,11 @@
 // zawsze dają ten sam wynik.
 import { parseAmount } from './amount.ts';
 import { checkAll, isVisibleHere } from './conditions.ts';
+import { restoreCheckpoint, takeCheckpoint } from './save.ts';
 import { npcsHere, visibleItemsHere } from './scope.ts';
 import { addMinutes, laterTime, type GameState } from './state.ts';
 import { fillTemplate, keyFacts, resolveTextRef, stripMarks } from './texts.ts';
+import { advanceHeat, changeCounter, setHeat, setMark } from './timeline.ts';
 import {
   INVENTORY, type Effect, type Id, type Rule, type TextKey, type TextRef, type World,
 } from './world.ts';
@@ -57,6 +59,10 @@ export class TurnOutput {
   overlays: { scene: string; layer: string }[] = [];
   /** Zegar ustawiono w tej turze (setTime, droga po mieście): zwykła minuta tury już nie dochodzi. */
   clockSet = false;
+  /** Punkt zapisu do zrobienia na końcu tury (efekt `checkpoint`). */
+  checkpoint: Id | null = null;
+  /** Gra wróciła do punktu zapisu: reszta efektów i zdarzeń tej tury przepada. */
+  restored = false;
   private readonly world: World;
   /** Stan tej tury. Lokacja może się zmienić w trakcie (efekt `goto`), a `narrate` zależy od bieżącej. */
   private readonly state: GameState;
@@ -266,7 +272,12 @@ export function runRules(world: World, state: GameState, cmd: RuleMatch, out: Tu
 export function moveTo(world: World, state: GameState, location: Id, out: TurnOutput): void {
   const loc = world.locations[location];
   if (!loc) throw new Error(`Nieznana lokacja: ${location}`);
-  if (location !== state.location) endTalk(state, out);
+  if (location !== state.location) {
+    // Postacie idące z graczem przechodzą razem z nim, a rozmowa z taką postacią trwa dalej.
+    for (const id of state.followers) state.npcs[id] = location;
+    const partner = state.talk.with;
+    if (partner === null || !state.followers.includes(partner)) endTalk(state, out);
+  }
   state.location = location;
   if (!state.visited.includes(location)) state.visited.push(location);
   out.event(`ruch:${location}`);
@@ -274,6 +285,8 @@ export function moveTo(world: World, state: GameState, location: Id, out: TurnOu
   for (const block of loc.onEnter) {
     if (checkAll(world, state, block.when ?? [])) applyEffects(world, state, block.effects, out);
   }
+  // Po powrocie do punktu zapisu opis miejsca już padł (w restore).
+  if (out.restored) return;
   describeLocation(world, state, out);
 }
 
@@ -292,6 +305,7 @@ export function endTalk(state: GameState, out: TurnOutput): void {
 
 export function applyEffects(world: World, state: GameState, effects: Effect[], out: TurnOutput): void {
   for (const e of effects) {
+    if (out.restored) return;
     if ('text' in e) out.text('narration', e.text);
     else if ('quote' in e) out.text('quote', e.quote);
     else if ('say' in e) out.text('speech', e.say.text, {}, e.say.npc);
@@ -310,10 +324,48 @@ export function applyEffects(world: World, state: GameState, effects: Effect[], 
     else if ('improvise' in e) talkFreely(world, state, e.improvise, out);
     else if ('overlay' in e) out.overlays.push(e.overlay);
     else if ('sound' in e) out.sounds.push(e.sound);
+    else if ('mark' in e) { setMark(state, e.mark); out.event(`znacznik:${e.mark}`); }
+    else if ('heat' in e) { setHeat(state, e.heat); out.event(`temperatura:${state.temperature ?? '-'}:${state.heatRate}`); }
+    else if ('counter' in e) { changeCounter(state, e.counter); out.event(`licznik:${e.counter.id}:${state.counters[e.counter.id]}`); }
+    else if ('checkpoint' in e) out.checkpoint = e.checkpoint;
+    else if ('restore' in e) restore(world, state, out);
+    else if ('follow' in e) follow(state, e.follow, out);
+    else if ('unfollow' in e) unfollow(state, e.unfollow, out);
   }
 }
 
+/** Powrót do punktu zapisu, a po nim opis miejsca, w którym gracz się znalazł. */
+function restore(world: World, state: GameState, out: TurnOutput): void {
+  const id = restoreCheckpoint(state);
+  out.event(`powrot:${id ?? '-'}`);
+  if (id === null) return;
+  out.restored = true;
+  out.checkpoint = null;
+  describeLocation(world, state, out);
+}
+
+/** Na końcu tury (także po akcji postaci): punkt zapisu z efektu `checkpoint`, chyba że gra właśnie wróciła do poprzedniego. */
+export function commitCheckpoint(state: GameState, out: TurnOutput): void {
+  if (out.checkpoint === null || out.restored) return;
+  takeCheckpoint(state, out.checkpoint);
+  out.event(`zapis:${out.checkpoint}`);
+}
+
+function follow(state: GameState, npc: Id, out: TurnOutput): void {
+  state.npcs[npc] = state.location;
+  if (!state.followers.includes(npc)) state.followers.push(npc);
+  out.event(`idzie_z_toba:${npc}`);
+}
+
+function unfollow(state: GameState, npc: Id, out: TurnOutput): void {
+  if (!state.followers.includes(npc)) return;
+  state.followers = state.followers.filter((id) => id !== npc);
+  out.event(`idzie_z_toba:-${npc}`);
+}
+
 function moveNpc(state: GameState, npc: Id, to: Id | null, out: TurnOutput): void {
+  // Postać przeniesiona przez skrypt przestaje iść z graczem.
+  unfollow(state, npc, out);
   state.npcs[npc] = to;
   if (state.talk.with === npc && to !== state.location) endTalk(state, out);
   out.event(`postac:${npc}:${to ?? '-'}`);
@@ -335,6 +387,7 @@ function talkFreely(world: World, state: GameState, id: Id, out: TurnOutput): vo
 /** Zdarzenia z events.json po zrozumianej turze. Bez `repeat` każde zdarza się raz na grę. */
 export function runEvents(world: World, state: GameState, out: TurnOutput): void {
   for (const e of world.events) {
+    if (out.restored) return;
     if (!e.repeat && state.fired.includes(e.id)) continue;
     if (!checkAll(world, state, e.when)) continue;
     out.event(`zdarzenie:${e.id}`);
@@ -530,8 +583,12 @@ export function defaultAction(world: World, state: GameState, cmd: RuleMatch, ou
   }
 }
 
-/** Przesuwa turę i czas po zrozumianym poleceniu. Gdy zegar ustawiono w tej turze, zostaje, jak jest. */
+/**
+ * Przesuwa turę, czas i temperaturę po zrozumianym poleceniu. Gdy zegar ustawiono w tej turze,
+ * zostaje, jak jest.
+ */
 export function advanceTime(world: World, state: GameState, out?: TurnOutput): void {
   state.turn += 1;
   if (!out?.clockSet) state.time = addMinutes(state.time, world.game.minutesPerTurn);
+  advanceHeat(state);
 }

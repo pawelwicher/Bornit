@@ -129,6 +129,32 @@ Akt II to wyścig z czasem w odciętej części kopalni: gracz ma około 120 tur
 
 **Mechanika:** HUD pokazuje CZAS i TEMPERATURĘ. Po tąpnięciu temperatura rośnie co turę. Aparat do oddychania daje kilkanaście tur w zadymionej strefie. Woda zaczyna zalewać niższe części hali z kolumnami.
 
+**Decyzje z 22 grudnia 2026** (plan kamienia milowego 6):
+
+- **Czas.** Tąpnięcie przychodzi, gdy gracz wejdzie do korytarza z rurami (zegar skacze na 22:47). Wcześniej nie ma presji czasu: można spokojnie przeczytać tablicę i zadzwonić do dyspozytora. Od tąpnięcia tury liczy znacznik (`since:tapniecie>=30`), a każda tura to minuta na zegarze.
+- **Temperatura.** Po tąpnięciu 28°C i 0,15°C więcej po każdej turze. Przy 46°C (tura 120) bohater mdleje. Omdlenie zależy od temperatury, a nie od numeru tury, więc wentylacja włączona przez BORNIT-a zatrzymuje upał, a odcięte powietrze go przyspiesza. HUD zmienia kolor od 38°C i od 43°C.
+- **Punkty zapisu:** zjazd (początek aktu II), chwila po tąpnięciu, otwarcie pracowni, uwolnienie K. Omdlenie pokazuje planszę i wraca do ostatniego.
+- **Bez ślepych zaułków.** Ładowarka z warsztatu odgarnia rumowisko w korytarzu, więc gracz może wrócić do stacji przy windzie po aparat, tablicę i telefon. Szyb z drabiną to przedział drabinowy obok windy, a drugi wstrząs (tura 80) otwiera do niego drugą drogę: szczelinę z hali. Woda (tura 60) odcina dolną część hali, ale zostaje dłuższa droga górą.
+- **Wydruki** leżą w osobnej małej lokacji, archiwum pracowni za laboratorium. Ma `scriptOnly` i własną grafikę, a terminala nie ma w kadrze.
+- **BORNIT** mówi wielkimi literami jak terminal: Bielik pisze zwyczajnie, strażnik sprawdza ten tekst, a gra zamienia go na wielkie litery dopiero przed pokazaniem. Rozmawia się z nim przy terminalu w laboratorium, a przez telefony kopalniane odzywa się jako fałszywy dyspozytor.
+- **K.** Wolną rozmowę prowadzi Bielik, ale prawdę o drugim zastosowaniu BORNIT-a K. mówi tekstem autorskim, pokazanym dosłownie. Po uwolnieniu idzie z graczem.
+- **Granica kamieni milowych.** Kamień 6 kończy się wyjściem z kopalni po jednej z trzech decyzji, z tymczasową planszą i flagami dla epilogu. Epilogi, dedykacja, dźwięk, efekty w przeglądarce (drganie, ciemność poza plamą lampy), zapis gry na dysk i podpowiedzi to kamień 7.
+
+```
+stacja → brama → winda → stacja przy windzie ─ szyb z drabiną (wyjście)
+                                │
+                     korytarz z rurami (tąpnięcie, rumowisko → ładowarka)
+                                │
+        hala z kolumnami (3–4 węzły, nazwy kolumn z planu; dolny zalewa woda)
+         ├─ warsztat (ładowarka, kluczyk w szafce operatora)
+         ├─ kapliczka (druga kartka K. za obrazkiem)
+         ├─ szczelina do szybu (po turze 80)
+         └─ drzwi pracowni (kod) → laboratorium (terminal, pukanie)
+                                     ├─ archiwum (wydruki, scriptOnly)
+                                     ├─ rozdzielnia (dym, aparat) → komora (K.)
+                                     └─ gniazdo (decyzja)
+```
+
 **Lokacje (potoczne nazwy):**
 
 1. **Stacja Lubin Kopalnia i brama.** Ze stacji gracz idzie wzdłuż torów do bramy. Strażnik sprawdza przepustkę K., w okienku obok gracz dostaje lampę.
@@ -244,7 +270,7 @@ Serwer to `apps/server` (Fastify), klient to `apps/web` (Angular), a kontrakt mi
 
 **Klient** (Angular 22: komponenty standalone, sygnały, bez zone.js):
 
-- Ekran 640×360 jak na makiecie (`tools/graphics/screen_mock.py`): grafika 320×120 na płótnie pokazana jako 640×240, kreska, nagłówek z lokacją i zegarem, dziennik na 7 wierszy i wiersz polecenia. Cały ekran rośnie o całkowitą krotność pikseli urządzenia, więc grafika i font zostają ostre także przy skalowaniu Windows 125% i 150%.
+- Ekran 640×360 jak na makiecie (`tools/graphics/screen_mock.py`): grafika 320×120 na płótnie pokazana jako 640×240, kreska, nagłówek z lokacją i zegarem (w akcie II za zegarem temperatura, żółta od 38°C i czerwona od 43°C), dziennik na 7 wierszy i wiersz polecenia. Cały ekran rośnie o całkowitą krotność pikseli urządzenia, więc grafika i font zostają ostre także przy skalowaniu Windows 125% i 150%.
 - Tekst stoi w DOM, fontem Press Start 2P. Kolory jak w grze w terminalu: opis szary, akapit w całości w „…” biały, wypowiedź postaci niebieska z wcięciem pod myślnikiem, polecenie gracza żółte, błąd czerwony.
 - Tekst gry pisze maszyna do pisania, 400 znaków na sekundę. Gdy Bielik pisze szybciej, maszyna przyspiesza. Reszta akapitu stoi już na miejscu, tylko niewidoczna, więc wiersze nie skaczą. Enter albo Escape pokazuje całość od razu.
 - Dziennik jedzie za tekstem, chyba że gracz przewinął go w górę (kółko myszy, PgUp, PgDn). Strzałki przywołują poprzednie polecenia.
@@ -267,18 +293,18 @@ bornit/
 ├─ packages/
 │  ├─ engine/                    czysty TypeScript, zero zależności
 │  │  ├─ src/world.ts            typy: Location, Item, Rule, Npc, Secret
-│  │  ├─ src/state.ts            GameState: flagi, ekwipunek, czas, pieniądze, ceny po targu, zdarzenia, temperatura
+│  │  ├─ src/state.ts            GameState: flagi, ekwipunek, czas, pieniądze, ceny po targu, zdarzenia, temperatura, znaczniki, liczniki
 │  │  ├─ src/texts.ts            teksty autorskie z plików .md, warianty, szablony
 │  │  ├─ src/load.ts             składanie świata z danych (bez czytania plików)
 │  │  ├─ src/scope.ts            co gracz ma w zasięgu w tej turze
 │  │  ├─ src/conditions.ts       warunki: flagi, ekwipunek, miejsce, pieniądze, czas, wartość z polecenia
 │  │  ├─ src/rules.ts            reguły i efekty, zachowania domyślne czasowników, handel, zdarzenia po turze
 │  │  ├─ src/validate.ts         spójność danych świata
-│  │  ├─ src/timeline.ts         zdarzenia czasowe: wstrząsy, woda, upał (później)
+│  │  ├─ src/timeline.ts         znaczniki tur, temperatura, liczniki, temperatura do HUD-u
 │  │  ├─ src/knowledge.ts        co gracz już wie: znane lokacje, rzeczy jeszcze ukryte, aktywne sekrety
 │  │  ├─ src/npc.ts              postacie: faza, odsłonięte fakty, dostępne akcje, wynik rozmowy (applyTalk)
 │  │  ├─ src/turn.ts             pętla tury, wywołuje porty LLM
-│  │  └─ src/save.ts             zapis i odczyt stanu (później)
+│  │  └─ src/save.ts             punkty zapisu i powrót do nich (zapis na dysk później)
 │  ├─ llm/
 │  │  ├─ src/config.ts           adres Ollamy i model (zmienne środowiskowe)
 │  │  ├─ src/ollama.ts           klient Ollamy: /api/generate w trybie raw, format, keep_alive, timeouty, przerwanie tury
@@ -301,9 +327,8 @@ bornit/
 │  └─ web/                       Angular
 │     ├─ src/app/
 │     │  ├─ screen/              płótno: obraz lokacji, wczytywanie pasami, plansza (nakładki później)
-│     │  ├─ console/             nagłówek i dziennik tekstu z maszyną do pisania
+│     │  ├─ console/             nagłówek (lokacja, zegar, temperatura) i dziennik tekstu z maszyną do pisania
 │     │  ├─ input-line/          wiersz polecenia z historią
-│     │  ├─ hud/                 czas i temperatura (później)
 │     │  ├─ audio/               Web Audio: klawisze, telefon, wstrząs (później)
 │     │  ├─ game.store.ts        stan gry w sygnałach, sessionStorage
 │     │  ├─ game.api.ts          rozmowa z serwerem, NDJSON
@@ -366,6 +391,8 @@ Cała gra to dane w `content/`: lokacje, przedmioty, reguły, postacie i lista s
 { "start": { "location": "garaz_117", "time": "1987-11-28T08:15" }, "minutesPerTurn": 1, "flags": [], "money": 0 }
 ```
 
+Opcjonalne `heatLevels` (domyślnie `{ "warm": 38, "hot": 43 }`) to progi koloru temperatury w HUD-zie. Same nic nie robią w świecie: od tego są zdarzenia z warunkiem `temp>=`.
+
 Każda zrozumiana tura to `minutesPerTurn` minut. Niezrozumiane polecenie nie zużywa czasu. Droga po mieście zamiast minuty tury trwa tyle, ile podaje wyjście (`minutes`). Skoki do pełnych godzin (rynek o 16:00) robi efekt `setTime`, zwykle przy wejściu do lokacji (`onEnter`). Zegar idzie tylko do przodu: `setTime` na godzinę wcześniejszą niż obecna nic nie zmienia, a w turze ze skokiem zegara nie dolicza się już minuty tury.
 
 **Czasowniki** (`verbs.json`). Zamknięta lista, z której parser LLM wybiera czasownik. Opis i formy trafiają do promptu parsera:
@@ -380,6 +407,9 @@ Każda zrozumiana tura to `minutesPerTurn` minut. Niezrozumiane polecenie nie zu
 - `money>=500`, `money<500`: pieniądze w portfelu.
 - `time>=16:00`, `time<08:00`: godzina bez względu na dzień; `time>=1987-12-04T00:00`: pełny czas, np. od piątku.
 - `value=tekst`: tylko w regułach. Wartość, którą parser wyjął z polecenia (hasło, numer, kwota), porównana bez wielkości liter, spacji i znaków przestankowych, więc `value=Sezamie, otwórz się` pasuje do „sezamie otwórz się!”. Kod do drzwi z aktu II to `value=20031963`.
+- `since:tapniecie>=30`, `since:tapniecie<30`: ile zrozumianych tur minęło od znacznika (efekt `mark`). Przed znacznikiem oba są fałszywe.
+- `temp>=46`, `temp<40`: temperatura w °C. Przed aktem II (bez temperatury) oba są fałszywe.
+- `count:powietrze>=1`, `count:powietrze<1`: licznik (efekt `counter`). Nieustawiony ma wartość 0.
 
 **Lokacja** (`content/world/locations.json`):
 
@@ -480,7 +510,13 @@ Efekty:
 - `money`: zmiana pieniędzy w złotych, np. `-200`, nigdy poniżej zera;
 - `card`: plansza, np. koniec aktu (`{ "card": "t.plansza.koniec_aktu_1" }`);
 - `improvise`: postać z głosem Bielika odpowiada od siebie (np. po regule z tematem, która tylko ustawia flagę);
-- `overlay`, `sound`.
+- `overlay`, `sound`;
+- `mark`: znacznik tury, od którego liczą się warunki `since:` (`{ "mark": "tapniecie" }`);
+- `heat`: temperatura, `{ "heat": { "set": 28, "perTurn": 0.15 } }`. `set` ustawia ją od razu, `perTurn` mówi, o ile zmienia się po każdej zrozumianej turze. Pominięte pole zostaje bez zmian, więc wentylacja to `{ "heat": { "perTurn": 0 } }`;
+- `counter`: licznik, `{ "counter": { "id": "powietrze", "set": 15 } }` albo `"add": -1`;
+- `checkpoint`: punkt zapisu, czyli stan po tej turze (`{ "checkpoint": "po_tapnieciu" }`);
+- `restore`: powrót do ostatniego punktu zapisu, np. po omdleniu. Reszta efektów i zdarzeń tej tury przepada, a gra pokazuje opis miejsca, do którego gracz wrócił. Kopia w punkcie zapisu nie zawiera poprzedniego punktu, a sam punkt zostaje, więc po kolejnym omdleniu gracz wraca w to samo miejsce. Rozmowa z tury z powrotem nie trafia do pamięci postaci;
+- `follow`, `unfollow`: postać idzie z graczem do każdej lokacji (rozmowa z nią trwa dalej) albo zostaje. `moveNpc` też kończy chodzenie z graczem.
 
 Każdy tekst tury ma rodzaj (`TurnText.kind`): `description` (opis lokacji i tego, co w niej jest), `narration` (wynik akcji), `quote` (treść do pokazania dosłownie, np. kartka), `speech` (wypowiedź postaci, z polem `speaker`), `card` (plansza pokazywana na miejscu sceny) i `system` (komunikaty interfejsu: „Nie rozumiem”, ekwipunek, „Dokąd?”, brak przejścia, pytania o grę). Narrator opowiada `description` i `narration`, a pozostałe rodzaje gra pokazuje dosłownie. Domyślne odpowiedzi czasowników, które opisują świat („Bierzesz kartkę”, „Nie widzisz tu niczego takiego”, „Czekasz chwilę”), mają rodzaj `narration`. Silnik oznacza każdy tekst polem `narrate` (rodzaj do opowiedzenia i lokacja bez `scriptOnly`) i podaje jego fakty obowiązkowe (`facts`).
 
@@ -556,6 +592,14 @@ Walidator sprawdza id, warunki, efekty i teksty, a `validate-world.ts` także pl
   "effects": [{ "moveNpc": { "npc": "tajniak", "to": null } }, { "setFlag": "tajniak_odszedl" }, { "text": "t.tajniak.odchodzi" }]
 }
 ```
+
+Zdarzenia czasowe aktu II to zwykłe zdarzenia z warunkami `since:`, `temp` i `count:`, np. omdlenie z upału:
+
+```json
+{ "id": "omdlenie", "when": ["temp>=46"], "effects": [{ "card": "t.plansza.omdlenie" }, { "restore": true }] }
+```
+
+Po każdej zrozumianej turze silnik kolejno: przesuwa zegar, dodaje przyrost temperatury, sprawdza zdarzenia i na końcu robi punkt zapisu, jeśli w turze był efekt `checkpoint` (chyba że gra właśnie wróciła do poprzedniego).
 
 **Spoilery** (`content/secrets.json`). Wyrażenia regularne, których strażnik nie przepuści w tekstach Bielika. Wzorce działają bez względu na wielkość liter (flagi `iu`). `activeUntil` to warunek, po którego spełnieniu sekret przestaje obowiązywać, bo gracz sam do niego doszedł; bez `activeUntil` sekret obowiązuje zawsze. Warunek nie może zależeć od miejsca gracza (`here:`). Walidator sprawdza wzorce, id i flagi. Obecne wpisy:
 
@@ -811,6 +855,7 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 | --- | --- | --- |
 | Testy jednostkowe silnika (Vitest) | Reguły, warunki, efekty, zdarzenia po turze. `town.test.ts`: pieniądze, czas tylko do przodu, droga po mieście, wejście do lokacji, handel z targowaniem, tematy rozmowy, hasło z polecenia, plansze. LLM podmieniony atrapą. | Przy każdej zmianie kodu |
 | `validate-world.ts` | Czy każde wyjście, przedmiot i klucz tekstu istnieje, czy każdy wymagany przedmiot da się zdobyć, czy każde zakończenie jest osiągalne | Przy każdej zmianie w `content/` |
+| `timeline.test.ts` | Mechanika aktu II na małej kopalni dopisanej do atrapy świata: znaczniki tur i zdarzenia od tąpnięcia, temperatura (przyrost ułamkowy bez błędów zaokrągleń, wentylacja, poziomy HUD-u), omdlenie z powrotem do punktu zapisu (plansza, opis miejsca, reszta tury przepada, telefon dzwoni jeszcze raz), powrót bez punktu zapisu, zapas powietrza w aparacie i dym, postać idąca z graczem, punkt zapisu i powrót w akcji postaci. | Przy każdej zmianie |
 | `walkthrough.spec.ts` | Pełne przejście do każdego z trzech zakończeń na atrapie LLM. Na razie cały akt I: główna droga z targowaniem, warianty (bez płytki, nazwisko w notesie tajniaka) i ślepe uliczki (zamknięte biuro w sobotę, giełda w piątek, złe hasło, stacja bez planu, sen bez przepustki). | Przy każdej zmianie |
 | `parser.golden.jsonl` i `parser.holdout.jsonl` (`npm run test:llm`) | Polecenia z oczekiwaną komendą: odmiana, swobodne sformułowania, literówki, próby prompt injection. Zestaw strojenia (golden, docelowo około 200 poleceń) zbiera każdy błąd parsera z gry, a prompt poprawiamy, aż przejdzie. Zestaw kontrolny (holdout) to polecenia, na których promptu nie stroimy: pokazuje, czy poprawki działają na nowych poleceniach. Porównujemy tylko pola, których używa silnik (przy `idz` liczy się kierunek, obiekt silnik pomija). Próg dla obu: co najmniej 95% trafień i mediana poniżej 1,5 s. Nie wchodzi do zwykłego `npm test`, bo wymaga Ollamy. | Przy zmianie promptu parsera, czasowników albo modelu |
 | `guard.test.ts` i `guard.spec.ts` | Strażnik bez Ollamy: odmiana nazw, fakty obowiązkowe (także liczby słowami), sekrety i rzeczy ukryte na prawdziwej treści (garaż 341 do rozmowy z Henrykiem, plan do otwarcia radia, mostek, kod), ceny Zenka przed targiem, po targu i po zakupie, zaprzeczenia narratora. Każdy tekst autorski przechodzi przez strażnika, gdy nic nie jest ukryte. | Przy każdej zmianie |

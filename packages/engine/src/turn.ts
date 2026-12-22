@@ -3,12 +3,13 @@
 import { checkAll, normalizeValue } from './conditions.ts';
 import { talkPartner } from './npc.ts';
 import {
-  advanceTime, defaultAction, describeLocation, moveTo, runEvents, runRules, startTalk, SYS, TALK_VERBS, TurnOutput,
-  type TurnText,
+  advanceTime, commitCheckpoint, defaultAction, describeLocation, moveTo, runEvents, runRules, startTalk, SYS, TALK_VERBS,
+  TurnOutput, type TurnText,
 } from './rules.ts';
 import { buildScope, type TurnScope } from './scope.ts';
 import { currentScene } from './scenes.ts';
 import { addMinutes, cloneState, type GameState } from './state.ts';
+import { heatDisplay, type HeatLevel } from './timeline.ts';
 import type { Id, World } from './world.ts';
 
 /** Najdłuższe polecenie, jakie silnik przyjmuje. */
@@ -60,7 +61,8 @@ export interface TurnResult {
   location: { id: Id; name: string; scene: string | null };
   /** Czy gracz zmienił lokację w tej turze. */
   moved: boolean;
-  hud: { time: string; temperature: number | null };
+  /** Zegar i temperatura (w akcie II) do nagłówka. */
+  hud: { time: string; heat: { celsius: number; level: HeatLevel } | null };
   events: string[];
   sounds: string[];
   overlays: { scene: string; layer: string }[];
@@ -75,7 +77,7 @@ function result(world: World, before: GameState, state: GameState, out: TurnOutp
     texts: out.texts,
     location: { id: state.location, name: loc?.name ?? state.location, scene: currentScene(world, state) },
     moved: before.location !== state.location,
-    hud: { time: state.time, temperature: state.temperature },
+    hud: { time: state.time, heat: heatDisplay(world, state) },
     events: out.events,
     sounds: out.sounds,
     overlays: out.overlays,
@@ -209,8 +211,12 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
     if (!runRules(world, state, match, out)) defaultAction(world, state, match, out);
   }
 
-  advanceTime(world, state, out);
-  runEvents(world, state, out);
+  // Po powrocie do punktu zapisu stan jest już stanem po tamtej turze: czas i zdarzenia nie idą dalej.
+  if (!out.restored) {
+    advanceTime(world, state, out);
+    runEvents(world, state, out);
+  }
+  commitCheckpoint(state, out);
   return done(true);
 }
 

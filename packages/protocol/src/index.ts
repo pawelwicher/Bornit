@@ -8,13 +8,18 @@ export const MAX_INPUT = 120;
 /** Rodzaj tekstu, jak TurnText.kind w silniku. `card`: plansza, np. „Piątek, 4 grudnia 1987”. */
 export type TextKind = 'description' | 'narration' | 'quote' | 'speech' | 'system' | 'card';
 
-/** To, co widać na ekranie poza tekstem: lokacja, czas i grafika. */
+/** Poziom temperatury w HUD-zie: od niego zależy kolor liczby (progi w game.json). */
+export type HeatLevel = 'normal' | 'warm' | 'hot';
+
+/** To, co widać na ekranie poza tekstem: lokacja, czas, temperatura i grafika. */
 export interface View {
   location: { id: string; name: string };
   /** Czas gry, np. `1987-11-28T08:15`. */
   time: string;
   /** Czas do nagłówka, np. `SOBOTA 28.11.1987  8:15`. */
   clock: string;
+  /** Temperatura w pełnych °C (akt II), wcześniej null. */
+  heat: { celsius: number; level: HeatLevel } | null;
   /** Adres grafiki lokacji albo null, gdy jej jeszcze nie ma. */
   scene: string | null;
 }

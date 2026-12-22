@@ -7,10 +7,16 @@ const FLAG_RE = /^(!?)(flag|has|here|at):([a-z0-9_]+)$/;
 const MONEY_RE = /^money(>=|<)(\d+)$/;
 const TIME_RE = /^time(>=|<)((?:\d{4}-\d{2}-\d{2}T)?(?:[01]\d|2[0-3]):[0-5]\d)$/;
 const VALUE_RE = /^value=(.+)$/s;
+const SINCE_RE = /^(since|count):([a-z0-9_]+)(>=|<)(\d+)$/;
+const TEMP_RE = /^temp(>=|<)(\d+(?:\.\d+)?)$/;
 
 export type ParsedCondition =
   | { kind: 'flag' | 'has' | 'here' | 'at'; negated: boolean; arg: string }
   | { kind: 'money'; op: '>=' | '<'; amount: number }
+  /** `since`: tury od znacznika `arg`, `count`: wartość licznika `arg`. */
+  | { kind: 'since' | 'count'; arg: string; op: '>=' | '<'; amount: number }
+  /** Temperatura w °C. */
+  | { kind: 'temp'; op: '>=' | '<'; amount: number }
   /** `time` to godzina dnia (`16:00`) albo pełny czas (`1987-12-04T22:47`). */
   | { kind: 'time'; op: '>=' | '<'; time: string }
   /** Wartość już znormalizowana (normalizeValue). */
@@ -34,7 +40,15 @@ export function parseCondition(cond: Condition): ParsedCondition | null {
     const value = normalizeValue(m[1] ?? '');
     return value ? { kind: 'value', value } : null;
   }
+  m = SINCE_RE.exec(cond);
+  if (m) return { kind: m[1] as 'since' | 'count', arg: m[2] ?? '', op: m[3] as '>=' | '<', amount: Number(m[4]) };
+  m = TEMP_RE.exec(cond);
+  if (m) return { kind: 'temp', op: m[1] as '>=' | '<', amount: Number(m[2]) };
   return null;
+}
+
+function compare(n: number, op: '>=' | '<', amount: number): boolean {
+  return op === '>=' ? n >= amount : n < amount;
 }
 
 /**
@@ -49,7 +63,14 @@ export function checkCondition(world: World, state: GameState, cond: Condition, 
   const c = parseCondition(cond);
   if (!c) throw new Error(`Zły warunek: ${cond}`);
   switch (c.kind) {
-    case 'money': return c.op === '>=' ? state.money >= c.amount : state.money < c.amount;
+    case 'money': return compare(state.money, c.op, c.amount);
+    case 'count': return compare(state.counters[c.arg] ?? 0, c.op, c.amount);
+    case 'since': {
+      // Przed znacznikiem (np. przed tąpnięciem) nie ma czego liczyć: oba warianty są fałszywe.
+      const mark = state.marks[c.arg];
+      return mark !== undefined && compare(state.turn - mark, c.op, c.amount);
+    }
+    case 'temp': return state.temperature !== null && compare(state.temperature, c.op, c.amount);
     case 'time': {
       // Godzina dnia porównuje się z godziną bieżącego dnia gry, pełny czas z pełnym czasem.
       const now = c.time.length === 5 ? state.time.slice(11) : state.time;
