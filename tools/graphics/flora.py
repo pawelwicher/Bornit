@@ -1,4 +1,5 @@
-"""Wspólne rysowanie roślin dla scen: gołe drzewa (listopad), krzaki, opadłe liście.
+"""Wspólne rysowanie roślin dla scen: gołe drzewa (listopad), lipy przycięte na krótko, krzaki,
+opadłe liście.
 
 Rysuje w przestrzeni ekranu 640x240 (piksele przed zmniejszeniem do 320x120), kolorami-materiałami
 z palette.P. Sceny podają pozycję podstawy drzewa na ekranie i jego wysokość w pikselach, więc
@@ -37,6 +38,29 @@ def bare_tree(d, x, y, height, rnd, trunk_w=None, color="g1", twig="g2", lean=0.
     for k in range(rnd.choice((3, 4))):
         a = math.pi / 2 + rnd.uniform(-0.8, 0.8) + (k - 1.5) * 0.15
         _branch(d, top_x, top_y, a, height * rnd.uniform(0.22, 0.32), trunk_w * 0.5, depth, rnd, color, twig)
+
+
+def pollard(d, x, y, height, rnd, trunk_w=None, color="g1", twig="g2"):
+    """Lipa przycięta na krótko (ogłowiona): gruby pień, na nim kilka krótkich konarów zakończonych
+    sękatą „głową”, a z głów proste, cienkie odrosty w górę. height: od ziemi do końca odrostów, w px."""
+    trunk_w = trunk_w or max(3.0, height / 9)
+    top = y - height * 0.6
+    w0 = trunk_w / 2
+    d.polygon([(x - w0, y), (x + w0, y), (x + w0 * 0.75, top), (x - w0 * 0.75, top)],
+              fill=P[color], outline=P["ink"])
+    arms = rnd.choice((3, 4))
+    for k in range(arms):
+        a = math.pi / 2 + (k - (arms - 1) / 2) * 0.55 + rnd.uniform(-0.15, 0.15)
+        ln = height * rnd.uniform(0.1, 0.17)
+        x2, y2 = x + ln * math.cos(a), top - ln * math.sin(a)
+        d.line([(round(x), round(top)), (round(x2), round(y2))], fill=P[color], width=max(2, round(trunk_w * 0.45)))
+        r = max(1.5, trunk_w * 0.3)
+        d.ellipse([x2 - r, y2 - r, x2 + r, y2 + r], fill=P[color], outline=P["ink"])
+        for _ in range(rnd.randint(5, 8)):
+            a2 = math.pi / 2 + rnd.uniform(-0.4, 0.4)
+            l2 = height * rnd.uniform(0.1, 0.26)
+            d.line([(round(x2), round(y2 - r)), (round(x2 + l2 * math.cos(a2)), round(y2 - r - l2 * math.sin(a2)))],
+                   fill=P[twig], width=1)
 
 
 def bush(d, x, y, w, h, rnd, color="cu1", twig="g2"):

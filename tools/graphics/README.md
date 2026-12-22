@@ -23,8 +23,8 @@ Wyniki:
 | --- | --- |
 | `palette.py` | Materiały (`P`), rampy kolorów (`RAMPS`), przypisanie materiał → rampa (`MAT`), siła faktur (`TEX_AMP`) |
 | `render_px.py` | Renderer: 640×240 → 320×120, światło, pora dnia, faktury, dithering, kontury |
-| `sprites.py` | Sprite'y stawiane piksel po pikselu: postacie (pan Henryk, Zenek, tajniak, starsza pani), ludzie w tle (`PEOPLE`, daleko `PEOPLE_FAR`, palety `PEOPLE_PALS`), drobny towar, cyfry, font 3x5 do szyldów (`sign()`), flagi, serce w budce, znak „6 t”, znicz, wózek, siedzący tajniak, rower, kłódka; `shade()` przyciemnia paletę po zmroku |
-| `flora.py` | Wspólne rośliny dla scen: gołe drzewa (`bare_tree`), krzaki (`bush`), opadłe liście (`leaves`), rysowane w pikselach ekranu 640x240 |
+| `sprites.py` | Sprite'y stawiane piksel po pikselu: postacie (pan Henryk, Zenek, tajniak, starsza pani, notariusz za biurkiem), ludzie w tle (`PEOPLE`, daleko `PEOPLE_FAR`, palety `PEOPLE_PALS`), drobny towar, cyfry, font 3x5 do szyldów (`sign()`), flagi, serce w budce, znak „6 t”, znicz, wózek, siedzący tajniak, tablica biura notarialnego z kartką, godło, pieczątki na stojaku, rower, kłódka; `shade()` przyciemnia paletę po zmroku |
+| `flora.py` | Wspólne rośliny dla scen: gołe drzewa (`bare_tree`), lipy przycięte na krótko (`pollard`), krzaki (`bush`), opadłe liście (`leaves`), rysowane w pikselach ekranu 640x240 |
 | `screen_mock.py` | Podgląd ekranu gry z nazwą i opisem lokacji z `content/` |
 | `scenes/<id>.py` | Jedna lokacja: `VARIANTS`, `draw(v)`, `light(h, w, v)`, opcjonalnie `post(a, v)` |
 | `fonts/` | Press Start 2P (licencja OFL w `OFL.txt`), czcionka tymczasowa |

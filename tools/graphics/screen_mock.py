@@ -54,6 +54,10 @@ PREVIEW = {
     "wzgorze_zamkowe": ("SOBOTA 28.11.1987  12:00", ["t.wzgorze_zamkowe.opis"]),
     "wzgorze_zamkowe_wieczor": ("SOBOTA 28.11.1987  16:30", ["t.wzgorze_zamkowe.opis"]),
     "budka_na_rynku": ("SOBOTA 28.11.1987  16:02", ["t.budka_na_rynku.opis_dzwoni", "t.telefon_w_budce.dzwoni"]),
+    "ulica_z_notariuszem": ("PIĄTEK 04.12.1987  8:10", ["t.ulica_z_notariuszem.opis"]),
+    "ulica_z_notariuszem_wieczor": ("SOBOTA 28.11.1987  16:30", ["t.ulica_z_notariuszem.opis"]),
+    "biuro_notarialne": ("PIĄTEK 04.12.1987  8:12", ["t.biuro_notarialne.opis", "t.notariusz.tutaj"]),
+    "stacja_lubin_kopalnia": ("PIĄTEK 04.12.1987  22:00", ["t.stacja_lubin_kopalnia.opis"]),
 }
 
 

@@ -754,9 +754,9 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 | Park Jesionowy | I | Twoje zdjęcie (`zdjecia/park_jesionowy.jpg`), wieczór, bez dzisiejszej tablicy i znaków ścieżki rowerowej | Szkic gotowy: w dzień (matka z wózkiem), po zmroku, po zmroku z tajniakiem na ławce |
 | Droga nad rzeką | I | Twoje zdjęcie (`zdjecia/droga_nad_rzeka.jpg`), noc, mostek ze znakiem 6 t | Szkic gotowy: w dzień i o zmierzchu, bez puszki pod mostkiem |
 | Wzgórze Zamkowe | I | Twoje zdjęcie (`zdjecia/wzgorze_zamkowe.jpg`), kaplica, bez dzisiejszego pomnika | Szkic gotowy: w dzień i o zmierzchu; tylko kaplica, resztki murów, drzewa i jeden znicz |
-| Ulica z notariuszem | I | Twoje zdjęcie (`zdjecia/ulica_z_notariuszem.jpg`), kamienice i lipy | Jest zdjęcie |
-| Biuro notarialne, wnętrze | I | opis w dokumencie | Do narysowania |
-| Stacja Lubin Kopalnia | I | Twoje zdjęcie (`zdjecia/stacja_lubin_kopalnia.jpg`), noc, bez nowego budynku: z kadru zostają tory, wagony z rudą i wieża szybu w tle | Jest zdjęcie |
+| Ulica z notariuszem | I | Twoje zdjęcie (`zdjecia/ulica_z_notariuszem.jpg`), kamienice i lipy | Szkic gotowy: w dzień i o zmierzchu, kamera ukosem na drzwi biura z emaliowaną tablicą i kartką za szybką |
+| Biuro notarialne, wnętrze | I | opis w dokumencie | Szkic gotowy: notariusz za biurkiem (sprite), szafy z segregatorami, lamperia, okno z firanką, godło |
+| Stacja Lubin Kopalnia | I | Twoje zdjęcie (`zdjecia/stacja_lubin_kopalnia.jpg`), noc, bez nowego budynku: z kadru zostają tory, wagony z rudą i wieża szybu w tle | Szkic gotowy: nocą, peron z zegarem na dziesiątej, nastawnia, wagony z rudą, ścieżka między torami do wieży szybu |
 | Brama i okienko z lampami | II | zdjęcia archiwalne albo makieta | Do narysowania |
 | Winda | II | opis w dokumencie | Do narysowania |
 | Stacja przy windzie | II | makieta albo zdjęcia archiwalne | Do narysowania |

@@ -154,6 +154,72 @@ TAJNIAK_SIEDZI = [
     "..kssssk.kssssk.",
 ]
 
+# Notariusz za biurkiem, od pasa w górę: starszy pan, łysina z siwym wiankiem włosów, okulary
+# na nosie (e oprawki, g szkła z odblaskiem okna, o źrenice, m usta), łańcuszek okularów (c) zwisa
+# po bokach twarzy i znika za kołnierzem. Szary garnitur (j, J cień, l klapy, e guziki), biała
+# koszula (w), bordowy krawat (t). Dłonie złożone na biurku: dolny wiersz stoi na tylnej krawędzi blatu.
+NOTARIUSZ = [
+    ".........kkkkkk.........",
+    ".......kkffffffkk.......",
+    "......kffffffffffk......",
+    "......kfffffffffFk......",
+    ".....khhfffffffFhhk.....",
+    ".....khfhhffffhhFhk.....",
+    ".....keegoeffeogeek.....",
+    ".....ckfffffFfffFkc.....",
+    ".....ckffffFFffFFkc.....",
+    ".....c.kffmmmffFk.c.....",
+    "......c.kfFFFFfk.c......",
+    ".......c.kFFFFk.c.......",
+    "........ckwwwwkc........",
+    "...kkkjjlwwttwwljjkkk...",
+    ".kkjjjjjjlwttwljjjjjJkk.",
+    ".kjjjjjjjlwttwljjjjjJJk.",
+    ".kjjjjjjjjlttljjjjjjJJk.",
+    ".kjjjjjjjjlttljjjjjjJJk.",
+    ".kjjkjjjjjjlljjjjjkjJJk.",
+    ".kjjkjjjjjjJJjjjjjkjJJk.",
+    ".kjjkjjjjjjeJjjjjjkjJJk.",
+    ".kjjkjjjjjjJJjjjjjkjJJk.",
+    ".kjjjkjjjjjJJjjjjkjjJJk.",
+    ".kjjjjkjjjjJJjjjkjjjJJk.",
+    ".kjjjjjkjjjeJjjkjjjjJJk.",
+    ".kjjjjjjkwwffwwkjjjjJJk.",
+    ".kjjjjjjkfFffFfkjjjjJJk.",
+]
+NOTARIUSZ_PAL = {"k": "#0e0c14", "f": "#dc9a6a", "F": "#b8704a", "m": "#8a4a32", "h": "#bdb8c0",
+                 "g": "#9cbbe4", "o": "#1c1a26", "e": "#1c1a26", "c": "#9a7422", "j": "#7d7a8c",
+                 "J": "#5f5d72", "l": "#5f5d72", "w": "#dcd6d4", "t": "#5a1a1e"}
+
+# Godło na ścianie urzędu: biały orzeł (bez korony) na czerwonej tarczy w ciemnej ramce.
+GODLO = [
+    "kkkkkkkkk",
+    "krrrrrrrk",
+    "krwrwrwrk",
+    "krwwwwwrk",
+    "krrwwwrrk",
+    "krrwrwrrk",
+    "kkrrrrrkk",
+    ".kkrrrkk.",
+    "...kkk...",
+]
+GODLO_PAL = {"k": "#33200f", "r": "#9c3229", "w": "#f2ece4"}
+
+# Pieczątki w rzędzie na drewnianym stojaku: drewniane trzonki z ciemnymi gałkami (u góry),
+# metalowe obsady (m) i gumowe płytki (r) pod spodem, na listwie z otworami.
+PIECZATKI = [
+    ".e...e...e...e...e...e.",
+    "eEe.eEe.eEe.eEe.eEe.eEe",
+    ".h...h...h...h...h...h.",
+    ".h...h...h...h...h...h.",
+    "mmm.mmm.mmm.mmm.mmm.mmm",
+    "bbbbbbbbbbbbbbbbbbbbbbb",
+    "BBBBBBBBBBBBBBBBBBBBBBB",
+]
+PIECZATKI_PAL = {"e": "#1c1a26", "E": "#5f5d72", "h": "#b07a36", "m": "#9c98a6", "b": "#8f5d28",
+                 "B": "#4e3016"}
+
+
 # Głęboki wózek dziecięcy z budką, do spacerujących w parku (litery jak w PEOPLE: b budka, g koła).
 WOZEK = [
     "...kkkkk....",
@@ -410,6 +476,32 @@ ZNICZ = [
     "rrr",
 ]
 ZNICZ_PAL = {"g": "#9c98a6", "r": "#9c3229", "O": "#e6c650"}
+
+
+# Emaliowana tablica biura notarialnego: czerwona, na górze biały orzeł, pod nim trzy wiersze
+# napisu (z daleka nieczytelne). Niżej kartka z godzinami otwarcia w ramce za szybką (P to odblask).
+TABLICA_BIURA = [
+    "kkkkkkkkkkkkkk",
+    "krrrrwrrwrrrrk",
+    "krrrrwwwwrrrrk",
+    "krrrrrwwrrrrrk",
+    "krrrrrrrrrrrrk",
+    "krrwwrwwwwwrrk",
+    "krrrrrrrrrrrrk",
+    "krrrrwwwwwrrrk",
+    "krrrrrrrrrrrrk",
+    "krwwwwrwwwwwrk",
+    "kkkkkkkkkkkkkk",
+    "..............",
+    "....kkkkkk....",
+    "....kpppPk....",
+    "....kpssPk....",
+    "....kpppPk....",
+    "....kpsppk....",
+    "....kkkkkk....",
+]
+TABLICA_BIURA_PAL = {"k": "#1c1a26", "r": "#9c3229", "w": "#f2ece4", "p": "#bdb8c0", "s": "#5f5d72",
+                     "P": "#f2ece4"}
 
 
 # Font 3x5 na szyldy i tabliczki. Szósty wiersz to ogonek (Ę, Ą) pod linią.
