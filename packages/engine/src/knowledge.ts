@@ -15,15 +15,20 @@ export interface HiddenThing {
 }
 
 /**
- * Lokacje, o których gracz wie: odwiedzone i te, do których prowadzi widoczne wyjście
- * z odwiedzonej lokacji (gracz widzi drogę, choć jeszcze tam nie był).
+ * Lokacje, o których gracz wie: odwiedzone, te, do których prowadzi widoczne wyjście
+ * z odwiedzonej lokacji (gracz widzi drogę, choć jeszcze tam nie był), i miejsca w mieście
+ * ze spełnionym `knownWhen` (gracz mieszka w Lubinie, rynek zna, zanim wyjdzie z garażu).
  */
 export function knownLocations(world: World, state: GameState): Set<Id> {
-  const known = new Set<Id>([state.location, ...state.visited]);
-  for (const id of [...known]) {
+  const been = [state.location, ...state.visited];
+  const known = new Set<Id>(been);
+  for (const id of been) {
     for (const exit of Object.values(world.locations[id]?.exits ?? {})) {
       if (checkAll(world, state, exit.visibleWhen ?? [])) known.add(exit.to);
     }
+  }
+  for (const loc of Object.values(world.locations)) {
+    if (loc.travel && checkAll(world, state, loc.travel.knownWhen ?? [])) known.add(loc.id);
   }
   return known;
 }

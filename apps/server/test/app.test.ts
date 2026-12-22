@@ -32,7 +32,7 @@ function fakeParser() {
         await gate;
       }
       const command = COMMANDS[input];
-      return command ? { ok: true, command } : { ok: true, command: { intent: 'nieznane', verb: null, object: null, tool: null, target: null, direction: null } };
+      return command ? { ok: true, command } : { ok: true, command: { intent: 'nieznane', verb: null, object: null, tool: null, target: null, direction: null, value: null, topic: null } };
     },
   };
   return { parser, release, waiting };

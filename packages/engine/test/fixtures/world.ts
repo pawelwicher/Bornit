@@ -1,6 +1,8 @@
 // Mały świat testowy niezależny od treści gry: piwnica, podwórze, ulica, ukryty ogród
 // i wzgórze ze sceną bez narratora (scriptOnly). Dozorca mówi tylko tekstami autorskimi,
-// a za listonosza mówi Bielik: ma dwie fazy, fakty dawkowane flagami i dwie akcje.
+// a za listonosza mówi Bielik: ma dwie fazy, fakty dawkowane flagami, dwie akcje i tematy.
+// Rynek i targ to miejsca w mieście (travel): między nimi chodzi się po nazwie, a droga
+// zajmuje minuty. Na targu handlarz sprzedaje lampę (do utargowania) i gazetę (stała cena).
 // Testy silnika używają go zamiast content/, więc zmiany w grze ich nie psują.
 import type { ContentBundle } from '@bornit/engine';
 
@@ -58,6 +60,9 @@ Masz puste kieszenie.
 ## t.sys.inwentarz.lista
 Masz przy sobie: {lista}.
 
+## t.sys.inwentarz.pieniadze
+Pieniędzy: {kwota} zł.
+
 ## t.sys.idz.dokad
 Dokąd?
 
@@ -75,6 +80,51 @@ Mija chwila.
 
 ## t.sys.zapytaj.rzecz
 Rzeczy rzadko odpowiadają.
+
+## t.sys.kup.nie_na_sprzedaz
+{name} nie jest na sprzedaż.
+
+## t.sys.kup.brak_sprzedawcy
+Nie ma od kogo kupić.
+
+## t.sys.kup.cena
+{name} kosztuje {cena} zł.
+
+## t.sys.kup.cena.handlarz
+— {cena} zł i ani grosza mniej.
+
+## t.sys.kup.ok
+Płacisz {cena} zł i bierzesz {acc}.
+
+## t.sys.kup.za_malo
+Cena jest stała: {cena} zł.
+
+## t.sys.kup.schodzi
+Niech będzie {cena} zł.
+
+## t.sys.kup.schodzi.handlarz
+— No dobra, {cena}.
+
+## t.sys.kup.nie_zejdzie
+Taniej nie będzie: {cena} zł.
+
+## t.sys.kup.obraza
+Za {oferta} zł? Obraza.
+
+## t.sys.kup.nie_stac
+Masz tylko {kwota} zł.
+
+## t.sys.wez.na_sprzedaz
+{name} jest na sprzedaż.
+
+## t.sys.sprzedaj.nikt
+Tu nikt tego nie kupi.
+
+## t.sys.sprzedaj.ok
+Sprzedajesz {acc} za {cena} zł.
+
+## t.sys.sprzedaj.ok.handlarz
+— Biorę. Masz {cena} zł.
 `;
 
 const WORLD_TEXTS = `
@@ -186,13 +236,55 @@ Listonosz wręcza ci paczkę.
 
 ## t.paczka.opis
 Paczka owinięta szarym papierem.
+
+## t.listonosz.zakupy
+— Na targu za rynkiem wszystko dostaniesz.
+
+## t.dozorca.haslo
+— Hasło się zgadza. Brama otwarta.
+
+## t.dozorca.zle_haslo
+— Nie znam takiego hasła.
+
+## t.rynek.opis
+Rynek z ratuszem.
+
+## t.rynek.burza
+Nadciąga burza.
+
+## t.targ.opis
+Targ pod blaszanymi daszkami.
+
+## t.targ.burza
+W taką burzę nikt nie handluje.
+
+## t.targ.rano
+Czekasz do rana, aż rozłożą stragany.
+
+## t.lampa.opis
+Lampa naftowa.
+
+## t.gazeta.opis
+Wczorajsza gazeta.
+
+## t.handlarz.opis
+Handlarz w skórzanej kurtce.
+
+## t.handlarz.tutaj
+Za straganem stoi handlarz.
+
+## t.plansza.noc
+Noc mija powoli.
+
+## t.dzwon.bije
+Gdzieś bije dzwon.
 `;
 
 export function fixtureBundle(): ContentBundle {
   return {
     game: { start: { location: 'piwnica', time: '2000-01-01T23:58' }, minutesPerTurn: 1, flags: [] },
     verbs: ['patrz', 'zbadaj', 'wez', 'odloz', 'przeczytaj', 'idz', 'inwentarz', 'otworz', 'przeszukaj',
-      'zapytaj', 'wlacz', 'uzyj', 'czekaj'].map((id) => ({ id, description: id, forms: [id] })),
+      'zapytaj', 'wlacz', 'uzyj', 'czekaj', 'kup', 'sprzedaj', 'powiedz'].map((id) => ({ id, description: id, forms: [id] })),
     locations: [
       {
         id: 'piwnica', name: 'Piwnica', aliases: ['piwnica'], text: 't.piwnica.opis',
@@ -208,11 +300,24 @@ export function fixtureBundle(): ContentBundle {
         },
         objects: ['brama'], npcs: ['dozorca'],
       },
-      { id: 'ulica', name: 'Ulica', text: 't.ulica.opis', exits: { wroc: 'podworze' }, npcs: ['listonosz'] },
+      {
+        id: 'ulica', name: 'Ulica', text: 't.ulica.opis', npcs: ['listonosz'],
+        exits: { wroc: 'podworze', rynek: { to: 'rynek', minutes: 5 } },
+      },
       { id: 'ogrod', name: 'Ogród', text: 't.ogrod.opis', exits: { wroc: 'podworze' } },
       {
         id: 'wzgorze', name: 'Wzgórze', text: 't.wzgorze.opis', exits: { wroc: 'ulica' }, objects: ['krzyz'],
         scriptOnly: true, defaultText: 't.wzgorze.cisza',
+      },
+      // Miejsca w mieście: rynek gracz zna od początku, targ dopiero od listonosza.
+      {
+        id: 'rynek', name: 'Rynek', aliases: ['ratusz'], text: 't.rynek.opis', exits: { ulica: 'ulica' },
+        travel: { minutes: 10 },
+      },
+      {
+        id: 'targ', name: 'Targ', aliases: ['bazar'], text: 't.targ.opis', objects: ['lampa', 'gazeta'], npcs: ['handlarz'],
+        travel: { minutes: 15, knownWhen: ['flag:zna_targ'], when: ['!flag:burza'], else: 't.targ.burza' },
+        onEnter: [{ when: ['time<08:00'], effects: [{ setTime: '08:00' }, { text: 't.targ.rano' }] }],
       },
     ],
     items: [
@@ -229,10 +334,18 @@ export function fixtureBundle(): ContentBundle {
         id: 'list', name: 'list', portable: true, text: 't.list.opis', hereText: 't.list.tutaj',
         readText: 't.list.tresc',
       },
-      { id: 'moneta', name: 'moneta', acc: 'monetę', portable: true, text: 't.moneta.opis' },
+      {
+        id: 'moneta', name: 'moneta', acc: 'monetę', portable: true, text: 't.moneta.opis',
+        sellTo: { buyer: 'handlarz', price: 150 },
+      },
       { id: 'brama', name: 'brama', acc: 'bramę', text: 't.brama.opis' },
       { id: 'krzyz', name: 'krzyż', text: 't.krzyz.opis' },
       { id: 'paczka', name: 'paczka', acc: 'paczkę', portable: true, text: 't.paczka.opis' },
+      {
+        id: 'lampa', name: 'lampa', acc: 'lampę', portable: true, text: 't.lampa.opis',
+        price: 500, minPrice: 300, seller: 'handlarz',
+      },
+      { id: 'gazeta', name: 'gazeta', acc: 'gazetę', portable: true, text: 't.gazeta.opis', price: 2, seller: 'handlarz' },
     ],
     npcs: [
       { id: 'dozorca', name: 'Dozorca', aliases: ['stróż'], text: 't.dozorca.opis', hereText: 't.dozorca.tutaj' },
@@ -259,7 +372,13 @@ export function fixtureBundle(): ContentBundle {
         ],
         fallbackText: 't.listonosz.mruczy',
         memory: { lastExchanges: 3 },
+        topics: [
+          { id: 'pogoda', name: 'pogoda', aliases: ['deszcz'] },
+          { id: 'zakupy', name: 'zakupy', aliases: ['sklep'] },
+          { id: 'paczka', name: 'paczka', when: ['flag:zna_paczke'] },
+        ],
       },
+      { id: 'handlarz', name: 'handlarz', acc: 'handlarza', text: 't.handlarz.opis', hereText: 't.handlarz.tutaj' },
     ],
     rules: [
       {
@@ -285,6 +404,25 @@ export function fixtureBundle(): ContentBundle {
         id: 'listonosz_o_paczce', verb: 'zapytaj', object: 'listonosz', when: ['!flag:zna_paczke'],
         effects: [{ say: { npc: 'listonosz', text: 't.listonosz.paczka' } }, { setFlag: 'zna_paczke' }],
       },
+      {
+        id: 'listonosz_o_zakupach', verb: 'zapytaj', object: 'listonosz', topic: 'zakupy',
+        effects: [{ say: { npc: 'listonosz', text: 't.listonosz.zakupy' } }, { setFlag: 'zna_targ' }],
+      },
+      {
+        id: 'listonosz_o_pogodzie', verb: 'zapytaj', object: 'listonosz', topic: 'pogoda',
+        effects: [{ improvise: 'listonosz' }],
+      },
+      {
+        id: 'haslo', verb: 'powiedz', object: 'dozorca', when: ['value=Sezamie, otwórz się'],
+        effects: [{ setFlag: 'brama_otwarta' }, { say: { npc: 'dozorca', text: 't.dozorca.haslo' } }],
+        else: [{ say: { npc: 'dozorca', text: 't.dozorca.zle_haslo' } }],
+      },
+      { id: 'burza', verb: 'czekaj', at: 'rynek', effects: [{ setFlag: 'burza' }, { text: 't.rynek.burza' }] },
+      { id: 'noc_w_ogrodzie', verb: 'czekaj', at: 'ogrod', effects: [{ card: 't.plansza.noc' }, { setFlag: 'dzwon' }] },
+    ],
+    events: [
+      { id: 'swit', when: ['time>=2000-01-02T06:00'], effects: [{ moveNpc: { npc: 'listonosz', to: 'rynek' } }] },
+      { id: 'dzwon', when: ['flag:dzwon'], effects: [{ text: 't.dzwon.bije' }], repeat: true },
     ],
     secrets: [
       { id: 'ogrod', patterns: ['ogr[oó]d'], activeUntil: 'flag:zna_ogrod' },

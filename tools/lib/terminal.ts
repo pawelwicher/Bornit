@@ -58,7 +58,7 @@ export function formatHeader(name: string, clock: string, paint: Paint, width = 
 
 /** Kolory rodzajów tekstu. Akapit, który jest w całości cytatem („…”), jest zawsze biały, jak na makiecie. */
 const COLORS: Record<TurnText['kind'], Color> = {
-  description: 'g5', narration: 'g5', quote: 'g5', speech: 'sky', system: 'g4',
+  description: 'g5', narration: 'g5', quote: 'g5', speech: 'sky', system: 'g4', card: 'och3',
 };
 const QUOTE = /^„.*”$/;
 

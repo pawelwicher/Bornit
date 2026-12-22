@@ -20,6 +20,13 @@ export interface ScopeExit {
   aliases: string[];
 }
 
+/** Temat, o którym gracz może mówić z postaciami w pobliżu. */
+export interface ScopeTopic {
+  id: Id;
+  name: string;
+  aliases: string[];
+}
+
 export interface TurnScope {
   location: { id: Id; name: string };
   /** Widoczne przedmioty i postacie w lokacji (bez ekwipunku). */
@@ -29,6 +36,8 @@ export interface TurnScope {
   verbs: VerbDef[];
   /** Postać, z którą gracz właśnie rozmawia. Wypowiedzi bez imienia parser kieruje do niej. */
   talkingTo: ScopeObject | null;
+  /** Tematy rozpoznawane przez postacie w lokacji (bez powtórzeń). */
+  topics: ScopeTopic[];
 }
 
 /** Widoczne przedmioty w bieżącej lokacji: najpierw w kolejności z lokacji, potem pozostałe (np. upuszczone). */
@@ -70,5 +79,17 @@ export function buildScope(world: World, state: GameState): TurnScope {
     }),
     verbs: Object.values(world.verbs),
     talkingTo: partner !== null ? asObject(partner) : null,
+    topics: topicsHere(world, state),
   };
+}
+
+function topicsHere(world: World, state: GameState): ScopeTopic[] {
+  const out = new Map<Id, ScopeTopic>();
+  for (const id of npcsHere(world, state)) {
+    for (const t of world.npcs[id]?.topics ?? []) {
+      if (out.has(t.id) || !checkAll(world, state, t.when)) continue;
+      out.set(t.id, { id: t.id, name: t.name, aliases: t.aliases });
+    }
+  }
+  return [...out.values()];
 }

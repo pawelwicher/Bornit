@@ -29,7 +29,7 @@ describe('validateWorld', () => {
       'error: reguła zla: zły warunek „kiedys”',
       'error: reguła zla: brak tekstu t.nie_ma',
       'error: reguła zla: goto: nieznana lokacja ksiezyc',
-      'error: reguła zla: setTime: zły czas „jutro”',
+      'error: reguła zla: setTime: zły czas „jutro” (wzór: 1987-11-28T16:00 albo 16:00)',
       'error: reguła zla: flaga nigdy jest sprawdzana, ale nic jej nie ustawia',
     ]);
   });
@@ -84,6 +84,60 @@ describe('validateWorld', () => {
     s.flags['zna_ogrod'] = true;
     expect(activeSecrets(w, s).map((x) => x.id)).toEqual(['skarb']);
     expect(w.secrets[1]?.patterns.some((p) => p.test('ZŁOTA moneta'))).toBe(true);
+  });
+
+  it('handel, pieniądze, droga po mieście, wejście do lokacji, tematy i zdarzenia', () => {
+    const b = fixtureBundle();
+    const loc = (id: string) => b.locations.find((l) => l.id === id)!;
+    const item = (id: string) => b.items.find((i) => i.id === id)!;
+    b.game.money = -5;
+    const street = loc('ulica').exits!['rynek'];
+    if (typeof street === 'object') street.minutes = 0;
+    loc('targ').travel!.knownWhen = ['here:lampa'];
+    loc('targ').onEnter!.push({ effects: [{ goto: 'rynek' }] });
+    item('lampa').minPrice = 600;
+    item('gazeta').seller = 'nikt';
+    item('moneta').sellTo = { buyer: 'handlarz', price: 0 };
+    Object.assign(item('krzyz'), { price: 10 });
+    item('list').visibleWhen = ['value=abc'];
+    b.npcs.find((n) => n.id === 'listonosz')!.topics!.push({ id: 'bez_nazwy', name: ' ' });
+    b.rules.push({ id: 'temat', verb: 'zapytaj', object: 'dozorca', topic: 'pogoda', effects: [{ text: 't.dozorca.ogrod' }] });
+    b.events!.push({
+      id: 'zle', when: [],
+      effects: [{ moveNpc: { npc: 'duch', to: 'ksiezyc' } }, { money: 0 }, { card: 't.brak' }, { improvise: 'dozorca' }],
+    });
+    expect(messages(b)).toEqual([
+      'error: game.json: money musi być liczbą całkowitą od 0',
+      'error: lokacja ulica, wyjście rynek: minutes musi być liczbą całkowitą od 1',
+      'error: lokacja targ, travel: warunek here:lampa: here: nie wolno tu użyć, bo zależy od miejsca gracza',
+      'error: lokacja targ, onEnter 2: goto przy wejściu do lokacji jest zabronione (pętla przejść)',
+      'error: przedmiot list: warunek value=abc: value= działa tylko w regułach',
+      'error: przedmiot moneta: sellTo.price musi być liczbą całkowitą od 1',
+      'error: przedmiot krzyz: przedmiot z ceną potrzebuje sprzedawcy (seller)',
+      'error: przedmiot krzyz: przedmiot z ceną musi dać się zabrać (portable)',
+      'error: przedmiot lampa: minPrice musi być od 1 do price',
+      'error: przedmiot gazeta: seller: nieznany sprzedawca nikt',
+      'error: postać listonosz, temat bez_nazwy: brak nazwy tematu dla promptu parsera',
+      'error: reguła temat: nieznany temat pogoda',
+      'warning: zdarzenie zle: zdarzenie bez warunków wydarzy się po pierwszej turze',
+      'error: zdarzenie zle: moveNpc: nieznana postać duch',
+      'error: zdarzenie zle: moveNpc: nieznana lokacja ksiezyc',
+      'error: zdarzenie zle: money: kwota musi być liczbą całkowitą różną od zera',
+      'error: zdarzenie zle: brak tekstu t.brak',
+      'warning: zdarzenie zle: improvise: postać dozorca nie ma faz, więc nie odpowie od siebie',
+      // knownWhen targu nie czyta już zna_targ
+      'warning: flagi: flaga zna_targ jest ustawiana, ale jeszcze nic jej nie sprawdza',
+    ]);
+  });
+
+  it('handel wymaga czasowników kup i sprzedaj oraz swoich tekstów', () => {
+    const b = fixtureBundle();
+    b.verbs = b.verbs.filter((v) => v.id !== 'kup' && v.id !== 'sprzedaj');
+    b.texts[0]!.content = b.texts[0]!.content.replace('## t.sys.kup.obraza\nZa {oferta} zł? Obraza.\n', '');
+    const m = messages(b);
+    expect(m).toContain('error: verbs.json: coś ma cenę, więc potrzebny czasownik kup');
+    expect(m).toContain('error: verbs.json: coś ma kupca, więc potrzebny czasownik sprzedaj');
+    expect(m).toContain('error: handel: brak tekstu t.sys.kup.obraza');
   });
 
   it('wymaga czasowników i tekstów systemowych oraz pilnuje zarezerwowanych id', () => {

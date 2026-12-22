@@ -3,10 +3,11 @@
 import { checkAll } from './conditions.ts';
 import { talkPartner } from './npc.ts';
 import {
-  advanceTime, defaultAction, describeLocation, moveTo, runRules, startTalk, SYS, TurnOutput, type TurnText,
+  advanceTime, defaultAction, describeLocation, moveTo, runEvents, runRules, startTalk, SYS, TALK_VERBS, TurnOutput,
+  type TurnText,
 } from './rules.ts';
 import { buildScope, type TurnScope } from './scope.ts';
-import { cloneState, type GameState } from './state.ts';
+import { addMinutes, cloneState, type GameState } from './state.ts';
 import type { Id, World } from './world.ts';
 
 /** Najdłuższe polecenie, jakie silnik przyjmuje. */
@@ -14,6 +15,9 @@ export const MAX_INPUT = 120;
 
 /** Obiekt spoza zasięgu: gracz wymienił coś, czego tu nie ma. */
 export const OTHER = 'inne';
+
+/** Najdłuższa wartość z polecenia (kwota, numer, hasło). */
+export const MAX_VALUE = 40;
 
 export type Intent = 'akcja' | 'meta' | 'nieznane';
 
@@ -26,6 +30,10 @@ export interface Command {
   tool: Id | null;
   target: Id | null;
   direction: Id | null;
+  /** Kwota, numer albo hasło z polecenia, dosłownie. Silnik tylko je porównuje. */
+  value: string | null;
+  /** Temat rozmowy z listy postaci w lokacji. */
+  topic: Id | null;
 }
 
 export type ParseResult =
@@ -89,6 +97,8 @@ export function sanitizeCommand(world: World, scope: TurnScope, cmd: Command): C
   const visible = new Set(scope.visible.map((o) => o.id));
   const held = new Set(scope.inventory.map((o) => o.id));
   const exits = new Set(scope.exits.map((e) => e.id));
+  const topics = new Set(scope.topics.map((t) => t.id));
+  const value = (cmd.value ?? '').trim().slice(0, MAX_VALUE);
   const pick = (id: Id | null, allowed: Set<Id>, otherwise: Id | null): Id | null =>
     id === null ? null : allowed.has(id) ? id : otherwise;
   return {
@@ -98,6 +108,8 @@ export function sanitizeCommand(world: World, scope: TurnScope, cmd: Command): C
     tool: pick(cmd.tool, held, null),
     target: pick(cmd.target, visible, null),
     direction: pick(cmd.direction, exits, null),
+    value: value === '' ? null : value,
+    topic: pick(cmd.topic ?? null, topics, null),
   };
 }
 
@@ -131,19 +143,28 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
       out.event(`zablokowane:${cmd.direction}`);
       if (exit.else) out.text('narration', exit.else);
       else out.sys(SYS.noExit);
-    } else moveTo(world, state, exit.to, out);
+    } else {
+      // Droga po mieście trwa dłużej niż zwykła tura: jej minuty zastępują minutę tury.
+      if (exit.minutes) {
+        state.time = addMinutes(state.time, exit.minutes);
+        out.clockSet = true;
+      }
+      moveTo(world, state, exit.to, out);
+    }
   } else if (cmd.object === OTHER) {
     out.event('nie_widzisz');
     out.reply(SYS.notHere);
   } else {
-    // „Zapytaj” bez obiektu w trakcie rozmowy to wypowiedź do rozmówcy.
-    const object = cmd.verb === 'zapytaj' && cmd.object === null ? talkPartner(world, state) : cmd.object;
-    const match = { verb: cmd.verb ?? '', object, tool: cmd.tool, target: cmd.target };
-    if (match.verb === 'zapytaj' && object !== null && object in world.npcs) startTalk(state, object, out);
+    // „Zapytaj” i „powiedz” bez obiektu w trakcie rozmowy to wypowiedź do rozmówcy.
+    const talking = TALK_VERBS.includes(cmd.verb ?? '');
+    const object = talking && cmd.object === null ? talkPartner(world, state) : cmd.object;
+    const match = { verb: cmd.verb ?? '', object, tool: cmd.tool, target: cmd.target, value: cmd.value, topic: cmd.topic };
+    if (talking && object !== null && object in world.npcs) startTalk(state, object, out);
     if (!runRules(world, state, match, out)) defaultAction(world, state, match, out);
   }
 
-  advanceTime(world, state);
+  advanceTime(world, state, out);
+  runEvents(world, state, out);
   return done(true);
 }
 
@@ -168,5 +189,5 @@ export async function runTurn(world: World, state: GameState, input: string, por
 
 /** Pomocnik dla testów i atrap: komenda akcji z samymi potrzebnymi polami. */
 export function action(verb: Id | null, fields: Partial<Omit<Command, 'intent' | 'verb'>> = {}): Command {
-  return { intent: 'akcja', verb, object: null, tool: null, target: null, direction: null, ...fields };
+  return { intent: 'akcja', verb, object: null, tool: null, target: null, direction: null, value: null, topic: null, ...fields };
 }

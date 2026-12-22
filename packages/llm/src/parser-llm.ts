@@ -86,8 +86,11 @@ export function interpretParserOutput(content: string, scope: TurnScope): ParseR
       tool: orNull(values.tool),
       target: orNull(values.target),
       direction: orNull(values.direction),
+      // Kwoty, numery, hasła i tematy rozmów parser dostanie w kroku 3 kamienia milowego 5.
+      value: null,
+      topic: null,
     }
-    : { intent, verb: null, object: null, tool: null, target: null, direction: null };
+    : { intent, verb: null, object: null, tool: null, target: null, direction: null, value: null, topic: null };
   return { ok: true, command, raw: content };
 }
 

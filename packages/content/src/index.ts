@@ -1,10 +1,10 @@
 // Czyta katalog content/ z dysku i oddaje go silnikowi jako ContentBundle.
 // To jedyne miejsce, które zna układ plików; silnik dostaje gotowe dane. Używają go narzędzia,
 // testy i serwer gry.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type {
-  ContentBundle, GameDef, ItemDef, LocationDef, NpcDef, RuleDef, SecretDef, VerbDef, World,
+  ContentBundle, EventDef, GameDef, ItemDef, LocationDef, NpcDef, RuleDef, SecretDef, VerbDef, World,
 } from '@bornit/engine';
 
 export const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -28,6 +28,7 @@ export function readContent(contentDir = CONTENT_DIR, lang = 'pl'): ContentBundl
     items: readJson<ItemDef[]>(world('items.json')),
     npcs: readJson<NpcDef[]>(world('npcs.json')),
     rules: readJson<RuleDef[]>(world('rules.json')),
+    events: existsSync(world('events.json')) ? readJson<EventDef[]>(world('events.json')) : [],
     secrets: readJson<SecretDef[]>(path.join(contentDir, 'secrets.json')),
     texts: readdirSync(textsDir)
       .filter((f) => f.endsWith('.md'))

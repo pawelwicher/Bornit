@@ -5,8 +5,8 @@
 /** Najdłuższe polecenie gracza (znaki). */
 export const MAX_INPUT = 120;
 
-/** Rodzaj tekstu, jak TurnText.kind w silniku. */
-export type TextKind = 'description' | 'narration' | 'quote' | 'speech' | 'system';
+/** Rodzaj tekstu, jak TurnText.kind w silniku. `card`: plansza, np. „Piątek, 4 grudnia 1987”. */
+export type TextKind = 'description' | 'narration' | 'quote' | 'speech' | 'system' | 'card';
 
 /** To, co widać na ekranie poza tekstem: lokacja, czas i grafika. */
 export interface View {

@@ -85,6 +85,9 @@ Kieszenie masz puste.
 ## t.sys.inwentarz.lista
 Masz przy sobie: {lista}.
 
+## t.sys.inwentarz.pieniadze
+W portfelu masz {kwota} zł.
+
 ## t.sys.idz.dokad
 Dokąd?
 

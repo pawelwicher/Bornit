@@ -30,6 +30,12 @@ export interface GameState {
    * `memory`: ostatnie wymiany z każdą postacią. Pamięć jest częścią zapisu gry.
    */
   talk: { with: Id | null; memory: Record<Id, Exchange[]> };
+  /** Pieniądze gracza w złotych. */
+  money: number;
+  /** Bieżąca cena przedmiotów, o które gracz się targuje (spada przy rozsądnych ofertach). */
+  asks: Record<Id, number>;
+  /** Zdarzenia z events.json, które już się wydarzyły. */
+  fired: Id[];
 }
 
 export function createInitialState(world: World): GameState {
@@ -54,6 +60,9 @@ export function createInitialState(world: World): GameState {
     npcs,
     visited: [world.game.start.location],
     talk: { with: null, memory: {} },
+    money: world.game.money,
+    asks: {},
+    fired: [],
   };
 }
 
@@ -77,4 +86,20 @@ export function isGameTime(time: string): boolean {
 export function addMinutes(time: string, minutes: number): string {
   const ms = Date.parse(`${time}:00Z`) + minutes * 60_000;
   return new Date(ms).toISOString().slice(0, 16);
+}
+
+const CLOCK_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+
+/** Czy to poprawny czas dla `setTime`: pełny czas gry albo godzina dnia (`16:00`). */
+export function isTimeSpec(spec: string): boolean {
+  return CLOCK_RE.test(spec) || isGameTime(spec);
+}
+
+/**
+ * Czas po `setTime`: godzina dnia (`16:00`) to ta godzina bieżącego dnia gry. Zegar nigdy
+ * się nie cofa: gdy wskazany czas już minął, zostaje bieżący.
+ */
+export function laterTime(current: string, spec: string): string {
+  const target = CLOCK_RE.test(spec) ? `${current.slice(0, 11)}${spec}` : spec;
+  return target > current ? target : current;
 }

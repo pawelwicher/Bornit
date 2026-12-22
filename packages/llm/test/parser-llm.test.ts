@@ -18,6 +18,7 @@ const scope: TurnScope = {
     { id: 'idz', description: 'pójść', forms: ['idź'] },
   ],
   talkingTo: null,
+  topics: [],
 };
 
 /** Atrapa fetch: zapisuje żądania i odpowiada podaną funkcją. */

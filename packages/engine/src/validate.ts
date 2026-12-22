@@ -2,8 +2,8 @@
 // Błędy (error) psują grę, ostrzeżenia (warning) to rzeczy podejrzane, np. nieużywany tekst.
 import { parseCondition } from './conditions.ts';
 import { NPC_IDLE } from './npc.ts';
-import { SYS, SYS_DEFAULT_PREFIX, SYSTEM_VERBS } from './rules.ts';
-import { isGameTime } from './state.ts';
+import { SYS, SYS_DEFAULT_PREFIX, SYSTEM_VERBS, TRADE, TRADE_VERBS } from './rules.ts';
+import { isGameTime, isTimeSpec } from './state.ts';
 import { textRefKeys } from './texts.ts';
 import type { Condition, Effect, Id, TextKey, TextRef, World } from './world.ts';
 import { INVENTORY } from './world.ts';
@@ -35,10 +35,16 @@ export function validateWorld(world: World): Issue[] {
     usedTexts.add(key);
     if (!(key in world.texts)) error(where, `brak tekstu ${key}`);
   };
-  const checkConditions = (where: string, conds: Condition[], allowHere = true) => {
+  /** `allowValue`: warunek `value=` ma sens tylko w regułach, bo tylko tam jest polecenie gracza. */
+  const checkConditions = (where: string, conds: Condition[], allowHere = true, allowValue = false) => {
     for (const cond of conds) {
       const c = parseCondition(cond);
       if (!c) { error(where, `zły warunek „${cond}”`); continue; }
+      if (c.kind === 'value') {
+        if (!allowValue) error(where, `warunek ${cond}: value= działa tylko w regułach`);
+        continue;
+      }
+      if (c.kind === 'money' || c.kind === 'time') continue;
       if (c.kind === 'flag' && !flagsRead.has(c.arg)) flagsRead.set(c.arg, where);
       if (c.kind === 'has' && !(c.arg in world.items)) error(where, `warunek ${cond}: nieznany przedmiot`);
       if (c.kind === 'here' && !(c.arg in world.items) && !(c.arg in world.npcs)) {
@@ -55,10 +61,12 @@ export function validateWorld(world: World): Issue[] {
   };
 
   // Gra
-  const { start, minutesPerTurn } = world.game;
+  const { start, minutesPerTurn, money } = world.game;
   if (!(start.location in world.locations)) error('game.json', `nieznana lokacja startowa ${start.location}`);
   if (!isGameTime(start.time)) error('game.json', `zły czas startu „${start.time}” (wzór: 1987-11-28T08:15)`);
   if (!(minutesPerTurn > 0)) error('game.json', 'minutesPerTurn musi być większe od zera');
+  if (!Number.isInteger(money) || money < 0) error('game.json', 'money musi być liczbą całkowitą od 0');
+  const positive = (n: number) => Number.isInteger(n) && n > 0;
 
   // Czasowniki
   for (const v of Object.values(world.verbs)) checkId(`czasownik ${v.id}`, v.id);
@@ -76,12 +84,28 @@ export function validateWorld(world: World): Issue[] {
     checkTextRef(where, loc.text);
     if (loc.defaultText !== null) checkText(where, loc.defaultText);
     for (const [dir, exit] of Object.entries(loc.exits)) {
+      if (exit.travel) continue; // dorobione z travel innej lokacji, sprawdzane niżej raz, przy niej
       checkId(`${where}, wyjście ${dir}`, dir);
       if (!(exit.to in world.locations)) error(where, `wyjście ${dir} prowadzi do nieznanej lokacji ${exit.to}`);
       checkConditions(`${where}, wyjście ${dir}`, exit.visibleWhen ?? [], false);
       checkConditions(`${where}, wyjście ${dir}`, exit.when ?? []);
       if (exit.else !== undefined) checkText(`${where}, wyjście ${dir}`, exit.else);
+      if (exit.minutes !== undefined && !positive(exit.minutes)) error(`${where}, wyjście ${dir}`, 'minutes musi być liczbą całkowitą od 1');
     }
+    if (loc.travel !== null) {
+      if (!positive(loc.travel.minutes)) error(`${where}, travel`, 'minutes musi być liczbą całkowitą od 1');
+      checkConditions(`${where}, travel`, loc.travel.knownWhen ?? [], false);
+      checkConditions(`${where}, travel`, loc.travel.when ?? []);
+      if (loc.travel.else !== undefined) checkText(`${where}, travel`, loc.travel.else);
+    }
+    loc.onEnter.forEach((block, i) => {
+      const w = `${where}, onEnter ${i + 1}`;
+      checkConditions(w, block.when ?? []);
+      for (const e of block.effects) {
+        if ('goto' in e) error(w, 'goto przy wejściu do lokacji jest zabronione (pętla przejść)');
+        else checkEffect(w, e);
+      }
+    });
     for (const id of loc.objects) {
       if (!(id in world.items)) error(where, `nieznany przedmiot ${id}`);
       const other = placedItems.get(id);
@@ -116,6 +140,36 @@ export function validateWorld(world: World): Issue[] {
     checkTextRef(where, item.hereText);
     checkTextRef(where, item.readText);
     checkConditions(where, item.visibleWhen, false);
+    const isPresent = (id: Id) => id in world.npcs || id in world.items;
+    if (item.price !== null) {
+      if (!positive(item.price)) error(where, 'price musi być liczbą całkowitą od 1');
+      if (item.seller === null) error(where, 'przedmiot z ceną potrzebuje sprzedawcy (seller)');
+      if (!item.portable) error(where, 'przedmiot z ceną musi dać się zabrać (portable)');
+    }
+    if (item.minPrice !== null) {
+      if (item.price === null) error(where, 'minPrice bez price');
+      else if (!positive(item.minPrice) || item.minPrice > item.price) error(where, 'minPrice musi być od 1 do price');
+    }
+    if (item.seller !== null) {
+      if (!isPresent(item.seller)) error(where, `seller: nieznany sprzedawca ${item.seller}`);
+      if (item.price === null) error(where, 'sprzedawca bez ceny (price)');
+    }
+    if (item.sellTo !== null) {
+      if (!isPresent(item.sellTo.buyer)) error(where, `sellTo: nieznany kupiec ${item.sellTo.buyer}`);
+      if (!positive(item.sellTo.price)) error(where, 'sellTo.price musi być liczbą całkowitą od 1');
+      if (!item.portable) error(where, 'przedmiot na sprzedaż musi dać się zabrać (portable)');
+    }
+  }
+  // Handel: teksty i czasowniki potrzebne dopiero wtedy, gdy coś ma cenę albo kupca.
+  const items = Object.values(world.items);
+  if (items.some((i) => i.price !== null)) {
+    if (!(TRADE_VERBS.buy in world.verbs)) error('verbs.json', `coś ma cenę, więc potrzebny czasownik ${TRADE_VERBS.buy}`);
+    for (const key of [TRADE.notForSale, TRADE.noSeller, TRADE.ask, TRADE.bought, TRADE.tooLow, TRADE.comesDown,
+      TRADE.wontBudge, TRADE.insulted, TRADE.cantAfford, TRADE.mustBuy]) checkText('handel', key);
+  }
+  if (items.some((i) => i.sellTo !== null)) {
+    if (!(TRADE_VERBS.sell in world.verbs)) error('verbs.json', `coś ma kupca, więc potrzebny czasownik ${TRADE_VERBS.sell}`);
+    for (const key of [TRADE.noBuyer, TRADE.sold]) checkText('handel', key);
   }
   for (const npc of Object.values(world.npcs)) {
     const where = `postać ${npc.id}`;
@@ -159,6 +213,12 @@ export function validateWorld(world: World): Issue[] {
     if (npc.phases.length === 0 && (npc.facts.length > 0 || npc.intents.length > 0)) {
       warn(where, 'postać bez faz nie mówi głosem Bielika, więc jej fakty i akcje nie są używane');
     }
+    for (const t of npc.topics) {
+      checkId(`${where}, temat ${t.id}`, t.id);
+      if (!t.name.trim()) error(`${where}, temat ${t.id}`, 'brak nazwy tematu dla promptu parsera');
+      checkConditions(`${where}, temat ${t.id}`, t.when);
+    }
+    unique('temat', npc.topics.map((t) => t.id));
   }
 
   // Reguły
@@ -171,7 +231,12 @@ export function validateWorld(world: World): Issue[] {
     if (rule.tool !== null && !(rule.tool in world.items)) error(where, `nieznane narzędzie ${rule.tool}`);
     if (rule.target !== null && !isObject(rule.target)) error(where, `nieznany cel ${rule.target}`);
     if (rule.at !== null && !(rule.at in world.locations)) error(where, `nieznana lokacja ${rule.at}`);
-    checkConditions(where, rule.when);
+    if (rule.topic !== null) {
+      // Temat musi znać postać z reguły, a bez postaci w regule którakolwiek.
+      const owners = rule.object !== null && rule.object in world.npcs ? [world.npcs[rule.object]] : Object.values(world.npcs);
+      if (!owners.some((n) => n?.topics.some((t) => t.id === rule.topic))) error(where, `nieznany temat ${rule.topic}`);
+    }
+    checkConditions(where, rule.when, true, true);
     for (const e of [...rule.effects, ...(rule.else ?? [])]) checkEffect(where, e);
   }
 
@@ -189,7 +254,26 @@ export function validateWorld(world: World): Issue[] {
       const to = e.moveItem.to;
       if (to !== null && to !== INVENTORY && !(to in world.locations)) error(where, `moveItem: nieznane miejsce ${to}`);
     } else if ('goto' in e) { if (!(e.goto in world.locations)) error(where, `goto: nieznana lokacja ${e.goto}`); }
-    else if ('setTime' in e) { if (!isGameTime(e.setTime)) error(where, `setTime: zły czas „${e.setTime}”`); }
+    else if ('setTime' in e) { if (!isTimeSpec(e.setTime)) error(where, `setTime: zły czas „${e.setTime}” (wzór: 1987-11-28T16:00 albo 16:00)`); }
+    else if ('moveNpc' in e) {
+      if (!(e.moveNpc.npc in world.npcs)) error(where, `moveNpc: nieznana postać ${e.moveNpc.npc}`);
+      if (e.moveNpc.to !== null && !(e.moveNpc.to in world.locations)) error(where, `moveNpc: nieznana lokacja ${e.moveNpc.to}`);
+    } else if ('money' in e) { if (!Number.isInteger(e.money) || e.money === 0) error(where, 'money: kwota musi być liczbą całkowitą różną od zera'); }
+    else if ('card' in e) checkText(where, e.card);
+    else if ('improvise' in e) {
+      const npc = world.npcs[e.improvise];
+      if (!npc) error(where, `improvise: nieznana postać ${e.improvise}`);
+      else if (npc.phases.length === 0) warn(where, `improvise: postać ${e.improvise} nie ma faz, więc nie odpowie od siebie`);
+    }
+  }
+
+  // Zdarzenia po turze
+  for (const ev of world.events) {
+    const where = `zdarzenie ${ev.id}`;
+    checkId(where, ev.id);
+    if (ev.when.length === 0) warn(where, 'zdarzenie bez warunków wydarzy się po pierwszej turze');
+    checkConditions(where, ev.when);
+    for (const e of ev.effects) checkEffect(where, e);
   }
 
   // Sekrety strażnika. Warunek bez here:, bo sekret nie zależy od miejsca, w którym stoi gracz.

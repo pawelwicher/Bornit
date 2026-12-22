@@ -215,11 +215,12 @@ bornit/
 ├─ packages/
 │  ├─ engine/                    czysty TypeScript, zero zależności
 │  │  ├─ src/world.ts            typy: Location, Item, Rule, Npc, Secret
-│  │  ├─ src/state.ts            GameState: flagi, ekwipunek, czas, temperatura
+│  │  ├─ src/state.ts            GameState: flagi, ekwipunek, czas, pieniądze, ceny po targu, zdarzenia, temperatura
 │  │  ├─ src/texts.ts            teksty autorskie z plików .md, warianty, szablony
 │  │  ├─ src/load.ts             składanie świata z danych (bez czytania plików)
 │  │  ├─ src/scope.ts            co gracz ma w zasięgu w tej turze
-│  │  ├─ src/rules.ts            warunki i efekty reguł, zachowania domyślne czasowników
+│  │  ├─ src/conditions.ts       warunki: flagi, ekwipunek, miejsce, pieniądze, czas, wartość z polecenia
+│  │  ├─ src/rules.ts            reguły i efekty, zachowania domyślne czasowników, handel, zdarzenia po turze
 │  │  ├─ src/validate.ts         spójność danych świata
 │  │  ├─ src/timeline.ts         zdarzenia czasowe: wstrząsy, woda, upał (później)
 │  │  ├─ src/knowledge.ts        co gracz już wie: znane lokacje, rzeczy jeszcze ukryte, aktywne sekrety
@@ -260,7 +261,7 @@ bornit/
 │     ├─ test/                   logika klienta w Vitest, bez przeglądarki
 │     └─ proxy.conf.json         /api z ng serve do serwera gry
 ├─ content/
-│  ├─ world/                     gra, czasowniki, lokacje, przedmioty, reguły, postacie (JSON)
+│  ├─ world/                     gra, czasowniki, lokacje, przedmioty, reguły, postacie, zdarzenia (JSON)
 │  ├─ texts/pl/                  teksty autorskie: fakty dla narratora i tekst awaryjny
 │  ├─ prompts/                   prompty: parser, narrator, wspólny szablon postaci (postac.md), opis każdej fazy postaci
 │  ├─ secrets.json               lista spoilerów dla strażnika
@@ -307,13 +308,13 @@ Silnik nie importuje `packages/llm` ani modułów Node. Zna tylko interfejs port
 
 Cała gra to dane w `content/`: lokacje, przedmioty, reguły, postacie i lista spoilerów. Silnik je wczytuje, a `validate-world.ts` sprawdza, czy każde zakończenie jest osiągalne.
 
-**Gra** (`content/world/game.json`). Start, czas i flagi początkowe:
+**Gra** (`content/world/game.json`). Start, czas, flagi początkowe i pieniądze w portfelu (w złotych, domyślnie 0):
 
 ```json
-{ "start": { "location": "garaz_117", "time": "1987-11-28T08:15" }, "minutesPerTurn": 1, "flags": [] }
+{ "start": { "location": "garaz_117", "time": "1987-11-28T08:15" }, "minutesPerTurn": 1, "flags": [], "money": 0 }
 ```
 
-Każda zrozumiana tura to `minutesPerTurn` minut. Niezrozumiane polecenie nie zużywa czasu. Skoki do pełnych godzin (rynek o 16:00) robią reguły efektem `setTime`.
+Każda zrozumiana tura to `minutesPerTurn` minut. Niezrozumiane polecenie nie zużywa czasu. Droga po mieście zamiast minuty tury trwa tyle, ile podaje wyjście (`minutes`). Skoki do pełnych godzin (rynek o 16:00) robi efekt `setTime`, zwykle przy wejściu do lokacji (`onEnter`). Zegar idzie tylko do przodu: `setTime` na godzinę wcześniejszą niż obecna nic nie zmienia, a w turze ze skokiem zegara nie dolicza się już minuty tury.
 
 **Czasowniki** (`verbs.json`). Zamknięta lista, z której parser LLM wybiera czasownik. Opis i formy trafiają do promptu parsera:
 
@@ -321,7 +322,12 @@ Każda zrozumiana tura to `minutesPerTurn` minut. Niezrozumiane polecenie nie zu
 { "id": "wez", "description": "wziąć przedmiot do ekwipunku", "forms": ["weź", "podnieś", "zabierz", "bierz"] }
 ```
 
-**Warunki** to napisy: `flag:x`, `!flag:x`, `has:przedmiot` (w ekwipunku), `here:obiekt` (widoczny w lokacji), `at:lokacja`. Lista warunków oznacza, że wszystkie muszą być spełnione. W akcie II dojdzie warunek z kodem, np. `{ "code": "20031963" }`.
+**Warunki** to napisy. Lista warunków oznacza, że wszystkie muszą być spełnione.
+
+- `flag:x`, `!flag:x`, `has:przedmiot` (w ekwipunku), `here:obiekt` (widoczny w lokacji), `at:lokacja`; `!` działa przy każdym z nich.
+- `money>=500`, `money<500`: pieniądze w portfelu.
+- `time>=16:00`, `time<08:00`: godzina bez względu na dzień; `time>=1987-12-04T00:00`: pełny czas, np. od piątku.
+- `value=tekst`: tylko w regułach. Wartość, którą parser wyjął z polecenia (hasło, numer, kwota), porównana bez wielkości liter, spacji i znaków przestankowych, więc `value=Sezamie, otwórz się` pasuje do „sezamie otwórz się!”. Kod do drzwi z aktu II to `value=20031963`.
 
 **Lokacja** (`content/world/locations.json`):
 
@@ -348,6 +354,18 @@ Wyjście to id lokacji albo obiekt z warunkami. Klucz wyjścia to kierunek (`wyj
 }
 ```
 
+Wyjście może mieć `minutes`: tyle trwa przejście zamiast zwykłej minuty tury.
+
+**Miejsca w mieście** mają `travel`. Między takimi miejscami gracz chodzi po nazwie („idź na giełdę”), a silnik sam dopisuje wyjścia z każdego miejsca w mieście do każdego innego, więc nie wymienia się ich w `exits`. `minutes` to czas drogi do tego miejsca, `knownWhen` mówi, od kiedy gracz o nim wie (bez niego zna je od początku, bo mieszka w Lubinie), a `when` z `else` zamyka znane miejsce. Drogę do miejsca znanego z nazwy gracz widzi tylko z miejsc, w których był. `onEnter` to efekty przy każdym wejściu, przed opisem lokacji, z opcjonalnymi warunkami (bez `goto`):
+
+```json
+{
+  "id": "rynek",
+  "travel": { "minutes": 10 },
+  "onEnter": [{ "when": ["time<16:00"], "effects": [{ "setTime": "16:00" }, { "text": "t.rynek.czekasz" }] }]
+}
+```
+
 `scriptOnly: true` wyłącza w lokacji narratora i postacie (zob. „Wątek zbrodni lubińskiej”). Taka lokacja ma zwykle `defaultText`: klucz tekstu, który dostaje każde polecenie bez reguły, zamiast domyślnej odpowiedzi czasownika, np. `"defaultText": "t.wzgorze.cisza"`.
 
 **Przedmiot** (`items.json`). Potoczna nazwa plus synonimy, które trafiają do promptu parsera. Przedmioty nieruchome (drzwi, stół, radio) mają `portable: false`:
@@ -370,6 +388,10 @@ Wyjście to id lokacji albo obiekt z warunkami. Klucz wyjścia to kierunek (`wyj
 - `readText`: co gracz widzi, gdy czyta przedmiot.
 - `visibleWhen`: przedmiot istnieje w lokacji, ale gracz go nie widzi, dopóki warunek nie jest spełniony.
 - `acc`: biernik do szablonów tekstów, np. „Bierzesz {acc}.”.
+- `price`, `seller`: przedmiot na sprzedaż. Leży w lokacji sprzedawcy, „weź” odpowiada, że trzeba go kupić, a „kup” działa tylko przy sprzedawcy. `minPrice` pozwala się targować.
+- `sellTo`: kto kupi przedmiot od gracza i za ile, np. `{ "buyer": "zenek", "price": 1500 }`.
+
+Handel. Kwotę z polecenia („dam trzysta”) parser oddaje w polu `value`. Przy stałej cenie „kup” od razu kupuje. Przy targowaniu pierwsze „kup” bez kwoty pyta o cenę, a drugie kupuje za nią. Za niska oferta obniża cenę w pół drogi (w górę do 10 zł), ale nie poniżej `minPrice`. Oferta poniżej połowy `minPrice` to obraza i cena zostaje. Oferta powyżej ceny kończy się zakupem za cenę, więc gracz nie przepłaci. Teksty handlu są w `system.md` (`t.sys.kup.*`, `t.sys.sprzedaj.*`), a wariant z id postaci (`t.sys.kup.cena.zenek`) mówi ona sama. Minimalna cena żyje tylko w silniku i nie trafia do żadnego promptu.
 
 Każde pole tekstowe (`text`, `hereText`, `readText`) może mieć warianty zależne od stanu. Wygrywa pierwszy pasujący:
 
@@ -380,9 +402,20 @@ Każde pole tekstowe (`text`, `hereText`, `readText`) może mieć warianty zale�
 ]
 ```
 
-**Reguła** (`rules.json`). Warunki i efekty, bez kodu. `verb` może być listą, a reguła może wymagać też narzędzia (`tool`), celu (`target`) albo lokacji (`at`). Silnik wybiera regułę bardziej szczegółową przed ogólniejszą, a przy remisie wcześniejszą w pliku. Wykonuje `effects` pierwszej reguły ze spełnionym `when`, a gdy żadna nie ma spełnionych warunków, `else` pierwszej pasującej. Bez pasującej reguły działa zachowanie domyślne czasownika (zbadaj, weź, przeczytaj itd.). Efekty: `text`, `say` (wypowiedź postaci: `{ "say": { "npc": "henryk", "text": "t.henryk.o_k" } }`), `setFlag`, `clearFlag`, `take`, `drop`, `moveItem`, `goto`, `setTime`, `overlay`, `sound`.
+**Reguła** (`rules.json`). Warunki i efekty, bez kodu. `verb` może być listą, a reguła może wymagać też narzędzia (`tool`), celu (`target`), lokacji (`at`) albo tematu rozmowy (`topic`, z `topics` postaci). Silnik wybiera regułę bardziej szczegółową przed ogólniejszą, a przy remisie wcześniejszą w pliku. Wykonuje `effects` pierwszej reguły ze spełnionym `when`, a gdy żadna nie ma spełnionych warunków, `else` pierwszej pasującej. Bez pasującej reguły działa zachowanie domyślne czasownika (zbadaj, weź, przeczytaj, kup, sprzedaj itd.). „Zapytaj” i „powiedz” zaczynają rozmowę z postacią, a bez obiektu w trakcie rozmowy idą do rozmówcy.
 
-Każdy tekst tury ma rodzaj (`TurnText.kind`): `description` (opis lokacji i tego, co w niej jest), `narration` (wynik akcji), `quote` (treść do pokazania dosłownie, np. kartka), `speech` (wypowiedź postaci, z polem `speaker`) i `system` (komunikaty interfejsu: „Nie rozumiem”, ekwipunek, „Dokąd?”, brak przejścia, pytania o grę). Narrator opowiada `description` i `narration`, a pozostałe rodzaje gra pokazuje dosłownie. Domyślne odpowiedzi czasowników, które opisują świat („Bierzesz kartkę”, „Nie widzisz tu niczego takiego”, „Czekasz chwilę”), mają rodzaj `narration`. Silnik oznacza każdy tekst polem `narrate` (rodzaj do opowiedzenia i lokacja bez `scriptOnly`) i podaje jego fakty obowiązkowe (`facts`).
+Efekty:
+
+- `text`, `say` (wypowiedź postaci: `{ "say": { "npc": "henryk", "text": "t.henryk.o_k" } }`);
+- `setFlag`, `clearFlag`, `take`, `drop`, `moveItem`, `goto`;
+- `setTime`: pełny czas albo sama godzina tego samego dnia (`"16:00"`), tylko do przodu;
+- `moveNpc`: `{ "moveNpc": { "npc": "tajniak", "to": null } }` (`null` to poza grą); odejście rozmówcy kończy rozmowę;
+- `money`: zmiana pieniędzy w złotych, np. `-200`, nigdy poniżej zera;
+- `card`: plansza, np. koniec aktu (`{ "card": "t.plansza.koniec_aktu_1" }`);
+- `improvise`: postać z głosem Bielika odpowiada od siebie (np. po regule z tematem, która tylko ustawia flagę);
+- `overlay`, `sound`.
+
+Każdy tekst tury ma rodzaj (`TurnText.kind`): `description` (opis lokacji i tego, co w niej jest), `narration` (wynik akcji), `quote` (treść do pokazania dosłownie, np. kartka), `speech` (wypowiedź postaci, z polem `speaker`), `card` (plansza pokazywana na miejscu sceny) i `system` (komunikaty interfejsu: „Nie rozumiem”, ekwipunek, „Dokąd?”, brak przejścia, pytania o grę). Narrator opowiada `description` i `narration`, a pozostałe rodzaje gra pokazuje dosłownie. Domyślne odpowiedzi czasowników, które opisują świat („Bierzesz kartkę”, „Nie widzisz tu niczego takiego”, „Czekasz chwilę”), mają rodzaj `narration`. Silnik oznacza każdy tekst polem `narrate` (rodzaj do opowiedzenia i lokacja bez `scriptOnly`) i podaje jego fakty obowiązkowe (`facts`).
 
 ```json
 {
@@ -404,7 +437,7 @@ Reguła z kodem z aktu II:
   "id": "otworz_drzwi_pracowni",
   "verb": "otworz",
   "object": "drzwi_pracowni",
-  "when": [{ "code": "20031963" }],
+  "when": ["value=20031963"],
   "effects": [
     { "setFlag": "drzwi_pracowni_otwarte" },
     { "overlay": { "scene": "drzwi_pracowni", "layer": "otwarte" } },
@@ -443,8 +476,15 @@ Reguła z kodem z aktu II:
 - `intents`: akcje z opisem dla promptu, warunkami `when` i efektami jak w regułach, np. `otworz_drzwi_lab` u BORNIT-a. Akcja `nic` (postać tylko mówi) jest wbudowana. Efekt `endTalk` kończy rozmowę.
 - `fallbackText`: tekst albo warianty z warunkami. Pada, gdy Bielik zawiedzie, gdy silnik odmówi akcji albo gdy gra idzie bez narratora.
 - `memory.lastExchanges`: ile ostatnich wymian postać pamięta, domyślnie 8.
+- `topics`: tematy, które parser rozpoznaje w rozmowie z postacią i oddaje w polu `topic`, np. `{ "id": "przepustka", "name": "przepustka", "aliases": ["legitymacja"], "when": ["has:przepustka"] }`. Temat trafia do promptu parsera dopiero, gdy spełnione jest `when`, bo w prompcie jest tylko wiedza gracza. Na temat odpowiada reguła z `topic`.
 
 Walidator sprawdza id, warunki, efekty i teksty, a `validate-world.ts` także pliki promptów. Postać z fazami musi mieć `fallbackText`. Fakty albo akcje bez faz to ostrzeżenie, bo nikt by ich nie użył.
+
+**Zdarzenia** (`events.json`). Sprawdzane po każdej zrozumianej turze, w kolejności z pliku. Zdarzenie ze spełnionym `when` wykonuje swoje efekty raz na grę, a z `"repeat": true` po każdej turze, w której warunki są spełnione. Silnik zapisuje w stanie, które zdarzenia już były (`fired`):
+
+```json
+{ "id": "tajniak_odchodzi", "when": ["flag:sprzedal_interfejs"], "effects": [{ "moveNpc": { "npc": "tajniak", "to": null } }] }
+```
 
 **Spoilery** (`content/secrets.json`). Wyrażenia regularne, których strażnik nie przepuści w tekstach Bielika. Wzorce działają bez względu na wielkość liter (flagi `iu`). `activeUntil` to warunek, po którego spełnieniu sekret przestaje obowiązywać, bo gracz sam do niego doszedł; bez `activeUntil` sekret obowiązuje zawsze. Warunek nie może zależeć od miejsca gracza (`here:`). Walidator sprawdza wzorce, id i flagi. Obecne wpisy:
 
@@ -673,7 +713,7 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 
 | Test | Co sprawdza | Kiedy |
 | --- | --- | --- |
-| Testy jednostkowe silnika (Vitest) | Reguły, warunki, efekty, zdarzenia czasowe. LLM podmieniony atrapą. | Przy każdej zmianie kodu |
+| Testy jednostkowe silnika (Vitest) | Reguły, warunki, efekty, zdarzenia po turze. `town.test.ts`: pieniądze, czas tylko do przodu, droga po mieście, wejście do lokacji, handel z targowaniem, tematy rozmowy, hasło z polecenia, plansze. LLM podmieniony atrapą. | Przy każdej zmianie kodu |
 | `validate-world.ts` | Czy każde wyjście, przedmiot i klucz tekstu istnieje, czy każdy wymagany przedmiot da się zdobyć, czy każde zakończenie jest osiągalne | Przy każdej zmianie w `content/` |
 | `walkthrough.spec.ts` | Pełne przejście do każdego z trzech zakończeń na atrapie LLM | Przy każdej zmianie |
 | `parser.golden.jsonl` i `parser.holdout.jsonl` (`npm run test:llm`) | Polecenia z oczekiwaną komendą: odmiana, swobodne sformułowania, literówki, próby prompt injection. Zestaw strojenia (golden, docelowo około 200 poleceń) zbiera każdy błąd parsera z gry, a prompt poprawiamy, aż przejdzie. Zestaw kontrolny (holdout) to polecenia, na których promptu nie stroimy: pokazuje, czy poprawki działają na nowych poleceniach. Porównujemy tylko pola, których używa silnik (przy `idz` liczy się kierunek, obiekt silnik pomija). Próg dla obu: co najmniej 95% trafień i mediana poniżej 1,5 s. Nie wchodzi do zwykłego `npm test`, bo wymaga Ollamy. | Przy zmianie promptu parsera, czasowników albo modelu |

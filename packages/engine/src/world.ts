@@ -5,7 +5,14 @@
 export type Id = string;
 /** Klucz tekstu autorskiego z content/texts/pl/*.md, np. `t.garaz_117.opis`. */
 export type TextKey = string;
-/** Warunek: `flag:x`, `!flag:x`, `has:przedmiot`, `here:obiekt`, `at:lokacja` (także z `!`). */
+/**
+ * Warunek (napis):
+ * - `flag:x`, `has:przedmiot`, `here:obiekt`, `at:lokacja`, każdy także z `!` na początku,
+ * - `money>=500`, `money<500`: pieniądze gracza w złotych,
+ * - `time>=16:00`, `time<16:00`: godzina dnia gry; `time>=1987-12-04T22:47`: pełny czas,
+ * - `value=hasło`: to, co gracz podał w poleceniu (kwota, numer, hasło), bez wielkości liter,
+ *   spacji i znaków przestankowych. Tylko w regułach, bo tylko tam jest polecenie.
+ */
 export type Condition = string;
 
 /** Wariant tekstu: pierwszy z listy, którego warunki są spełnione, wygrywa. */
@@ -24,6 +31,8 @@ export interface GameDef {
   start: { location: Id; time: string };
   minutesPerTurn: number;
   flags?: string[];
+  /** Pieniądze gracza na starcie, w złotych. */
+  money?: number;
 }
 
 export interface VerbDef {
@@ -42,6 +51,31 @@ export interface ExitDef {
   when?: Condition[];
   /** Tekst, gdy `when` jest niespełnione. */
   else?: TextKey;
+  /** Ile minut zajmuje przejście (zamiast zwykłej minuty tury). */
+  minutes?: number;
+  /** Ustawia silnik: wyjście dorobione z `travel` lokacji docelowej, nie pisze się go w danych. */
+  travel?: true;
+}
+
+/**
+ * Miejsce w mieście, do którego gracz dojdzie z każdego innego miejsca w mieście („idź na giełdę”).
+ * Silnik dopisuje takie wyjścia sam (load.ts), więc nie trzeba ich wymieniać w każdej lokacji.
+ */
+export interface TravelDef {
+  /** Ile minut trwa droga. */
+  minutes: number;
+  /** Dopóki niespełnione, gracz nie zna tego miejsca. */
+  knownWhen?: Condition[];
+  /** Miejsce znane, ale gracz jeszcze nie może tam pójść. */
+  when?: Condition[];
+  /** Tekst, gdy `when` jest niespełnione. */
+  else?: TextKey;
+}
+
+/** Efekty przy wejściu do lokacji, przed jej opisem, np. skok zegara do 16:00. */
+export interface EnterDef {
+  when?: Condition[];
+  effects: Effect[];
 }
 
 export interface LocationDef {
@@ -57,6 +91,10 @@ export interface LocationDef {
   scriptOnly?: boolean;
   /** Odpowiedź na akcje bez reguły i bez własnego zachowania czasownika, np. „Stoisz chwilę w milczeniu”. */
   defaultText?: TextKey;
+  /** Miejsce w mieście, dostępne z innych miejsc w mieście. */
+  travel?: TravelDef;
+  /** Każdy blok ze spełnionym `when` działa przy wejściu, w kolejności. Bez `goto`. */
+  onEnter?: EnterDef[];
 }
 
 export interface ItemDef {
@@ -72,6 +110,14 @@ export interface ItemDef {
   readText?: TextRef;
   portable?: boolean;
   visibleWhen?: Condition[];
+  /** Cena w złotych: przedmiot można kupić od `seller`. */
+  price?: number;
+  /** Cena, poniżej której sprzedawca nie zejdzie. Jest tylko w silniku: bez niej cena jest stała. */
+  minPrice?: number;
+  /** Kto sprzedaje: postać albo przedmiot (np. stragan), który musi być w zasięgu. */
+  seller?: Id;
+  /** Komu i za ile gracz może ten przedmiot sprzedać. */
+  sellTo?: { buyer: Id; price: number };
 }
 
 /** Faza osobowości postaci. Obowiązuje pierwsza faza, której `until` jest jeszcze niespełnione. */
@@ -90,6 +136,15 @@ export interface NpcFactDef {
   text: TextKey;
   /** Bez warunku postać zna fakt od początku. */
   revealWhen?: Condition[];
+}
+
+/** Temat rozmowy, który postać rozpoznaje. Parser wskazuje go z zamkniętej listy, a reguły reagują. */
+export interface NpcTopicDef {
+  id: Id;
+  name: string;
+  aliases?: string[];
+  /** Temat trafia do promptu parsera dopiero, gdy gracz o nim wie (zasada: w prompcie tylko wiedza gracza). */
+  when?: Condition[];
 }
 
 /** Akcja, o którą postać może poprosić silnik. Silnik sprawdza warunki i dopiero wtedy wykonuje efekty. */
@@ -119,6 +174,7 @@ export interface NpcDef {
    */
   fallbackText?: TextRef;
   memory?: { lastExchanges: number };
+  topics?: NpcTopicDef[];
 }
 
 export type Effect =
@@ -132,7 +188,16 @@ export type Effect =
   | { drop: Id }
   | { moveItem: { item: Id; to: Id | null } }
   | { goto: Id }
+  /** Pełny czas (`1987-12-04T08:00`) albo godzina dnia (`16:00`). Zegar nigdy nie cofa się. */
   | { setTime: string }
+  /** Przenosi postać do lokacji albo usuwa ją z gry (null). */
+  | { moveNpc: { npc: Id; to: Id | null } }
+  /** Dodaje pieniądze (ujemne: zabiera, najwyżej do zera). */
+  | { money: number }
+  /** Plansza na całym ekranie, np. „Piątek, 4 grudnia 1987”. Zawsze dosłownie. */
+  | { card: TextKey }
+  /** Postać odpowiada od siebie (Bielik), np. po regule, która tylko ustawiła flagę. */
+  | { improvise: Id }
   | { overlay: { scene: string; layer: string } }
   | { sound: string };
 
@@ -144,9 +209,22 @@ export interface RuleDef {
   target?: Id;
   /** Reguła działa tylko w tej lokacji. */
   at?: Id;
+  /** Temat rozmowy z `topics` postaci. */
+  topic?: Id;
   when?: Condition[];
   effects: Effect[];
   else?: Effect[];
+}
+
+/**
+ * Zdarzenie (content/world/events.json): silnik sprawdza je po każdej zrozumianej turze
+ * i wykonuje, gdy warunki są spełnione. Bez `repeat` zdarza się raz na grę.
+ */
+export interface EventDef {
+  id: Id;
+  when: Condition[];
+  effects: Effect[];
+  repeat?: boolean;
 }
 
 /**
@@ -169,6 +247,7 @@ export interface ContentBundle {
   items: ItemDef[];
   npcs: NpcDef[];
   rules: RuleDef[];
+  events?: EventDef[];
   secrets: SecretDef[];
   /** Pliki tekstów autorskich: nazwa (do komunikatów o błędach) i treść Markdown. */
   texts: { name: string; content: string }[];
@@ -187,6 +266,8 @@ export interface Location {
   npcs: Id[];
   scriptOnly: boolean;
   defaultText: TextKey | null;
+  travel: TravelDef | null;
+  onEnter: EnterDef[];
 }
 
 export interface Item {
@@ -199,6 +280,10 @@ export interface Item {
   readText: TextRef | null;
   portable: boolean;
   visibleWhen: Condition[];
+  price: number | null;
+  minPrice: number | null;
+  seller: Id | null;
+  sellTo: { buyer: Id; price: number } | null;
 }
 
 export interface NpcPhase {
@@ -233,6 +318,7 @@ export interface Npc {
   fallbackText: TextRef | null;
   /** Ile ostatnich wymian postać pamięta. */
   memory: number;
+  topics: { id: Id; name: string; aliases: string[]; when: Condition[] }[];
 }
 
 export interface Rule {
@@ -242,10 +328,11 @@ export interface Rule {
   tool: Id | null;
   target: Id | null;
   at: Id | null;
+  topic: Id | null;
   when: Condition[];
   effects: Effect[];
   else: Effect[] | null;
-  /** Ile pól dopasowania podano (object, tool, target, at). Bardziej szczegółowe reguły wygrywają. */
+  /** Ile pól dopasowania podano (object, tool, target, at, topic). Bardziej szczegółowe reguły wygrywają. */
   specificity: number;
   /** Pozycja w rules.json, rozstrzyga remisy. */
   order: number;
@@ -257,6 +344,13 @@ export interface Secret {
   activeUntil: Condition | null;
 }
 
+export interface GameEvent {
+  id: Id;
+  when: Condition[];
+  effects: Effect[];
+  repeat: boolean;
+}
+
 export interface World {
   game: Required<GameDef>;
   verbs: Record<Id, VerbDef>;
@@ -264,6 +358,7 @@ export interface World {
   items: Record<Id, Item>;
   npcs: Record<Id, Npc>;
   rules: Rule[];
+  events: GameEvent[];
   secrets: Secret[];
   texts: Record<TextKey, string>;
 }

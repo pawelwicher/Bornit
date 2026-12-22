@@ -82,7 +82,7 @@ export function trimLog(log: GameLog, max: number): GameLog {
 export type Color = 'g4' | 'g5' | 'white' | 'och3' | 'sky' | 'red3';
 
 const COLORS: Record<Tone, Color> = {
-  description: 'g5', narration: 'g5', quote: 'g5', speech: 'sky', system: 'g4',
+  description: 'g5', narration: 'g5', quote: 'g5', speech: 'sky', system: 'g4', card: 'och3',
   echo: 'och3', notice: 'g4', error: 'red3',
 };
 const QUOTE = /^„.*”$/s;

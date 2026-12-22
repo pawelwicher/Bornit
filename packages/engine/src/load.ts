@@ -2,7 +2,7 @@
 // (zdublowane id, zepsute teksty). Spójność odwołań sprawdza osobno validate.ts.
 import { parseTexts, TextsError } from './texts.ts';
 import type {
-  ContentBundle, ExitDef, Id, Item, Location, Npc, Rule, Secret, TextKey, VerbDef, World,
+  ContentBundle, ExitDef, GameEvent, Id, Item, Location, Npc, Rule, Secret, TextKey, VerbDef, World,
 } from './world.ts';
 
 /** Domyślnie postać pamięta 8 ostatnich wymian (docs/projekt.md, „Postacie”). */
@@ -44,7 +44,10 @@ export function loadWorld(bundle: ContentBundle): World {
     npcs: d.npcs ?? [],
     scriptOnly: d.scriptOnly ?? false,
     defaultText: d.defaultText ?? null,
+    travel: d.travel ?? null,
+    onEnter: d.onEnter ?? [],
   })));
+  addTravelExits(locations);
 
   const items = index('przedmioty', bundle.items.map((d): Item => ({
     id: d.id,
@@ -56,6 +59,10 @@ export function loadWorld(bundle: ContentBundle): World {
     readText: d.readText ?? null,
     portable: d.portable ?? false,
     visibleWhen: d.visibleWhen ?? [],
+    price: d.price ?? null,
+    minPrice: d.minPrice ?? null,
+    seller: d.seller ?? null,
+    sellTo: d.sellTo ?? null,
   })));
 
   const npcs = index('postacie', bundle.npcs.map((d): Npc => ({
@@ -70,6 +77,7 @@ export function loadWorld(bundle: ContentBundle): World {
     intents: (d.intents ?? []).map((i) => ({ id: i.id, description: i.description, when: i.when ?? [], effects: i.effects })),
     fallbackText: d.fallbackText ?? null,
     memory: d.memory?.lastExchanges ?? DEFAULT_MEMORY,
+    topics: (d.topics ?? []).map((t) => ({ id: t.id, name: t.name, aliases: t.aliases ?? [], when: t.when ?? [] })),
   })));
 
   // Przedmioty i postacie dzielą jedną przestrzeń nazw: parser LLM dostaje je w jednym enumie.
@@ -86,15 +94,20 @@ export function loadWorld(bundle: ContentBundle): World {
       tool: d.tool ?? null,
       target: d.target ?? null,
       at: d.at ?? null,
+      topic: d.topic ?? null,
       when: d.when ?? [],
       effects: d.effects,
       else: d.else ?? null,
       specificity: 0,
       order,
     };
-    r.specificity = [r.object, r.tool, r.target, r.at].filter((x) => x !== null).length;
+    r.specificity = [r.object, r.tool, r.target, r.at, r.topic].filter((x) => x !== null).length;
     return r;
   });
+
+  const eventDefs = bundle.events ?? [];
+  index('zdarzenia', eventDefs);
+  const events = eventDefs.map((d): GameEvent => ({ id: d.id, when: d.when, effects: d.effects, repeat: d.repeat ?? false }));
 
   index('sekrety', bundle.secrets);
   const secrets = bundle.secrets.map((d): Secret => ({
@@ -126,13 +139,35 @@ export function loadWorld(bundle: ContentBundle): World {
   if (problems.length) throw new WorldError(problems);
 
   return {
-    game: { ...bundle.game, flags: bundle.game.flags ?? [] },
+    game: { ...bundle.game, flags: bundle.game.flags ?? [], money: bundle.game.money ?? 0 },
     verbs,
     locations,
     items,
     npcs,
     rules,
+    events,
     secrets,
     texts,
   };
+}
+
+/**
+ * Miejsca w mieście (z `travel`) są dostępne z każdego innego miejsca w mieście: wyjście
+ * nazywa się jak lokacja docelowa (`gielda`), a gracz mówi „idź na giełdę”. Wyjście wpisane
+ * w danych ręcznie (np. sąsiednia aleja o minutę drogi) ma pierwszeństwo.
+ */
+function addTravelExits(locations: Record<Id, Location>): void {
+  const places = Object.values(locations).filter((l) => l.travel !== null);
+  for (const from of places) {
+    const reachable = new Set(Object.values(from.exits).map((e) => e.to));
+    for (const to of places) {
+      const t = to.travel;
+      if (to.id === from.id || reachable.has(to.id) || to.id in from.exits || t === null) continue;
+      const exit: ExitDef = { to: to.id, minutes: t.minutes, travel: true };
+      if (t.knownWhen?.length) exit.visibleWhen = t.knownWhen;
+      if (t.when?.length) exit.when = t.when;
+      if (t.else !== undefined) exit.else = t.else;
+      from.exits[to.id] = exit;
+    }
+  }
 }

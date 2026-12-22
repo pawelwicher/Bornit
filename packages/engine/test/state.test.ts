@@ -23,7 +23,8 @@ describe('loadWorld', () => {
     const w = loadWorld(fixtureBundle());
     expect(w.rules.map((r) => [r.id, r.specificity, r.order])).toEqual([
       ['otworz_skrzynie', 1, 0], ['otworz_brame', 1, 1], ['wez_list', 1, 2], ['zapytaj_dozorce', 1, 3],
-      ['listonosz_o_paczce', 1, 4],
+      ['listonosz_o_paczce', 1, 4], ['listonosz_o_zakupach', 2, 5], ['listonosz_o_pogodzie', 2, 6], ['haslo', 1, 7],
+      ['burza', 1, 8], ['noc_w_ogrodzie', 1, 9],
     ]);
     expect(w.rules[0]?.verbs).toEqual(['otworz', 'przeszukaj']);
   });
@@ -59,10 +60,14 @@ describe('stan gry', () => {
       flags: {},
       items: {
         skrzynia: 'piwnica', klucz: 'piwnica', list: 'piwnica', moneta: null, brama: 'podworze', krzyz: 'wzgorze', paczka: null,
+        lampa: 'targ', gazeta: 'targ',
       },
-      npcs: { dozorca: 'podworze', listonosz: 'ulica' },
+      npcs: { dozorca: 'podworze', listonosz: 'ulica', handlarz: 'targ' },
       visited: ['piwnica'],
       talk: { with: null, memory: {} },
+      money: 0,
+      asks: {},
+      fired: [],
     });
     expect(inventory(s)).toEqual([]);
   });

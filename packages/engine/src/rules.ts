@@ -1,9 +1,9 @@
 // Warunki, reguły, efekty i zachowania domyślne czasowników.
 // Wszystko tu jest synchroniczne i deterministyczne: ten sam stan i ta sama komenda
 // zawsze dają ten sam wynik.
-import { checkAll } from './conditions.ts';
+import { checkAll, isVisibleHere } from './conditions.ts';
 import { npcsHere, visibleItemsHere } from './scope.ts';
-import { addMinutes, type GameState } from './state.ts';
+import { addMinutes, laterTime, type GameState } from './state.ts';
 import { fillTemplate, keyFacts, resolveTextRef, stripMarks } from './texts.ts';
 import {
   INVENTORY, type Effect, type Id, type Rule, type TextKey, type TextRef, type World,
@@ -17,9 +17,10 @@ import {
  * - `narration`: wynik akcji, także odpowiedź domyślna („Bierzesz kartkę”, „Tego nie da się otworzyć”),
  * - `quote`: treść do pokazania dosłownie (kartka, napisy),
  * - `speech`: wypowiedź postaci,
- * - `system`: komunikat interfejsu („Nie rozumiem”, ekwipunek, „Dokąd?”).
+ * - `system`: komunikat interfejsu („Nie rozumiem”, ekwipunek, „Dokąd?”),
+ * - `card`: plansza na całym ekranie („Piątek, 4 grudnia 1987”).
  */
-export type TurnTextKind = 'description' | 'narration' | 'quote' | 'speech' | 'system';
+export type TurnTextKind = 'description' | 'narration' | 'quote' | 'speech' | 'system' | 'card';
 
 /** Rodzaje, które narrator może opowiedzieć własnymi słowami. Reszta idzie do gracza dosłownie. */
 export const NARRATED_KINDS: readonly TurnTextKind[] = ['description', 'narration'];
@@ -53,6 +54,8 @@ export class TurnOutput {
   events: string[] = [];
   sounds: string[] = [];
   overlays: { scene: string; layer: string }[] = [];
+  /** Zegar ustawiono w tej turze (setTime, droga po mieście): zwykła minuta tury już nie dochodzi. */
+  clockSet = false;
   private readonly world: World;
   /** Stan tej tury. Lokacja może się zmienić w trakcie (efekt `goto`), a `narrate` zależy od bieżącej. */
   private readonly state: GameState;
@@ -100,6 +103,17 @@ export class TurnOutput {
     this.text('narration', key, vars);
   }
 
+  /**
+   * Odpowiedź sprzedawcy albo kupca. Gdy jest wariant dla niego (`t.sys.kup.cena.zenek`)
+   * i to postać, mówi go ona sama; inaczej pada ogólny tekst narracji.
+   */
+  trader(key: TextKey, who: Id | null, vars: Record<string, string>): void {
+    const own = who !== null ? `${key}.${who}` : null;
+    if (own !== null && own in this.world.texts && who !== null && who in this.world.npcs) {
+      this.text('speech', own, vars, who);
+    } else this.reply(own !== null && own in this.world.texts ? own : key, vars);
+  }
+
   private variant(key: TextKey, verb: Id | null): TextKey {
     const specific = verb !== null ? `${key}.${verb}` : null;
     return specific !== null && specific in this.world.texts ? specific : key;
@@ -127,6 +141,7 @@ export const SYS = {
   readNothing: 't.sys.czytaj.nic',
   invEmpty: 't.sys.inwentarz.pusty',
   invList: 't.sys.inwentarz.lista',
+  invMoney: 't.sys.inwentarz.pieniadze',
   whereTo: 't.sys.idz.dokad',
   noExit: 't.sys.idz.brak_przejscia',
   liesHere: 't.sys.lezy_tu',
@@ -135,6 +150,25 @@ export const SYS = {
   talkThing: 't.sys.zapytaj.rzecz',
 } as const;
 
+/** Teksty handlu. Muszą istnieć, gdy w świecie coś ma cenę albo kupca. Każdy może mieć wariant sprzedawcy. */
+export const TRADE = {
+  notForSale: 't.sys.kup.nie_na_sprzedaz',
+  noSeller: 't.sys.kup.brak_sprzedawcy',
+  ask: 't.sys.kup.cena',
+  bought: 't.sys.kup.ok',
+  tooLow: 't.sys.kup.za_malo',
+  comesDown: 't.sys.kup.schodzi',
+  wontBudge: 't.sys.kup.nie_zejdzie',
+  insulted: 't.sys.kup.obraza',
+  cantAfford: 't.sys.kup.nie_stac',
+  mustBuy: 't.sys.wez.na_sprzedaz',
+  noBuyer: 't.sys.sprzedaj.nikt',
+  sold: 't.sys.sprzedaj.ok',
+} as const;
+
+/** Czasowniki handlu: potrzebne, gdy coś w świecie ma cenę (`kup`) albo kupca (`sprzedaj`). */
+export const TRADE_VERBS = { buy: 'kup', sell: 'sprzedaj' } as const;
+
 /** Prefiks opcjonalnych tekstów domyślnych dla czasowników bez własnego zachowania, np. `t.sys.domyslnie.wlacz`. */
 export const SYS_DEFAULT_PREFIX = 't.sys.domyslnie';
 
@@ -142,6 +176,12 @@ export const SYS_DEFAULT_PREFIX = 't.sys.domyslnie';
 export const SYSTEM_VERBS = [
   'patrz', 'zbadaj', 'wez', 'odloz', 'przeczytaj', 'idz', 'inwentarz', 'czekaj', 'zapytaj',
 ] as const;
+
+/**
+ * Czasowniki rozmowy: zaczynają rozmowę z postacią, bez obiektu w trakcie rozmowy idą do rozmówcy,
+ * a bez reguły postać odpowiada od siebie. „Powiedz” jest opcjonalne (świat może go nie mieć).
+ */
+export const TALK_VERBS: readonly string[] = ['zapytaj', 'powiedz'];
 
 // ---------- Opis lokacji ----------
 
@@ -181,6 +221,10 @@ export interface RuleMatch {
   object: Id | null;
   tool: Id | null;
   target: Id | null;
+  /** To, co gracz podał w poleceniu (kwota, numer, hasło). */
+  value?: string | null;
+  /** Temat rozmowy z listy postaci. */
+  topic?: Id | null;
 }
 
 /** Reguły pasujące do komendy w tej lokacji: bardziej szczegółowe najpierw, przy remisie wcześniejsze. */
@@ -190,7 +234,8 @@ export function matchingRules(world: World, state: GameState, cmd: RuleMatch): R
       && (r.object === null || r.object === cmd.object)
       && (r.tool === null || r.tool === cmd.tool)
       && (r.target === null || r.target === cmd.target)
-      && (r.at === null || r.at === state.location))
+      && (r.at === null || r.at === state.location)
+      && (r.topic === null || r.topic === (cmd.topic ?? null)))
     .sort((a, b) => b.specificity - a.specificity || a.order - b.order);
 }
 
@@ -200,7 +245,7 @@ export function matchingRules(world: World, state: GameState, cmd: RuleMatch): R
  */
 export function runRules(world: World, state: GameState, cmd: RuleMatch, out: TurnOutput): boolean {
   const rules = matchingRules(world, state, cmd);
-  const hit = rules.find((r) => checkAll(world, state, r.when));
+  const hit = rules.find((r) => checkAll(world, state, r.when, { value: cmd.value ?? null }));
   if (hit) {
     out.event(`regula:${hit.id}`);
     applyEffects(world, state, hit.effects, out);
@@ -218,11 +263,16 @@ export function runRules(world: World, state: GameState, cmd: RuleMatch, out: Tu
 // ---------- Efekty ----------
 
 export function moveTo(world: World, state: GameState, location: Id, out: TurnOutput): void {
-  if (!(location in world.locations)) throw new Error(`Nieznana lokacja: ${location}`);
+  const loc = world.locations[location];
+  if (!loc) throw new Error(`Nieznana lokacja: ${location}`);
   if (location !== state.location) endTalk(state, out);
   state.location = location;
   if (!state.visited.includes(location)) state.visited.push(location);
   out.event(`ruch:${location}`);
+  // Efekty wejścia (np. zegar skacze do 16:00) przed opisem, żeby opis pasował do nowego stanu.
+  for (const block of loc.onEnter) {
+    if (checkAll(world, state, block.when ?? [])) applyEffects(world, state, block.effects, out);
+  }
   describeLocation(world, state, out);
 }
 
@@ -250,10 +300,121 @@ export function applyEffects(world: World, state: GameState, effects: Effect[], 
     else if ('drop' in e) { state.items[e.drop] = state.location; out.event(`odloz:${e.drop}`); }
     else if ('moveItem' in e) state.items[e.moveItem.item] = e.moveItem.to;
     else if ('goto' in e) moveTo(world, state, e.goto, out);
-    else if ('setTime' in e) state.time = e.setTime;
+    else if ('setTime' in e) { state.time = laterTime(state.time, e.setTime); out.clockSet = true; }
+    else if ('moveNpc' in e) moveNpc(state, e.moveNpc.npc, e.moveNpc.to, out);
+    else if ('money' in e) { state.money = Math.max(0, state.money + e.money); out.event(`pieniadze:${e.money}`); }
+    else if ('card' in e) out.text('card', e.card);
+    else if ('improvise' in e) talkFreely(world, state, e.improvise, out);
     else if ('overlay' in e) out.overlays.push(e.overlay);
     else if ('sound' in e) out.sounds.push(e.sound);
   }
+}
+
+function moveNpc(state: GameState, npc: Id, to: Id | null, out: TurnOutput): void {
+  state.npcs[npc] = to;
+  if (state.talk.with === npc && to !== state.location) endTalk(state, out);
+  out.event(`postac:${npc}:${to ?? '-'}`);
+}
+
+/** Postać odpowiada od siebie: Bielik, gdy ma fazy, inaczej tekst awaryjny albo wzruszenie ramion. */
+function talkFreely(world: World, state: GameState, id: Id, out: TurnOutput): void {
+  const npc = world.npcs[id];
+  if (!npc) throw new Error(`Nieznana postać: ${id}`);
+  if (npc.phases.length > 0) {
+    const key = resolve(world, state, npc.fallbackText);
+    if (key !== null) return out.improvise(npc.id, key);
+  }
+  out.reply(SYS.talkNpc, { name: npc.name, acc: npc.acc });
+}
+
+// ---------- Zdarzenia ----------
+
+/** Zdarzenia z events.json po zrozumianej turze. Bez `repeat` każde zdarza się raz na grę. */
+export function runEvents(world: World, state: GameState, out: TurnOutput): void {
+  for (const e of world.events) {
+    if (!e.repeat && state.fired.includes(e.id)) continue;
+    if (!checkAll(world, state, e.when)) continue;
+    out.event(`zdarzenie:${e.id}`);
+    if (!e.repeat) state.fired.push(e.id);
+    applyEffects(world, state, e.effects, out);
+  }
+}
+
+// ---------- Handel ----------
+
+/** Kwota z wartości polecenia: „1500”, „1 500 zł”, „1.500” to 1500. Bez cyfr: null. */
+export function parseAmount(value: string | null | undefined): number | null {
+  const m = /\d[\d .]*/.exec(value ?? '');
+  if (!m) return null;
+  const n = Number(m[0].replace(/[ .]/g, ''));
+  return Number.isSafeInteger(n) ? n : null;
+}
+
+/**
+ * Nowa cena po zbyt niskiej ofercie: w pół drogi do oferty, w górę do pełnych 10 zł, nie niżej
+ * niż minimum. Oferta tuż pod ceną też ją obniża, więc do minimum da się dojść bez zgadywania.
+ */
+export function haggle(ask: number, offer: number, min: number): number {
+  return Math.max(min, Math.ceil((ask + offer) / 2 / 10) * 10);
+}
+
+function present(world: World, state: GameState, id: Id): boolean {
+  return id in world.npcs ? npcsHere(world, state).includes(id) : isVisibleHere(world, state, id);
+}
+
+function buy(world: World, state: GameState, cmd: RuleMatch, out: TurnOutput): void {
+  const item = cmd.object !== null ? world.items[cmd.object] : undefined;
+  const name = item?.name ?? world.npcs[cmd.object ?? '']?.name ?? '';
+  if (!item || item.price === null) return out.reply(TRADE.notForSale, { name, acc: item?.acc ?? name });
+  const vars = { name: item.name, acc: item.acc };
+  if (state.items[item.id] === INVENTORY) return out.reply(SYS.takeHave, vars);
+  const seller = item.seller;
+  if (seller === null || !present(world, state, seller)) return out.reply(TRADE.noSeller, vars);
+  if (seller in world.npcs) startTalk(state, seller, out);
+
+  const named = item.id in state.asks;
+  const ask = state.asks[item.id] ?? item.price;
+  const offer = parseAmount(cmd.value);
+  const say = (key: TextKey, cena: number) =>
+    out.trader(key, seller, { ...vars, cena: String(cena), oferta: String(offer ?? ''), kwota: String(state.money) });
+
+  // Bez kwoty: przy stałej cenie gracz kupuje, przy targowaniu najpierw słyszy cenę, a za drugim razem bierze.
+  // Oferta powyżej ceny: handlarz bierze swoją cenę, więc gracz nie przepłaci i nie utknie bez pieniędzy.
+  const offered = offer ?? (item.minPrice === null || named ? ask : null);
+  if (offered === null) {
+    state.asks[item.id] = ask;
+    return say(TRADE.ask, ask);
+  }
+  const price = Math.min(offered, ask);
+  if (price > state.money) return say(TRADE.cantAfford, price);
+  if (price >= ask) {
+    state.money -= price;
+    state.items[item.id] = INVENTORY;
+    delete state.asks[item.id];
+    out.event(`kup:${item.id}:${price}`);
+    return say(TRADE.bought, price);
+  }
+  if (item.minPrice === null) return say(TRADE.tooLow, ask);
+  if (price < item.minPrice / 2) {
+    state.asks[item.id] = ask;
+    return say(TRADE.insulted, ask);
+  }
+  const next = haggle(ask, price, item.minPrice);
+  state.asks[item.id] = next;
+  out.event(`targ:${item.id}:${next}`);
+  say(next < ask ? TRADE.comesDown : TRADE.wontBudge, next);
+}
+
+function sell(world: World, state: GameState, cmd: RuleMatch, out: TurnOutput): void {
+  const item = cmd.object !== null ? world.items[cmd.object] : undefined;
+  const name = item?.name ?? world.npcs[cmd.object ?? '']?.name ?? '';
+  if (!item || state.items[item.id] !== INVENTORY) return out.reply(SYS.dropNotHeld, { name, acc: item?.acc ?? name });
+  const deal = item.sellTo;
+  if (deal === null || !present(world, state, deal.buyer)) return out.reply(TRADE.noBuyer, { name, acc: item.acc });
+  state.items[item.id] = null;
+  state.money += deal.price;
+  out.event(`sprzedaj:${item.id}:${deal.price}`);
+  out.trader(TRADE.sold, deal.buyer, { name: item.name, acc: item.acc, cena: String(deal.price) });
 }
 
 // ---------- Zachowania domyślne czasowników ----------
@@ -271,13 +432,16 @@ export function defaultAction(world: World, state: GameState, cmd: RuleMatch, ou
       .filter((id) => state.items[id] === INVENTORY)
       .map((id) => world.items[id]?.name ?? id);
     if (names.length) out.sys(SYS.invList, null, { lista: names.join(', ') });
-    else out.sys(SYS.invEmpty);
+    if (state.money > 0) out.sys(SYS.invMoney, null, { kwota: String(state.money) });
+    if (!names.length && state.money === 0) out.sys(SYS.invEmpty);
     return;
   }
   if (verb === 'czekaj') return out.reply(SYS.wait);
   if (verb === 'patrz' && object === null) return describeLocation(world, state, out);
 
   if (object === null) return out.sys(SYS.needObject, verb);
+  if (verb === TRADE_VERBS.buy) return buy(world, state, cmd, out);
+  if (verb === TRADE_VERBS.sell) return sell(world, state, cmd, out);
 
   switch (verb) {
     case 'patrz':
@@ -291,6 +455,7 @@ export function defaultAction(world: World, state: GameState, cmd: RuleMatch, ou
       if (npc) return out.reply(SYS.takeNpc, { name, acc });
       if (state.items[object] === INVENTORY) return out.reply(SYS.takeHave, { name, acc });
       if (!item?.portable) return out.reply(SYS.takeFixed, { name, acc });
+      if (item.price !== null) return out.reply(TRADE.mustBuy, { name, acc });
       state.items[object] = INVENTORY;
       out.event(`wez:${object}`);
       return out.reply(SYS.takeOk, { name, acc });
@@ -306,12 +471,10 @@ export function defaultAction(world: World, state: GameState, cmd: RuleMatch, ou
       return;
     }
     case 'zapytaj':
+    case 'powiedz':
       // Postać z głosem Bielika rozmawia swobodnie; bez niego (albo bez Ollamy) pada tekst awaryjny.
-      if (npc && npc.phases.length > 0) {
-        const key = resolve(world, state, npc.fallbackText);
-        if (key !== null) return out.improvise(npc.id, key);
-      }
-      return out.reply(npc ? SYS.talkNpc : SYS.talkThing, { name, acc });
+      if (npc) return talkFreely(world, state, npc.id, out);
+      return out.reply(SYS.talkThing, { name, acc });
     default: {
       // Najpierw stała odpowiedź lokacji (np. w scenach scriptOnly), potem tekst czasownika, potem ogólny.
       const loc = world.locations[state.location];
@@ -322,8 +485,8 @@ export function defaultAction(world: World, state: GameState, cmd: RuleMatch, ou
   }
 }
 
-/** Przesuwa turę i czas po zrozumianym poleceniu. */
-export function advanceTime(world: World, state: GameState): void {
+/** Przesuwa turę i czas po zrozumianym poleceniu. Gdy zegar ustawiono w tej turze, zostaje, jak jest. */
+export function advanceTime(world: World, state: GameState, out?: TurnOutput): void {
   state.turn += 1;
-  state.time = addMinutes(state.time, world.game.minutesPerTurn);
+  if (!out?.clockSet) state.time = addMinutes(state.time, world.game.minutesPerTurn);
 }
