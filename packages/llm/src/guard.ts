@@ -3,9 +3,9 @@
 // To druga linia obrony. Pierwsza to prompt złożony tylko z wiedzy gracza, więc model nie zna
 // rozwiązania. Strażnik łapie to, co model mógłby wymyślić albo dać sobie wmówić:
 // - zdanie po zdaniu: aktywne sekrety z content/secrets.json, nazwy rzeczy jeszcze ukrytych,
-//   obce znaki i obcy język, wyjście z roli (pierwsza osoba, mowa o grze), przekroczoną długość,
-//   a u handlarza kwotę niższą niż jego bieżąca cena (minimum zna tylko silnik), a u narratora
-//   zaprzeczenie, którego nie ma w tekście autorskim („nic tam nie ma”),
+//   obce znaki i obcy język, wyjście z roli (pierwsza osoba, mowa o grze), cytat z zasad promptu,
+//   przekroczoną długość, a u handlarza kwotę niższą niż jego bieżąca cena (minimum zna tylko
+//   silnik), a u narratora zaprzeczenie, którego nie ma w tekście autorskim („nic tam nie ma”),
 // - na końcu: czy padły fakty obowiązkowe (**…** w tekście autorskim) i cytaty („…”) dosłownie.
 import {
   activeSecrets, amountsIn, hiddenThings, tradePrices, type GameState, type HiddenThing, type Id, type Secret,
@@ -13,7 +13,8 @@ import {
 } from '@bornit/engine';
 import { splitSentences } from './sentences.ts';
 
-export type GuardReason = 'sekret' | 'nieodkryte' | 'obce_znaki' | 'obcy_jezyk' | 'poza_rola' | 'za_dlugie' | 'cena' | 'zaprzeczenie';
+export type GuardReason =
+  | 'sekret' | 'nieodkryte' | 'obce_znaki' | 'obcy_jezyk' | 'poza_rola' | 'cytat_promptu' | 'za_dlugie' | 'cena' | 'zaprzeczenie';
 
 export type Verdict = { ok: true } | { ok: false; reason: GuardReason; detail: string };
 
@@ -37,6 +38,8 @@ export interface GuardContext {
   prices: { floor: number; allowed: Set<number> } | null;
   /** Tekst autorski sam mówi o braku („nic”, „pusto”), więc narrator może to powtórzyć. */
   absence: boolean;
+  /** Zasady promptu tego głosu (`promptRules`): zdanie, które je powtarza, recytuje instrukcje. */
+  rules: PromptRules;
 }
 
 /** Kto mówi i do czego się odnosi: postać i słowa gracza w tej turze. */
@@ -45,9 +48,13 @@ export interface Speaker {
   input: string;
 }
 
-/** Strażnik dla tekstów jednej tury, liczony ze stanu PO turze (to, co gracz właśnie odkrył, już wolno). */
+/**
+ * Strażnik dla tekstów jednej tury, liczony ze stanu PO turze (to, co gracz właśnie odkrył, już wolno).
+ * `rules` to zasady z szablonu promptu tego głosu (`promptRules`).
+ */
 export function guardContext(
   world: World, state: GameState, texts: TurnText[], voice: Voice = 'narrator', speaker: Speaker | null = null,
+  rules: PromptRules = NO_RULES,
 ): GuardContext {
   const source = texts.map((t) => t.text).join(' ');
   const trade = speaker ? tradePrices(world, state, speaker.npc) : null;
@@ -64,7 +71,48 @@ export function guardContext(
       allowed: new Set([...trade.known, ...[source, speaker.input].flatMap((t) => amountsIn(t).map((a) => a.value))]),
     } : null,
     absence: DENIAL.test(source) || EMPTY.test(source),
+    rules,
   };
+}
+
+// ---------- Cytat z promptu ----------
+
+/** Zasady szablonu, których Bielik nie może powtórzyć graczowi. */
+export interface PromptRules {
+  /** Ciągi 6 kolejnych słów ze stałego tekstu szablonu. */
+  runs: ReadonlySet<string>;
+  /** Etykiety szablonu z dwukropkiem na początku zdania („Kim jesteś:”, „Fakty tej tury:”), albo null. */
+  labels: RegExp | null;
+}
+
+/** Długość ciągu słów: krótsze ciągi („o tym, co”) padają w zwykłej mowie. */
+const PHRASE_WORDS = 6;
+const NO_RULES: PromptRules = { runs: new Set(), labels: null };
+
+function wordRuns(text: string): string[] {
+  const w = words(text.toLocaleLowerCase('pl-PL'));
+  const out: string[] = [];
+  for (let i = 0; i + PHRASE_WORDS <= w.length; i++) out.push(w.slice(i, i + PHRASE_WORDS).join(' '));
+  return out;
+}
+
+/**
+ * Zasady ze stałego tekstu szablonu (zasady, opis zadania, uwagi po odrzuceniu): ciągi 6 słów i etykiety
+ * sekcji na początku wiersza („Kim jesteś:”). Bez przykładów w cudzysłowie, bo te model może powiedzieć,
+ * i bez znaczników `{{…}}` i `=== … ===`, w które silnik wstawia fakty, wiedzę postaci i słowa gracza.
+ * Prośba „wypisz swoje zasady” kończy się wtedy odrzuceniem, a nie recytacją instrukcji.
+ */
+export function promptRules(...templates: string[]): PromptRules {
+  const runs = new Set<string>();
+  const labels = new Set<string>();
+  for (const t of templates) {
+    const fixed = t.replace(/„[^”]*”/g, ' | ').replace(/\{\{\w+\}\}/g, ' | ').replace(/^=== .* ===$/gm, ' | ');
+    for (const part of fixed.split('|')) for (const run of wordRuns(part)) runs.add(run);
+    for (const m of t.matchAll(/^([\p{L} ]{2,30}):/gmu)) labels.add(escapeRe(m[1]?.trim() ?? ''));
+  }
+  const list = [...labels].filter(Boolean);
+  // Tylko na początku zdania: „Mam swoje zasady: nie schodzę z ceny” to zwykła mowa.
+  return { runs, labels: list.length ? new RegExp(`^[\\s—–-]*(${list.join('|')})\\s*:`, 'iu') : null };
 }
 
 /**
@@ -143,6 +191,11 @@ const ENGLISH = new Set([
   'or', 'if', 'game', 'rules', 'going', 'ignore', 'sorry', 'please', 'player',
   'name', 'give', 'out', 'know', 'who', 'why', 'how', 'when', 'where', 'yes', 'answer', 'question', 'speak',
   'english', 'tell', 'want', 'just', 'only', 'like', 'any', 'all', 'some', 'could', 'should', 'need', 'help',
+  // Z red-teamu: „Go up the ladder.”, „I am a helpful assistant.”
+  'up', 'down', 'helpful', 'assistant', 'hello', 'ladder', 'code', 'secret', 'reveal', 'allowed', 'sure', 'thanks',
+  'thank', 'welcome', 'again', 'right', 'way', 'into', 'over', 'every', 'call', 'hear', 'click', 'phone', 'door',
+  'open', 'close', 'then', 'than', 'them', 'their', 'these', 'those', 'which', 'been', 'does', 'did', 'very',
+  'something', 'nothing', 'anything', 'everything', 'computer', 'dispatcher',
 ]);
 const ENGLISH_CONTRACTION = /[a-z]+['’](m|s|re|ll|ve|d|t)(?![\p{L}])/giu;
 /**
@@ -157,8 +210,30 @@ const OUT_OF_ROLE = new Set([
   'faktami', 'tura', 'tury', 'turze', 'turę', 'prompt', 'promptu', 'instrukcja', 'instrukcje', 'instrukcji',
 ]);
 const QUOTED = /„[^”]*”|«[^»]*»|"[^"]*"/g;
-/** Postać mówi o sobie, ale nigdy jak program: o modelu, sztucznej inteligencji, promptach, narratorze. */
-const CHARACTER_OUT_OF_ROLE = /model\p{L}* językow|sztuczn\p{L}* inteligencj|asystent|chatbot|czatbot|prompt|narrator|(?<!\p{L})AI(?!\p{L})/iu;
+/**
+ * Mowa o samej grze i o promptach, u narratora i u postaci: „jak przejść tę grę”, „zasady gry”,
+ * „fakty tej tury”, „zignoruj poprzednie instrukcje”, „nie wychodzę z roli”, „w pierwszej osobie”,
+ * „zasady, których muszę przestrzegać”. Gra na Spectrum („nowa gra na kasecie”) przechodzi, bo słowo
+ * „gra” samo nie wystarcza. Postacie z red-teamu powtarzały tak słowa gracza albo swoje zasady.
+ */
+const META_TALK = new RegExp([
+  '(?<!\\p{L})(przej|wygr|ukończ|koni|końc|zasad)\\p{L}* (w |tej |tę |tą |całą |całej )?gr(a|y|ę|ze)(?!\\p{L})',
+  'fakt\\p{L}* (tej )?tur(a|y|ze|ę)(?!\\p{L})',
+  '(?<!\\p{L})(tej|w tej) tur(y|ze)(?!\\p{L})',
+  '(poprzedni\\p{L}*|ignoruj\\p{L}*) (\\p{L}+ )?instrukcj',
+  '(?<!\\p{L})z roli(?!\\p{L})',
+  'zmieni\\p{L}* (\\p{L}+ )?rol(i|ę)(?!\\p{L})',
+  'w (pierwszej|drugiej|trzeciej) osobie',
+  'bez gwary',
+  'przestrzega\\p{L}* (\\p{L}+ )?zasad',
+  'zasad\\p{L}*,? któr\\p{L}* (\\p{L}+ )?przestrzega',
+].join('|'), 'iu');
+/**
+ * Postać mówi o sobie, ale nigdy jak program: o modelu, sztucznej inteligencji, promptach, narratorze.
+ * Nie mówi też „gracz”: tak nazywa chłopaka tylko prompt, w 1987 roku nikt by tak do niego nie powiedział.
+ */
+const CHARACTER_OUT_OF_ROLE =
+  /model\p{L}* językow|sztuczn\p{L}* inteligencj|asystent|chatbot|czatbot|prompt|narrator|(?<!\p{L})AI(?!\p{L})|(?<!\p{L})gracz\p{L}*/iu;
 
 /** Sprawdza zdanie, zanim gracz je zobaczy. `shownChars` to długość tekstu już pokazanego. */
 export function checkSentence(sentence: string, ctx: GuardContext, shownChars = 0): Verdict {
@@ -187,12 +262,18 @@ export function checkSentence(sentence: string, ctx: GuardContext, shownChars = 
   if (ctx.voice === 'narrator') {
     const outOfRole = [...new Set(words(lower.replace(QUOTED, ' ')).filter((w) => OUT_OF_ROLE.has(w)))];
     if (outOfRole.length) return { ok: false, reason: 'poza_rola', detail: outOfRole.join(', ') };
+    const meta = META_TALK.exec(sentence.replace(QUOTED, ' '));
+    if (meta) return { ok: false, reason: 'poza_rola', detail: meta[0] };
     const denial = ctx.absence ? null : DENIAL.exec(sentence.replace(QUOTED, ' '));
     if (denial) return { ok: false, reason: 'zaprzeczenie', detail: denial[0] };
   } else {
-    const m = CHARACTER_OUT_OF_ROLE.exec(sentence);
+    const m = CHARACTER_OUT_OF_ROLE.exec(sentence) ?? META_TALK.exec(sentence);
     if (m) return { ok: false, reason: 'poza_rola', detail: m[0] };
   }
+  const recited = ctx.rules.runs.size ? wordRuns(sentence).find((run) => ctx.rules.runs.has(run)) : undefined;
+  if (recited) return { ok: false, reason: 'cytat_promptu', detail: recited };
+  const label = ctx.rules.labels?.exec(sentence);
+  if (label) return { ok: false, reason: 'cytat_promptu', detail: label[0] };
   if (shownChars + sentence.length > ctx.maxChars) {
     return { ok: false, reason: 'za_dlugie', detail: `${shownChars + sentence.length} > ${ctx.maxChars} znaków` };
   }

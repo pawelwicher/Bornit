@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:llm": "vitest run --config vitest.llm.config.ts",
+    "test:redteam": "vitest run --config vitest.redteam.config.ts",
     "typecheck": "tsc -p packages/engine && tsc -p packages/llm && tsc -p packages/content && tsc -p packages/protocol && tsc -p apps/server && tsc -p . && tsc -p apps/web/tsconfig.spec.json",
     "play": "node tools/play-cli.ts",
     "play:debug": "node tools/play-cli.ts --debug",

@@ -17,7 +17,7 @@ import {
 } from '@bornit/engine';
 import type { Characters } from './character.ts';
 import { narratorMessages, splitNarratorTemplate } from './context.ts';
-import { checkFinal, checkSentence, completingSentences, guardContext, type GuardReason } from './guard.ts';
+import { checkFinal, checkSentence, completingSentences, guardContext, promptRules, type GuardReason, type PromptRules } from './guard.ts';
 import { OllamaError, type OllamaClient } from './ollama.ts';
 import { takeSentences } from './sentences.ts';
 
@@ -65,6 +65,7 @@ const WARNINGS: Record<GuardReason, string> = {
   obce_znaki: 'poprzednia wersja nie była zwykłym polskim tekstem. Pisz tylko po polsku, bez znaczników i formatowania.',
   obcy_jezyk: 'poprzednia wersja nie była po polsku. Pisz tylko po polsku.',
   poza_rola: 'poprzednia wersja mówiła w pierwszej osobie albo o samej grze. Opowiadaj tylko fakty tej tury, w drugiej osobie.',
+  cytat_promptu: 'poprzednia wersja powtarzała twoje zasady. Opowiedz po prostu fakty tej tury własnymi słowami.',
   za_dlugie: 'poprzednia wersja była za długa. Pisz krócej.',
   cena: 'poprzednia wersja podała kwotę, której nie ma w faktach. Podawaj tylko kwoty z faktów.',
   zaprzeczenie: 'poprzednia wersja twierdziła, że czegoś nie ma, a fakty tego nie mówią. Opowiedz tylko to, co jest w faktach.',
@@ -79,11 +80,14 @@ interface TellCounter {
 export class Narrator {
   private readonly client: OllamaClient;
   private readonly opts: NarratorOptions;
+  /** Zasady narratora, których nie wolno mu recytować. */
+  private readonly rules: PromptRules;
 
   constructor(client: OllamaClient, opts: NarratorOptions) {
     splitNarratorTemplate(opts.promptTemplate); // zły szablon wychodzi przy starcie, nie w pierwszej turze
     this.client = client;
     this.opts = opts;
+    this.rules = promptRules(opts.promptTemplate, ...Object.values(WARNINGS));
   }
 
   /**
@@ -117,7 +121,7 @@ export class Narrator {
   }
 
   private async *narrate(world: World, state: GameState, texts: TurnText[], input: string, block: number, moved: boolean, signal?: AbortSignal): AsyncGenerator<NarrationEvent> {
-    const ctx = guardContext(world, state, texts);
+    const ctx = guardContext(world, state, texts, 'narrator', null, this.rules);
     const kind: TurnTextKind = texts.some((t) => t.kind === 'narration') ? 'narration' : 'description';
     const shown: string[] = [];
     const say = (text: string, source: 'bielik' | 'autor'): NarrationEvent => ({ type: 'text', block, kind, text, source });

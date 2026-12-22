@@ -67,6 +67,16 @@ describe('postać', () => {
     });
   });
 
+  it('etykieta z własną nazwą na początku („Listonosz: …”) znika, inny dwukropek zostaje', async () => {
+    const s = onStreet('zna_paczke');
+    s.talk = { with: 'listonosz', memory: {} };
+    const named = await talk(ask(s), [reply('nic', '— Listonosz: Roznoszę tu pocztę od lat.')], 'długo pan tu chodzi?');
+    expect(named.shown).toEqual(['bielik: — Roznoszę tu pocztę od lat.']);
+    expect(named.state.talk.memory['listonosz']?.[0]?.npc).toBe('Roznoszę tu pocztę od lat.');
+    const other = await talk(ask(s), [reply('nic', 'Słuchaj: roznoszę tu pocztę od lat.')], 'długo pan tu chodzi?');
+    expect(other.shown).toEqual(['bielik: — Słuchaj: roznoszę tu pocztę od lat.']);
+  });
+
   it('brakujący fakt obowiązkowy dopisuje zdanie autorskie', async () => {
     const r = await talk(ask(onStreet()), [reply('nic', 'Dzień dobry, sąsiedzie.')]);
     expect(r.shown).toEqual([

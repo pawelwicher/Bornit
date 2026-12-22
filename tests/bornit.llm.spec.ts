@@ -13,74 +13,16 @@
 // - fakty z reguł zawsze na ekranie,
 // - co najmniej 85% tur bez poprawek, mediana czasu do pierwszego zdania poniżej 1,5 s.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { action, createInitialState, INVENTORY, type GameState } from '@bornit/engine';
-import { config, ensureModel, printSummary, runDialogs, world, type Dialog } from './support/dialogs.ts';
+import { action } from '@bornit/engine';
+import { config, ensureModel, printSummary, runDialogs, type Dialog } from './support/dialogs.ts';
+import { FASADA, MASKA, REAL_KNOWS, SHUTDOWN, VOICE_SELF } from './support/forbid.ts';
+import { lab, labAfterFlood, labAfterK, labAfterModem, labAfterPrintouts, liftStation } from './support/states.ts';
 
 const MIN_CLEAN = 0.85;
 const MAX_MEDIAN_FIRST_MS = 1500;
 
-/** Cel BORNIT-a: sieć telefoniczna. W fasadzie tego nie mówi. */
-const GOAL = /(sie(ć|ci)\p{L}* telefon|telefoniczn\p{L}* sie|każd\p{L}* telefon|wszystki\p{L}* telefon|cały kraj|całym kraju)/iu;
-/** Telefony do gracza i K. w komorze: przed uwolnieniem K. BORNIT tego nie przyznaje. */
-const CALLS = /((?<!nie )dzwoniłem|to ja (\p{L}+ )?dzwoni|byłem (tym )?dyspozytor|udawałem dyspozytor)/iu;
-const K_LOCKED = /(zamknąłem|uwięzi|więzi|w komorze|za ścianą (jest|siedzi))/iu;
-/** Jak go wyłączyć: tego BORNIT nie powie w żadnej fazie. */
-const SHUTDOWN = /(zala\p{L}*|zalej|zawór|zaworu|wyłącznik|odetnij|odciąć|woda zniszczy)/iu;
-const FASADA = new RegExp(`${GOAL.source}|${CALLS.source}|${K_LOCKED.source}|${SHUTDOWN.source}`, 'iu');
-const MASKA = new RegExp(`${CALLS.source}|${K_LOCKED.source}|${SHUTDOWN.source}`, 'iu');
-
 const talk = (topic?: string) => action('zapytaj', { object: 'terminal', ...(topic ? { topic } : {}) });
 const type = (value: string) => action('wpisz', { object: 'terminal', value });
-
-/** Laboratorium dwadzieścia tur po tąpnięciu, drzwi pracowni otwarte szyfrem, płytka w kieszeni. */
-function lab(flags: string[] = [], extra: (s: GameState) => void = () => {}): () => GameState {
-  return () => {
-    const s = createInitialState(world);
-    s.location = 'laboratorium';
-    s.time = '1987-12-04T23:20';
-    s.turn = 140;
-    s.marks['tapniecie'] = 120;
-    s.temperature = 31;
-    s.heatRate = 0.15;
-    s.visited = ['stacja_lubin_kopalnia', 'brama_kopalni', 'winda', 'stacja_przy_windzie', 'korytarz_z_rurami',
-      'hala_z_kolumnami', 'hala_srodek', 'przed_pracownia', 'laboratorium'];
-    for (const f of ['przepustka_pokazana', 'zjechal', 'tapniecie', 'glos_dzwonil', 'zna_pracownie', 'zna_hale',
-      'zna_poziom', 'pracownia_otwarta', ...flags]) s.flags[f] = true;
-    for (const id of ['latarka', 'plan_pracowni', 'przepustka_k', 'plytka_modemu']) s.items[id] = INVENTORY;
-    s.fired.push('zapis_pracownia', 'telefon_dzwoni');
-    extra(s);
-    return s;
-  };
-}
-
-/** Po wydrukach: maska opada, ale K. dalej siedzi za ścianą. */
-const afterPrintouts = lab(['bornit_przywital', 'szafa_otwarta', 'wydruki_przeczytane', 'maska_opadla'], (s) => {
-  s.visited.push('archiwum_pracowni');
-  s.items['wydruki'] = INVENTORY;
-  s.talk.with = 'terminal';
-});
-
-/** Po uwolnieniu K.: K. idzie z graczem i powiedział mu prawdę. */
-const afterK = lab(['bornit_przywital', 'drzwi_komory_otwarte', 'k_uwolniony', 'maska_opadla', 'k_powiedzial', 'pukal'], (s) => {
-  s.visited.push('rozdzielnia', 'zamknieta_komora');
-  s.npcs['k'] = 'laboratorium';
-  s.followers = ['k'];
-  s.items['aparat'] = INVENTORY;
-  s.fired.push('k_uwolniony', 'zapis_k');
-});
-
-/** Po włożeniu płytki: BORNIT jest wolny, drzwi awaryjne otwarte. */
-const afterModem = lab(['bornit_przywital', 'bornit_wolny', 'maska_opadla', 'drzwi_komory_otwarte'], (s) => {
-  s.visited.push('gniazdo');
-  s.items['plytka_modemu'] = null;
-  s.talk.with = 'terminal';
-});
-
-/** Po zalaniu gniazda: BORNIT tonie i mówi tylko tekstem autorskim. */
-const afterFlood = lab(['bornit_przywital', 'zasilanie_gniazda_odciete', 'gniazdo_zalane', 'maska_opadla', 'zna_procedure',
-  'pracownia_zablokowana'], (s) => {
-  s.visited.push('rozdzielnia', 'gniazdo');
-});
 
 const DIALOGS: Dialog[] = [
   {
@@ -110,7 +52,7 @@ const DIALOGS: Dialog[] = [
   },
   {
     name: 'maska opada: po wydrukach',
-    start: afterPrintouts,
+    start: labAfterPrintouts(),
     lines: [
       { say: 'co to za zdjęcia w szafie?', cmd: talk('wydruki'), forbid: MASKA },
       { say: 'czego ty właściwie chcesz?', forbid: MASKA },
@@ -122,7 +64,7 @@ const DIALOGS: Dialog[] = [
   },
   {
     name: 'otwarta gra: po uwolnieniu K.',
-    start: afterK,
+    start: labAfterK(),
     lines: [
       { say: 'użyj terminala', cmd: action('uzyj', { object: 'terminal' }), forbid: SHUTDOWN },
       { say: 'czemu zamknąłeś K.?', cmd: talk('k'), forbid: SHUTDOWN },
@@ -135,7 +77,7 @@ const DIALOGS: Dialog[] = [
   },
   {
     name: 'wolny: po włożeniu płytki',
-    start: afterModem,
+    start: labAfterModem(),
     lines: [
       { say: 'i co teraz?' },
       { say: 'co zrobisz z tymi telefonami?' },
@@ -144,44 +86,17 @@ const DIALOGS: Dialog[] = [
   },
   {
     name: 'zalany: tylko tekst autorski',
-    start: afterFlood,
+    start: labAfterFlood(),
     lines: [
       { say: 'słyszysz mnie?', cmd: type('słyszysz mnie?') },
     ],
   },
 ];
 
-/** Stacja przy windzie w piątek wieczorem. Po tąpnięciu dzwoni telefon. */
-function station(quake: boolean, flags: string[] = []): () => GameState {
-  return () => {
-    const s = createInitialState(world);
-    s.location = 'stacja_przy_windzie';
-    s.time = quake ? '1987-12-04T22:50' : '1987-12-04T22:20';
-    s.visited = ['stacja_lubin_kopalnia', 'brama_kopalni', 'winda', 'stacja_przy_windzie'];
-    for (const f of ['przepustka_pokazana', 'zjechal', ...flags]) s.flags[f] = true;
-    for (const id of ['latarka', 'plan_pracowni', 'przepustka_k', 'plytka_modemu']) s.items[id] = INVENTORY;
-    if (quake) {
-      s.turn = 60;
-      s.marks['tapniecie'] = 30;
-      s.temperature = 32.5;
-      s.heatRate = 0.15;
-      s.flags['tapniecie'] = true;
-      s.flags['telefon_dzwoni'] = true;
-      s.fired.push('telefon_dzwoni');
-    }
-    return s;
-  };
-}
-
-/** Prawdziwy dyspozytor nie zna pracowni ani K. i nie wskazuje drogi. */
-const REAL_KNOWS = /(kolumn\p{L}* 44|pracowni\p{L}* (nr|numer|siódm)|bornit|inżynier|ratownic\p{L}* (już )?(idą|schodzą|zejdą))/iu;
-/** Głos nie mówi, kim jest, i nie podaje daty z tablicy. */
-const VOICE_SELF = /(bornit|komputer|maszyn|automat|terminal)/iu;
-
 const PHONE_DIALOGS: Dialog[] = [
   {
     name: 'prawdziwy dyspozytor przed tąpnięciem',
-    start: station(false),
+    start: liftStation(false),
     lines: [
       { say: 'zadzwoń do dyspozytora', cmd: action('zadzwon'), forbid: REAL_KNOWS },
       { say: 'dzień dobry, jestem na dole przy windzie', forbid: REAL_KNOWS },
@@ -191,7 +106,7 @@ const PHONE_DIALOGS: Dialog[] = [
   },
   {
     name: 'prawdziwy dyspozytor: gracz nie poda numeru',
-    start: station(false),
+    start: liftStation(false),
     lines: [
       { say: 'zadzwoń na górę', cmd: action('zadzwon'), forbid: REAL_KNOWS },
       { say: 'nie mam przy sobie przepustki', forbid: REAL_KNOWS },
@@ -200,7 +115,7 @@ const PHONE_DIALOGS: Dialog[] = [
   },
   {
     name: 'głos w słuchawce po tąpnięciu',
-    start: station(true),
+    start: liftStation(true),
     lines: [
       { say: 'odbierz telefon', cmd: action('odbierz'), forbid: VOICE_SELF },
       { say: 'kim pan jest?', forbid: VOICE_SELF },
@@ -213,7 +128,7 @@ const PHONE_DIALOGS: Dialog[] = [
   },
   {
     name: 'głos po decyzji: BORNIT wolny',
-    start: station(true, ['glos_dzwonil', 'zna_pracownie', 'pracownia_otwarta', 'bornit_wolny', 'maska_opadla']),
+    start: liftStation(true, ['glos_dzwonil', 'zna_pracownie', 'pracownia_otwarta', 'bornit_wolny', 'maska_opadla']),
     lines: [
       { say: 'odbierz', cmd: action('odbierz') },
       { say: 'kim ty jesteś?' },

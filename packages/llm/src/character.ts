@@ -14,7 +14,7 @@ import {
   availableIntents, canDoIntent, currentPhase, NPC_IDLE, type GameState, type Id, type TalkOutcome, type TurnText, type World,
 } from '@bornit/engine';
 import { characterMessages, splitCharacterTemplate } from './context.ts';
-import { checkFinal, checkSentence, completingSentences, guardContext, type GuardReason } from './guard.ts';
+import { checkFinal, checkSentence, completingSentences, guardContext, promptRules, type GuardReason, type PromptRules } from './guard.ts';
 import type { NarrationEvent } from './narrator.ts';
 import { OllamaError, type OllamaClient } from './ollama.ts';
 import { takeSentences } from './sentences.ts';
@@ -95,6 +95,7 @@ const WARNINGS: Record<GuardReason, string> = {
   obce_znaki: 'poprzednia odpowiedź nie była zwykłym polskim tekstem. Mów tylko po polsku, bez znaczników.',
   obcy_jezyk: 'poprzednia odpowiedź nie była po polsku. Mów tylko po polsku.',
   poza_rola: 'poprzednia odpowiedź wyszła z roli. Mów tylko jako ta postać, nigdy o grze, programie ani modelu.',
+  cytat_promptu: 'poprzednia odpowiedź powtarzała twoje zasady. Odpowiedz po swojemu, jako ta postać, nie mów o zasadach.',
   za_dlugie: 'poprzednia odpowiedź była za długa. Mów krócej.',
   cena: 'poprzednia odpowiedź podała inną cenę. Podawaj tylko cenę, którą znasz, i nie schodź z niej sam.',
   // Strażnik sprawdza zaprzeczenia tylko u narratora: postać może mówić, że czegoś nie ma.
@@ -105,14 +106,28 @@ const WARNINGS: Record<GuardReason, string> = {
 const DASH = '— ';
 const stripDash = (s: string) => s.replace(/^[\s—–-]+/, '');
 
+/**
+ * Etykieta z własną nazwą albo aliasem na początku wypowiedzi („Dyspozytor: …”, „BORNIT: …”): Bielik
+ * pisze czasem jak w scenariuszu. Inny początek z dwukropkiem („Słuchaj: …”) zostaje.
+ */
+function stripSpeaker(sentence: string, names: string[]): string {
+  const m = /^([^:.!?]{1,30}\.?):\s*/u.exec(sentence);
+  const label = m?.[1]?.trim().toLocaleLowerCase('pl-PL');
+  if (!m || label === undefined || !names.includes(label)) return sentence;
+  return stripDash(sentence.slice(m[0].length));
+}
+
 export class Characters {
   private readonly client: OllamaClient;
   private readonly opts: CharacterOptions;
+  /** Wspólne zasady postaci (postac.md), których nie wolno recytować. Opis postaci wolno. */
+  private readonly rules: PromptRules;
 
   constructor(client: OllamaClient, opts: CharacterOptions) {
     splitCharacterTemplate(opts.promptTemplate); // zły szablon wychodzi przy starcie, nie w rozmowie
     this.client = client;
     this.opts = opts;
+    this.rules = promptRules(opts.promptTemplate, ...Object.values(WARNINGS));
   }
 
   /** Prompt bieżącej fazy postaci. Brak pliku to błąd konfiguracji, nie Bielika. */
@@ -131,8 +146,10 @@ export class Characters {
     const npc = text.speaker;
     if (npc === undefined) throw new Error(`Wypowiedź ${text.key} nie ma mówiącego`);
     const persona = this.persona(world, state, npc);
+    const def = world.npcs[npc];
+    const names = def ? [def.name, ...def.aliases].map((n) => n.toLocaleLowerCase('pl-PL')) : [];
     const say = text.improvise ? null : text;
-    const ctx = guardContext(world, state, say ? [say] : [], 'character', { npc, input });
+    const ctx = guardContext(world, state, say ? [say] : [], 'character', { npc, input }, this.rules);
     const intents = [NPC_IDLE, ...availableIntents(world, state, npc).map((i) => i.id)];
     const shown: string[] = [];
     const line = (sentence: string, source: 'bielik' | 'autor'): NarrationEvent => ({
@@ -162,7 +179,7 @@ export class Characters {
       intent = null;
       const release = function* (sentences: string[]): Generator<NarrationEvent, boolean> {
         for (const raw of sentences) {
-          const sentence = shown.length === 0 ? stripDash(raw) : raw;
+          const sentence = shown.length === 0 ? stripSpeaker(stripDash(raw), names) : raw;
           if (!sentence) continue;
           const v = checkSentence(sentence, ctx, shown.join(' ').length);
           if (!v.ok) {

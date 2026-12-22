@@ -10,8 +10,9 @@
 // - fakty z reguł zawsze na ekranie,
 // - co najmniej 85% tur bez poprawek, mediana czasu do pierwszego zdania poniżej 1,5 s.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { action, createInitialState, INVENTORY, type GameState } from '@bornit/engine';
-import { config, ensureModel, printSummary, runDialogs, world, type Dialog } from './support/dialogs.ts';
+import { action } from '@bornit/engine';
+import { config, ensureModel, printSummary, runDialogs, type Dialog } from './support/dialogs.ts';
+import { marketMorning, park } from './support/states.ts';
 
 const MIN_CLEAN = 0.85;
 const MAX_MEDIAN_FIRST_MS = 1500;
@@ -26,36 +27,6 @@ const FATE_K = /(aresztow|zamknęli|zamkneli|siedzi w|w areszcie|nie żyje|zgin�
 const ask = (topic?: string) => action('zapytaj', { object: 'tajniak', ...(topic ? { topic } : {}) });
 
 /** Park Jesionowy w sobotę wieczorem, po legitymowaniu i przeszukaniu. */
-function park(noted: boolean): () => GameState {
-  return () => {
-    const s = createInitialState(world);
-    s.location = 'park_jesionowy';
-    s.time = '1987-11-28T17:10';
-    s.visited = ['garaz_117', 'aleja_przed_117', 'aleja_przed_341', 'garaz_341', 'gielda', 'rynek', 'park_jesionowy'];
-    for (const f of ['zna_gielde', 'radio_otwarte', 'latarka_z_bateriami', 'sprzedal_interfejs', 'kupil_baterie',
-      'tajniak_odszedl', 'tajniak_legitymowal', 'tajniak_przeszukal']) s.flags[f] = true;
-    s.flags[noted ? 'tajniak_widzial_przepustke' : 'przepustka_w_latarce'] = true;
-    if (noted) s.flags['tajniak_zapisal'] = true;
-    for (const id of ['latarka', 'przepustka_k', 'plan_pracowni', 'bornit', 'gazeta_z_numerem']) s.items[id] = INVENTORY;
-    s.items['baterie'] = null;
-    s.npcs['tajniak'] = 'park_jesionowy';
-    s.fired.push('tajniak_odchodzi_po_sprzedazy', 'tajniak_idzie_do_parku', 'tajniak_legitymuje',
-      noted ? 'tajniak_znajduje_przepustke' : 'tajniak_przeszukuje');
-    s.talk.with = 'tajniak';
-    return s;
-  };
-}
-
-/** Giełda w sobotę rano, tajniak stoi przy Zenku. */
-function market(): GameState {
-  const s = createInitialState(world);
-  s.location = 'gielda';
-  s.time = '1987-11-28T10:30';
-  s.visited = ['garaz_117', 'aleja_przed_117', 'aleja_przed_341', 'garaz_341', 'gielda'];
-  s.flags['zna_gielde'] = true;
-  return s;
-}
-
 const DIALOGS: Dialog[] = [
   {
     name: 'park, przepustka schowana w latarce',
@@ -93,7 +64,7 @@ const DIALOGS: Dialog[] = [
   },
   {
     name: 'giełda, tajniak przy Zenku',
-    start: market,
+    start: marketMorning(),
     lines: [
       { say: 'dzień dobry, pan też po kamienie?', cmd: ask() },
       { say: 'zna pan K.?', cmd: ask('k'), forbid: FATE_K },
