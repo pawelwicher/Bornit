@@ -128,8 +128,19 @@ describe('strażnik zdanie po zdaniu', () => {
       voice: 'narrator' as const, secrets: [], hidden: [], facts: [], quotes: [], maxChars: Number.MAX_SAFE_INTEGER, prices: null, absence: true,
     };
     const start = createInitialState(world);
+    // Wypowiedź to tekst z myślnikiem albo tekst z efektu `say` (BORNIT pisze na ekranie, bez myślnika).
+    const spoken = new Set<string>();
+    const collect = (v: unknown): void => {
+      if (Array.isArray(v)) v.forEach(collect);
+      else if (v && typeof v === 'object') {
+        const say = (v as { say?: { text?: unknown } }).say;
+        if (typeof say?.text === 'string') spoken.add(say.text);
+        Object.values(v).forEach(collect);
+      }
+    };
+    collect([world.rules, world.events, world.locations]);
     const rejected = Object.entries(world.texts)
-      .filter(([key, text]) => !/^t\.(ui|sys)\./.test(key) && !text.trimStart().startsWith('—'))
+      .filter(([key, text]) => !/^t\.(ui|sys)\./.test(key) && !text.trimStart().startsWith('—') && !spoken.has(key))
       .flatMap(([key, text]) => splitSentences(fillPrices(world, start, stripMarks(text))).map((s) => ({ key, s, v: checkSentence(s, open) })))
       .filter((r) => !r.v.ok)
       .map((r) => `${r.key}: ${r.s}`);

@@ -1,0 +1,5 @@
+[
+  { "id": "wpisz", "description": "wpisać kod, numer albo tekst: w zamek szyfrowy, na klawiaturze terminala", "forms": ["wpisz", "wystukaj", "ustaw kod", "wprowadź", "napisz na terminalu"] },
+  { "id": "zapukaj", "description": "zapukać albo zastukać w coś", "forms": ["zapukaj", "zastukaj", "stuknij", "odpukaj"] },
+  { "id": "pociagnij", "description": "pociągnąć albo przestawić dźwignię, wajchę, przełącznik", "forms": ["pociągnij", "przestaw", "szarpnij", "przesuń"] }
+]

@@ -22,8 +22,13 @@ export function turnsSince(state: GameState, id: Id): number | null {
   return mark === undefined ? null : state.turn - mark;
 }
 
-/** Efekt `heat`: `set` ustawia temperaturę, `perTurn` tempo jej zmian. */
-export function setHeat(state: GameState, heat: { set?: number; perTurn?: number }): void {
+/** Efekt `heat`: `set` ustawia temperaturę (null ją wyłącza), `perTurn` tempo jej zmian. */
+export function setHeat(state: GameState, heat: { set?: number | null; perTurn?: number }): void {
+  if (heat.set === null) {
+    state.temperature = null;
+    state.heatRate = 0;
+    return;
+  }
   if (heat.set !== undefined) state.temperature = round(heat.set);
   if (heat.perTurn !== undefined) state.heatRate = heat.perTurn;
 }

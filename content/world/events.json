@@ -41,6 +41,6 @@
   {
     "id": "koniec_aktu_1",
     "when": ["at:stacja_lubin_kopalnia"],
-    "effects": [{ "setTime": "22:10" }, { "card": "t.plansza.koniec_aktu_1" }]
+    "effects": [{ "setTime": "22:10" }, { "card": "t.plansza.koniec_aktu_1" }, { "checkpoint": "poczatek_aktu_2" }]
   }
 ]

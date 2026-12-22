@@ -6,7 +6,7 @@
 // model sprawdza osobno `npm run test:llm`.
 import { describe, expect, it } from 'vitest';
 import {
-  action, createInitialState, inventory, loadWorld, runTurn, startGame,
+  action, createInitialState, inventory, loadWorld, runTurn, startGame, turnsSince,
   type Command, type GameState, type ParserPort, type TurnResult,
 } from '@bornit/engine';
 import { readContent } from '@bornit/content';
@@ -21,7 +21,12 @@ interface Step {
 }
 
 function scriptedParser(steps: Step[]): ParserPort {
-  const byInput = new Map(steps.map((s) => [s.say, s.cmd]));
+  const byInput = new Map<string, Command>();
+  for (const s of steps) {
+    const known = byInput.get(s.say);
+    if (known && JSON.stringify(known) !== JSON.stringify(s.cmd)) throw new Error(`„${s.say}” ma w scenariuszu dwie różne komendy`);
+    byInput.set(s.say, s.cmd);
+  }
   return {
     async parse(input) {
       const command = byInput.get(input);
@@ -273,40 +278,71 @@ const STATION: Step[] = [
   },
 ];
 
+/** Akt I, przejście główne: z płytką modemu, przepustka schowana w latarce. */
+const ACT_ONE: Step[] = [
+  ...MORNING, ...MARKET, ...CALL, ...WALLS, HIDE_PASS,
+  {
+    ...PARK,
+    check: (r) => {
+      expect(all(r)).toContain('Dowód osobisty proszę');
+      expect(all(r)).toContain('Niczego ciekawego nie znajduje');
+      expect(r.state.talk.with).toBe('tajniak');
+    },
+  },
+  {
+    // W trakcie rozmowy „powiedz” bez obiektu idzie do tajniaka.
+    say: 'powiedz mu, że szukam kolegi', cmd: action('powiedz', { topic: 'k' }),
+    check: (r) => expect(r.texts[0]).toMatchObject({ speaker: 'tajniak', text: expect.stringContaining('ostatnio widział') }),
+  },
+  ...BRIDGE, ...SLEEP, ...NOTARY_WALK,
+  {
+    say: 'powiedz hasło chalkozyn', cmd: action('powiedz', { object: 'notariusz', value: 'Chalkozyn' }),
+    check: (r) => {
+      expect(r.texts[0]).toMatchObject({ speaker: 'notariusz', text: expect.stringContaining('Hasło się zgadza.') });
+      expect(held(r.state)).toContain('list_k');
+    },
+  },
+  {
+    say: 'przeczytaj list', cmd: action('przeczytaj', { object: 'list_k' }),
+    check: (r) => expect(r.texts[0]).toMatchObject({ kind: 'quote', text: expect.stringContaining('stacji Lubin Kopalnia') }),
+  },
+  ...STATION,
+];
+
+/** Akt I bez płytki modemu, z przepustką na wierzchu. */
+const ACT_ONE_NO_MODEM: Step[] = [
+  ...MORNING, ...MARKET, ...CALL, ...WALLS,
+  {
+    ...PARK,
+    check: (r) => {
+      expect(all(r)).toContain('zapisuje w notesie');
+      expect(r.state.flags['tajniak_zapisal']).toBe(true);
+      expect(held(r.state)).toContain('przepustka_k');
+    },
+  },
+  ...SLEEP, ...NOTARY_WALK,
+  {
+    // Zamiast hasła można pokazać kartkę ze schowka.
+    say: 'pokaż kartkę notariuszowi', cmd: action('daj', { object: 'kartka_ze_schowka', target: 'notariusz' }),
+    check: (r) => expect(held(r.state)).toContain('list_k'),
+  },
+  ...STATION,
+];
+
+/** Koniec aktu I liczony raz na plik: akt II gra dalej od stanu na stacji. */
+const finished = new Map<Step[], Promise<GameState>>();
+function atStation(route: Step[] = ACT_ONE): Promise<GameState> {
+  let end = finished.get(route);
+  if (!end) finished.set(route, (end = play(route)));
+  return end;
+}
+
 describe('akt I: przejście główne', () => {
   it('z płytką modemu, przepustka schowana w latarce, tajniak niczego nie znajduje', async () => {
     expect(startGame(world, createInitialState(world)).texts.map((t) => t.text))
       .toContain('Na podłodze, przy samych drzwiach, leży złożona kartka.');
 
-    const state = await play([
-      ...MORNING, ...MARKET, ...CALL, ...WALLS, HIDE_PASS,
-      {
-        ...PARK,
-        check: (r) => {
-          expect(all(r)).toContain('Dowód osobisty proszę');
-          expect(all(r)).toContain('Niczego ciekawego nie znajduje');
-          expect(r.state.talk.with).toBe('tajniak');
-        },
-      },
-      {
-        // W trakcie rozmowy „powiedz” bez obiektu idzie do tajniaka.
-        say: 'powiedz mu, że szukam kolegi', cmd: action('powiedz', { topic: 'k' }),
-        check: (r) => expect(r.texts[0]).toMatchObject({ speaker: 'tajniak', text: expect.stringContaining('ostatnio widział') }),
-      },
-      ...BRIDGE, ...SLEEP, ...NOTARY_WALK,
-      {
-        say: 'powiedz hasło chalkozyn', cmd: action('powiedz', { object: 'notariusz', value: 'Chalkozyn' }),
-        check: (r) => {
-          expect(r.texts[0]).toMatchObject({ speaker: 'notariusz', text: expect.stringContaining('Hasło się zgadza.') });
-          expect(held(r.state)).toContain('list_k');
-        },
-      },
-      {
-        say: 'przeczytaj list', cmd: action('przeczytaj', { object: 'list_k' }),
-        check: (r) => expect(r.texts[0]).toMatchObject({ kind: 'quote', text: expect.stringContaining('stacji Lubin Kopalnia') }),
-      },
-      ...STATION,
-    ]);
+    const state = await atStation(ACT_ONE);
 
     expect(held(state)).toEqual([
       'bornit', 'gazeta_z_numerem', 'kartka_od_k', 'kartka_ze_schowka', 'latarka', 'list_k', 'plan_pracowni',
@@ -318,24 +354,7 @@ describe('akt I: przejście główne', () => {
   });
 
   it('bez płytki, z przepustką na wierzchu: tajniak zapisuje nazwisko, ale niczego nie zabiera', async () => {
-    const state = await play([
-      ...MORNING, ...MARKET, ...CALL, ...WALLS,
-      {
-        ...PARK,
-        check: (r) => {
-          expect(all(r)).toContain('zapisuje w notesie');
-          expect(r.state.flags['tajniak_zapisal']).toBe(true);
-          expect(held(r.state)).toContain('przepustka_k');
-        },
-      },
-      ...SLEEP, ...NOTARY_WALK,
-      {
-        // Zamiast hasła można pokazać kartkę ze schowka.
-        say: 'pokaż kartkę notariuszowi', cmd: action('daj', { object: 'kartka_ze_schowka', target: 'notariusz' }),
-        check: (r) => expect(held(r.state)).toContain('list_k'),
-      },
-      ...STATION,
-    ]);
+    const state = await atStation(ACT_ONE_NO_MODEM);
     expect(held(state)).not.toContain('plytka_modemu');
     expect(state.flags['tajniak_zapisal']).toBe(true);
   });
@@ -510,5 +529,631 @@ describe('akt I: ślepe uliczki, których nie ma', () => {
       ...STATION,
     ]);
     expect(state.location).toBe('stacja_lubin_kopalnia');
+  });
+});
+
+// ---------- Akt II: noc z 4 na 5 grudnia, kopalnia ----------
+
+const WAIT: Step = { say: 'czekaj', cmd: action('czekaj') };
+const since = (s: GameState) => turnsSince(s, 'tapniecie');
+
+/** Czeka, aż `until` zwróci prawdę (najwyżej `max` tur); zwraca wszystkie tury czekania. */
+async function waitUntil(start: GameState, until: (r: TurnResult) => boolean, max = 130): Promise<TurnResult[]> {
+  const parser = scriptedParser([WAIT]);
+  const turns: TurnResult[] = [];
+  let state = start;
+  for (let i = 0; i < max; i++) {
+    const r = await runTurn(world, state, WAIT.say, { parser });
+    turns.push(r);
+    state = r.state;
+    if (until(r)) return turns;
+  }
+  throw new Error(`warunek nie zaszedł w ${max} turach`);
+}
+
+/** Brama: przepustka z latarki, lampa z okienka, winda. */
+const GATE: Step[] = [
+  {
+    say: 'idź do bramy kopalni', cmd: go('brama'),
+    check: (r) => {
+      expect(r.location.id).toBe('brama_kopalni');
+      expect(r.state.time).toBe('1987-12-04T22:20');
+      expect(r.texts.at(-1)).toMatchObject({ kind: 'speech', speaker: 'straznik', text: '— A pan dokąd o tej porze? Przepustka.' });
+    },
+  },
+  {
+    say: 'pokaż strażnikowi przepustkę', cmd: action('daj', { object: 'przepustka_k', target: 'straznik' }),
+    check: (r) => {
+      expect(all(r)).toContain('Otwierasz klapkę latarki');
+      expect(r.state.flags).toMatchObject({ przepustka_pokazana: true });
+      expect(held(r.state)).toContain('przepustka_k');
+    },
+  },
+  { say: 'weź lampę', cmd: action('wez', { object: 'lampa_gornicza' }), check: (r) => expect(held(r.state)).toContain('lampa_gornicza') },
+  {
+    say: 'idź do windy', cmd: go('winda'),
+    check: (r) => expect(r.texts.at(-1)).toMatchObject({ speaker: 'operator_windy', text: '— Na który poziom?' }),
+  },
+];
+
+/** Zjazd na poziom z planu i aparat ze stacji przy windzie. */
+const LIFT: Step[] = [
+  {
+    say: 'na 850', cmd: action('powiedz', { value: '850' }),
+    check: (r) => {
+      expect(r.location.id).toBe('stacja_przy_windzie');
+      expect(r.state.time).toBe('1987-12-04T22:35');
+      expect(r.state.temperature).toBeNull();
+    },
+  },
+  { say: 'weź aparat', cmd: action('wez', { object: 'aparat' }), check: (r) => expect(r.state.counters['powietrze']).toBe(15) },
+];
+
+/** Korytarz z rurami: tąpnięcie o 22:47, droga do windy zasypana, od teraz rośnie upał. */
+const QUAKE: Step[] = [
+  {
+    say: 'idź korytarzem', cmd: go('korytarz'),
+    check: (r) => {
+      expect(all(r)).toContain('ziemia podskakuje pod nogami');
+      expect(r.state.time).toBe('1987-12-04T22:47');
+      expect(r.state.temperature).toBe(28);
+      expect(r.state.heatRate).toBe(0.15);
+      expect(r.hud.heat).toEqual({ celsius: 28, level: 'normal' });
+      expect(r.state.checkpoint?.id).toBe('po_tapnieciu');
+      expect(r.state.flags).toMatchObject({ tapniecie: true, droga_zasypana: true });
+      expect(since(r.state)).toBe(1);
+    },
+  },
+  { say: 'idź do hali', cmd: go('hala'), check: (r) => expect(r.location.id).toBe('hala_z_kolumnami') },
+];
+
+/** Najkrótsza droga przez halę: kolumna 19, kapliczka z procedurą, szyfr z tablicy przy windzie. */
+const HALL: Step[] = [
+  { say: 'idź do kolumny 19', cmd: go('kolumna_19'), check: (r) => expect(r.location.name).toBe('Hala, kolumna 31') },
+  { say: 'idź do kapliczki', cmd: go('kapliczka') },
+  {
+    say: 'zajrzyj za obrazek', cmd: action('przeszukaj', { object: 'obrazek_barbary' }),
+    check: (r) => expect(held(r.state)).toContain('kartka_z_procedura'),
+  },
+  {
+    say: 'przeczytaj kartkę zza obrazka', cmd: action('przeczytaj', { object: 'kartka_z_procedura' }),
+    check: (r) => expect(r.texts[0]).toMatchObject({ kind: 'quote', text: expect.stringContaining('Wyłączenie BORNIT-a.') }),
+  },
+  { say: 'wyjdź', cmd: go('wyjdz') },
+  { say: 'idź do kolumny 44', cmd: go('kolumna_44'), check: (r) => expect(r.location.id).toBe('przed_pracownia') },
+  {
+    say: 'wpisz 20031963', cmd: action('wpisz', { value: '20031963' }),
+    check: (r) => {
+      expect(r.state.flags['pracownia_otwarta']).toBe(true);
+      expect(r.state.checkpoint?.id).toBe('pracownia_otwarta');
+    },
+  },
+  { say: 'wejdź do pracowni', cmd: go('pracownia'), check: (r) => expect(r.location.id).toBe('laboratorium') },
+];
+
+/** Laboratorium: BORNIT wita, dźwignia w rozdzielni, K. w komorze, wydruki z archiwum. */
+const LAB: Step[] = [
+  {
+    say: 'zapytaj BORNIT-a, kim jest', cmd: action('zapytaj', { object: 'terminal' }),
+    check: (r) => {
+      expect(r.texts[0]).toMatchObject({ kind: 'speech', speaker: 'terminal', text: expect.stringContaining('Jestem BORNIT.') });
+      expect(r.state.talk.with).toBe('terminal');
+    },
+  },
+  {
+    say: 'idź do rozdzielni', cmd: go('rozdzielnia'),
+    check: (r) => {
+      expect(all(r)).toContain('Zakładasz maskę aparatu');
+      expect(r.state.counters['powietrze']).toBe(14);
+    },
+  },
+  {
+    say: 'pociągnij dźwignię', cmd: action('pociagnij', { object: 'dzwignia' }),
+    check: (r) => expect(r.state.flags['drzwi_komory_otwarte']).toBe(true),
+  },
+  { say: 'wyjdź', cmd: go('wyjdz') },
+  {
+    say: 'wejdź do komory', cmd: go('komora'),
+    check: (r) => {
+      expect(r.texts.at(-1)).toMatchObject({ kind: 'speech', speaker: 'k', text: expect.stringContaining('Idę z tobą.') });
+      expect(r.state.followers).toEqual(['k']);
+      expect(r.state.checkpoint?.id).toBe('k_uwolniony');
+    },
+  },
+  {
+    // Prawdę K. gra pokazuje słowo w słowo: Bielik jej nie opowiada.
+    say: 'zapytaj K., co tu się dzieje', cmd: action('zapytaj', { object: 'k' }),
+    check: (r) => {
+      expect(r.texts).toEqual([expect.objectContaining({ kind: 'speech', speaker: 'k', voice: false, text: expect.stringContaining('porównywać twarze') })]);
+      expect(r.state.flags['k_powiedzial']).toBe(true);
+    },
+  },
+  { say: 'wyjdź', cmd: go('wyjdz'), check: (r) => expect(all(r)).toContain('Obok ciebie stoi K.') },
+  {
+    say: 'idź do archiwum', cmd: go('archiwum'),
+    check: (r) => {
+      expect(r.location.id).toBe('archiwum_pracowni');
+      expect(r.texts.some((t) => t.narrate)).toBe(false);
+    },
+  },
+  { say: 'otwórz szafę', cmd: action('otworz', { object: 'szafa_z_wydrukami' }) },
+  {
+    say: 'przeczytaj wydruki', cmd: action('przeczytaj', { object: 'wydruki' }),
+    check: (r) => expect(r.texts[0]).toMatchObject({ kind: 'quote', text: expect.stringContaining('ZDJ. OPER. NR 14') }),
+  },
+  { say: 'weź wydruki', cmd: action('wez', { object: 'wydruki' }), check: (r) => expect(held(r.state)).toContain('wydruki') },
+  { say: 'wyjdź', cmd: go('wyjdz') },
+];
+
+/** Decyzja pierwsza: płytka modemu w slocie, BORNIT wolny, drzwi awaryjne do drabiny. */
+const FREE: Step[] = [
+  { say: 'idź do gniazda', cmd: go('gniazdo') },
+  {
+    say: 'włóż płytkę do slotu', cmd: action('wloz', { object: 'plytka_modemu', target: 'slot_modemu' }),
+    check: (r) => {
+      expect(r.state.flags['bornit_wolny']).toBe(true);
+      expect(r.state.heatRate).toBe(-0.2);
+      expect(r.texts.map((t) => t.speaker)).toEqual([undefined, 'terminal', 'k']);
+      expect(all(r)).toContain('Ja jestem wszędzie.');
+      expect(held(r.state)).not.toContain('plytka_modemu');
+    },
+  },
+  { say: 'wyjdź', cmd: go('wyjdz') },
+  { say: 'wyjdź drzwiami awaryjnymi', cmd: go('drzwi_awaryjne'), check: (r) => expect(r.location.id).toBe('szyb_z_drabina') },
+];
+
+/** Drabina na górę: koniec aktu II o świcie. */
+const CLIMB: Step = {
+  say: 'wspinaj się po drabinie', cmd: go('gora'),
+  check: (r) => {
+    expect(r.location.id).toBe('nadszybie');
+    expect(r.state.time).toBe('1987-12-05T04:30');
+    expect(r.state.temperature).toBeNull();
+    expect(r.hud.heat).toBeNull();
+    expect(r.texts.at(-1)).toMatchObject({ kind: 'card', text: expect.stringContaining('Koniec aktu II') });
+    expect(r.texts.some((t) => t.narrate)).toBe(false);
+  },
+};
+
+/** Decyzja druga: prąd odcięty w rozdzielni, zawór w gnieździe, pamięć BORNIT-a pod wodą. */
+const FLOOD: Step[] = [
+  { say: 'idź do rozdzielni', cmd: go('rozdzielnia') },
+  {
+    say: 'wyłącz zasilanie gniazda', cmd: action('wylacz', { object: 'wylacznik_gniazda' }),
+    check: (r) => expect(r.state.flags['zasilanie_gniazda_odciete']).toBe(true),
+  },
+  { say: 'wyjdź', cmd: go('wyjdz') },
+  { say: 'idź do gniazda', cmd: go('gniazdo') },
+  {
+    say: 'odkręć zawór', cmd: action('otworz', { object: 'zawor' }),
+    check: (r) => {
+      expect(r.location.id).toBe('laboratorium');
+      expect(r.state.flags).toMatchObject({ gniazdo_zalane: true, pracownia_zablokowana: true });
+      expect(r.state.heatRate).toBe(0.4);
+      expect(r.texts).toEqual(expect.arrayContaining([expect.objectContaining({ speaker: 'terminal', text: expect.stringContaining('Zostaniesz tu ze mną.') })]));
+      // K. idzie z graczem, więc widzi, co się stało.
+      expect(r.texts.at(-1)).toMatchObject({ speaker: 'k', text: expect.stringContaining('Pamięć tonie.') });
+    },
+  },
+  {
+    say: 'wyjdź', cmd: go('wyjdz'),
+    check: (r) => {
+      expect(r.location.id).toBe('laboratorium');
+      expect(all(r)).toContain('zaryglowane na głucho');
+    },
+  },
+  { say: 'idź do rozdzielni', cmd: go('rozdzielnia') },
+  {
+    say: 'pociągnij dźwignię', cmd: action('pociagnij', { object: 'dzwignia' }),
+    check: (r) => {
+      expect(r.state.flags['pracownia_zablokowana']).toBeUndefined();
+      expect(all(r)).toContain('Ręczne sterowanie');
+    },
+  },
+  { say: 'wyjdź', cmd: go('wyjdz') },
+  { say: 'wyjdź', cmd: go('wyjdz'), check: (r) => expect(r.location.id).toBe('przed_pracownia') },
+];
+
+/** Z pracowni przez halę do warsztatu: ładowarka odgarnia rumowisko, a drabina przy windzie jest wolna. */
+const LOADER: Step[] = [
+  { say: 'idź do kolumny 31', cmd: go('kolumna_31') },
+  { say: 'wracaj do kolumny 19', cmd: go('kolumna_19'), check: (r) => expect(r.location.id).toBe('hala_z_kolumnami') },
+  { say: 'idź do warsztatu', cmd: go('warsztat') },
+  { say: 'otwórz szafkę operatora', cmd: action('otworz', { object: 'szafka_operatora' }), check: (r) => expect(held(r.state)).toContain('kluczyk') },
+  { say: 'przeczytaj instrukcję', cmd: action('przeczytaj', { object: 'tabliczka_instrukcji' }) },
+  {
+    say: 'uruchom ładowarkę', cmd: action('wlacz', { object: 'ladowarka' }),
+    check: (r) => {
+      expect(r.location.id).toBe('korytarz_z_rurami');
+      expect(r.state.flags['droga_zasypana']).toBeUndefined();
+      expect(all(r)).toContain('Przejście do stacji przy windzie jest wolne.');
+    },
+  },
+  { say: 'idź do stacji przy windzie', cmd: go('stacja_przy_windzie') },
+  { say: 'idź do drabiny', cmd: go('drabina'), check: (r) => expect(r.location.id).toBe('szyb_z_drabina') },
+];
+
+describe('akt II: przejście główne', () => {
+  it('najkrótsza droga: płytka w slocie, K. i wydruki na górze, w 70 turach ze 120', async () => {
+    const state = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FREE, CLIMB], await atStation());
+    // Upał zabija po 120 turach od tąpnięcia; najkrótsza droga musi zostawić graczowi zapas.
+    expect(since(state)).toBeLessThanOrEqual(70);
+    expect(state.flags).toMatchObject({ zakonczenie_wolny: true, k_wyprowadzony: true, wydruki_wyniesione: true });
+    expect(state.flags['zakonczenie_zatopione']).toBeUndefined();
+  });
+
+  it('zalanie gniazda: drzwi pracowni ryglują się, dźwignia je otwiera, a ładowarka odkopuje drogę do drabiny', async () => {
+    const state = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FLOOD, ...LOADER, CLIMB], await atStation());
+    expect(state.flags).toMatchObject({ zakonczenie_zatopione: true, k_wyprowadzony: true, wydruki_wyniesione: true });
+    expect(state.flags['zakonczenie_wolny']).toBeUndefined();
+  });
+
+  it('bez płytki i bez decyzji: ucieczka sama, K. zostaje w komorze', async () => {
+    const state = await play([
+      ...GATE.map((s) => (s.say === 'pokaż strażnikowi przepustkę'
+        ? { ...s, check: (r: TurnResult) => expect(all(r)).toContain('Strażnik zerka na zdjęcie') }
+        : s)),
+      ...LIFT, ...QUAKE, ...HALL,
+      { say: 'idź do gniazda', cmd: go('gniazdo') },
+      {
+        // Płytki nie ma w ekwipunku: parser by jej nie wskazał, a silnik i tak odmawia.
+        say: 'włóż płytkę do slotu', cmd: action('wloz', { object: 'plytka_modemu', target: 'slot_modemu' }),
+        check: (r) => expect(r.state.flags['bornit_wolny']).toBeUndefined(),
+      },
+      { say: 'wyjdź', cmd: go('wyjdz') },
+      { say: 'wyjdź z pracowni', cmd: go('wyjdz') },
+      ...LOADER, CLIMB,
+    ], await atStation(ACT_ONE_NO_MODEM));
+    expect(state.flags['zakonczenie_ucieczka']).toBe(true);
+    expect(state.flags['k_wyprowadzony']).toBeUndefined();
+    expect(state.npcs['k']).toBe('zamknieta_komora');
+  });
+});
+
+describe('akt II: ślepe uliczki i czas', () => {
+  /** Stan zaraz po tąpnięciu, w hali (z aparatem albo bez niego). */
+  const inHall = async (withAparat = true) =>
+    play([...GATE, ...(withAparat ? LIFT : LIFT.slice(0, 1)), ...QUAKE], await atStation());
+
+  it('brama i winda: bez przepustki i lampy ani kroku, zły poziom, numer słownie', async () => {
+    const state = await play([
+      { say: 'idź do bramy kopalni', cmd: go('brama') },
+      {
+        say: 'idź do windy', cmd: go('winda'),
+        check: (r) => {
+          expect(r.location.id).toBe('brama_kopalni');
+          expect(all(r)).toContain('Bez przepustki i bez lampy');
+        },
+      },
+      { say: 'weź lampę', cmd: action('wez', { object: 'lampa_gornicza' }), check: (r) => expect(all(r)).toContain('Najpierw przepustka u strażnika.') },
+      {
+        say: 'pokaż strażnikowi kartkę', cmd: action('daj', { object: 'kartka_od_k', target: 'straznik' }),
+        check: (r) => expect(all(r)).toContain('Przepustkę mi pokaż.'),
+      },
+      { say: 'pokaż strażnikowi przepustkę', cmd: action('daj', { object: 'przepustka_k', target: 'straznik' }) },
+      {
+        say: 'pokaż mu jeszcze raz przepustkę', cmd: action('daj', { object: 'przepustka_k', target: 'straznik' }),
+        check: (r) => expect(all(r)).toBe('— Widziałem już, widziałem. Idź pan.'),
+      },
+      { say: 'wejdź do windy', cmd: go('winda'), check: (r) => expect(r.location.id).toBe('brama_kopalni') },
+      { say: 'weź lampę', cmd: action('wez', { object: 'lampa_gornicza' }) },
+      { say: 'idź do windy', cmd: go('winda') },
+      {
+        say: 'na 600', cmd: action('powiedz', { value: '600' }),
+        check: (r) => {
+          expect(r.location.id).toBe('winda');
+          expect(all(r)).toContain('mnie interesuje tylko numer poziomu');
+        },
+      },
+      {
+        say: 'na osiemset pięćdziesiąt', cmd: action('powiedz', { value: 'osiemset pięćdziesiąt' }),
+        check: (r) => expect(r.location.id).toBe('stacja_przy_windzie'),
+      },
+    ], await atStation());
+    expect(state.flags['zjechal']).toBe(true);
+  });
+
+  it('prawdziwy dyspozytor przed tąpnięciem pyta o numer przepustki; głos po tąpnięciu numeru nie chce', async () => {
+    const state = await play([
+      ...GATE, ...LIFT,
+      {
+        say: 'idź po drabinie', cmd: go('drabina'),
+        check: (r) => {
+          expect(r.location.id).toBe('stacja_przy_windzie');
+          expect(all(r)).toContain('Krata jest zamknięta');
+        },
+      },
+      {
+        say: 'zadzwoń do dyspozytora', cmd: action('zadzwon'),
+        check: (r) => {
+          expect(r.texts).toEqual([expect.objectContaining({ speaker: 'dyspozytor', text: '— Dyspozytor. Numer przepustki?' })]);
+          expect(r.state.npcs['dyspozytor']).toBe('stacja_przy_windzie');
+        },
+      },
+      {
+        say: 'zero czterysta siedemnaście', cmd: action('powiedz', { value: 'zero czterysta siedemnaście' }),
+        check: (r) => {
+          expect(all(r)).toContain('To przepustka z Pracowni siódmej.');
+          expect(all(r)).toContain('Dyspozytor odłożył słuchawkę.');
+          expect(r.state.talk.with).toBeNull();
+          expect(r.state.npcs['dyspozytor']).toBeNull();
+        },
+      },
+      ...QUAKE,
+      { say: 'idź do kolumny 19', cmd: go('kolumna_19') },
+      {
+        say: 'zadzwoń z telefonu w hali', cmd: action('zadzwon'),
+        check: (r) => {
+          expect(r.texts).toEqual([expect.objectContaining({ speaker: 'glos_dyspozytora', text: expect.stringContaining('Idź do Pracowni nr 7') })]);
+          expect(r.state.flags['glos_dzwonil']).toBe(true);
+        },
+      },
+      {
+        say: 'mój numer to 0417', cmd: action('powiedz', { value: '0417' }),
+        check: (r) => expect(all(r)).toBe('— Nie trzeba numeru. Wiem, kto mówi.'),
+      },
+      { say: 'odłóż słuchawkę', cmd: action('odloz', { object: 'telefon_w_hali' }), check: (r) => expect(r.state.talk.with).toBeNull() },
+    ], await atStation());
+    expect(state.npcs['glos_dyspozytora']).toBeNull();
+  });
+
+  it('telefon w hali dzwoni po 30 turach od tąpnięcia i milknie po 40; odebrany odsyła do pracowni', async () => {
+    const hall = await inHall();
+    const ring = await waitUntil(hall, (r) => r.state.flags['telefon_dzwoni'] === true);
+    expect(since(ring.at(-1)!.state)).toBe(30);
+    expect(all(ring.at(-1)!)).toContain('Gdzieś w głębi kopalni dzwoni telefon.');
+
+    const answered = await play([
+      { say: 'idź do kolumny 19', cmd: go('kolumna_19'), check: (r) => expect(all(r)).toContain('Na kolumnie dzwoni telefon') },
+      {
+        say: 'odbierz telefon', cmd: action('odbierz'),
+        check: (r) => {
+          expect(r.texts[0]).toMatchObject({ speaker: 'glos_dyspozytora', text: expect.stringContaining('Szyfr do drzwi to data z tablicy przy windzie.') });
+          expect(r.state.flags['telefon_dzwoni']).toBeUndefined();
+        },
+      },
+    ], ring.at(-1)!.state);
+    expect(answered.flags['glos_dzwonil']).toBe(true);
+
+    const quiet = await waitUntil(ring.at(-1)!.state, (r) => r.state.flags['telefon_dzwoni'] === undefined);
+    expect(since(quiet.at(-1)!.state)).toBe(40);
+    expect(all(quiet.at(-1)!)).toContain('Daleki telefon milknie.');
+  });
+
+  it('po decyzji słuchawka nie odsyła już do pracowni', async () => {
+    const free = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FREE.slice(0, 3)], await atStation());
+    await play([
+      { say: 'wyjdź', cmd: go('wyjdz') },
+      { say: 'idź do kolumny 31', cmd: go('kolumna_31') },
+      {
+        say: 'zadzwoń z telefonu w hali', cmd: action('zadzwon'),
+        check: (r) => expect(r.texts[0]).toMatchObject({ speaker: 'glos_dyspozytora', text: expect.stringContaining('Drabina jest wolna.') }),
+      },
+    ], free);
+    const flooded = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FLOOD], await atStation());
+    await play([
+      { say: 'idź do kolumny 31', cmd: go('kolumna_31') },
+      { say: 'zadzwoń z telefonu w hali', cmd: action('zadzwon'), check: (r) => expect(all(r)).toBe('W słuchawce głucho. Nie ma nawet sygnału.') },
+    ], flooded);
+  });
+
+  it('zły szyfr, dym bez aparatu, a droga do windy przez ładowarkę: bez kluczyka, bez instrukcji, w końcu z nimi', async () => {
+    const state = await play([
+      {
+        say: 'wracaj do windy', cmd: go('korytarz'),
+        check: (r) => expect(r.location.id).toBe('korytarz_z_rurami'),
+      },
+      {
+        say: 'idź do stacji przy windzie', cmd: go('stacja_przy_windzie'),
+        check: (r) => expect(all(r)).toContain('Tędy nie przejdziesz.'),
+      },
+      { say: 'odgarnij rumowisko', cmd: action('przeszukaj', { object: 'rumowisko' }), check: (r) => expect(r.state.flags['droga_zasypana']).toBe(true) },
+      { say: 'idź do hali', cmd: go('hala') },
+      { say: 'idź do kolumny 19', cmd: go('kolumna_19') },
+      { say: 'idź do kolumny 44', cmd: go('kolumna_44') },
+      {
+        say: 'wpisz 1234', cmd: action('wpisz', { value: '1234' }),
+        check: (r) => {
+          expect(all(r)).toContain('Zamek ani drgnie.');
+          expect(r.state.flags['pracownia_otwarta']).toBeUndefined();
+        },
+      },
+      {
+        say: 'idź do pracowni', cmd: go('pracownia'),
+        check: (r) => expect(r.location.id).toBe('przed_pracownia'),
+      },
+      { say: 'wpisz 20 marca 1963', cmd: action('wpisz', { value: '20 marca 1963' }), check: (r) => expect(r.state.flags['pracownia_otwarta']).toBe(true) },
+      { say: 'wejdź do pracowni', cmd: go('pracownia') },
+      {
+        say: 'idź do rozdzielni', cmd: go('rozdzielnia'),
+        check: (r) => {
+          expect(r.location.id).toBe('laboratorium');
+          expect(all(r)).toContain('Bez działającego aparatu do oddychania');
+        },
+      },
+      { say: 'wyjdź', cmd: go('wyjdz') },
+      { say: 'idź do kolumny 31', cmd: go('kolumna_31') },
+      { say: 'wracaj do kolumny 19', cmd: go('kolumna_19') },
+      { say: 'idź do warsztatu', cmd: go('warsztat') },
+      { say: 'uruchom ładowarkę', cmd: action('wlacz', { object: 'ladowarka' }), check: (r) => expect(all(r)).toContain('nie ma kluczyka') },
+      { say: 'otwórz szafkę operatora', cmd: action('otworz', { object: 'szafka_operatora' }) },
+      {
+        say: 'zapal ładowarkę', cmd: action('wlacz', { object: 'ladowarka' }),
+        check: (r) => {
+          expect(all(r)).toContain('Coś robisz nie tak.');
+          expect(r.location.id).toBe('warsztat');
+        },
+      },
+      { say: 'przeczytaj instrukcję', cmd: action('przeczytaj', { object: 'tabliczka_instrukcji' }) },
+      { say: 'włóż kluczyk do stacyjki', cmd: action('wloz', { object: 'kluczyk' }), check: (r) => expect(r.location.id).toBe('korytarz_z_rurami') },
+      { say: 'idź do stacji przy windzie', cmd: go('stacja_przy_windzie') },
+      { say: 'otwórz szafkę z aparatami', cmd: action('otworz', { object: 'szafka_z_aparatami' }), check: (r) => expect(r.state.counters['powietrze']).toBe(15) },
+    ], await inHall(false));
+    expect(held(state)).toContain('aparat');
+    expect(held(state)).not.toContain('kluczyk');
+  });
+
+  it('powietrze w aparacie się kończy: dym wypycha do laboratorium, świeży aparat jest w szafce przy windzie', async () => {
+    const lab = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, { say: 'idź do rozdzielni', cmd: go('rozdzielnia') }], await atStation());
+    expect(lab.counters['powietrze']).toBe(14);
+    const smoke = await waitUntil(lab, (r) => r.location.id === 'laboratorium');
+    expect(smoke.map((r) => r.state.counters['powietrze'])).toEqual([13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
+    expect(all(smoke[10]!)).toContain('Powietrza zostało na kilka minut.');
+    expect(all(smoke.at(-1)!)).toContain('Pochłaniacz się wyczerpał.');
+
+    const state = await play([
+      { say: 'idź do rozdzielni', cmd: go('rozdzielnia'), check: (r) => expect(r.location.id).toBe('laboratorium') },
+      { say: 'obejrzyj aparat', cmd: action('zbadaj', { object: 'aparat' }), check: (r) => expect(all(r)).toContain('wyczerpanym pochłaniaczem') },
+      { say: 'wyjdź', cmd: go('wyjdz') },
+      ...LOADER.slice(0, 6),
+      { say: 'idź do stacji przy windzie', cmd: go('stacja_przy_windzie') },
+      {
+        say: 'weź nowy aparat', cmd: action('wez', { object: 'aparat' }),
+        check: (r) => {
+          expect(all(r)).toContain('świeży');
+          expect(r.state.counters['powietrze']).toBe(15);
+        },
+      },
+    ], smoke.at(-1)!.state);
+    expect(held(state)).toContain('aparat');
+  });
+
+  it('zawór bez odcięcia prądu nie puszcza, a płytka bez prądu nie wchodzi', async () => {
+    const state = await play([
+      ...GATE, ...LIFT, ...QUAKE, ...HALL,
+      { say: 'idź do gniazda', cmd: go('gniazdo') },
+      {
+        say: 'odkręć zawór', cmd: action('otworz', { object: 'zawor' }),
+        check: (r) => {
+          expect(r.texts.at(-1)).toMatchObject({ speaker: 'terminal', text: 'Nie rób tego.' });
+          expect(r.state.flags['gniazdo_zalane']).toBeUndefined();
+        },
+      },
+      { say: 'wyjdź', cmd: go('wyjdz') },
+      { say: 'idź do rozdzielni', cmd: go('rozdzielnia') },
+      { say: 'wyłącz zasilanie gniazda', cmd: action('wylacz', { object: 'wylacznik_gniazda' }) },
+      { say: 'wyjdź', cmd: go('wyjdz') },
+      { say: 'idź do gniazda', cmd: go('gniazdo') },
+      {
+        say: 'włóż płytkę do slotu', cmd: action('wloz', { object: 'plytka_modemu', target: 'slot_modemu' }),
+        check: (r) => {
+          expect(all(r)).toContain('Bez zasilania gniazda płytka nic nie zrobi.');
+          expect(r.state.flags['bornit_wolny']).toBeUndefined();
+          expect(held(r.state)).toContain('plytka_modemu');
+        },
+      },
+    ], await atStation());
+    expect(state.flags['zasilanie_gniazda_odciete']).toBe(true);
+  });
+
+  it('BORNIT kłamie o pukaniu i o K., dopóki K. siedzi w komorze, potem mówi szczerze', async () => {
+    const state = await play([
+      ...GATE, ...LIFT, ...QUAKE, ...HALL,
+      { say: 'zapukaj w ścianę', cmd: action('zapukaj'), check: (r) => expect(all(r)).toContain('Ktoś tam jest.') },
+      {
+        say: 'zapytaj BORNIT-a o pukanie', cmd: action('zapytaj', { object: 'terminal', topic: 'pukanie' }),
+        check: (r) => expect(all(r)).toBe('To rury. Po wstrząsie pracują. Nie zwracaj na nie uwagi.'),
+      },
+      {
+        say: 'zapytaj BORNIT-a o K.', cmd: action('zapytaj', { object: 'terminal', topic: 'k' }),
+        check: (r) => expect(all(r)).toContain('Wyjechał tydzień temu.'),
+      },
+      {
+        say: 'wejdź do komory', cmd: go('komora'),
+        check: (r) => expect(all(r)).toContain('Nie mają klamki ani zamka.'),
+      },
+      ...LAB.slice(1, 5),
+      { say: 'wyjdź', cmd: go('wyjdz') },
+      {
+        say: 'zapytaj BORNIT-a, kim jest', cmd: action('zapytaj', { object: 'terminal' }),
+        check: (r) => expect(all(r)).toContain('porozmawiajmy szczerze'),
+      },
+      {
+        say: 'zapytaj BORNIT-a o K.', cmd: action('zapytaj', { object: 'terminal', topic: 'k' }),
+        check: (r) => expect(all(r)).toContain('Tak, zamknąłem go.'),
+      },
+      {
+        say: 'zapytaj BORNIT-a o pukanie', cmd: action('zapytaj', { object: 'terminal', topic: 'pukanie' }),
+        check: (r) => expect(all(r)).toContain('Już wiesz, kto pukał.'),
+      },
+    ], await atStation());
+    expect(state.flags['k_uwolniony']).toBe(true);
+  });
+
+  it('woda po 60 turach zalewa dolne przejście koło kolumny 19, zostaje droga górą', async () => {
+    const hall = await inHall();
+    const water = await waitUntil(hall, (r) => r.state.flags['woda_w_hali'] === true);
+    expect(since(water.at(-1)!.state)).toBe(60);
+    expect(water.some((r) => all(r).includes('szumi woda'))).toBe(true);
+    const state = await play([
+      {
+        say: 'idź do kolumny 19', cmd: go('kolumna_19'),
+        check: (r) => {
+          expect(r.location.id).toBe('hala_z_kolumnami');
+          expect(all(r)).toContain('Zostaje droga górą.');
+        },
+      },
+      { say: 'idź do kolumny 27', cmd: go('kolumna_27'), check: (r) => expect(r.location.id).toBe('hala_gorna') },
+      { say: 'idź do kolumny 40', cmd: go('kolumna_40'), check: (r) => expect(r.location.id).toBe('hala_slepa') },
+      { say: 'wracaj do kolumny 27', cmd: go('kolumna_27') },
+      { say: 'idź do kolumny 35', cmd: go('kolumna_35'), check: (r) => expect(r.location.id).toBe('hala_srodek') },
+      {
+        say: 'wracaj do kolumny 19', cmd: go('kolumna_19'),
+        check: (r) => expect(r.location.id).toBe('hala_srodek'),
+      },
+    ], water.at(-1)!.state);
+    expect(state.flags['woda_w_hali']).toBe(true);
+  });
+
+  it('drugi wstrząs po 80 turach: ładowarka pod gruzem, ale pęknięcie prowadzi do drabiny', async () => {
+    const cleared = await play([
+      { say: 'idź do warsztatu', cmd: go('warsztat') },
+      ...LOADER.slice(3, 6),
+    ], await inHall());
+    const shake = await waitUntil(cleared, (r) => r.state.flags['wstrzas_2'] === true);
+    expect(since(shake.at(-1)!.state)).toBe(80);
+    expect(shake.at(-1)!.state.flags).toMatchObject({ pekniecie_otwarte: true, droga_zasypana: true, ladowarka_zasypana: true });
+    expect(shake.at(-1)!.state.items['ladowarka']).toBeNull();
+
+    const state = await play([
+      {
+        say: 'idź do stacji przy windzie', cmd: go('stacja_przy_windzie'),
+        check: (r) => {
+          expect(r.location.id).toBe('korytarz_z_rurami');
+          expect(all(r)).toContain('Tędy nie przejdziesz.');
+        },
+      },
+      { say: 'rozejrzyj się', cmd: action('patrz'), check: (r) => expect(all(r)).toContain('Spod skał wystaje łyżka ładowarki.') },
+      { say: 'idź do hali', cmd: go('hala') },
+      { say: 'wracaj na górną część hali', cmd: go('kolumna_27') },
+      { say: 'idź do kolumny 35', cmd: go('kolumna_35') },
+      { say: 'przejdź przez pęknięcie', cmd: go('pekniecie'), check: (r) => expect(r.location.id).toBe('szyb_z_drabina') },
+      CLIMB,
+    ], shake.at(-1)!.state);
+    expect(state.flags['zakonczenie_ucieczka']).toBe(true);
+  });
+
+  it('upał: ostrzeżenia przy 38, 43 i 45°C, przy 46°C omdlenie i powrót do ostatniego zapisu', async () => {
+    const hall = await inHall();
+    const turns = await waitUntil(hall, (r) => r.texts.some((t) => t.kind === 'card'));
+    const at = (c: number) => turns.find((r) => (r.state.temperature ?? 0) >= c)!;
+    expect(all(at(38))).toContain('Pot zalewa ci oczy');
+    expect(at(38).hud.heat).toEqual({ celsius: 38, level: 'warm' });
+    expect(all(at(43))).toContain('Głowa pęka');
+    expect(at(43).hud.heat).toEqual({ celsius: 43, level: 'hot' });
+    expect(all(at(45))).toContain('Nogi się pod tobą uginają.');
+
+    // 120 tur po tąpnięciu: 28°C + 120 × 0,15 = 46°C.
+    const faint = turns.at(-1)!;
+    expect(since(turns.at(-2)!.state)).toBe(120);
+    expect(faint.texts).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'card', text: expect.stringContaining('Mdlejesz.') })]));
+    expect(faint.location.id).toBe('korytarz_z_rurami');
+    expect(faint.state.temperature).toBe(28);
+    expect(since(faint.state)).toBe(1);
+    expect(faint.state.flags['woda_w_hali']).toBeUndefined();
+
+    // Po powrocie ostrzeżenia przychodzą znowu.
+    const again = await waitUntil(faint.state, (r) => (r.state.temperature ?? 0) >= 38);
+    expect(all(again.at(-1)!)).toContain('Pot zalewa ci oczy');
   });
 });

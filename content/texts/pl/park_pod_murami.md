@@ -35,6 +35,11 @@ Szczelina jest pusta. Wszystko, co tu było, masz przy sobie.
 Przepustka do kopalni w plastikowej okładce: zdjęcie K., jego nazwisko, numer i pieczątka.
 Na zdjęciu K. jest poważny jak na pogrzebie.
 
+## t.przepustka_k.napisy
+„PRZEPUSTKA STAŁA NR 0417”
+
+Pod zdjęciem nazwisko K., pieczątka zakładu i dopisek z maszyny: „Pracownia nr 7”.
+
 ## t.przepustka_k.w_latarce
 Przepustka K. jest złożona na pół i wsunięta do pojemnika na baterie w latarce. Nikt jej tam
 nie znajdzie.

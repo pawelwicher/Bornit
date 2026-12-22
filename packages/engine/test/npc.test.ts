@@ -78,6 +78,17 @@ describe('rozmowa w turze', () => {
     expect(buildScope(world, talking.state).talkingTo).toBeNull();
   });
 
+  it('say z verbatim: postać z głosem Bielika mówi tekst autorski dosłownie', () => {
+    const b = fixtureBundle();
+    b.rules.unshift({
+      id: 'listonosz_doslownie', verb: 'powiedz', object: 'listonosz', when: ['value=list'],
+      effects: [{ say: { npc: 'listonosz', text: 't.listonosz.paczka', verbatim: true } }],
+    });
+    const w = loadWorld(b);
+    const r = applyCommand(w, onStreet(), action('powiedz', { object: 'listonosz', value: 'list' }));
+    expect(r.texts[0]).toMatchObject({ kind: 'speech', speaker: 'listonosz', voice: false });
+  });
+
   it('w lokacji scriptOnly postać nie mówi głosem Bielika', () => {
     const s = createInitialState(world);
     s.location = 'wzgorze';

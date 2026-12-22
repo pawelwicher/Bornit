@@ -19,8 +19,8 @@ export type ParsedCondition =
   | { kind: 'temp'; op: '>=' | '<'; amount: number }
   /** `time` to godzina dnia (`16:00`) albo pełny czas (`1987-12-04T22:47`). */
   | { kind: 'time'; op: '>=' | '<'; time: string }
-  /** Wartość już znormalizowana (normalizeValue). */
-  | { kind: 'value'; value: string };
+  /** Dozwolone wartości, już znormalizowane (normalizeValue). */
+  | { kind: 'value'; values: string[] };
 
 /** Dodatkowe dane do warunków z bieżącego polecenia. */
 export interface ConditionContext {
@@ -37,8 +37,9 @@ export function parseCondition(cond: Condition): ParsedCondition | null {
   if (m) return { kind: 'time', op: m[1] as '>=' | '<', time: m[2] ?? '' };
   m = VALUE_RE.exec(cond);
   if (m) {
-    const value = normalizeValue(m[1] ?? '');
-    return value ? { kind: 'value', value } : null;
+    // `value=20031963|20 marca 1963`: każda z wartości po kresce pasuje.
+    const values = (m[1] ?? '').split('|').map(normalizeValue);
+    return values.every((v) => v !== '') ? { kind: 'value', values } : null;
   }
   m = SINCE_RE.exec(cond);
   if (m) return { kind: m[1] as 'since' | 'count', arg: m[2] ?? '', op: m[3] as '>=' | '<', amount: Number(m[4]) };
@@ -76,7 +77,7 @@ export function checkCondition(world: World, state: GameState, cond: Condition, 
       const now = c.time.length === 5 ? state.time.slice(11) : state.time;
       return c.op === '>=' ? now >= c.time : now < c.time;
     }
-    case 'value': return ctx.value != null && normalizeValue(ctx.value) === c.value;
+    case 'value': return ctx.value != null && c.values.includes(normalizeValue(ctx.value));
     default: break;
   }
   let result: boolean;

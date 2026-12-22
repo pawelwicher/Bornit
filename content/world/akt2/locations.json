@@ -1,0 +1,258 @@
+[
+  {
+    "id": "brama_kopalni",
+    "name": "Brama kopalni",
+    "aliases": ["portiernia", "wartownia", "brama zakładu"],
+    "text": "t.brama_kopalni.opis",
+    "exits": {
+      "stacja": { "to": "stacja_lubin_kopalnia", "minutes": 10 },
+      "winda": {
+        "to": "winda",
+        "when": ["flag:przepustka_pokazana", "has:lampa_gornicza"],
+        "else": "t.brama_kopalni.stoj",
+        "minutes": 5
+      }
+    },
+    "objects": ["szlaban", "okienko_lampiarni", "lampa_gornicza"],
+    "npcs": ["straznik"]
+  },
+  {
+    "id": "winda",
+    "name": "Winda",
+    "aliases": ["klatka windy", "zjazd na dół"],
+    "text": "t.winda.opis",
+    "exits": { "wyjdz": "brama_kopalni" },
+    "objects": ["klatka_windy"],
+    "npcs": ["operator_windy"]
+  },
+  {
+    "id": "stacja_przy_windzie",
+    "name": "Stacja przy windzie",
+    "aliases": ["podszybie", "stacja na dole", "dół windy"],
+    "text": [
+      { "when": ["flag:tapniecie"], "text": "t.stacja_przy_windzie.opis_ciemno" },
+      { "text": "t.stacja_przy_windzie.opis" }
+    ],
+    "exits": {
+      "korytarz": "korytarz_z_rurami",
+      "drabina": { "to": "szyb_z_drabina", "when": ["flag:tapniecie"], "else": "t.krata.zamknieta" }
+    },
+    "objects": ["telefon_przy_windzie", "mapa_kopalni", "szafka_z_aparatami", "aparat", "tablica_pamiatkowa", "krata", "szyb_windy"],
+    "npcs": []
+  },
+  {
+    "id": "korytarz_z_rurami",
+    "name": "Korytarz z rurami",
+    "aliases": ["chodnik z rurami", "korytarz od windy"],
+    "text": "t.korytarz_z_rurami.opis",
+    "onEnter": [
+      {
+        "when": ["!flag:tapniecie"],
+        "effects": [
+          { "setTime": "22:47" },
+          { "setFlag": "tapniecie" },
+          { "setFlag": "droga_zasypana" },
+          { "mark": "tapniecie" },
+          { "heat": { "set": 28, "perTurn": 0.15 } },
+          { "checkpoint": "po_tapnieciu" },
+          { "text": "t.korytarz_z_rurami.tapniecie" }
+        ]
+      }
+    ],
+    "exits": {
+      "stacja_przy_windzie": { "to": "stacja_przy_windzie", "when": ["!flag:droga_zasypana"], "else": "t.korytarz_z_rurami.zasypane" },
+      "hala": "hala_z_kolumnami"
+    },
+    "objects": ["rury", "rumowisko"],
+    "npcs": []
+  },
+  {
+    "id": "hala_z_kolumnami",
+    "name": "Hala, kolumna 12",
+    "aliases": ["kolumna 12", "wejście do hali", "hala przy korytarzu"],
+    "text": [
+      { "when": ["flag:woda_w_hali"], "text": "t.hala_z_kolumnami.opis_woda" },
+      { "text": "t.hala_z_kolumnami.opis" }
+    ],
+    "onEnter": [{ "effects": [{ "setFlag": "zna_hale" }] }],
+    "exits": {
+      "korytarz": "korytarz_z_rurami",
+      "warsztat": "warsztat",
+      "kolumna_19": { "to": "hala_srodek", "when": ["!flag:woda_w_hali"], "else": "t.hala.zalane" },
+      "kolumna_27": "hala_gorna"
+    },
+    "objects": ["kolumna_12"],
+    "npcs": []
+  },
+  {
+    "id": "hala_gorna",
+    "name": "Hala, kolumna 27",
+    "aliases": ["kolumna 27", "górna część hali", "pochylnia"],
+    "text": "t.hala_gorna.opis",
+    "exits": {
+      "kolumna_12": "hala_z_kolumnami",
+      "kolumna_35": "hala_srodek",
+      "kolumna_40": "hala_slepa"
+    },
+    "objects": ["kolumna_27"],
+    "npcs": []
+  },
+  {
+    "id": "hala_slepa",
+    "name": "Hala, kolumna 40",
+    "aliases": ["kolumna 40", "zawalony koniec hali"],
+    "text": "t.hala_slepa.opis",
+    "exits": { "kolumna_27": "hala_gorna" },
+    "objects": ["kolumna_40"],
+    "npcs": []
+  },
+  {
+    "id": "hala_srodek",
+    "name": "Hala, kolumna 31",
+    "aliases": ["kolumna 31", "środek hali"],
+    "text": [
+      { "when": ["flag:telefon_dzwoni"], "text": "t.hala_srodek.opis_dzwoni" },
+      { "when": ["flag:woda_w_hali"], "text": "t.hala_srodek.opis_woda" },
+      { "text": "t.hala_srodek.opis" }
+    ],
+    "exits": {
+      "kapliczka": "kapliczka",
+      "kolumna_44": "przed_pracownia",
+      "kolumna_19": { "to": "hala_z_kolumnami", "when": ["!flag:woda_w_hali"], "else": "t.hala.zalane" },
+      "kolumna_35": "hala_gorna",
+      "pekniecie": { "to": "szyb_z_drabina", "visibleWhen": ["flag:pekniecie_otwarte"] }
+    },
+    "objects": ["kolumna_31", "telefon_w_hali", "pekniecie"],
+    "npcs": []
+  },
+  {
+    "id": "warsztat",
+    "name": "Podziemny warsztat",
+    "aliases": ["warsztat pod ziemią", "warsztat maszyn", "garaż ładowarki"],
+    "text": "t.warsztat.opis",
+    "exits": { "wyjdz": "hala_z_kolumnami" },
+    "objects": ["ladowarka", "szafka_operatora", "tabliczka_instrukcji"],
+    "npcs": []
+  },
+  {
+    "id": "kapliczka",
+    "name": "Kapliczka świętej Barbary",
+    "aliases": ["kapliczka", "święta Barbara", "wnęka z obrazkiem"],
+    "text": "t.kapliczka.opis",
+    "exits": { "wyjdz": "hala_srodek" },
+    "objects": ["obrazek_barbary", "kwiaty"],
+    "npcs": []
+  },
+  {
+    "id": "przed_pracownia",
+    "name": "Przed Pracownią nr 7",
+    "aliases": ["kolumna 44", "drzwi pracowni", "przed pracownią"],
+    "text": "t.przed_pracownia.opis",
+    "exits": {
+      "kolumna_31": "hala_srodek",
+      "pracownia": { "to": "laboratorium", "when": ["flag:pracownia_otwarta"], "else": "t.drzwi_pracowni.zamkniete" }
+    },
+    "objects": ["drzwi_pracowni", "zamek_szyfrowy", "kolumna_44"],
+    "npcs": []
+  },
+  {
+    "id": "laboratorium",
+    "name": "Laboratorium Pracowni nr 7",
+    "aliases": ["wnętrze pracowni", "laboratorium pod ziemią"],
+    "text": [
+      { "when": ["flag:gniazdo_zalane"], "text": "t.laboratorium.opis_zalane" },
+      { "when": ["flag:bornit_wolny"], "text": "t.laboratorium.opis_wolny" },
+      { "when": ["flag:k_uwolniony"], "text": "t.laboratorium.opis_cisza" },
+      { "text": "t.laboratorium.opis" }
+    ],
+    "exits": {
+      "wyjdz": { "to": "przed_pracownia", "when": ["!flag:pracownia_zablokowana"], "else": "t.laboratorium.zablokowane" },
+      "archiwum": "archiwum_pracowni",
+      "rozdzielnia": { "to": "rozdzielnia", "when": ["has:aparat", "count:powietrze>=1"], "else": "t.laboratorium.dym" },
+      "gniazdo": { "to": "gniazdo", "when": ["!flag:gniazdo_zalane"], "else": "t.laboratorium.gniazdo_zalane" },
+      "komora": { "to": "zamknieta_komora", "when": ["flag:drzwi_komory_otwarte"], "else": "t.drzwi_komory.zamkniete" },
+      "drzwi_awaryjne": { "to": "szyb_z_drabina", "when": ["flag:bornit_wolny"], "else": "t.drzwi_awaryjne.zamkniete" }
+    },
+    "objects": ["szafy_z_elektronika", "sciana_komory", "drzwi_komory", "drzwi_awaryjne"],
+    "npcs": ["terminal"]
+  },
+  {
+    "id": "archiwum_pracowni",
+    "name": "Archiwum pracowni",
+    "aliases": ["archiwum", "pokój z szafą"],
+    "text": "t.archiwum_pracowni.opis",
+    "exits": { "wyjdz": "laboratorium" },
+    "objects": ["szafa_z_wydrukami", "wydruki"],
+    "npcs": [],
+    "scriptOnly": true,
+    "defaultText": "t.archiwum_pracowni.cisza"
+  },
+  {
+    "id": "rozdzielnia",
+    "name": "Rozdzielnia",
+    "aliases": ["rozdzielnia elektryczna", "zadymiony chodnik"],
+    "text": "t.rozdzielnia.opis",
+    "onEnter": [{ "effects": [{ "text": "t.rozdzielnia.maska" }] }],
+    "exits": { "wyjdz": "laboratorium" },
+    "objects": ["dzwignia", "wylacznik_gniazda", "kable"],
+    "npcs": []
+  },
+  {
+    "id": "zamknieta_komora",
+    "name": "Zamknięta komora",
+    "aliases": ["komora za ścianą", "komora K."],
+    "text": "t.zamknieta_komora.opis",
+    "exits": { "wyjdz": "laboratorium" },
+    "objects": ["prycza"],
+    "npcs": ["k"]
+  },
+  {
+    "id": "gniazdo",
+    "name": "Gniazdo rudy",
+    "aliases": ["gniazdo", "pamięć BORNIT-a"],
+    "text": [
+      { "when": ["flag:bornit_wolny"], "text": "t.gniazdo.opis_wolny" },
+      { "text": "t.gniazdo.opis" }
+    ],
+    "exits": { "wyjdz": "laboratorium" },
+    "objects": ["sciana_rudy", "slot_modemu", "zawor"],
+    "npcs": []
+  },
+  {
+    "id": "szyb_z_drabina",
+    "name": "Szyb z drabiną",
+    "aliases": ["przedział drabinowy", "drabina w szybie"],
+    "text": "t.szyb_z_drabina.opis",
+    "exits": {
+      "krata": "stacja_przy_windzie",
+      "pekniecie": { "to": "hala_srodek", "visibleWhen": ["flag:pekniecie_otwarte"] },
+      "drzwi_awaryjne": { "to": "laboratorium", "visibleWhen": ["flag:bornit_wolny"] },
+      "gora": "nadszybie"
+    },
+    "objects": ["drabina"],
+    "npcs": []
+  },
+  {
+    "id": "nadszybie",
+    "name": "Nadszybie",
+    "aliases": ["wyjście na powierzchnię", "na górze", "wieża szybu od środka"],
+    "text": [
+      { "when": ["flag:zakonczenie_wolny"], "text": "t.nadszybie.opis_wolny" },
+      { "when": ["flag:zakonczenie_zatopione"], "text": "t.nadszybie.opis_zatopione" },
+      { "when": ["flag:zakonczenie_ucieczka"], "text": "t.nadszybie.opis_ucieczka" }
+    ],
+    "onEnter": [
+      { "effects": [{ "heat": { "set": null } }, { "setTime": "1987-12-05T04:30" }, { "text": "t.nadszybie.wspinaczka" }] },
+      { "when": ["flag:bornit_wolny"], "effects": [{ "setFlag": "zakonczenie_wolny" }] },
+      { "when": ["flag:gniazdo_zalane"], "effects": [{ "setFlag": "zakonczenie_zatopione" }] },
+      { "when": ["!flag:bornit_wolny", "!flag:gniazdo_zalane"], "effects": [{ "setFlag": "zakonczenie_ucieczka" }] },
+      { "when": ["here:k"], "effects": [{ "setFlag": "k_wyprowadzony" }] },
+      { "when": ["has:wydruki"], "effects": [{ "setFlag": "wydruki_wyniesione" }] }
+    ],
+    "exits": {},
+    "objects": [],
+    "npcs": [],
+    "scriptOnly": true,
+    "defaultText": "t.nadszybie.cisza"
+  }
+]

@@ -1,0 +1,118 @@
+[
+  {
+    "id": "straznik_zaczepia",
+    "when": ["at:brama_kopalni", "!flag:przepustka_pokazana"],
+    "effects": [{ "startTalk": "straznik" }, { "say": { "npc": "straznik", "text": "t.straznik.zaczepia" } }]
+  },
+  {
+    "id": "operator_pyta",
+    "when": ["at:winda", "!flag:zjechal"],
+    "effects": [{ "startTalk": "operator_windy" }, { "say": { "npc": "operator_windy", "text": "t.operator_windy.ktory_poziom" } }]
+  },
+  { "id": "upal_38", "when": ["temp>=38"], "effects": [{ "text": "t.upal.38" }] },
+  { "id": "upal_43", "when": ["temp>=43"], "effects": [{ "text": "t.upal.43" }] },
+  { "id": "upal_45", "when": ["temp>=45"], "effects": [{ "text": "t.upal.45" }] },
+  {
+    "id": "omdlenie",
+    "when": ["temp>=46"],
+    "effects": [{ "card": "t.plansza.omdlenie" }, { "restore": true }],
+    "repeat": true
+  },
+  {
+    "id": "telefon_dzwoni",
+    "when": ["since:tapniecie>=30", "!flag:glos_dzwonil", "!flag:pracownia_otwarta"],
+    "effects": [{ "setFlag": "telefon_dzwoni" }, { "text": "t.telefon.dzwoni_daleko" }]
+  },
+  {
+    "id": "telefon_milknie",
+    "when": ["flag:telefon_dzwoni", "since:tapniecie>=40"],
+    "effects": [{ "clearFlag": "telefon_dzwoni" }, { "text": "t.telefon.milknie" }]
+  },
+  {
+    "id": "woda_szumi",
+    "when": ["since:tapniecie>=55", "!flag:woda_w_hali"],
+    "effects": [{ "text": "t.hala.woda_szumi" }]
+  },
+  {
+    "id": "woda_w_hali",
+    "when": ["since:tapniecie>=60"],
+    "effects": [{ "setFlag": "woda_w_hali" }, { "text": "t.hala.woda_zalala" }]
+  },
+  {
+    "id": "ladowarka_pod_gruzem",
+    "when": ["since:tapniecie>=80", "flag:rumowisko_odgarniete", "!flag:wstrzas_2"],
+    "effects": [{ "moveItem": { "item": "ladowarka", "to": null } }, { "setFlag": "ladowarka_zasypana" }]
+  },
+  {
+    "id": "wstrzas_2",
+    "when": ["since:tapniecie>=80"],
+    "effects": [
+      { "setFlag": "wstrzas_2" },
+      { "setFlag": "pekniecie_otwarte" },
+      { "setFlag": "droga_zasypana" },
+      { "text": "t.wstrzas_2" }
+    ]
+  },
+  {
+    "id": "zapis_pracownia",
+    "when": ["flag:pracownia_otwarta", "temp<40"],
+    "effects": [{ "checkpoint": "pracownia_otwarta" }]
+  },
+  {
+    "id": "k_uwolniony",
+    "when": ["at:zamknieta_komora", "!flag:k_uwolniony"],
+    "effects": [{ "setFlag": "k_uwolniony" }, { "follow": "k" }, { "say": { "npc": "k", "text": "t.k.wita" } }]
+  },
+  {
+    "id": "zapis_k",
+    "when": ["flag:k_uwolniony", "temp<40"],
+    "effects": [{ "checkpoint": "k_uwolniony" }]
+  },
+  {
+    "id": "dym",
+    "when": ["at:rozdzielnia"],
+    "effects": [{ "counter": { "id": "powietrze", "add": -1 } }],
+    "repeat": true
+  },
+  {
+    "id": "dym_ostrzezenie",
+    "when": ["at:rozdzielnia", "count:powietrze<4", "count:powietrze>=1"],
+    "effects": [{ "text": "t.rozdzielnia.malo_powietrza" }]
+  },
+  {
+    "id": "dym_wypycha",
+    "when": ["at:rozdzielnia", "count:powietrze<1"],
+    "effects": [{ "text": "t.rozdzielnia.bez_powietrza" }, { "goto": "laboratorium" }],
+    "repeat": true
+  },
+  {
+    "id": "wentylacja",
+    "when": ["flag:bornit_wolny", "temp<30"],
+    "effects": [{ "heat": { "perTurn": 0 } }]
+  },
+  {
+    "id": "k_o_modemie",
+    "when": ["flag:bornit_wolny", "here:k"],
+    "effects": [{ "say": { "npc": "k", "text": "t.k.modem" } }]
+  },
+  {
+    "id": "k_o_zalaniu",
+    "when": ["flag:gniazdo_zalane", "here:k"],
+    "effects": [{ "say": { "npc": "k", "text": "t.k.zalane" } }]
+  },
+  {
+    "id": "k_na_powierzchni",
+    "when": ["at:nadszybie", "flag:k_wyprowadzony"],
+    "effects": [{ "text": "t.nadszybie.k" }]
+  },
+  {
+    "id": "wydruki_na_powierzchni",
+    "when": ["at:nadszybie", "flag:wydruki_wyniesione"],
+    "effects": [{ "text": "t.nadszybie.wydruki" }]
+  },
+  {
+    "id": "koniec_aktu_2",
+    "when": ["at:nadszybie"],
+    "effects": [{ "card": "t.plansza.koniec_aktu_2" }]
+  }
+]

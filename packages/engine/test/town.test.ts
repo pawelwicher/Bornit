@@ -53,6 +53,14 @@ describe('warunki: pieniądze, czas i wartość', () => {
     expect(checkCondition(world, s, 'value=Sezamie, otwórz się')).toBe(false);
   });
 
+  it('value= z kreską przyjmuje każdą z wartości', () => {
+    const cond = 'value=20031963|20 marca 1963';
+    expect(checkCondition(world, s, cond, { value: '20.03.1963' })).toBe(true);
+    expect(checkCondition(world, s, cond, { value: '20 Marca 1963' })).toBe(true);
+    expect(checkCondition(world, s, cond, { value: '1963' })).toBe(false);
+    expect(() => checkCondition(world, s, 'value=abc|')).toThrow(/Zły warunek/);
+  });
+
   it('zły zapis kwoty albo godziny to błąd danych', () => {
     expect(() => checkCondition(world, s, 'money>=dużo')).toThrow(/Zły warunek/);
     expect(() => checkCondition(world, s, 'time>=25:00')).toThrow(/Zły warunek/);
@@ -97,6 +105,14 @@ describe('droga po mieście', () => {
     const again = playFrom(first.state, go('rynek'), go('targ'));
     expect(again.state.time).toBe('2000-01-02T08:25');
     expect(texts(again)[1]).toBe('Targ pod blaszanymi daszkami.');
+  });
+
+  it('oneWay: do miejsca dojdzie się z miasta, ale z niego nie ma dróg po mieście', () => {
+    const b = fixtureBundle();
+    b.locations.find((l) => l.id === 'targ')!.travel!.oneWay = true;
+    const w = loadWorld(b);
+    expect(Object.keys(w.locations['targ']!.exits)).toEqual([]);
+    expect(w.locations['rynek']!.exits['targ']).toMatchObject({ to: 'targ', travel: true });
   });
 
   it('znane miejsce może być zamknięte: wtedy pada tekst z travel.else', () => {

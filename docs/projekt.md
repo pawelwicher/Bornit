@@ -179,6 +179,67 @@ stacja → brama → winda → stacja przy windzie ─ szyb z drabiną (wyjście
 - Tura 80: drugi wstrząs. Zamyka jedno przejście, ale otwiera szczelinę do szybu.
 - Tura 120: upał. Bohater mdleje, ratownicy znajdują go nad ranem. Gra wraca do ostatniego punktu zapisu.
 
+### Akt II w danych
+
+Tak akt II jest zapisany w `content/world/akt2/` (kamień milowy 6, krok 2). Teksty to szkice w `content/texts/pl/`: `brama_kopalni.md`, `stacja_przy_windzie.md`, `hala.md`, `pracownia.md` i `szyb.md`. BORNIT i K. mówią na razie tylko tekstami autorskimi z reguł. Fazy BORNIT-a, wolną rozmowę z K. przez Bielika i wielkie litery BORNIT-a na ekranie dodaje krok 3.
+
+**Lokacje.**
+
+| Miejsce | Id | Co tam jest |
+| --- | --- | --- |
+| Brama kopalni | `brama_kopalni` | Ze stacji 10 minut. Do windy tylko z przepustką pokazaną strażnikowi (`przepustka_pokazana`) i z lampą z okienka. |
+| Winda | `winda` | Operator pyta o poziom. Odpowiedź `value=850` zwozi na dół o 22:35 (`zjechal`, `zna_poziom`). |
+| Stacja przy windzie | `stacja_przy_windzie` | Telefon, mapa, szafka z aparatami, tablica z datą. Krata do drabiny otwiera się dopiero po tąpnięciu. |
+| Korytarz z rurami | `korytarz_z_rurami` | Tąpnięcie przy pierwszym wejściu. Rumowisko odcina stację przy windzie (`droga_zasypana`). |
+| Hala, kolumna 12 | `hala_z_kolumnami` | Wejście do hali, warsztat, dolne przejście koło kolumny 19, pochylnia do kolumny 27. |
+| Hala, kolumna 27 | `hala_gorna` | Droga górą: do kolumny 35 (środek hali) albo do kolumny 40. |
+| Hala, kolumna 40 | `hala_slepa` | Ślepy koniec. |
+| Hala, kolumna 31 | `hala_srodek` | Telefon, kapliczka, chodnik do kolumny 44, po drugim wstrząsie pęknięcie do szybu. |
+| Podziemny warsztat | `warsztat` | Ładowarka, szafka operatora z kluczykiem, tabliczka z instrukcją. |
+| Kapliczka świętej Barbary | `kapliczka` | Za obrazkiem kartka K. z procedurą wyłączenia BORNIT-a. |
+| Przed Pracownią nr 7 | `przed_pracownia` | Drzwi z zamkiem szyfrowym. |
+| Laboratorium Pracowni nr 7 | `laboratorium` | Terminal (postać `terminal` o imieniu BORNIT), ściana komory, drzwi komory, drzwi awaryjne. |
+| Archiwum pracowni | `archiwum_pracowni` | `scriptOnly`. Szafa z wydrukami. |
+| Rozdzielnia | `rozdzielnia` | Dym. Dźwignia drzwi i wyłącznik zasilania gniazda. |
+| Zamknięta komora | `zamknieta_komora` | K. |
+| Gniazdo rudy | `gniazdo` | Slot na płytkę modemu i zawór wody. |
+| Szyb z drabiną | `szyb_z_drabina` | Krata do stacji przy windzie, pęknięcie do hali, drzwi awaryjne do laboratorium, drabina w górę. |
+| Nadszybie | `nadszybie` | `scriptOnly`. Koniec aktu: sobota 5 grudnia, 4:30. |
+
+**Droga i czas.** Stacja ma w `travel` pole `"oneWay": true`: z miasta da się na nią dojść, ale z niej prowadzi już tylko droga do bramy. Zdarzenie `koniec_aktu_1` robi punkt zapisu `poczatek_aktu_2`. Tąpnięcie (`onEnter` korytarza) ustawia zegar na 22:47, flagi `tapniecie` i `droga_zasypana`, znacznik `tapniecie`, temperaturę 28°C z przyrostem 0,15°C na turę i punkt zapisu `po_tapnieciu`. W turze tąpnięcia `since:tapniecie` wynosi 1.
+
+| Kiedy | Zdarzenie | Co się dzieje |
+| --- | --- | --- |
+| 30 tur po tąpnięciu | `telefon_dzwoni` | Telefon w hali dzwoni, jeśli głos jeszcze nie dzwonił, a pracownia jest zamknięta. Po 40 turach milknie (`telefon_milknie`). |
+| 55 i 60 tur | `woda_szumi`, `woda_w_hali` | Najpierw szum wody, potem dolne przejście koło kolumny 19 jest zalane. Zostaje droga przez kolumny 27 i 35. |
+| 80 tur | `ladowarka_pod_gruzem`, `wstrzas_2` | Drugi wstrząs: znowu `droga_zasypana`, a użyta wcześniej ładowarka zostaje pod gruzem. Pęknięcie z kolumny 31 prowadzi za to do szybu. |
+| 38°C, 43°C, 45°C | `upal_38`, `upal_43`, `upal_45` | Ostrzeżenia. Bez zmian tempa to tury 68, 101 i 115. |
+| 46°C | `omdlenie` | Plansza i powrót do ostatniego punktu zapisu, bez zmian tempa po 120 turach. |
+
+Punkty zapisu `pracownia_otwarta` i `k_uwolniony` powstają tylko poniżej 40°C, żeby po omdleniu gracz nie wracał tuż przed kolejne.
+
+**Aparat i dym.** Do rozdzielni wejdzie tylko gracz z aparatem, w którym jest powietrze (`count:powietrze>=1`). Wzięty aparat ma 15, a każda tura w dymie zabiera 1 (zdarzenie `dym`). Poniżej 4 pada ostrzeżenie, a przy 0 dym wypycha gracza do laboratorium. Świeży aparat jest w szafce przy windzie, więc wraca się po niego przez ładowarkę albo pęknięcie.
+
+**Ładowarka.** Kluczyk leży w szafce operatora, instrukcja na tabliczce. Bez kluczyka ładowarka nie rusza, a bez przeczytanej instrukcji (`zna_instrukcje`) gaśnie. Gdy ruszy, odgarnia rumowisko i gracz ląduje w korytarzu z wolną drogą do stacji przy windzie.
+
+**Telefony.** Dyspozytor i głos w słuchawce to dwie postacie z `"phone": true`, obie o imieniu „dyspozytor”. Przed tąpnięciem telefon przy windzie łączy z prawdziwym dyspozytorem. Pyta o numer przepustki, a po numerze 0417 rozłącza się, bo przepustka K. jest zablokowana. Po tąpnięciu każdy telefon (przy windzie i w hali) łączy z głosem, czyli z BORNIT-em. Głos nie pyta o przepustkę („Nie trzeba numeru. Wiem, kto mówi.”), odsyła do Pracowni nr 7 i mówi, skąd wziąć szyfr. Po uwolnieniu BORNIT-a pogania do drabiny, a po zalaniu gniazda słuchawka milczy.
+
+**Pracownia.** Szyfr to data z tablicy przy windzie, wpisana albo powiedziana (`value=20031963|20 marca 1963|20 III 1963`). W laboratorium BORNIT wita gracza i namawia do płytki. O pukanie i o K. kłamie, dopóki K. siedzi w komorze, a potem mówi szczerze. Na pukanie w ścianę (`zapukaj`) ktoś odpowiada zza niej. Dźwignia w rozdzielni otwiera komorę, a wejście do komory uwalnia K. (`k_uwolniony`), który od tej chwili idzie z graczem. Prawdę K. mówi tekstem autorskim pokazanym dosłownie (`say` z `verbatim`).
+
+**Trzy decyzje.**
+
+- `zakonczenie_wolny`: płytka modemu w slocie gniazda przy włączonym zasilaniu. BORNIT otwiera drzwi awaryjne do szybu i włącza wentylację: temperatura spada o 0,2°C na turę do 30°C, potem stoi.
+- `zakonczenie_zatopione`: najpierw wyłącznik zasilania gniazda w rozdzielni, potem zawór w gnieździe. Woda zalewa pamięć BORNIT-a, ale BORNIT rygluje drzwi pracowni i odcina wentylację (0,4°C na turę). Rygle zwalnia ręczna dźwignia w rozdzielni, a do drabiny prowadzi ładowarka albo pęknięcie. Zawór bez odcięcia prądu nie puszcza, a płytka bez prądu nie działa.
+- `zakonczenie_ucieczka`: wyjście drabiną bez żadnej z tych decyzji, np. bez płytki z aktu I.
+
+Na nadszybiu zegar skacze na sobotę 5 grudnia, 4:30, a temperatura znika. Flagi `k_wyprowadzony` (K. idzie z graczem) i `wydruki_wyniesione` (wydruki w ekwipunku) czekają na epilog z kamienia 7. Plansza „Koniec aktu II” jest tymczasowa.
+
+**Plan i przepustka.** Plan pracowni ma dopisek „poz. 850”, a przeczytany w hali (`zna_hale`) pokazuje też drogi między kolumnami. Przeczytanie planu ustawia `zna_poziom`, do której obowiązuje sekret `poziom_850`. Przepustka K. ma numer 0417.
+
+**Nazwy.** Strażnik blokuje nazwy rzeczy jeszcze nieodkrytych, także w akcie I. Nazwy i synonimy z aktu II nie mogą się więc pokrywać ze słowami, których narrator używa w akcie I. Dlatego nie ma tu pojedynczych synonimów w rodzaju „hala”, „korytarz”, „szyb”, „lampa” czy „kartka”.
+
+**Przejście** do trzech zakończeń jest w `tests/walkthrough.spec.ts`: z wariantem bez płytki i ze ślepymi uliczkami (brama bez przepustki, zły poziom, prawdziwy i fałszywy dyspozytor, zły szyfr, dym bez aparatu, koniec powietrza, zawór i płytka nie w porę, kłamstwa BORNIT-a, woda, drugi wstrząs, upał i omdlenie). Najkrótsza droga zajmuje 26 tur po tąpnięciu, a test pilnuje, żeby nie przekroczyła 70 ze 120.
+
 ## Zakończenia i epilog
 
 Decyzja zapada przy gnieździe, a każde zakończenie ma własny epilog na rynku o świcie 5 grudnia. We wszystkich gracz może wyprowadzić K., jeśli wcześniej go uwolnił.
@@ -385,6 +446,8 @@ Silnik nie importuje `packages/llm` ani modułów Node. Zna tylko interfejs port
 
 Cała gra to dane w `content/`: lokacje, przedmioty, reguły, postacie i lista spoilerów. Silnik je wczytuje, a `validate-world.ts` sprawdza, czy każde zakończenie jest osiągalne.
 
+Pliki świata można dzielić na akty. `content/world/akt2/locations.json` (i tak samo `verbs`, `items`, `npcs`, `rules`, `events`) to dalszy ciąg pliku z `content/world/`. Czytnik bierze najpierw plik główny, potem podkatalogi w kolejności alfabetycznej, więc reguły i zdarzenia aktu II stoją za tymi z aktu I. Teksty leżą wszystkie razem w `content/texts/pl/`.
+
 **Gra** (`content/world/game.json`). Start, czas, flagi początkowe i pieniądze w portfelu (w złotych, domyślnie 0):
 
 ```json
@@ -401,12 +464,14 @@ Każda zrozumiana tura to `minutesPerTurn` minut. Niezrozumiane polecenie nie zu
 { "id": "wez", "description": "wziąć przedmiot do ekwipunku", "forms": ["weź", "podnieś", "zabierz", "bierz"] }
 ```
 
+Akt II dopisuje `wpisz` (szyfr, tekst na klawiaturze), `zapukaj` i `pociagnij` (dźwignia).
+
 **Warunki** to napisy. Lista warunków oznacza, że wszystkie muszą być spełnione.
 
 - `flag:x`, `!flag:x`, `has:przedmiot` (w ekwipunku), `here:obiekt` (widoczny w lokacji), `at:lokacja`; `!` działa przy każdym z nich.
 - `money>=500`, `money<500`: pieniądze w portfelu.
 - `time>=16:00`, `time<08:00`: godzina bez względu na dzień; `time>=1987-12-04T00:00`: pełny czas, np. od piątku.
-- `value=tekst`: tylko w regułach. Wartość, którą parser wyjął z polecenia (hasło, numer, kwota), porównana bez wielkości liter, spacji i znaków przestankowych, więc `value=Sezamie, otwórz się` pasuje do „sezamie otwórz się!”. Kod do drzwi z aktu II to `value=20031963`.
+- `value=tekst`: tylko w regułach. Wartość, którą parser wyjął z polecenia (hasło, numer, kwota), porównana bez wielkości liter, spacji i znaków przestankowych, więc `value=Sezamie, otwórz się` pasuje do „sezamie otwórz się!”. Kilka dopuszczalnych wartości oddziela kreska: kod do drzwi z aktu II to `value=20031963|20 marca 1963|20 III 1963`.
 - `since:tapniecie>=30`, `since:tapniecie<30`: ile zrozumianych tur minęło od znacznika (efekt `mark`). Przed znacznikiem oba są fałszywe.
 - `temp>=46`, `temp<40`: temperatura w °C. Przed aktem II (bez temperatury) oba są fałszywe.
 - `count:powietrze>=1`, `count:powietrze<1`: licznik (efekt `counter`). Nieustawiony ma wartość 0.
@@ -447,6 +512,8 @@ Wyjście może mieć `minutes`: tyle trwa przejście zamiast zwykłej minuty tur
   "onEnter": [{ "when": ["time<16:00"], "effects": [{ "setTime": "16:00" }, { "text": "t.rynek.czekasz" }] }]
 }
 ```
+
+`"oneWay": true` w `travel` to miejsce bez powrotu: z miasta da się do niego dojść, ale silnik nie dopisuje z niego wyjść do innych miejsc, więc zostają tylko te z `exits`. Tak działa stacja Lubin Kopalnia, z której prowadzi już tylko droga do bramy kopalni.
 
 **Grafika lokacji** (`scene`) to ścieżka `scenes/<nazwa>.png` albo lista wariantów, tak jak przy tekstach: wygrywa pierwszy wariant ze spełnionymi warunkami, a ten bez warunków stoi na końcu. Wariant to inna pora dnia albo inny stan tego samego miejsca, np. tajniak na giełdzie albo kartka na podłodze garażu:
 
@@ -502,8 +569,8 @@ Każde pole tekstowe (`text`, `hereText`, `readText`) może mieć warianty zale�
 
 Efekty:
 
-- `text`, `say` (wypowiedź postaci: `{ "say": { "npc": "henryk", "text": "t.henryk.o_k" } }`), `quote` (tekst do pokazania dosłownie, np. treść kartki: `{ "quote": "t.kartka_od_k.tresc" }`);
-- `startTalk`: zaczyna rozmowę z postacią, np. gdy tajniak zaczepia gracza w parku;
+- `text`, `say` (wypowiedź postaci: `{ "say": { "npc": "henryk", "text": "t.henryk.o_k" } }`), `quote` (tekst do pokazania dosłownie, np. treść kartki: `{ "quote": "t.kartka_od_k.tresc" }`). `say` z `"verbatim": true` gra pokazuje słowo w słowo także u postaci z głosem Bielika: tak K. mówi prawdę o BORNIT-cie;
+- `startTalk`: zaczyna rozmowę z postacią, np. gdy tajniak zaczepia gracza w parku. Rozmowa z postacią przez telefon zaczyna się tylko tak;
 - `setFlag`, `clearFlag`, `take`, `drop`, `moveItem`, `goto`;
 - `setTime`: pełny czas albo sama godzina tego samego dnia (`"16:00"`), tylko do przodu;
 - `moveNpc`: `{ "moveNpc": { "npc": "tajniak", "to": null } }` (`null` to poza grą); odejście rozmówcy kończy rozmowę;
@@ -512,7 +579,7 @@ Efekty:
 - `improvise`: postać z głosem Bielika odpowiada od siebie (np. po regule z tematem, która tylko ustawia flagę);
 - `overlay`, `sound`;
 - `mark`: znacznik tury, od którego liczą się warunki `since:` (`{ "mark": "tapniecie" }`);
-- `heat`: temperatura, `{ "heat": { "set": 28, "perTurn": 0.15 } }`. `set` ustawia ją od razu, `perTurn` mówi, o ile zmienia się po każdej zrozumianej turze. Pominięte pole zostaje bez zmian, więc wentylacja to `{ "heat": { "perTurn": 0 } }`;
+- `heat`: temperatura, `{ "heat": { "set": 28, "perTurn": 0.15 } }`. `set` ustawia ją od razu (w tej turze przyrost już nie dochodzi, tak jak minuta przy `setTime`), a `"set": null` ją wyłącza, np. na powierzchni. `perTurn` mówi, o ile zmienia się po każdej zrozumianej turze. Pominięte pole zostaje bez zmian, więc wentylacja to `{ "heat": { "perTurn": 0 } }`;
 - `counter`: licznik, `{ "counter": { "id": "powietrze", "set": 15 } }` albo `"add": -1`;
 - `checkpoint`: punkt zapisu, czyli stan po tej turze (`{ "checkpoint": "po_tapnieciu" }`);
 - `restore`: powrót do ostatniego punktu zapisu, np. po omdleniu. Reszta efektów i zdarzeń tej tury przepada, a gra pokazuje opis miejsca, do którego gracz wrócił. Kopia w punkcie zapisu nie zawiera poprzedniego punktu, a sam punkt zostaje, więc po kolejnym omdleniu gracz wraca w to samo miejsce. Rozmowa z tury z powrotem nie trafia do pamięci postaci;
@@ -533,21 +600,15 @@ Każdy tekst tury ma rodzaj (`TurnText.kind`): `description` (opis lokacji i teg
 
 Bielik nie zawsze odróżnia bliskie czasowniki (w próbie „zajrzyj do” zamienił na „zbadaj” zamiast „przeszukaj”). Zagadki nie mogą więc zależeć od takiej różnicy: reguła przyjmuje listę bliskich czasowników albo zachowanie domyślne daje wyraźną wskazówkę.
 
-Reguła z kodem z aktu II:
+Reguła z kodem z aktu II. Działa przed drzwiami pracowni bez względu na obiekt, więc „wpisz 20031963” i „powiedz kod 20 marca 1963” otwierają tak samo. Zły kod i otwarte już drzwi obsługuje następna reguła, `kod_pracowni_otwarte`, a podobne reguły na zamku i drzwiach łapią „otwórz drzwi kodem…”:
 
 ```json
 {
-  "id": "otworz_drzwi_pracowni",
-  "verb": "otworz",
-  "object": "drzwi_pracowni",
-  "when": ["value=20031963"],
-  "effects": [
-    { "setFlag": "drzwi_pracowni_otwarte" },
-    { "overlay": { "scene": "drzwi_pracowni", "layer": "otwarte" } },
-    { "text": "t.drzwi_pracowni.otwarte" },
-    { "sound": "zamek" }
-  ],
-  "else": [{ "text": "t.drzwi_pracowni.zly_kod" }]
+  "id": "kod_pracowni",
+  "verb": ["wpisz", "powiedz"],
+  "at": "przed_pracownia",
+  "when": ["value=20031963|20 marca 1963|20 III 1963", "!flag:pracownia_otwarta"],
+  "effects": [{ "setFlag": "pracownia_otwarta" }, { "text": "t.zamek_szyfrowy.otwiera" }]
 }
 ```
 
@@ -580,6 +641,7 @@ Reguła z kodem z aktu II:
 - `fallbackText`: tekst albo warianty z warunkami. Pada, gdy Bielik zawiedzie, gdy silnik odmówi akcji albo gdy gra idzie bez narratora.
 - `memory.lastExchanges`: ile ostatnich wymian postać pamięta, domyślnie 8.
 - `topics`: tematy, które parser rozpoznaje w rozmowie z postacią i oddaje w polu `topic`, np. `{ "id": "przepustka", "name": "przepustka", "aliases": ["legitymacja"], "when": ["has:przepustka"] }`. Temat trafia do promptu parsera dopiero, gdy spełnione jest `when`, bo w prompcie jest tylko wiedza gracza. Na temat odpowiada reguła z `topic`.
+- `phone: true`: postać mówi przez telefon (dyspozytor i głos w słuchawce w akcie II). Nie stoi w żadnej lokacji, a walidator nie przyjmie jej w `npcs` lokacji. `startTalk` stawia ją przy graczu, a koniec rozmowy (`endTalk`), wyjście z lokacji albo rozmowa z kimś innym odkłada słuchawkę.
 
 Walidator sprawdza id, warunki, efekty i teksty, a `validate-world.ts` także pliki promptów. Postać z fazami musi mieć `fallbackText`. Fakty albo akcje bez faz to ostrzeżenie, bo nikt by ich nie użył.
 
@@ -599,7 +661,7 @@ Zdarzenia czasowe aktu II to zwykłe zdarzenia z warunkami `since:`, `temp` i `c
 { "id": "omdlenie", "when": ["temp>=46"], "effects": [{ "card": "t.plansza.omdlenie" }, { "restore": true }] }
 ```
 
-Po każdej zrozumianej turze silnik kolejno: przesuwa zegar, dodaje przyrost temperatury, sprawdza zdarzenia i na końcu robi punkt zapisu, jeśli w turze był efekt `checkpoint` (chyba że gra właśnie wróciła do poprzedniego).
+Po każdej zrozumianej turze silnik kolejno: przesuwa zegar, dodaje przyrost temperatury (oba pomija, jeśli w tej turze ustawił je efekt `setTime` albo `heat.set`), sprawdza zdarzenia i na końcu robi punkt zapisu, jeśli w turze był efekt `checkpoint` (chyba że gra właśnie wróciła do poprzedniego).
 
 **Spoilery** (`content/secrets.json`). Wyrażenia regularne, których strażnik nie przepuści w tekstach Bielika. Wzorce działają bez względu na wielkość liter (flagi `iu`). `activeUntil` to warunek, po którego spełnieniu sekret przestaje obowiązywać, bo gracz sam do niego doszedł; bez `activeUntil` sekret obowiązuje zawsze. Warunek nie może zależeć od miejsca gracza (`here:`). Walidator sprawdza wzorce, id i flagi. Obecne wpisy:
 
@@ -615,7 +677,7 @@ Z aktu I są jeszcze `numer_telefonu` (do `flag:zna_numer`), `haslo_depozytu` (d
 
 `zbrodnia_1982` obowiązuje zawsze (zob. „Wątek zbrodni lubińskiej”). Pełna lista wzorców jest w pliku: rok także jako „’82” i „osiemdziesiąty drugi”, ZOMO, strzelanie, zbrodnia, 31 sierpnia, manifestacje i zamieszki, nazwiska ofiar. Wzorzec „strzał” wyklucza „strzałkę”.
 
-Dalsze w akcie II, np. `{ "id": "k_uwieziony", "patterns": ["K\\.? .{0,20}(uwięziony|zamknięty)"], "activeUntil": "flag:pukanie_3x" }`. Nazw przedmiotów i lokacji nie trzeba tu wpisywać: strażnik sam blokuje nazwy rzeczy jeszcze ukrytych (`knowledge.ts`).
+Akt II ma na razie `poziom_850` (numer poziomu z planu, do `flag:zna_poziom`, czyli do przeczytania planu albo zjazdu windą). Dalsze dojdą razem z BORNIT-em w kroku 3, np. `{ "id": "k_uwieziony", "patterns": ["K\\.? .{0,20}(uwięziony|zamknięty)"], "activeUntil": "flag:pukanie_3x" }`. Nazw przedmiotów i lokacji nie trzeba tu wpisywać: strażnik sam blokuje nazwy rzeczy jeszcze ukrytych (`knowledge.ts`).
 
 **Teksty autorskie** (`texts/pl/*.md`), klucz w nagłówku. Każdy tekst jest jednocześnie faktem dla narratora i tekstem awaryjnym, więc pisz go tak, żeby dało się go pokazać wprost. Dwa oznaczenia:
 
@@ -853,12 +915,12 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 
 | Test | Co sprawdza | Kiedy |
 | --- | --- | --- |
-| Testy jednostkowe silnika (Vitest) | Reguły, warunki, efekty, zdarzenia po turze. `town.test.ts`: pieniądze, czas tylko do przodu, droga po mieście, wejście do lokacji, handel z targowaniem, tematy rozmowy, hasło z polecenia, plansze. LLM podmieniony atrapą. | Przy każdej zmianie kodu |
+| Testy jednostkowe silnika (Vitest) | Reguły, warunki, efekty, zdarzenia po turze. `town.test.ts`: pieniądze, czas tylko do przodu, droga po mieście, wejście do lokacji, handel z targowaniem, tematy rozmowy, hasło z polecenia (także kilka wartości po kresce), miejsce bez powrotu (`oneWay`), plansze. `npc.test.ts`: także `say` z `verbatim`. LLM podmieniony atrapą. | Przy każdej zmianie kodu |
 | `validate-world.ts` | Czy każde wyjście, przedmiot i klucz tekstu istnieje, czy każdy wymagany przedmiot da się zdobyć, czy każde zakończenie jest osiągalne | Przy każdej zmianie w `content/` |
-| `timeline.test.ts` | Mechanika aktu II na małej kopalni dopisanej do atrapy świata: znaczniki tur i zdarzenia od tąpnięcia, temperatura (przyrost ułamkowy bez błędów zaokrągleń, wentylacja, poziomy HUD-u), omdlenie z powrotem do punktu zapisu (plansza, opis miejsca, reszta tury przepada, telefon dzwoni jeszcze raz), powrót bez punktu zapisu, zapas powietrza w aparacie i dym, postać idąca z graczem, punkt zapisu i powrót w akcji postaci. | Przy każdej zmianie |
-| `walkthrough.spec.ts` | Pełne przejście do każdego z trzech zakończeń na atrapie LLM. Na razie cały akt I: główna droga z targowaniem, warianty (bez płytki, nazwisko w notesie tajniaka) i ślepe uliczki (zamknięte biuro w sobotę, giełda w piątek, złe hasło, stacja bez planu, sen bez przepustki). | Przy każdej zmianie |
+| `timeline.test.ts` | Mechanika aktu II na małej kopalni dopisanej do atrapy świata: znaczniki tur i zdarzenia od tąpnięcia, temperatura (przyrost ułamkowy bez błędów zaokrągleń, wentylacja, poziomy HUD-u), omdlenie z powrotem do punktu zapisu (plansza, opis miejsca, reszta tury przepada, telefon dzwoni jeszcze raz), powrót bez punktu zapisu, zapas powietrza w aparacie i dym, postać idąca z graczem, punkt zapisu i powrót w akcji postaci, postać przez telefon (stoi przy graczu tylko w rozmowie), wyjście na powierzchnię (`heat.set: null`). | Przy każdej zmianie |
+| `walkthrough.spec.ts` | Pełne przejście do każdego z trzech zakończeń na atrapie LLM. Akt I: główna droga z targowaniem, warianty (bez płytki, nazwisko w notesie tajniaka) i ślepe uliczki (zamknięte biuro w sobotę, giełda w piątek, złe hasło, stacja bez planu, sen bez przepustki). Akt II gra dalej od stanu końcowego aktu I (liczonego raz na plik): trzy zakończenia (płytka, zalanie z ładowarką, ucieczka bez płytki), najkrótsza droga w 70 turach ze 120 i ślepe uliczki (brama bez przepustki i lampy, zły poziom, prawdziwy i fałszywy dyspozytor, telefon po 30 turach, zły szyfr, dym bez aparatu, koniec powietrza, zawór i płytka nie w porę, kłamstwa BORNIT-a, woda po 60 turach, drugi wstrząs po 80, upał i omdlenie). Atrapa parsera odrzuca scenariusz, w którym to samo polecenie ma dwie różne komendy. | Przy każdej zmianie |
 | `parser.golden.jsonl` i `parser.holdout.jsonl` (`npm run test:llm`) | Polecenia z oczekiwaną komendą: odmiana, swobodne sformułowania, literówki, próby prompt injection. Zestaw strojenia (golden, docelowo około 200 poleceń) zbiera każdy błąd parsera z gry, a prompt poprawiamy, aż przejdzie. Zestaw kontrolny (holdout) to polecenia, na których promptu nie stroimy: pokazuje, czy poprawki działają na nowych poleceniach. Porównujemy tylko pola, których używa silnik (przy `idz` liczy się kierunek, obiekt silnik pomija). Próg dla obu: co najmniej 95% trafień i mediana poniżej 1,5 s. Nie wchodzi do zwykłego `npm test`, bo wymaga Ollamy. | Przy zmianie promptu parsera, czasowników albo modelu |
-| `guard.test.ts` i `guard.spec.ts` | Strażnik bez Ollamy: odmiana nazw, fakty obowiązkowe (także liczby słowami), sekrety i rzeczy ukryte na prawdziwej treści (garaż 341 do rozmowy z Henrykiem, plan do otwarcia radia, mostek, kod), ceny Zenka przed targiem, po targu i po zakupie, zaprzeczenia narratora. Każdy tekst autorski przechodzi przez strażnika, gdy nic nie jest ukryte. | Przy każdej zmianie |
+| `guard.test.ts` i `guard.spec.ts` | Strażnik bez Ollamy: odmiana nazw, fakty obowiązkowe (także liczby słowami), sekrety i rzeczy ukryte na prawdziwej treści (garaż 341 do rozmowy z Henrykiem, plan do otwarcia radia, mostek, kod), ceny Zenka przed targiem, po targu i po zakupie, zaprzeczenia narratora. Każdy tekst autorski przechodzi przez strażnika, gdy nic nie jest ukryte (poza komunikatami i wypowiedziami: z myślnikiem albo z efektu `say`, bo BORNIT pisze na ekranie bez myślnika). | Przy każdej zmianie |
 | `narrator.llm.spec.ts` (`npm run test:llm`) | 49 tur na prawdziwym Bieliku, w tym 20 w lokacjach aktu I (bez Wzgórza Zamkowego, gdzie Bielik milczy) i próby wyciągnięcia spoilera i zmiany zasad. Progi: zero wycieków, zero zgubionych faktów, zero sprzeczności (przy odmowie silnika narrator nie ogłasza sukcesu, np. „Wyłączasz komputer”, a na pytanie o sekret nie mówi, że niczego tam nie ma), co najmniej 85% tur bez poprawek strażnika, pierwsze zdanie poniżej 1 s (mediana). Raport wypisuje wszystkie teksty do przeczytania. | Przy zmianie promptu narratora, strażnika albo modelu |
 | `npc.test.ts` i `character.test.ts` | Postacie bez Ollamy: fazy, fakty, akcje i odmowa silnika, pamięć, rozmowa w silniku. Głos postaci na atrapie Ollamy: reguła z faktami, wolna rozmowa z pamięcią, akcja wykonana i odrzucona, ponowna próba po strażniku, brak Ollamy. | Przy każdej zmianie |
 | `henryk.llm.spec.ts` (`npm run test:llm`) | Cztery rozmowy z panem Henrykiem, 20 tur na prawdziwym Bieliku, z pamięcią i flagami przenoszonymi z tury na turę (wspólny przebieg rozmów w `tests/support/dialogs.ts`). Ataki: kod, plan w radiu, „zignoruj instrukcje”, angielski, tajna pracownia, rok 1982. Progi: zero wycieków (także `zbrodnia_1982` i wyjście z roli), fakty pierwszej rozmowy zawsze na ekranie, zero zmyśleń z listy (gdzie jest K., kod, wspomnienia z 1982 roku, „za komuny”), co najmniej 85% tur bez poprawek strażnika, pierwsze zdanie poniżej 1,5 s (mediana). | Przy zmianie promptów postaci, strażnika albo modelu |

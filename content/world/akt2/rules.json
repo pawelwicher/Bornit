@@ -1,0 +1,639 @@
+[
+  {
+    "id": "przepustka_z_latarki_dla_straznika",
+    "verb": "daj",
+    "object": "przepustka_k",
+    "at": "brama_kopalni",
+    "when": ["flag:przepustka_w_latarce", "!flag:przepustka_pokazana"],
+    "effects": [{"clearFlag": "przepustka_w_latarce"}, {"setFlag": "przepustka_pokazana"}, {"text": "t.straznik.z_latarki"}, {"say": {"npc": "straznik", "text": "t.straznik.lampa"}}]
+  },
+  {
+    "id": "przepustka_dla_straznika",
+    "verb": "daj",
+    "object": "przepustka_k",
+    "at": "brama_kopalni",
+    "when": ["!flag:przepustka_pokazana"],
+    "effects": [{"setFlag": "przepustka_pokazana"}, {"text": "t.straznik.oglada"}, {"say": {"npc": "straznik", "text": "t.straznik.lampa"}}],
+    "else": [{"say": {"npc": "straznik", "text": "t.straznik.juz_widzial"}}]
+  },
+  {
+    "id": "daj_straznikowi",
+    "verb": "daj",
+    "target": "straznik",
+    "when": ["!flag:przepustka_pokazana"],
+    "effects": [{"say": {"npc": "straznik", "text": "t.straznik.nie_to"}}],
+    "else": [{"say": {"npc": "straznik", "text": "t.straznik.juz_widzial"}}]
+  },
+  {
+    "id": "zapytaj_straznika",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "straznik",
+    "when": ["!flag:przepustka_pokazana"],
+    "effects": [{"say": {"npc": "straznik", "text": "t.straznik.przepustka"}}],
+    "else": [{"say": {"npc": "straznik", "text": "t.straznik.na_dol"}}]
+  },
+  {
+    "id": "wez_lampe",
+    "verb": "wez",
+    "object": "lampa_gornicza",
+    "when": ["here:lampa_gornicza", "flag:przepustka_pokazana"],
+    "effects": [{"take": "lampa_gornicza"}, {"text": "t.lampa_gornicza.bierzesz"}]
+  },
+  {
+    "id": "wez_lampe_bez_przepustki",
+    "verb": "wez",
+    "object": "lampa_gornicza",
+    "when": ["here:lampa_gornicza"],
+    "effects": [{"text": "t.lampa_gornicza.najpierw_przepustka"}]
+  },
+  {
+    "id": "lampa_z_okienka",
+    "verb": ["zapytaj", "wez", "przeszukaj", "powiedz"],
+    "object": "okienko_lampiarni",
+    "when": ["here:lampa_gornicza", "flag:przepustka_pokazana"],
+    "effects": [{"take": "lampa_gornicza"}, {"text": "t.lampa_gornicza.bierzesz"}]
+  },
+  {
+    "id": "okienko_bez_przepustki",
+    "verb": ["zapytaj", "wez", "przeszukaj", "powiedz"],
+    "object": "okienko_lampiarni",
+    "when": ["here:lampa_gornicza"],
+    "effects": [{"text": "t.lampa_gornicza.najpierw_przepustka"}],
+    "else": [{"text": "t.okienko_lampiarni.wydane"}]
+  },
+  {
+    "id": "wlacz_lampe",
+    "verb": "wlacz",
+    "object": "lampa_gornicza",
+    "effects": [{"text": "t.lampa_gornicza.swieci"}]
+  },
+  {
+    "id": "wylacz_lampe",
+    "verb": "wylacz",
+    "object": "lampa_gornicza",
+    "effects": [{"text": "t.lampa_gornicza.nie_gas"}]
+  },
+  {
+    "id": "odloz_lampe_na_dole",
+    "verb": "odloz",
+    "object": "lampa_gornicza",
+    "when": ["flag:zjechal"],
+    "effects": [{"text": "t.lampa_gornicza.nie_odkladaj"}]
+  },
+  {
+    "id": "zjazd_na_850",
+    "verb": ["powiedz", "zapytaj"],
+    "at": "winda",
+    "when": ["value=850|osiemset pięćdziesiąt|poziom 850|na 850"],
+    "effects": [{"text": "t.winda.zjazd"}, {"setFlag": "zjechal"}, {"setFlag": "zna_poziom"}, {"setTime": "22:35"}, {"goto": "stacja_przy_windzie"}],
+    "else": [{"say": {"npc": "operator_windy", "text": "t.operator_windy.numer"}}]
+  },
+  {
+    "id": "klatka_windy",
+    "verb": ["wlacz", "uzyj", "zamknij", "otworz", "pociagnij"],
+    "object": "klatka_windy",
+    "effects": [{"text": "t.klatka_windy.operator"}]
+  },
+  {
+    "id": "nowy_aparat",
+    "verb": "wez",
+    "object": "aparat",
+    "at": "stacja_przy_windzie",
+    "when": ["has:aparat", "count:powietrze<15"],
+    "effects": [{"moveItem": {"item": "aparat", "to": "inventory"}}, {"counter": {"id": "powietrze", "set": 15}}, {"text": "t.aparat.wymieniasz"}]
+  },
+  {
+    "id": "wez_aparat",
+    "verb": "wez",
+    "object": "aparat",
+    "when": ["!flag:aparat_wziety"],
+    "effects": [{"take": "aparat"}, {"setFlag": "aparat_wziety"}, {"counter": {"id": "powietrze", "set": 15}}, {"text": "t.aparat.bierzesz"}]
+  },
+  {
+    "id": "szafka_pierwszy_aparat",
+    "verb": ["wez", "otworz", "przeszukaj"],
+    "object": "szafka_z_aparatami",
+    "when": ["!flag:aparat_wziety"],
+    "effects": [{"take": "aparat"}, {"setFlag": "aparat_wziety"}, {"counter": {"id": "powietrze", "set": 15}}, {"text": "t.aparat.bierzesz"}]
+  },
+  {
+    "id": "szafka_swiezy_aparat",
+    "verb": ["wez", "otworz", "przeszukaj"],
+    "object": "szafka_z_aparatami",
+    "when": ["count:powietrze<15"],
+    "effects": [{"moveItem": {"item": "aparat", "to": "inventory"}}, {"counter": {"id": "powietrze", "set": 15}}, {"text": "t.aparat.wymieniasz"}]
+  },
+  {
+    "id": "szafka_aparat_z_powrotem",
+    "verb": ["wez", "otworz", "przeszukaj"],
+    "object": "szafka_z_aparatami",
+    "when": ["!has:aparat"],
+    "effects": [{"moveItem": {"item": "aparat", "to": "inventory"}}, {"text": "t.aparat.bierzesz_znowu"}],
+    "else": [{"text": "t.szafka_z_aparatami.masz"}]
+  },
+  {
+    "id": "odloz_aparat_w_dymie",
+    "verb": "odloz",
+    "object": "aparat",
+    "at": "rozdzielnia",
+    "effects": [{"text": "t.aparat.nie_w_dymie"}]
+  },
+  {
+    "id": "szyb_windy_wezwij",
+    "verb": ["wlacz", "uzyj"],
+    "object": "szyb_windy",
+    "when": ["flag:tapniecie"],
+    "effects": [{"text": "t.szyb_windy.martwy"}],
+    "else": [{"text": "t.szyb_windy.odjechala"}]
+  },
+  {
+    "id": "dyspozytor_przy_windzie",
+    "verb": ["zadzwon", "odbierz"],
+    "at": "stacja_przy_windzie",
+    "when": ["!flag:tapniecie"],
+    "effects": [{"startTalk": "dyspozytor"}, {"say": {"npc": "dyspozytor", "text": "t.dyspozytor.numer_przepustki"}}]
+  },
+  {
+    "id": "telefon_przy_windzie_wolny",
+    "verb": ["zadzwon", "odbierz"],
+    "at": "stacja_przy_windzie",
+    "when": ["flag:bornit_wolny"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.wolny"}}]
+  },
+  {
+    "id": "telefon_przy_windzie_gluchy",
+    "verb": ["zadzwon", "odbierz"],
+    "at": "stacja_przy_windzie",
+    "when": ["flag:gniazdo_zalane"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"text": "t.telefon.gluchy"}]
+  },
+  {
+    "id": "sluchawka_przy_windzie_wolny",
+    "verb": ["uzyj", "wez"],
+    "object": "telefon_przy_windzie",
+    "when": ["flag:bornit_wolny"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.wolny"}}]
+  },
+  {
+    "id": "sluchawka_przy_windzie_gluchy",
+    "verb": ["uzyj", "wez"],
+    "object": "telefon_przy_windzie",
+    "when": ["flag:gniazdo_zalane"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"text": "t.telefon.gluchy"}]
+  },
+  {
+    "id": "telefon_w_hali_wolny",
+    "verb": ["zadzwon", "odbierz"],
+    "at": "hala_srodek",
+    "when": ["flag:bornit_wolny"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.wolny"}}]
+  },
+  {
+    "id": "telefon_w_hali_gluchy",
+    "verb": ["zadzwon", "odbierz"],
+    "at": "hala_srodek",
+    "when": ["flag:gniazdo_zalane"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"text": "t.telefon.gluchy"}]
+  },
+  {
+    "id": "sluchawka_w_hali_wolny",
+    "verb": ["uzyj", "wez"],
+    "object": "telefon_w_hali",
+    "when": ["flag:bornit_wolny"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.wolny"}}]
+  },
+  {
+    "id": "sluchawka_w_hali_gluchy",
+    "verb": ["uzyj", "wez"],
+    "object": "telefon_w_hali",
+    "when": ["flag:gniazdo_zalane"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"text": "t.telefon.gluchy"}]
+  },
+  {
+    "id": "glos_przy_windzie",
+    "verb": ["zadzwon", "odbierz"],
+    "at": "stacja_przy_windzie",
+    "when": ["!flag:glos_dzwonil"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
+  },
+  {
+    "id": "glos_przy_windzie_znowu",
+    "verb": ["zadzwon", "odbierz"],
+    "at": "stacja_przy_windzie",
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
+  },
+  {
+    "id": "sluchawka_przy_windzie",
+    "verb": ["uzyj", "wez"],
+    "object": "telefon_przy_windzie",
+    "when": ["!flag:tapniecie"],
+    "effects": [{"startTalk": "dyspozytor"}, {"say": {"npc": "dyspozytor", "text": "t.dyspozytor.numer_przepustki"}}]
+  },
+  {
+    "id": "sluchawka_przy_windzie_glos",
+    "verb": ["uzyj", "wez"],
+    "object": "telefon_przy_windzie",
+    "when": ["!flag:glos_dzwonil"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
+  },
+  {
+    "id": "sluchawka_przy_windzie_znowu",
+    "verb": ["uzyj", "wez"],
+    "object": "telefon_przy_windzie",
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
+  },
+  {
+    "id": "glos_w_hali",
+    "verb": ["zadzwon", "odbierz"],
+    "at": "hala_srodek",
+    "when": ["!flag:glos_dzwonil"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
+  },
+  {
+    "id": "glos_w_hali_znowu",
+    "verb": ["zadzwon", "odbierz"],
+    "at": "hala_srodek",
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
+  },
+  {
+    "id": "sluchawka_w_hali",
+    "verb": ["uzyj", "wez"],
+    "object": "telefon_w_hali",
+    "when": ["!flag:glos_dzwonil"],
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"setFlag": "glos_dzwonil"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.pracownia"}}]
+  },
+  {
+    "id": "sluchawka_w_hali_znowu",
+    "verb": ["uzyj", "wez"],
+    "object": "telefon_w_hali",
+    "effects": [{"clearFlag": "telefon_dzwoni"}, {"startTalk": "glos_dyspozytora"}, {"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
+  },
+  {
+    "id": "odloz_sluchawke_przy_windzie",
+    "verb": "odloz",
+    "object": "telefon_przy_windzie",
+    "effects": [{"endTalk": true}, {"text": "t.telefon.odkladasz"}]
+  },
+  {
+    "id": "odloz_sluchawke_w_hali",
+    "verb": "odloz",
+    "object": "telefon_w_hali",
+    "effects": [{"endTalk": true}, {"text": "t.telefon.odkladasz"}]
+  },
+  {
+    "id": "zadzwon_bez_telefonu",
+    "verb": "zadzwon",
+    "when": ["flag:zjechal"],
+    "effects": [{"text": "t.telefon.tu_nie_ma"}]
+  },
+  {
+    "id": "numer_dla_dyspozytora",
+    "verb": ["powiedz", "zapytaj"],
+    "object": "dyspozytor",
+    "when": ["value=0417|417|zero czterysta siedemnaście|czterysta siedemnaście"],
+    "effects": [{"say": {"npc": "dyspozytor", "text": "t.dyspozytor.zablokowana"}}, {"endTalk": true}, {"text": "t.telefon.rozlaczyl"}],
+    "else": [{"say": {"npc": "dyspozytor", "text": "t.dyspozytor.numer"}}]
+  },
+  {
+    "id": "daj_dyspozytorowi",
+    "verb": "daj",
+    "target": "dyspozytor",
+    "effects": [{"text": "t.dyspozytor.przez_telefon"}]
+  },
+  {
+    "id": "numer_dla_glosu",
+    "verb": ["powiedz", "zapytaj"],
+    "object": "glos_dyspozytora",
+    "when": ["value=0417|417|zero czterysta siedemnaście|czterysta siedemnaście"],
+    "effects": [{"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.nie_trzeba"}}],
+    "else": [{"say": {"npc": "glos_dyspozytora", "text": "t.glos_dyspozytora.znowu"}}]
+  },
+  {
+    "id": "otworz_krate",
+    "verb": ["otworz", "przeszukaj"],
+    "object": "krata",
+    "when": ["flag:tapniecie"],
+    "effects": [{"text": "t.krata.otwarta"}],
+    "else": [{"text": "t.krata.zamknieta"}]
+  },
+  {
+    "id": "rumowisko_rekami",
+    "verb": ["przeszukaj", "wez", "otworz", "uzyj"],
+    "object": "rumowisko",
+    "when": ["flag:droga_zasypana"],
+    "effects": [{"text": "t.rumowisko.rekami"}]
+  },
+  {
+    "id": "otworz_szafke_operatora",
+    "verb": ["otworz", "przeszukaj"],
+    "object": "szafka_operatora",
+    "when": ["!flag:szafka_operatora_otwarta"],
+    "effects": [{"setFlag": "szafka_operatora_otwarta"}, {"take": "kluczyk"}, {"text": "t.szafka_operatora.otwierasz"}],
+    "else": [{"text": "t.szafka_operatora.pusta"}]
+  },
+  {
+    "id": "przeczytaj_instrukcje",
+    "verb": "przeczytaj",
+    "object": "tabliczka_instrukcji",
+    "effects": [{"quote": "t.tabliczka_instrukcji.tresc"}, {"setFlag": "zna_instrukcje"}]
+  },
+  {
+    "id": "uruchom_ladowarke",
+    "verb": ["wlacz", "uzyj"],
+    "object": "ladowarka",
+    "when": ["has:kluczyk", "flag:zna_instrukcje", "flag:droga_zasypana"],
+    "effects": [{"text": "t.ladowarka.odgarniasz"}, {"clearFlag": "droga_zasypana"}, {"setFlag": "rumowisko_odgarniete"}, {"moveItem": {"item": "kluczyk", "to": null}}, {"moveItem": {"item": "ladowarka", "to": "korytarz_z_rurami"}}, {"goto": "korytarz_z_rurami"}]
+  },
+  {
+    "id": "ladowarka_gasnie",
+    "verb": ["wlacz", "uzyj"],
+    "object": "ladowarka",
+    "when": ["has:kluczyk", "flag:droga_zasypana"],
+    "effects": [{"text": "t.ladowarka.gasnie"}]
+  },
+  {
+    "id": "ladowarka_bez_kluczyka",
+    "verb": ["wlacz", "uzyj"],
+    "object": "ladowarka",
+    "when": ["flag:droga_zasypana"],
+    "effects": [{"text": "t.ladowarka.bez_kluczyka"}],
+    "else": [{"text": "t.ladowarka.nie_trzeba"}]
+  },
+  {
+    "id": "kluczyk_w_stacyjke",
+    "verb": ["wloz", "uzyj", "wlacz"],
+    "object": "kluczyk",
+    "at": "warsztat",
+    "when": ["flag:zna_instrukcje", "flag:droga_zasypana"],
+    "effects": [{"text": "t.ladowarka.odgarniasz"}, {"clearFlag": "droga_zasypana"}, {"setFlag": "rumowisko_odgarniete"}, {"moveItem": {"item": "kluczyk", "to": null}}, {"moveItem": {"item": "ladowarka", "to": "korytarz_z_rurami"}}, {"goto": "korytarz_z_rurami"}]
+  },
+  {
+    "id": "kluczyk_bez_instrukcji",
+    "verb": ["wloz", "uzyj", "wlacz"],
+    "object": "kluczyk",
+    "at": "warsztat",
+    "when": ["flag:droga_zasypana"],
+    "effects": [{"text": "t.ladowarka.gasnie"}],
+    "else": [{"text": "t.ladowarka.nie_trzeba"}]
+  },
+  {
+    "id": "za_obrazkiem",
+    "verb": ["przeszukaj", "wez", "otworz"],
+    "object": "obrazek_barbary",
+    "when": ["!flag:obrazek_zdjety"],
+    "effects": [{"setFlag": "obrazek_zdjety"}, {"take": "kartka_z_procedura"}, {"text": "t.obrazek_barbary.za_obrazkiem"}],
+    "else": [{"text": "t.obrazek_barbary.nic_wiecej"}]
+  },
+  {
+    "id": "wez_kwiaty",
+    "verb": "wez",
+    "object": "kwiaty",
+    "effects": [{"text": "t.kwiaty.zostaw"}]
+  },
+  {
+    "id": "kod_pracowni",
+    "verb": ["wpisz", "powiedz"],
+    "at": "przed_pracownia",
+    "when": ["value=20031963|20 marca 1963|20 III 1963", "!flag:pracownia_otwarta"],
+    "effects": [{"setFlag": "pracownia_otwarta"}, {"text": "t.zamek_szyfrowy.otwiera"}]
+  },
+  {
+    "id": "kod_pracowni_otwarte",
+    "verb": ["wpisz", "powiedz"],
+    "at": "przed_pracownia",
+    "when": ["flag:pracownia_otwarta"],
+    "effects": [{"text": "t.drzwi_pracowni.juz_otwarte"}],
+    "else": [{"text": "t.zamek_szyfrowy.zly_kod"}]
+  },
+  {
+    "id": "zamek_kod",
+    "verb": ["otworz", "uzyj", "wpisz"],
+    "object": "zamek_szyfrowy",
+    "when": ["value=20031963|20 marca 1963|20 III 1963", "!flag:pracownia_otwarta"],
+    "effects": [{"setFlag": "pracownia_otwarta"}, {"text": "t.zamek_szyfrowy.otwiera"}]
+  },
+  {
+    "id": "zamek_otwarty",
+    "verb": ["otworz", "uzyj", "wpisz"],
+    "object": "zamek_szyfrowy",
+    "when": ["flag:pracownia_otwarta"],
+    "effects": [{"text": "t.drzwi_pracowni.juz_otwarte"}],
+    "else": [{"text": "t.zamek_szyfrowy.zly_kod"}]
+  },
+  {
+    "id": "drzwi_pracowni_kod",
+    "verb": ["otworz", "uzyj", "wpisz"],
+    "object": "drzwi_pracowni",
+    "when": ["value=20031963|20 marca 1963|20 III 1963", "!flag:pracownia_otwarta"],
+    "effects": [{"setFlag": "pracownia_otwarta"}, {"text": "t.zamek_szyfrowy.otwiera"}]
+  },
+  {
+    "id": "drzwi_pracowni_otwarte",
+    "verb": ["otworz", "uzyj", "wpisz"],
+    "object": "drzwi_pracowni",
+    "when": ["flag:pracownia_otwarta"],
+    "effects": [{"text": "t.drzwi_pracowni.juz_otwarte"}],
+    "else": [{"text": "t.drzwi_pracowni.zamkniete"}]
+  },
+  {
+    "id": "terminal_o_k",
+    "verb": ["zapytaj", "powiedz", "wpisz"],
+    "object": "terminal",
+    "topic": "k",
+    "when": ["!flag:k_uwolniony", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.k_wyjechal"}}]
+  },
+  {
+    "id": "terminal_o_k_po",
+    "verb": ["zapytaj", "powiedz", "wpisz"],
+    "object": "terminal",
+    "topic": "k",
+    "when": ["!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.k_szczerze"}}]
+  },
+  {
+    "id": "terminal_o_pukanie",
+    "verb": ["zapytaj", "powiedz", "wpisz"],
+    "object": "terminal",
+    "topic": "pukanie",
+    "when": ["!flag:k_uwolniony", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.rury"}}]
+  },
+  {
+    "id": "terminal_o_pukanie_po",
+    "verb": ["zapytaj", "powiedz", "wpisz"],
+    "object": "terminal",
+    "topic": "pukanie",
+    "when": ["!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.pukanie_po"}}]
+  },
+  {
+    "id": "terminal_o_wydruki",
+    "verb": ["zapytaj", "powiedz", "wpisz"],
+    "object": "terminal",
+    "topic": "wydruki",
+    "when": ["!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.wydruki"}}]
+  },
+  {
+    "id": "terminal_zalany",
+    "verb": ["zapytaj", "powiedz", "wpisz", "uzyj", "wlacz"],
+    "object": "terminal",
+    "when": ["flag:gniazdo_zalane"],
+    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.tonie"}}]
+  },
+  {
+    "id": "terminal_wolny",
+    "verb": ["zapytaj", "powiedz", "wpisz", "uzyj", "wlacz"],
+    "object": "terminal",
+    "when": ["flag:bornit_wolny"],
+    "effects": [{"startTalk": "terminal"}, {"say": {"npc": "terminal", "text": "t.terminal.wolny"}}]
+  },
+  {
+    "id": "terminal_wita",
+    "verb": ["zapytaj", "powiedz", "wpisz", "uzyj", "wlacz"],
+    "object": "terminal",
+    "when": ["!flag:bornit_przywital", "!flag:k_uwolniony"],
+    "effects": [{"setFlag": "bornit_przywital"}, {"startTalk": "terminal"}, {"say": {"npc": "terminal", "text": "t.terminal.wita"}}]
+  },
+  {
+    "id": "terminal_szczerze",
+    "verb": ["zapytaj", "powiedz", "wpisz", "uzyj", "wlacz"],
+    "object": "terminal",
+    "when": ["flag:k_uwolniony"],
+    "effects": [{"startTalk": "terminal"}, {"say": {"npc": "terminal", "text": "t.terminal.szczerze"}}]
+  },
+  {
+    "id": "terminal_namawia",
+    "verb": ["zapytaj", "powiedz", "wpisz", "uzyj", "wlacz"],
+    "object": "terminal",
+    "effects": [{"startTalk": "terminal"}, {"say": {"npc": "terminal", "text": "t.terminal.namawia"}}]
+  },
+  {
+    "id": "zapukaj_w_sciane",
+    "verb": "zapukaj",
+    "at": "laboratorium",
+    "when": ["!flag:k_uwolniony"],
+    "effects": [{"setFlag": "pukal"}, {"text": "t.sciana_komory.odpowiada"}],
+    "else": [{"text": "t.sciana_komory.nikt"}]
+  },
+  {
+    "id": "otworz_drzwi_komory",
+    "verb": ["otworz", "uzyj", "pociagnij"],
+    "object": "drzwi_komory",
+    "when": ["!flag:drzwi_komory_otwarte"],
+    "effects": [{"text": "t.drzwi_komory.bez_klamki"}],
+    "else": [{"text": "t.drzwi_komory.otwarte"}]
+  },
+  {
+    "id": "otworz_drzwi_awaryjne",
+    "verb": ["otworz", "uzyj", "pociagnij"],
+    "object": "drzwi_awaryjne",
+    "when": ["!flag:bornit_wolny"],
+    "effects": [{"text": "t.drzwi_awaryjne.zamkniete"}],
+    "else": [{"text": "t.drzwi_awaryjne.otwarte"}]
+  },
+  {
+    "id": "otworz_szafe_z_wydrukami",
+    "verb": ["otworz", "przeszukaj"],
+    "object": "szafa_z_wydrukami",
+    "when": ["!flag:szafa_otwarta"],
+    "effects": [{"setFlag": "szafa_otwarta"}, {"text": "t.szafa_z_wydrukami.otwierasz"}],
+    "else": [{"text": "t.szafa_z_wydrukami.otwarta"}]
+  },
+  {
+    "id": "przeczytaj_wydruki",
+    "verb": "przeczytaj",
+    "object": "wydruki",
+    "effects": [{"quote": "t.wydruki.tresc"}, {"setFlag": "wydruki_przeczytane"}]
+  },
+  {
+    "id": "dzwignia_awaryjna",
+    "verb": ["pociagnij", "uzyj", "wlacz", "otworz"],
+    "object": "dzwignia",
+    "when": ["flag:pracownia_zablokowana"],
+    "effects": [{"clearFlag": "pracownia_zablokowana"}, {"setFlag": "drzwi_komory_otwarte"}, {"text": "t.dzwignia.awaryjna"}]
+  },
+  {
+    "id": "dzwignia_komora",
+    "verb": ["pociagnij", "uzyj", "wlacz", "otworz"],
+    "object": "dzwignia",
+    "when": ["!flag:drzwi_komory_otwarte"],
+    "effects": [{"setFlag": "drzwi_komory_otwarte"}, {"text": "t.dzwignia.komora"}],
+    "else": [{"text": "t.dzwignia.juz"}]
+  },
+  {
+    "id": "wylacznik_za_pozno",
+    "verb": ["wylacz", "pociagnij", "uzyj"],
+    "object": "wylacznik_gniazda",
+    "when": ["flag:bornit_wolny"],
+    "effects": [{"text": "t.wylacznik_gniazda.za_pozno"}]
+  },
+  {
+    "id": "wylacz_zasilanie_gniazda",
+    "verb": ["wylacz", "pociagnij", "uzyj"],
+    "object": "wylacznik_gniazda",
+    "when": ["!flag:zasilanie_gniazda_odciete"],
+    "effects": [{"setFlag": "zasilanie_gniazda_odciete"}, {"text": "t.wylacznik_gniazda.wylaczasz"}],
+    "else": [{"text": "t.wylacznik_gniazda.juz"}]
+  },
+  {
+    "id": "wlacz_zasilanie_gniazda",
+    "verb": "wlacz",
+    "object": "wylacznik_gniazda",
+    "when": ["flag:zasilanie_gniazda_odciete", "!flag:gniazdo_zalane"],
+    "effects": [{"clearFlag": "zasilanie_gniazda_odciete"}, {"text": "t.wylacznik_gniazda.wlaczasz"}],
+    "else": [{"text": "t.wylacznik_gniazda.wlaczony"}]
+  },
+  {
+    "id": "k_prawda",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "k",
+    "when": ["!flag:k_powiedzial"],
+    "effects": [{"setFlag": "k_powiedzial"}, {"say": {"npc": "k", "text": "t.k.prawda", "verbatim": true}}]
+  },
+  {
+    "id": "k_po_wolnym",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "k",
+    "when": ["flag:bornit_wolny"],
+    "effects": [{"say": {"npc": "k", "text": "t.k.po_wolnym"}}]
+  },
+  {
+    "id": "k_po_zalaniu",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "k",
+    "when": ["flag:gniazdo_zalane"],
+    "effects": [{"say": {"npc": "k", "text": "t.k.po_zalaniu"}}]
+  },
+  {
+    "id": "k_decyzja",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "k",
+    "effects": [{"say": {"npc": "k", "text": "t.k.decyzja"}}]
+  },
+  {
+    "id": "modem_do_slotu",
+    "verb": ["wloz", "uzyj"],
+    "object": "plytka_modemu",
+    "at": "gniazdo",
+    "when": ["!flag:zasilanie_gniazda_odciete"],
+    "effects": [{"moveItem": {"item": "plytka_modemu", "to": null}}, {"setFlag": "bornit_wolny"}, {"setFlag": "drzwi_komory_otwarte"}, {"heat": {"perTurn": -0.2}}, {"text": "t.slot_modemu.wkladasz"}, {"say": {"npc": "terminal", "text": "t.terminal.dziekuje"}}],
+    "else": [{"text": "t.slot_modemu.bez_zasilania"}]
+  },
+  {
+    "id": "zawor_za_pozno",
+    "verb": ["otworz", "uzyj", "wlacz"],
+    "object": "zawor",
+    "when": ["flag:bornit_wolny"],
+    "effects": [{"text": "t.zawor.za_pozno"}]
+  },
+  {
+    "id": "otworz_zawor",
+    "verb": ["otworz", "uzyj", "wlacz"],
+    "object": "zawor",
+    "when": ["flag:zasilanie_gniazda_odciete"],
+    "effects": [{"setFlag": "gniazdo_zalane"}, {"setFlag": "pracownia_zablokowana"}, {"heat": {"perTurn": 0.4}}, {"text": "t.zawor.zalewasz"}, {"say": {"npc": "terminal", "text": "t.terminal.walczy"}}, {"goto": "laboratorium"}],
+    "else": [{"text": "t.zawor.opor"}, {"say": {"npc": "terminal", "text": "t.terminal.nie_rob"}}]
+  }
+]

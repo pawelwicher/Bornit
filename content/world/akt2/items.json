@@ -1,0 +1,360 @@
+[
+  {
+    "id": "szlaban",
+    "name": "szlaban",
+    "aliases": ["budka strażnika", "latarnia"],
+    "text": "t.szlaban.opis"
+  },
+  {
+    "id": "okienko_lampiarni",
+    "name": "okienko lampiarni",
+    "acc": "okienko lampiarni",
+    "aliases": ["okienko", "lampiarnia", "lampiarz"],
+    "text": "t.okienko_lampiarni.opis"
+  },
+  {
+    "id": "lampa_gornicza",
+    "name": "lampa górnicza",
+    "acc": "lampę górniczą",
+    "aliases": ["lampa", "lampa na kask", "akumulator"],
+    "text": "t.lampa_gornicza.opis",
+    "hereText": "t.lampa_gornicza.tutaj",
+    "portable": true
+  },
+  {
+    "id": "klatka_windy",
+    "name": "klatka windy",
+    "acc": "klatkę windy",
+    "aliases": ["klatka", "krata windy", "sygnalizator", "linka sygnałowa"],
+    "text": "t.klatka_windy.opis"
+  },
+  {
+    "id": "telefon_przy_windzie",
+    "name": "telefon",
+    "aliases": ["telefon kopalniany", "słuchawka", "korbka"],
+    "text": "t.telefon_przy_windzie.opis"
+  },
+  {
+    "id": "mapa_kopalni",
+    "name": "mapa na ścianie",
+    "acc": "mapę na ścianie",
+    "aliases": ["mapa kopalni", "schemat korytarzy"],
+    "text": "t.mapa_kopalni.opis"
+  },
+  {
+    "id": "szafka_z_aparatami",
+    "name": "szafka z aparatami",
+    "acc": "szafkę z aparatami",
+    "aliases": ["szafka", "gablota"],
+    "text": [
+      { "when": ["flag:aparat_wziety"], "text": "t.szafka_z_aparatami.opis_bez_jednego" },
+      { "text": "t.szafka_z_aparatami.opis" }
+    ]
+  },
+  {
+    "id": "aparat",
+    "name": "aparat do oddychania",
+    "aliases": ["aparat", "maska", "aparat ucieczkowy", "pochłaniacz"],
+    "text": [
+      { "when": ["has:aparat", "count:powietrze<1"], "text": "t.aparat.pusty" },
+      { "when": ["has:aparat", "count:powietrze<15"], "text": "t.aparat.zuzyty" },
+      { "text": "t.aparat.opis" }
+    ],
+    "hereText": "t.aparat.tutaj",
+    "portable": true
+  },
+  {
+    "id": "tablica_pamiatkowa",
+    "name": "tablica pamiątkowa",
+    "acc": "tablicę pamiątkową",
+    "aliases": ["tablica", "mosiężna tablica", "napis przy windzie"],
+    "text": "t.tablica_pamiatkowa.opis",
+    "readText": "t.tablica_pamiatkowa.napis"
+  },
+  {
+    "id": "krata",
+    "name": "krata",
+    "acc": "kratę",
+    "aliases": ["krata przy windzie", "kłódka", "pręty"],
+    "text": [
+      { "when": ["flag:tapniecie"], "text": "t.krata.wygieta" },
+      { "text": "t.krata.opis" }
+    ]
+  },
+  {
+    "id": "szyb_windy",
+    "name": "winda",
+    "acc": "windę",
+    "aliases": ["szyb windy", "liny", "lampki sygnałowe"],
+    "text": [
+      { "when": ["flag:tapniecie"], "text": "t.szyb_windy.stoi" },
+      { "text": "t.szyb_windy.opis" }
+    ]
+  },
+  {
+    "id": "rury",
+    "name": "rury",
+    "aliases": ["rura", "rurociąg", "strop"],
+    "text": "t.rury.opis"
+  },
+  {
+    "id": "rumowisko",
+    "name": "rumowisko",
+    "aliases": ["gruz", "skały", "zawał", "kamienie"],
+    "text": [
+      { "when": ["flag:droga_zasypana"], "text": "t.rumowisko.opis" },
+      { "text": "t.rumowisko.odgarniete" }
+    ],
+    "hereText": [
+      { "when": ["flag:droga_zasypana", "flag:ladowarka_zasypana"], "text": "t.rumowisko.tutaj_z_ladowarka" },
+      { "when": ["flag:droga_zasypana"], "text": "t.rumowisko.tutaj" },
+      { "text": "t.rumowisko.tutaj_odgarniete" }
+    ]
+  },
+  {
+    "id": "kolumna_12",
+    "name": "kolumna 12",
+    "acc": "kolumnę 12",
+    "aliases": ["kolumna", "kolumny", "numer na kolumnie"],
+    "text": "t.kolumna_12.opis"
+  },
+  {
+    "id": "kolumna_27",
+    "name": "kolumna 27",
+    "acc": "kolumnę 27",
+    "aliases": ["kolumna", "kolumny", "numer na kolumnie"],
+    "text": "t.kolumna_27.opis"
+  },
+  {
+    "id": "kolumna_40",
+    "name": "kolumna 40",
+    "acc": "kolumnę 40",
+    "aliases": ["kolumna", "kolumny", "strop", "zawał"],
+    "text": "t.kolumna_40.opis"
+  },
+  {
+    "id": "kolumna_31",
+    "name": "kolumna 31",
+    "acc": "kolumnę 31",
+    "aliases": ["kolumna", "kolumny", "numer na kolumnie"],
+    "text": "t.kolumna_31.opis"
+  },
+  {
+    "id": "telefon_w_hali",
+    "name": "telefon",
+    "aliases": ["telefon kopalniany", "słuchawka", "żeliwna skrzynka"],
+    "text": [
+      { "when": ["flag:telefon_dzwoni"], "text": "t.telefon_w_hali.dzwoni" },
+      { "text": "t.telefon_w_hali.opis" }
+    ]
+  },
+  {
+    "id": "pekniecie",
+    "name": "pęknięcie w ścianie",
+    "acc": "pęknięcie w ścianie",
+    "aliases": ["szpara w ścianie", "przejście do szybu"],
+    "text": "t.pekniecie.opis",
+    "hereText": "t.pekniecie.tutaj",
+    "visibleWhen": ["flag:pekniecie_otwarte"]
+  },
+  {
+    "id": "ladowarka",
+    "name": "ładowarka",
+    "acc": "ładowarkę",
+    "aliases": ["maszyna", "łyżka", "kabina", "fotel", "stacyjka", "silnik"],
+    "text": "t.ladowarka.opis"
+  },
+  {
+    "id": "szafka_operatora",
+    "name": "szafka operatora",
+    "acc": "szafkę operatora",
+    "aliases": ["szafka", "blaszana szafka"],
+    "text": [
+      { "when": ["flag:szafka_operatora_otwarta"], "text": "t.szafka_operatora.otwarta" },
+      { "text": "t.szafka_operatora.opis" }
+    ]
+  },
+  {
+    "id": "tabliczka_instrukcji",
+    "name": "tabliczka z instrukcją",
+    "acc": "tabliczkę z instrukcją",
+    "aliases": ["tabliczka", "instrukcja", "instrukcja uruchomienia"],
+    "text": "t.tabliczka_instrukcji.opis",
+    "readText": "t.tabliczka_instrukcji.tresc"
+  },
+  {
+    "id": "kluczyk",
+    "name": "kluczyk do ładowarki",
+    "acc": "kluczyk do ładowarki",
+    "aliases": ["kluczyk", "klucz", "kluczyk na kółku"],
+    "text": "t.kluczyk.opis",
+    "portable": true
+  },
+  {
+    "id": "obrazek_barbary",
+    "name": "obrazek świętej Barbary",
+    "acc": "obrazek świętej Barbary",
+    "aliases": ["obrazek", "święta Barbara", "ramka"],
+    "text": [
+      { "when": ["flag:obrazek_zdjety"], "text": "t.obrazek_barbary.opis_po" },
+      { "text": "t.obrazek_barbary.opis" }
+    ]
+  },
+  {
+    "id": "kwiaty",
+    "name": "kwiaty",
+    "aliases": ["słoik", "świeca", "ogarek"],
+    "text": "t.kwiaty.opis"
+  },
+  {
+    "id": "kartka_z_procedura",
+    "name": "kartka zza obrazka",
+    "acc": "kartkę zza obrazka",
+    "aliases": ["procedura", "kartka z procedurą", "kartka od świętej Barbary"],
+    "text": "t.kartka_z_procedura.opis",
+    "readText": "t.kartka_z_procedura.tresc",
+    "portable": true
+  },
+  {
+    "id": "drzwi_pracowni",
+    "name": "drzwi pracowni",
+    "aliases": ["drzwi", "stalowe drzwi", "tabliczka na drzwiach"],
+    "text": [
+      { "when": ["flag:pracownia_otwarta"], "text": "t.drzwi_pracowni.opis_otwarte" },
+      { "text": "t.drzwi_pracowni.opis" }
+    ]
+  },
+  {
+    "id": "zamek_szyfrowy",
+    "name": "zamek szyfrowy",
+    "aliases": ["zamek", "pokrętła", "szyfr", "napis przy zamku"],
+    "text": "t.zamek_szyfrowy.opis",
+    "readText": "t.zamek_szyfrowy.napis"
+  },
+  {
+    "id": "kolumna_44",
+    "name": "kolumna 44",
+    "acc": "kolumnę 44",
+    "aliases": ["kolumna", "kolumny", "numer na kolumnie"],
+    "text": "t.kolumna_44.opis"
+  },
+  {
+    "id": "szafy_z_elektronika",
+    "name": "szafy z elektroniką",
+    "aliases": ["szafy", "elektronika", "taśmy", "wskaźniki", "kable do gniazda"],
+    "text": "t.szafy_z_elektronika.opis"
+  },
+  {
+    "id": "sciana_komory",
+    "name": "ściana",
+    "acc": "ścianę",
+    "aliases": ["stukanie", "pukanie", "ściana z blachy"],
+    "text": [
+      { "when": ["flag:k_uwolniony"], "text": "t.sciana_komory.cisza" },
+      { "when": ["flag:pukal"], "text": "t.sciana_komory.ktos_tam_jest" },
+      { "text": "t.sciana_komory.opis" }
+    ]
+  },
+  {
+    "id": "drzwi_komory",
+    "name": "drzwi bez klamki",
+    "aliases": ["drzwi w ścianie", "drzwi komory", "czerwona lampka"],
+    "text": [
+      { "when": ["flag:drzwi_komory_otwarte"], "text": "t.drzwi_komory.otwarte" },
+      { "text": "t.drzwi_komory.opis" }
+    ]
+  },
+  {
+    "id": "drzwi_awaryjne",
+    "name": "drzwi awaryjne",
+    "aliases": ["tama", "grube drzwi", "drzwi za szybą"],
+    "text": [
+      { "when": ["flag:bornit_wolny"], "text": "t.drzwi_awaryjne.otwarte" },
+      { "text": "t.drzwi_awaryjne.opis" }
+    ]
+  },
+  {
+    "id": "szafa_z_wydrukami",
+    "name": "szafa",
+    "acc": "szafę",
+    "aliases": ["szafa z szufladami", "szuflady", "metalowa szafa"],
+    "text": [
+      { "when": ["flag:szafa_otwarta"], "text": "t.szafa_z_wydrukami.otwarta" },
+      { "text": "t.szafa_z_wydrukami.opis" }
+    ]
+  },
+  {
+    "id": "wydruki",
+    "name": "wydruki",
+    "aliases": ["plik wydruków", "papiery z szafy", "teczka"],
+    "text": "t.wydruki.opis",
+    "hereText": "t.wydruki.tutaj",
+    "readText": "t.wydruki.tresc",
+    "portable": true,
+    "visibleWhen": ["flag:szafa_otwarta"]
+  },
+  {
+    "id": "dzwignia",
+    "name": "dźwignia",
+    "acc": "dźwignię",
+    "aliases": ["wajcha", "ręczne sterowanie", "sterowanie drzwiami"],
+    "text": [
+      { "when": ["flag:drzwi_komory_otwarte", "!flag:pracownia_zablokowana"], "text": "t.dzwignia.opis_dol" },
+      { "text": "t.dzwignia.opis" }
+    ]
+  },
+  {
+    "id": "wylacznik_gniazda",
+    "name": "wyłącznik gniazda",
+    "aliases": ["wyłącznik", "plomba", "zasilanie gniazda", "zasilanie"],
+    "text": [
+      { "when": ["flag:zasilanie_gniazda_odciete"], "text": "t.wylacznik_gniazda.opis_wylaczony" },
+      { "text": "t.wylacznik_gniazda.opis" }
+    ]
+  },
+  {
+    "id": "kable",
+    "name": "kable",
+    "aliases": ["iskry", "bezpieczniki", "dym"],
+    "text": "t.kable.opis"
+  },
+  {
+    "id": "prycza",
+    "name": "prycza",
+    "acc": "pryczę",
+    "aliases": ["koc", "miska", "kubek"],
+    "text": "t.prycza.opis"
+  },
+  {
+    "id": "sciana_rudy",
+    "name": "ściana rudy",
+    "acc": "ścianę rudy",
+    "aliases": ["ruda", "elektrody", "ściana"],
+    "text": [
+      { "when": ["flag:bornit_wolny"], "text": "t.sciana_rudy.opis_wolny" },
+      { "text": "t.sciana_rudy.opis" }
+    ]
+  },
+  {
+    "id": "slot_modemu",
+    "name": "slot",
+    "aliases": ["slot na płytkę", "skrzynka", "złącze"],
+    "text": [
+      { "when": ["flag:bornit_wolny"], "text": "t.slot_modemu.zajety" },
+      { "text": "t.slot_modemu.opis" }
+    ]
+  },
+  {
+    "id": "zawor",
+    "name": "zawór",
+    "aliases": ["koło zaworu", "czerwone koło", "rura z wodą"],
+    "text": "t.zawor.opis"
+  },
+  {
+    "id": "drabina",
+    "name": "drabina",
+    "acc": "drabinę",
+    "aliases": ["drabiny", "pomost", "szczeble"],
+    "text": "t.drabina.opis"
+  }
+]

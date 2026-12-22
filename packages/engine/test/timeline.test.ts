@@ -56,6 +56,24 @@ Z sufitu kapie woda.
 
 ## t.kop.dusisz_sie
 Dusisz się i wycofujesz.
+
+## t.telefon.opis
+Telefon kopalniany.
+
+## t.dyspozytor.opis
+Głos dyspozytora.
+
+## t.dyspozytor.slucham
+— Dyspozytor, słucham.
+
+## t.glos.opis
+Inny głos.
+
+## t.glos.mowi
+— Tu nie dyspozytor.
+
+## t.nadszybie.opis
+Nadszybie o świcie.
 `;
 
 function mineBundle(): ContentBundle {
@@ -63,14 +81,19 @@ function mineBundle(): ContentBundle {
   b.game.start = { location: 'sztolnia', time: '1987-12-04T22:40' };
   b.game.heatLevels = { warm: 33, hot: 35 };
   b.locations.push(
-    { id: 'sztolnia', name: 'Sztolnia', text: 't.sztolnia.opis', exits: { chodnik: 'chodnik' }, objects: ['aparat'] },
+    {
+      id: 'sztolnia', name: 'Sztolnia', text: 't.sztolnia.opis', exits: { chodnik: 'chodnik', gora: 'nadszybie' },
+      objects: ['aparat', 'telefon'],
+    },
+    // Wyjście na powierzchnię wyłącza temperaturę.
+    { id: 'nadszybie', name: 'Nadszybie', text: 't.nadszybie.opis', onEnter: [{ effects: [{ heat: { set: null } }] }] },
     {
       id: 'chodnik', name: 'Chodnik', text: 't.chodnik.opis', exits: { sztolnia: 'sztolnia', komora: 'komora' },
       objects: ['wentylator'],
       onEnter: [{
         when: ['!flag:tapniecie'],
         effects: [
-          { setFlag: 'tapniecie' }, { mark: 'tapniecie' }, { heat: { set: 30, perTurn: 1 } },
+          { setFlag: 'tapniecie' }, { mark: 'tapniecie' }, { heat: { set: 31, perTurn: 1 } },
           { checkpoint: 'po_tapnieciu' }, { text: 't.chodnik.wstrzas' },
         ],
       }],
@@ -80,13 +103,21 @@ function mineBundle(): ContentBundle {
   b.items.push(
     { id: 'aparat', name: 'aparat', portable: true, text: 't.aparat.opis' },
     { id: 'wentylator', name: 'wentylator', text: 't.wentylator.opis' },
+    { id: 'telefon', name: 'telefon', text: 't.telefon.opis' },
   );
-  b.npcs.push({ id: 'gornik', name: 'górnik', acc: 'górnika', text: 't.gornik.opis' });
+  b.npcs.push(
+    { id: 'gornik', name: 'górnik', acc: 'górnika', text: 't.gornik.opis' },
+    // Postacie przez telefon: nie stoją w żadnej lokacji.
+    { id: 'dyspozytor', name: 'dyspozytor', acc: 'dyspozytora', text: 't.dyspozytor.opis', phone: true },
+    { id: 'glos', name: 'głos', text: 't.glos.opis', phone: true },
+  );
   b.rules.push(
     { id: 'zaloz_aparat', verb: 'uzyj', object: 'aparat', effects: [{ counter: { id: 'powietrze', set: 3 } }, { text: 't.aparat.zalozony' }] },
     { id: 'wentylacja', verb: 'wlacz', object: 'wentylator', effects: [{ heat: { perTurn: -1 } }, { text: 't.wentylator.dziala' }] },
     { id: 'gornik_idzie', verb: 'zapytaj', object: 'gornik', effects: [{ follow: 'gornik' }, { say: { npc: 'gornik', text: 't.gornik.idzie' } }] },
     { id: 'gornik_zostaje', verb: 'powiedz', object: 'gornik', effects: [{ unfollow: 'gornik' }, { say: { npc: 'gornik', text: 't.gornik.zostaje' } }] },
+    { id: 'dzwon', verb: 'wlacz', object: 'telefon', effects: [{ startTalk: 'dyspozytor' }, { say: { npc: 'dyspozytor', text: 't.dyspozytor.slucham' } }] },
+    { id: 'dzwon_inaczej', verb: 'uzyj', object: 'telefon', effects: [{ startTalk: 'glos' }, { say: { npc: 'glos', text: 't.glos.mowi' } }] },
   );
   b.events = [
     ...(b.events ?? []),
@@ -185,6 +216,7 @@ describe('tąpnięcie, temperatura i zdarzenia czasowe', () => {
     const [enter, w1, w2] = play(createInitialState(world), go('chodnik'), wait, wait);
     expect(texts(enter!)).toContain('Ziemia drży. Za tobą sypie się strop.');
     expect(enter!.state.marks).toEqual({ tapniecie: 0 });
+    // W turze tąpnięcia temperatura jest taka, jak ustawiono; rośnie od następnej tury.
     expect(enter!.state.temperature).toBe(31);
     expect(enter!.hud.heat).toEqual({ celsius: 31, level: 'normal' });
     expect(enter!.events).toContain('zapis:po_tapnieciu');
@@ -306,6 +338,49 @@ describe('punkty zapisu w akcjach postaci', () => {
     const back = applyTalk(world, saved, { ...said, intent: 'cofnij' });
     expect(back.state.flags['zna_paczke']).toBeUndefined();
     expect(back.state.talk.memory['listonosz']).toBeUndefined();
+  });
+});
+
+describe('postać przez telefon', () => {
+  const call = action('wlacz', { object: 'telefon' });
+
+  it('staje przy graczu, gdy zaczyna się rozmowa, i znika z odłożoną słuchawką albo przy wyjściu', () => {
+    const start = createInitialState(world);
+    expect(start.npcs['dyspozytor']).toBeNull();
+    const rs = play(start, call, action('powiedz'), go('chodnik'));
+    expect(rs[0]!.state.npcs['dyspozytor']).toBe('sztolnia');
+    expect(rs[0]!.state.talk.with).toBe('dyspozytor');
+    expect(texts(rs[0]!)).toEqual(['— Dyspozytor, słucham.']);
+    // „Powiedz” bez obiektu idzie do rozmówcy przez telefon (bez reguły i bez głosu Bielika: wzrusza ramionami).
+    expect(texts(rs[1]!)).toEqual(['Dyspozytor wzrusza ramionami.']);
+    expect(last(rs).state.npcs['dyspozytor']).toBeNull();
+    expect(last(rs).state.talk.with).toBeNull();
+  });
+
+  it('nowa rozmowa odkłada poprzednią słuchawkę', () => {
+    const rs = play(createInitialState(world), call, action('uzyj', { object: 'telefon' }));
+    expect(last(rs).state.npcs['dyspozytor']).toBeNull();
+    expect(last(rs).state.npcs['glos']).toBe('sztolnia');
+    expect(last(rs).events).toEqual(expect.arrayContaining(['rozmowa:-dyspozytor', 'rozmowa:glos']));
+  });
+
+  it('postać przez telefon w lokacji to błąd danych', () => {
+    const b = mineBundle();
+    b.locations.find((l) => l.id === 'sztolnia')!.npcs = ['dyspozytor'];
+    expect(validateWorld(loadWorld(b))).toContainEqual(expect.objectContaining({
+      level: 'error', where: 'lokacja sztolnia', message: 'postać dyspozytor mówi przez telefon, więc nie stoi w żadnej lokacji',
+    }));
+  });
+});
+
+describe('wyjście na powierzchnię', () => {
+  it('heat z set: null wyłącza temperaturę: znika z HUD-u i już nie rośnie', () => {
+    const rs = play(createInitialState(world), go('chodnik'), go('sztolnia'), go('gora'), wait);
+    expect(rs[1]!.hud.heat).not.toBeNull();
+    expect(rs[2]!.state.temperature).toBeNull();
+    expect(rs[2]!.state.heatRate).toBe(0);
+    expect(rs[2]!.hud.heat).toBeNull();
+    expect(last(rs).state.temperature).toBeNull();
   });
 });
 

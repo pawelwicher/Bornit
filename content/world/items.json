@@ -155,7 +155,10 @@
     "aliases": ["plan", "kalka", "rulon", "rulon kalki", "mapa", "szkic", "rysunek"],
     "text": "t.plan_pracowni.opis",
     "hereText": "t.plan_pracowni.tutaj",
-    "readText": "t.plan_pracowni.napisy",
+    "readText": [
+      { "when": ["flag:zna_hale"], "text": "t.plan_pracowni.napisy_w_hali" },
+      { "text": "t.plan_pracowni.napisy" }
+    ],
     "portable": true,
     "visibleWhen": ["flag:radio_otwarte"]
   },
@@ -272,6 +275,7 @@
       { "when": ["flag:przepustka_w_latarce"], "text": "t.przepustka_k.w_latarce" },
       { "text": "t.przepustka_k.opis" }
     ],
+    "readText": "t.przepustka_k.napisy",
     "portable": true
   },
   {

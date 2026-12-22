@@ -1,0 +1,67 @@
+[
+  {
+    "id": "straznik",
+    "name": "strażnik",
+    "acc": "strażnika",
+    "aliases": ["wartownik", "portier", "facet w kożuchu"],
+    "text": "t.straznik.opis",
+    "hereText": [
+      { "when": ["flag:przepustka_pokazana"], "text": "t.straznik.tutaj_po" },
+      { "text": "t.straznik.tutaj" }
+    ]
+  },
+  {
+    "id": "operator_windy",
+    "name": "operator windy",
+    "acc": "operatora windy",
+    "aliases": ["operator", "windziarz", "sygnalista"],
+    "text": "t.operator_windy.opis",
+    "hereText": "t.operator_windy.tutaj"
+  },
+  {
+    "id": "dyspozytor",
+    "name": "dyspozytor",
+    "acc": "dyspozytora",
+    "aliases": ["głos w słuchawce", "dyspozytornia"],
+    "text": "t.dyspozytor.opis",
+    "phone": true
+  },
+  {
+    "id": "glos_dyspozytora",
+    "name": "dyspozytor",
+    "acc": "dyspozytora",
+    "aliases": ["głos w słuchawce", "dyspozytornia"],
+    "text": "t.glos_dyspozytora.opis",
+    "phone": true
+  },
+  {
+    "id": "terminal",
+    "name": "BORNIT",
+    "acc": "BORNIT-a",
+    "aliases": ["terminal", "komputer", "ekran", "klawiatura", "maszyna"],
+    "text": [
+      { "when": ["flag:gniazdo_zalane"], "text": "t.terminal.opis_zalane" },
+      { "text": "t.terminal.opis" }
+    ],
+    "hereText": [
+      { "when": ["flag:gniazdo_zalane"], "text": "t.terminal.tutaj_zalane" },
+      { "text": "t.terminal.tutaj" }
+    ],
+    "topics": [
+      { "id": "k", "name": "K.", "aliases": ["inżynier", "konstruktor", "kolega"] },
+      { "id": "pukanie", "name": "pukanie zza ściany", "aliases": ["stukanie", "ktoś za ścianą"] },
+      { "id": "wydruki", "name": "wydruki", "aliases": ["zdjęcia", "listy z kodami", "szafa w archiwum"], "when": ["flag:wydruki_przeczytane"] }
+    ]
+  },
+  {
+    "id": "k",
+    "name": "K.",
+    "acc": "K.",
+    "aliases": ["inżynier", "inżynier K.", "kolega", "przyjaciel", "konstruktor"],
+    "text": "t.k.opis",
+    "hereText": [
+      { "when": ["flag:k_uwolniony"], "text": "t.k.tutaj_z_toba" },
+      { "text": "t.k.tutaj" }
+    ]
+  }
+]

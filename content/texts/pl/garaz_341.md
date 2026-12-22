@@ -57,7 +57,14 @@ kolumn, strzałki. W rogu pieczątka „Pracownia nr 7. Poufne”.
 
 ## t.plan_pracowni.napisy
 Same oznaczenia techniczne: numery kolumn, strzałki i skróty, których nie rozumiesz. W rogu
-pieczątka: „Pracownia nr 7. Poufne”.
+pieczątka: „Pracownia nr 7. Poufne”, a pod nią dopisek ręką K.: „poz. 850”.
+
+<!-- Plan czytany w akcie II, po wejściu do hali z kolumnami (zna_hale). -->
+## t.plan_pracowni.napisy_w_hali
+Teraz, kiedy stoisz w hali, oznaczenia nabierają sensu: liczby to numery kolumn. Od kolumny 12
+prowadzą dwie strzałki. Jedna idzie dołem, przez 19, prosto do 31. Druga górą, przez 27 i 35,
+też do 31. Przy 31 jest mały krzyżyk, a dalej, przy 44, kółko z literami „P7”. W rogu dopisek:
+„poz. 850”.
 
 ## t.plan_pracowni.bierzesz
 Ostrożnie wyciągasz rulon i rozwijasz go na kolanie. **Korytarze, szyb**, hala z kolumnami: to nie jest

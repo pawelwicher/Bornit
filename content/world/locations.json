@@ -221,12 +221,13 @@
     "aliases": ["stacja", "dworzec"],
     "scene": "scenes/stacja_lubin_kopalnia.png",
     "text": "t.stacja_lubin_kopalnia.opis",
-    "exits": {},
+    "exits": { "brama": { "to": "brama_kopalni", "minutes": 10 } },
     "travel": {
       "minutes": 25,
       "knownWhen": ["flag:ma_list"],
       "when": ["has:przepustka_k", "has:plan_pracowni", "has:list_k"],
-      "else": "t.stacja_lubin_kopalnia.nie_gotowy"
+      "else": "t.stacja_lubin_kopalnia.nie_gotowy",
+      "oneWay": true
     },
     "onEnter": [
       { "when": ["time<22:00"], "effects": [{ "setTime": "22:00" }, { "text": "t.stacja_lubin_kopalnia.wieczor" }] }

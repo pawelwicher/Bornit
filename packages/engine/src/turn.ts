@@ -207,7 +207,7 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
     const talking = TALK_VERBS.includes(cmd.verb ?? '');
     const object = talking && cmd.object === null ? talkPartner(world, state) : cmd.object;
     const match = { verb: cmd.verb ?? '', object, tool: cmd.tool, target: cmd.target, value: cmd.value, topic: cmd.topic };
-    if (talking && object !== null && object in world.npcs) startTalk(state, object, out);
+    if (talking && object !== null && object in world.npcs) startTalk(world, state, object, out);
     if (!runRules(world, state, match, out)) defaultAction(world, state, match, out);
   }
 

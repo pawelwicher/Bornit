@@ -59,6 +59,8 @@ export class TurnOutput {
   overlays: { scene: string; layer: string }[] = [];
   /** Zegar ustawiono w tej turze (setTime, droga po mieście): zwykła minuta tury już nie dochodzi. */
   clockSet = false;
+  /** Temperaturę ustawiono w tej turze (`heat.set`): tempo tury jeszcze jej nie zmienia. */
+  heatSet = false;
   /** Punkt zapisu do zrobienia na końcu tury (efekt `checkpoint`). */
   checkpoint: Id | null = null;
   /** Gra wróciła do punktu zapisu: reszta efektów i zdarzeń tej tury przepada. */
@@ -72,7 +74,8 @@ export class TurnOutput {
     this.state = state;
   }
 
-  text(kind: TurnTextKind, key: TextKey, vars: Record<string, string> = {}, speaker?: Id): void {
+  /** `verbatim`: wypowiedź pokazywana dosłownie, także u postaci z głosem Bielika. */
+  text(kind: TurnTextKind, key: TextKey, vars: Record<string, string> = {}, speaker?: Id, verbatim = false): void {
     const raw = this.world.texts[key];
     if (raw === undefined) throw new Error(`Brak tekstu: ${key}`);
     // Szablon może zacząć zdanie od nazwy pisanej małą literą („{name} wzrusza ramionami”).
@@ -87,7 +90,7 @@ export class TurnOutput {
       text: plain.charAt(0).toUpperCase() + plain.slice(1),
       facts: keyFacts(filled),
       narrate: NARRATED_KINDS.includes(kind) && !scriptOnly,
-      voice: kind === 'speech' && voiced && !scriptOnly,
+      voice: kind === 'speech' && voiced && !scriptOnly && !verbatim,
     };
     if (speaker !== undefined) t.speaker = speaker;
     this.texts.push(t);
@@ -276,7 +279,7 @@ export function moveTo(world: World, state: GameState, location: Id, out: TurnOu
     // Postacie idące z graczem przechodzą razem z nim, a rozmowa z taką postacią trwa dalej.
     for (const id of state.followers) state.npcs[id] = location;
     const partner = state.talk.with;
-    if (partner === null || !state.followers.includes(partner)) endTalk(state, out);
+    if (partner === null || !state.followers.includes(partner)) endTalk(world, state, out);
   }
   state.location = location;
   if (!state.visited.includes(location)) state.visited.push(location);
@@ -290,17 +293,25 @@ export function moveTo(world: World, state: GameState, location: Id, out: TurnOu
   describeLocation(world, state, out);
 }
 
-/** Gracz zaczyna rozmowę z postacią albo ją ciągnie. */
-export function startTalk(state: GameState, npc: Id, out: TurnOutput): void {
+/**
+ * Gracz zaczyna rozmowę z postacią albo ją ciągnie. Postać przez telefon staje wtedy przy graczu,
+ * a poprzedni rozmówca przez telefon odkłada słuchawkę.
+ */
+export function startTalk(world: World, state: GameState, npc: Id, out: TurnOutput): void {
   if (state.talk.with === npc) return;
+  if (state.talk.with !== null && world.npcs[state.talk.with]?.phone) endTalk(world, state, out);
+  if (world.npcs[npc]?.phone) state.npcs[npc] = state.location;
   state.talk.with = npc;
   out.event(`rozmowa:${npc}`);
 }
 
-export function endTalk(state: GameState, out: TurnOutput): void {
-  if (state.talk.with === null) return;
-  out.event(`rozmowa:-${state.talk.with}`);
+/** Koniec rozmowy. Postać przez telefon znika ze świata razem z odłożoną słuchawką. */
+export function endTalk(world: World, state: GameState, out: TurnOutput): void {
+  const partner = state.talk.with;
+  if (partner === null) return;
+  out.event(`rozmowa:-${partner}`);
   state.talk.with = null;
+  if (world.npcs[partner]?.phone) state.npcs[partner] = null;
 }
 
 export function applyEffects(world: World, state: GameState, effects: Effect[], out: TurnOutput): void {
@@ -308,9 +319,9 @@ export function applyEffects(world: World, state: GameState, effects: Effect[], 
     if (out.restored) return;
     if ('text' in e) out.text('narration', e.text);
     else if ('quote' in e) out.text('quote', e.quote);
-    else if ('say' in e) out.text('speech', e.say.text, {}, e.say.npc);
-    else if ('startTalk' in e) startTalk(state, e.startTalk, out);
-    else if ('endTalk' in e) endTalk(state, out);
+    else if ('say' in e) out.text('speech', e.say.text, {}, e.say.npc, e.say.verbatim === true);
+    else if ('startTalk' in e) startTalk(world, state, e.startTalk, out);
+    else if ('endTalk' in e) endTalk(world, state, out);
     else if ('setFlag' in e) { state.flags[e.setFlag] = true; out.event(`flaga:${e.setFlag}`); }
     else if ('clearFlag' in e) { delete state.flags[e.clearFlag]; out.event(`flaga:-${e.clearFlag}`); }
     else if ('take' in e) { state.items[e.take] = INVENTORY; out.event(`wez:${e.take}`); }
@@ -318,14 +329,14 @@ export function applyEffects(world: World, state: GameState, effects: Effect[], 
     else if ('moveItem' in e) state.items[e.moveItem.item] = e.moveItem.to;
     else if ('goto' in e) moveTo(world, state, e.goto, out);
     else if ('setTime' in e) { state.time = laterTime(state.time, e.setTime); out.clockSet = true; }
-    else if ('moveNpc' in e) moveNpc(state, e.moveNpc.npc, e.moveNpc.to, out);
+    else if ('moveNpc' in e) moveNpc(world, state, e.moveNpc.npc, e.moveNpc.to, out);
     else if ('money' in e) { state.money = Math.max(0, state.money + e.money); out.event(`pieniadze:${e.money}`); }
     else if ('card' in e) out.text('card', e.card);
     else if ('improvise' in e) talkFreely(world, state, e.improvise, out);
     else if ('overlay' in e) out.overlays.push(e.overlay);
     else if ('sound' in e) out.sounds.push(e.sound);
     else if ('mark' in e) { setMark(state, e.mark); out.event(`znacznik:${e.mark}`); }
-    else if ('heat' in e) { setHeat(state, e.heat); out.event(`temperatura:${state.temperature ?? '-'}:${state.heatRate}`); }
+    else if ('heat' in e) { setHeat(state, e.heat); if (e.heat.set != null) out.heatSet = true; out.event(`temperatura:${state.temperature ?? '-'}:${state.heatRate}`); }
     else if ('counter' in e) { changeCounter(state, e.counter); out.event(`licznik:${e.counter.id}:${state.counters[e.counter.id]}`); }
     else if ('checkpoint' in e) out.checkpoint = e.checkpoint;
     else if ('restore' in e) restore(world, state, out);
@@ -363,11 +374,11 @@ function unfollow(state: GameState, npc: Id, out: TurnOutput): void {
   out.event(`idzie_z_toba:-${npc}`);
 }
 
-function moveNpc(state: GameState, npc: Id, to: Id | null, out: TurnOutput): void {
+function moveNpc(world: World, state: GameState, npc: Id, to: Id | null, out: TurnOutput): void {
   // Postać przeniesiona przez skrypt przestaje iść z graczem.
   unfollow(state, npc, out);
   state.npcs[npc] = to;
-  if (state.talk.with === npc && to !== state.location) endTalk(state, out);
+  if (state.talk.with === npc && to !== state.location) endTalk(world, state, out);
   out.event(`postac:${npc}:${to ?? '-'}`);
 }
 
@@ -466,7 +477,7 @@ function buy(world: World, state: GameState, cmd: RuleMatch, out: TurnOutput): v
   if (state.items[item.id] === INVENTORY) return out.reply(SYS.takeHave, vars);
   const seller = item.seller;
   if (seller === null || !present(world, state, seller)) return out.reply(TRADE.noSeller, vars);
-  if (seller in world.npcs) startTalk(state, seller, out);
+  if (seller in world.npcs) startTalk(world, state, seller, out);
 
   const named = item.id in state.asks;
   const ask = state.asks[item.id] ?? item.price;
@@ -584,11 +595,11 @@ export function defaultAction(world: World, state: GameState, cmd: RuleMatch, ou
 }
 
 /**
- * Przesuwa turę, czas i temperaturę po zrozumianym poleceniu. Gdy zegar ustawiono w tej turze,
- * zostaje, jak jest.
+ * Przesuwa turę, czas i temperaturę po zrozumianym poleceniu. Gdy zegar albo temperaturę ustawiono
+ * w tej turze, zostają, jak są.
  */
 export function advanceTime(world: World, state: GameState, out?: TurnOutput): void {
   state.turn += 1;
   if (!out?.clockSet) state.time = addMinutes(state.time, world.game.minutesPerTurn);
-  advanceHeat(state);
+  if (!out?.heatSet) advanceHeat(state);
 }

@@ -63,6 +63,15 @@ Komu i co chcesz powiedzieć?
 ## t.sys.brak_obiektu.zapytaj
 Z kim chcesz porozmawiać?
 
+## t.sys.brak_obiektu.wpisz
+Gdzie chcesz to wpisać?
+
+## t.sys.brak_obiektu.zapukaj
+W co chcesz zapukać?
+
+## t.sys.brak_obiektu.pociagnij
+Co chcesz pociągnąć?
+
 ## t.sys.nic_sie_nie_dzieje
 Nic się nie dzieje.
 
@@ -77,6 +86,15 @@ Nie znajdujesz nic ciekawego.
 
 ## t.sys.domyslnie.wlacz
 Tego nie da się włączyć.
+
+## t.sys.domyslnie.wpisz
+Nie ma tu czego wpisywać.
+
+## t.sys.domyslnie.zapukaj
+Pukasz. Nikt nie odpowiada.
+
+## t.sys.domyslnie.pociagnij
+Nic tu nie daje się pociągnąć.
 
 ## t.sys.domyslnie.wylacz
 Tego nie da się wyłączyć.

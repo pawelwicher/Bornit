@@ -18,17 +18,33 @@ function readJson<T>(file: string): T {
   }
 }
 
+/**
+ * Lista z pliku w content/world i z plików o tej samej nazwie w jego podkatalogach (np. `akt2/rules.json`),
+ * po kolei: najpierw główny plik, potem podkatalogi alfabetycznie. Kolejność ma znaczenie dla reguł
+ * i zdarzeń, więc akt II stoi za aktem I.
+ */
+function readList<T>(worldDir: string, name: string, required = true): T[] {
+  const main = path.join(worldDir, name);
+  const parts = readdirSync(worldDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => path.join(worldDir, d.name, name))
+    .filter((f) => existsSync(f))
+    .sort();
+  const files = existsSync(main) || required ? [main, ...parts] : parts;
+  return files.flatMap((f) => readJson<T[]>(f));
+}
+
 export function readContent(contentDir = CONTENT_DIR, lang = 'pl'): ContentBundle {
-  const world = (name: string) => path.join(contentDir, 'world', name);
+  const worldDir = path.join(contentDir, 'world');
   const textsDir = path.join(contentDir, 'texts', lang);
   return {
-    game: readJson<GameDef>(world('game.json')),
-    verbs: readJson<VerbDef[]>(world('verbs.json')),
-    locations: readJson<LocationDef[]>(world('locations.json')),
-    items: readJson<ItemDef[]>(world('items.json')),
-    npcs: readJson<NpcDef[]>(world('npcs.json')),
-    rules: readJson<RuleDef[]>(world('rules.json')),
-    events: existsSync(world('events.json')) ? readJson<EventDef[]>(world('events.json')) : [],
+    game: readJson<GameDef>(path.join(worldDir, 'game.json')),
+    verbs: readList<VerbDef>(worldDir, 'verbs.json'),
+    locations: readList<LocationDef>(worldDir, 'locations.json'),
+    items: readList<ItemDef>(worldDir, 'items.json'),
+    npcs: readList<NpcDef>(worldDir, 'npcs.json'),
+    rules: readList<RuleDef>(worldDir, 'rules.json'),
+    events: readList<EventDef>(worldDir, 'events.json', false),
     secrets: readJson<SecretDef[]>(path.join(contentDir, 'secrets.json')),
     texts: readdirSync(textsDir)
       .filter((f) => f.endsWith('.md'))

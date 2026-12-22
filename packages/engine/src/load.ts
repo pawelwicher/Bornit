@@ -83,6 +83,7 @@ export function loadWorld(bundle: ContentBundle): World {
     fallbackText: d.fallbackText ?? null,
     memory: d.memory?.lastExchanges ?? DEFAULT_MEMORY,
     topics: (d.topics ?? []).map((t) => ({ id: t.id, name: t.name, aliases: t.aliases ?? [], when: t.when ?? [] })),
+    phone: d.phone ?? false,
   })));
 
   // Przedmioty i postacie dzielą jedną przestrzeń nazw: parser LLM dostaje je w jednym enumie.
@@ -169,6 +170,7 @@ export function loadWorld(bundle: ContentBundle): World {
 function addTravelExits(locations: Record<Id, Location>): void {
   const places = Object.values(locations).filter((l) => l.travel !== null);
   for (const from of places) {
+    if (from.travel?.oneWay) continue;
     const reachable = new Set(Object.values(from.exits).map((e) => e.to));
     for (const to of places) {
       const t = to.travel;

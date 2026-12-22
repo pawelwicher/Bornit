@@ -2,7 +2,7 @@
 
 ## t.stacja_lubin_kopalnia.opis
 Stacja Lubin Kopalnia nocą. Na bocznicy stoją wagony z rudą, nad drzewami świecą światła
-na **wieży szybu**. Wzdłuż torów biegnie ścieżka w stronę kopalni.
+na **wieży szybu**. Wzdłuż torów biegnie ścieżka do **bramy kopalni**.
 
 <!-- Bez przepustki, planu albo listu. Tekst nie mówi, czego brakuje. -->
 ## t.stacja_lubin_kopalnia.nie_gotowy

@@ -11,7 +11,8 @@ export type TextKey = string;
  * - `money>=500`, `money<500`: pieniądze gracza w złotych,
  * - `time>=16:00`, `time<16:00`: godzina dnia gry; `time>=1987-12-04T22:47`: pełny czas,
  * - `value=hasło`: to, co gracz podał w poleceniu (kwota, numer, hasło), bez wielkości liter,
- *   spacji i znaków przestankowych. Tylko w regułach, bo tylko tam jest polecenie,
+ *   spacji i znaków przestankowych. Kilka wartości oddziela kreska: `value=20031963|20 marca 1963`.
+ *   Tylko w regułach, bo tylko tam jest polecenie,
  * - `since:tapniecie>=30`, `since:tapniecie<30`: ile tur minęło od znacznika (efekt `mark`).
  *   Bez znacznika oba są fałszywe,
  * - `temp>=40`, `temp<40`: temperatura w °C (akt II). Bez temperatury oba są fałszywe,
@@ -90,6 +91,11 @@ export interface TravelDef {
   when?: Condition[];
   /** Tekst, gdy `when` jest niespełnione. */
   else?: TextKey;
+  /**
+   * Do miejsca da się dojść z miasta, ale z niego już nie ma drogi po mieście, np. stacja:
+   * stąd dalej tylko do kopalni. Zwykłe wyjścia lokacji działają jak zawsze.
+   */
+  oneWay?: true;
 }
 
 /** Efekty przy wejściu do lokacji, przed jej opisem, np. skok zegara do 16:00. */
@@ -199,13 +205,22 @@ export interface NpcDef {
   fallbackText?: TextRef;
   memory?: { lastExchanges: number };
   topics?: NpcTopicDef[];
+  /**
+   * Postać przez telefon (dyspozytor): nie stoi w żadnej lokacji, a pojawia się przy graczu,
+   * gdy zaczyna się rozmowa z nią, i znika, gdy rozmowa się kończy (odłożona słuchawka, wyjście).
+   */
+  phone?: boolean;
 }
 
 export type Effect =
   | { text: TextKey }
   /** Tekst do pokazania dosłownie, jak treść kartki przy „przeczytaj”. */
   | { quote: TextKey }
-  | { say: { npc: Id; text: TextKey } }
+  /**
+   * Wypowiedź postaci. `verbatim`: pokazana dosłownie także u postaci z głosem Bielika, np. prawda
+   * K. o drugim zastosowaniu BORNIT-a, której Bielik nie może opowiadać po swojemu.
+   */
+  | { say: { npc: Id; text: TextKey; verbatim?: true } }
   /** Zaczyna rozmowę: następne polecenia bez obiektu trafiają do tej postaci (np. tajniak zaczepia gracza). */
   | { startTalk: Id }
   /** Kończy rozmowę: następne polecenia nie trafiają już domyślnie do rozmówcy. */
@@ -233,8 +248,9 @@ export type Effect =
   /**
    * Temperatura (akt II): `set` ustawia ją od razu, `perTurn` mówi, o ile rośnie po każdej zrozumianej
    * turze (ujemne: spada). Pole pominięte zostaje bez zmian, np. wentylacja zmienia samo tempo.
+   * `set: null` wyłącza temperaturę (wyjście na powierzchnię): znika z HUD-u i przestaje rosnąć.
    */
-  | { heat: { set?: number; perTurn?: number } }
+  | { heat: { set?: number | null; perTurn?: number } }
   /** Licznik, np. powietrze w aparacie: `set` ustawia wartość, `add` dodaje (ujemne: odejmuje). */
   | { counter: { id: Id; set?: number; add?: number } }
   /** Punkt zapisu: stan po tej turze. Omdlenie (`restore`) wraca do ostatniego. */
@@ -365,6 +381,8 @@ export interface Npc {
   /** Ile ostatnich wymian postać pamięta. */
   memory: number;
   topics: { id: Id; name: string; aliases: string[]; when: Condition[] }[];
+  /** Postać przez telefon: jest przy graczu tylko w trakcie rozmowy. */
+  phone: boolean;
 }
 
 export interface Rule {

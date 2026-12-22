@@ -142,6 +142,7 @@ export function validateWorld(world: World): Issue[] {
     }
     for (const id of loc.npcs) {
       if (!(id in world.npcs)) error(where, `nieznana postać ${id}`);
+      if (world.npcs[id]?.phone) error(where, `postać ${id} mówi przez telefon, więc nie stoi w żadnej lokacji`);
       const other = placedNpcs.get(id);
       if (other) error(where, `postać ${id} jest już w lokacji ${other}`);
       placedNpcs.set(id, loc.id);
@@ -302,7 +303,7 @@ export function validateWorld(world: World): Issue[] {
     else if ('heat' in e) {
       const { set, perTurn } = e.heat;
       if (set === undefined && perTurn === undefined) error(where, 'heat: podaj set albo perTurn');
-      if ((set !== undefined && !Number.isFinite(set)) || (perTurn !== undefined && !Number.isFinite(perTurn))) {
+      if ((set !== undefined && set !== null && !Number.isFinite(set)) || (perTurn !== undefined && !Number.isFinite(perTurn))) {
         error(where, 'heat: set i perTurn muszą być liczbami');
       }
     }

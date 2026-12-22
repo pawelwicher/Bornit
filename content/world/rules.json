@@ -134,6 +134,19 @@
     "effects": [{ "take": "plan_pracowni" }, { "text": "t.plan_pracowni.bierzesz" }]
   },
   {
+    "id": "przeczytaj_plan_w_hali",
+    "verb": "przeczytaj",
+    "object": "plan_pracowni",
+    "when": ["flag:zna_hale"],
+    "effects": [{ "quote": "t.plan_pracowni.napisy_w_hali" }, { "setFlag": "zna_poziom" }]
+  },
+  {
+    "id": "przeczytaj_plan",
+    "verb": "przeczytaj",
+    "object": "plan_pracowni",
+    "effects": [{ "quote": "t.plan_pracowni.napisy" }, { "setFlag": "zna_poziom" }]
+  },
+  {
     "id": "przeszukaj_rupiecie",
     "verb": "przeszukaj",
     "object": "rupiecie",
