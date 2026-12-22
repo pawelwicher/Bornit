@@ -267,6 +267,18 @@ Lampa naftowa.
 ## t.gazeta.opis
 Wczorajsza gazeta.
 
+## t.gazeta.ogloszenie
+„Sprzedam lampę. Tanio.”
+
+## t.lampa.zawija
+Handlarz zawija lampę w gazetę.
+
+## t.handlarz.chowa
+Handlarz chowa monetę do kieszeni.
+
+## t.handlarz.zagaduje
+— Czym mogę służyć?
+
 ## t.handlarz.opis
 Handlarz w skórzanej kurtce.
 
@@ -311,13 +323,18 @@ export function fixtureBundle(): ContentBundle {
       },
       // Miejsca w mieście: rynek gracz zna od początku, targ dopiero od listonosza.
       {
-        id: 'rynek', name: 'Rynek', aliases: ['ratusz'], text: 't.rynek.opis', exits: { ulica: 'ulica' },
+        id: 'rynek', name: 'Rynek', aliases: ['ratusz'], text: 't.rynek.opis',
+        // Drogę z rynku na ulicę gracz widzi dopiero, gdy wie o bramie (ulica jest za nią ukryta).
+        exits: { ulica: { to: 'ulica', visibleWhen: ['flag:brama_otwarta'] } },
         travel: { minutes: 10 },
       },
       {
         id: 'targ', name: 'Targ', aliases: ['bazar'], text: 't.targ.opis', objects: ['lampa', 'gazeta'], npcs: ['handlarz'],
         travel: { minutes: 15, knownWhen: ['flag:zna_targ'], when: ['!flag:burza'], else: 't.targ.burza' },
-        onEnter: [{ when: ['time<08:00'], effects: [{ setTime: '08:00' }, { text: 't.targ.rano' }] }],
+        onEnter: [
+          { when: ['time<08:00'], effects: [{ setTime: '08:00' }, { text: 't.targ.rano' }] },
+          { when: ['here:handlarz'], effects: [{ startTalk: 'handlarz' }, { say: { npc: 'handlarz', text: 't.handlarz.zagaduje' } }] },
+        ],
       },
     ],
     items: [
@@ -336,14 +353,14 @@ export function fixtureBundle(): ContentBundle {
       },
       {
         id: 'moneta', name: 'moneta', acc: 'monetę', portable: true, text: 't.moneta.opis',
-        sellTo: { buyer: 'handlarz', price: 150 },
+        sellTo: { buyer: 'handlarz', price: 150 }, onSell: [{ text: 't.handlarz.chowa' }],
       },
       { id: 'brama', name: 'brama', acc: 'bramę', text: 't.brama.opis' },
       { id: 'krzyz', name: 'krzyż', text: 't.krzyz.opis' },
       { id: 'paczka', name: 'paczka', acc: 'paczkę', portable: true, text: 't.paczka.opis' },
       {
         id: 'lampa', name: 'lampa', acc: 'lampę', portable: true, text: 't.lampa.opis',
-        price: 500, minPrice: 300, seller: 'handlarz',
+        price: 500, minPrice: 300, seller: 'handlarz', onBuy: [{ text: 't.lampa.zawija' }],
       },
       { id: 'gazeta', name: 'gazeta', acc: 'gazetę', portable: true, text: 't.gazeta.opis', price: 2, seller: 'handlarz' },
     ],
@@ -419,6 +436,11 @@ export function fixtureBundle(): ContentBundle {
       },
       { id: 'burza', verb: 'czekaj', at: 'rynek', effects: [{ setFlag: 'burza' }, { text: 't.rynek.burza' }] },
       { id: 'noc_w_ogrodzie', verb: 'czekaj', at: 'ogrod', effects: [{ card: 't.plansza.noc' }, { setFlag: 'dzwon' }] },
+      { id: 'przeczytaj_gazete', verb: 'przeczytaj', object: 'gazeta', effects: [{ quote: 't.gazeta.ogloszenie' }] },
+      {
+        id: 'lampa_do_gazety', verb: 'uzyj', object: 'lampa', target: 'gazeta',
+        effects: [{ text: 't.lampa.zawija' }],
+      },
     ],
     events: [
       { id: 'swit', when: ['time>=2000-01-02T06:00'], effects: [{ moveNpc: { npc: 'listonosz', to: 'rynek' } }] },

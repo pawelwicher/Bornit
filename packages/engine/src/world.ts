@@ -118,6 +118,10 @@ export interface ItemDef {
   seller?: Id;
   /** Komu i za ile gracz może ten przedmiot sprzedać. */
   sellTo?: { buyer: Id; price: number };
+  /** Efekty po zakupie, w tej samej turze, np. sprzedawca dokłada gazetę. */
+  onBuy?: Effect[];
+  /** Efekty po sprzedaży, np. ktoś odchodzi od stoiska. */
+  onSell?: Effect[];
 }
 
 /** Faza osobowości postaci. Obowiązuje pierwsza faza, której `until` jest jeszcze niespełnione. */
@@ -179,7 +183,11 @@ export interface NpcDef {
 
 export type Effect =
   | { text: TextKey }
+  /** Tekst do pokazania dosłownie, jak treść kartki przy „przeczytaj”. */
+  | { quote: TextKey }
   | { say: { npc: Id; text: TextKey } }
+  /** Zaczyna rozmowę: następne polecenia bez obiektu trafiają do tej postaci (np. tajniak zaczepia gracza). */
+  | { startTalk: Id }
   /** Kończy rozmowę: następne polecenia nie trafiają już domyślnie do rozmówcy. */
   | { endTalk: true }
   | { setFlag: string }
@@ -284,6 +292,8 @@ export interface Item {
   minPrice: number | null;
   seller: Id | null;
   sellTo: { buyer: Id; price: number } | null;
+  onBuy: Effect[];
+  onSell: Effect[];
 }
 
 export interface NpcPhase {

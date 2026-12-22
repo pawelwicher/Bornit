@@ -63,6 +63,8 @@ export function loadWorld(bundle: ContentBundle): World {
     minPrice: d.minPrice ?? null,
     seller: d.seller ?? null,
     sellTo: d.sellTo ?? null,
+    onBuy: d.onBuy ?? [],
+    onSell: d.onSell ?? [],
   })));
 
   const npcs = index('postacie', bundle.npcs.map((d): Npc => ({

@@ -1,1 +1,46 @@
-[]
+[
+  {
+    "id": "tajniak_odchodzi_po_sprzedazy",
+    "when": ["at:gielda", "here:tajniak", "flag:sprzedal_interfejs"],
+    "effects": [{ "moveNpc": { "npc": "tajniak", "to": null } }, { "setFlag": "tajniak_odszedl" }, { "text": "t.tajniak.odchodzi" }]
+  },
+  {
+    "id": "tajniak_odchodzi_po_bateriach",
+    "when": ["at:gielda", "here:tajniak", "flag:kupil_baterie"],
+    "effects": [{ "moveNpc": { "npc": "tajniak", "to": null } }, { "setFlag": "tajniak_odszedl" }, { "text": "t.tajniak.odchodzi" }]
+  },
+  {
+    "id": "tajniak_idzie_do_parku",
+    "when": ["flag:tajniak_odszedl", "time>=16:00", "time<1987-12-04T00:00"],
+    "effects": [{ "moveNpc": { "npc": "tajniak", "to": "park_jesionowy" } }]
+  },
+  {
+    "id": "tajniak_legitymuje",
+    "when": ["at:park_jesionowy", "here:tajniak", "!flag:tajniak_legitymowal"],
+    "effects": [
+      { "setFlag": "tajniak_legitymowal" },
+      { "startTalk": "tajniak" },
+      { "say": { "npc": "tajniak", "text": "t.tajniak.dokumenty" } }
+    ]
+  },
+  {
+    "id": "tajniak_znajduje_przepustke",
+    "when": ["at:park_jesionowy", "flag:tajniak_legitymowal", "!flag:tajniak_przeszukal", "has:przepustka_k", "!flag:przepustka_w_latarce"],
+    "effects": [{ "setFlag": "tajniak_przeszukal" }, { "setFlag": "tajniak_zapisal" }, { "text": "t.tajniak.znajduje" }]
+  },
+  {
+    "id": "tajniak_przeszukuje",
+    "when": ["at:park_jesionowy", "flag:tajniak_legitymowal", "!flag:tajniak_przeszukal"],
+    "effects": [{ "setFlag": "tajniak_przeszukal" }, { "text": "t.tajniak.przeszukuje" }]
+  },
+  {
+    "id": "tajniak_znika",
+    "when": ["time>=1987-12-04T00:00"],
+    "effects": [{ "moveNpc": { "npc": "tajniak", "to": null } }]
+  },
+  {
+    "id": "koniec_aktu_1",
+    "when": ["at:stacja_lubin_kopalnia"],
+    "effects": [{ "setTime": "22:10" }, { "card": "t.plansza.koniec_aktu_1" }]
+  }
+]

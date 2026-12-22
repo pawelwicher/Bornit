@@ -58,8 +58,36 @@ Na półce leży latarka.
 ## t.latarka.opis
 Płaska latarka na dwie baterie. Pojemnik na baterie jest pusty.
 
+## t.latarka.opis_z_bateriami
+Płaska latarka na dwie baterie. Baterie są w środku, żarówka świeci.
+
+## t.latarka.opis_z_przepustka
+Płaska latarka na dwie baterie. Baterii brak, za to w pojemniku siedzi złożona przepustka K.
+
+## t.latarka.opis_pelna
+Płaska latarka na dwie baterie. Świeci, a w pojemniku, pod bateriami, siedzi złożona przepustka K.
+
 ## t.latarka.bez_baterii
 Pstryk. Nic. Bez baterii ani rusz.
+
+## t.latarka.swieci
+Pstryk. Latarka świeci żółtym światłem. Gasisz ją, żeby nie marnować baterii.
+
+## t.latarka.odkladasz_bez_przepustki
+Wyjmujesz przepustkę z latarki i chowasz ją do kieszeni. Latarkę odkładasz.
+
+<!-- Sen do piątku (reguła spij_do_piatku): tylko z przepustką i znanym hasłem. -->
+## t.garaz_117.nie_pora
+Kładziesz się na materacu za stołem, ale sen nie przychodzi. Za dużo spraw zostało otwartych.
+
+## t.plansza.piatek
+Piątek, 4 grudnia 1987
+
+Barbórka
+
+## t.garaz_117.budzisz_sie
+Tydzień ciągnie się jak guma: warsztat, cudze telewizory, wieczory przy Spectrum. Telefon w budce
+na rynku już nie dzwoni. W piątek rano budzisz się przed świtem i od razu wiesz, co masz zrobić.
 
 ## t.tablica_narzedzi.opis
 Na tablicy wiszą śrubokręty, kombinerki, piłka do metalu i zwój miedzianego drutu, każde

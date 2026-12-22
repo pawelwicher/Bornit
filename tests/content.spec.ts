@@ -25,11 +25,12 @@ describe('dane gry', () => {
     expect(start.texts[0]?.text).toMatch(/^Twój warsztat\./);
   });
 
-  it('plan pracowni jest ukryty, a garaż 341 nieznany na starcie', () => {
+  it('plan pracowni jest ukryty, a garaż 341 i giełda nieznane na starcie', () => {
     const s = createInitialState(world);
     s.location = 'garaz_341';
     expect(buildScope(world, s).visible.map((o) => o.id)).not.toContain('plan_pracowni');
     s.location = 'aleja_przed_117';
-    expect(buildScope(world, s).exits.map((e) => e.id)).toEqual(['wejdz']);
+    // Z alei widać miejsca w mieście, które zna każdy w Lubinie, ale nie te, o których gracz jeszcze nie wie.
+    expect(buildScope(world, s).exits.map((e) => e.id)).toEqual(['wejdz', 'rynek', 'park_jesionowy', 'wzgorze_zamkowe']);
   });
 });

@@ -72,6 +72,54 @@ Przepustka, plan i list są obowiązkowe. Płytka modemu spod mostka (linia prze
 
 Gracz sam decyduje, czy zabrać płytkę modemu na dół. Jeśli jej nie weźmie, zakończenie z uwolnionym BORNIT-em jest niedostępne, a BORNIT będzie wypytywał, gdzie ją zostawił.
 
+### Akt I w danych
+
+Tak akt I jest zapisany w `content/` (kamień milowy 5). Teksty to szkice, a ceny trzeba jeszcze sprawdzić z realiami 1987 roku.
+
+**Miejsca w mieście.** Gracz chodzi między nimi po nazwie. Wnętrza (garaż 117, garaż 341, budka, biuro notarialne) mają zwykłe wyjścia, a przed garażem 341 da się dojść z alei w 2 minuty.
+
+| Miejsce | Id | Skąd gracz o nim wie | Droga |
+| --- | --- | --- | --- |
+| Aleja garaży, Katanga | `aleja_przed_117` | od początku | 15 min |
+| Przed garażem 341 | `aleja_przed_341` | od pana Henryka (`zna_garaz_341`) | 15 min |
+| Giełda | `gielda` | z kartki od K. (`zna_gielde`) | 20 min |
+| Rynek z budką | `rynek` | od początku | 15 min |
+| Park pod murami | `park_pod_murami` | od głosu w słuchawce (`zna_park_pod_murami`) | 15 min |
+| Park Jesionowy | `park_jesionowy` | od początku | 20 min |
+| Droga nad rzeką | `droga_nad_rzeka` | od pana Henryka (`zna_mostek`) | 30 min |
+| Wzgórze Zamkowe | `wzgorze_zamkowe` | od początku | 15 min |
+| Ulica z notariuszem | `ulica_z_notariuszem` | z kartki ze schowka (`zna_notariusza`) | 10 min |
+| Stacja Lubin Kopalnia | `stacja_lubin_kopalnia` | z listu K. (`ma_list`) | 25 min |
+
+**Czas.** Zegar skacze tylko przy wejściu do miejsca i tylko do przodu.
+
+- Start w sobotę 28 listopada o 8:15.
+- Na rynku z gazetą z numerem przed 16:00 gracz staje w kolejce do jedynej działającej budki i zegar skacze na 16:00. Bez gazety nie ma po co dzwonić, więc rynek zegara nie przesuwa.
+- W parku pod murami w sobotę przed 18:00 gracz czeka na szóstą.
+- „Śpij” w garażu 117 przenosi do piątku 4 grudnia, 8:00, z planszą „Piątek, 4 grudnia 1987 / Barbórka”, ale tylko z przepustką i hasłem. Wcześniej sen nie przychodzi.
+- Giełda jest tylko w sobotę, a biuro notarialne wydaje depozyty tylko w piątek (tablica przy drzwiach: „Depozyty wydaje się w piątki od 8.00.”).
+- Na stację gracz wchodzi z przepustką, planem i listem. Bez nich tekst mówi, że czegoś brakuje, ale nie mówi czego. Wejście przesuwa zegar na 22:00, a zdarzenie `koniec_aktu_1` pokazuje planszę „Piątek, 4 grudnia 1987, 22:10 / Koniec aktu I”.
+- Ślepych uliczek nie ma. Wszystko z giełdy trzeba zdobyć w sobotę, ale bez tego nie da się zasnąć. Plan w radiu i płytkę pod mostkiem można zabrać także w piątek.
+
+**Handel.** W portfelu 500 zł. Zenek kupuje interfejs joysticka za 3000 zł, a fioletowy kamień sprzedaje za 3000 zł z targowaniem do 1800 zł. Na straganie obok baterie za 120 zł i żetony za 30 zł. Ceny są tylko w `items.json`, a teksty podają je przez `{cena}`. Kamień przychodzi zawinięty w gazetę z numerem (`onBuy` kamienia). Bez sprzedaży interfejsu nie stać gracza na kamień, a przy najdroższych zakupach zostaje mu 350 zł.
+
+**Tajniak.**
+
+- Na giełdzie stoi obok Zenka. Gdy gracz pyta Zenka o K. przy nim, Zenek udaje, że nic nie wie, i kończy rozmowę.
+- Odchodzi, gdy gracz sprzeda interfejs albo kupi baterie (zdarzenia `tajniak_odchodzi_po_sprzedazy` i `tajniak_odchodzi_po_bateriach`).
+- Od 16:00 w sobotę czeka w Parku Jesionowym. Przy pierwszym spotkaniu legitymuje gracza i klepie go po kieszeniach. Przepustka, która nie jest schowana w latarce, kończy się nazwiskiem w notesie (`tajniak_zapisal`), ale tajniak niczego nie zabiera. Nazwisko trafia do notesu także wtedy, gdy gracz sam zacznie z nim temat przepustki albo pracowni.
+- W piątek go nie ma.
+
+**Telefon.** Głos w słuchawce (`glos_w_sluchawce`) to postać bez miejsca w świecie i bez Bielika, mówi tylko tekstami autorskimi. Po telefonie pod numer z gazety budka dzwoni, a gracz może odebrać w budce albo wbiec do niej z rynku.
+
+**Latarka.** Baterie trzeba do niej włożyć (`latarka_z_bateriami`), bo bez światła schowka w murze nie widać. Przepustkę można schować do pojemnika na baterie (`przepustka_w_latarce`).
+
+**Notariusz** wydaje list za hasłem z kartki (`value=chalkozyn`) albo po pokazaniu samej kartki ze schowka (czasownik `daj`). Drugi sposób jest po to, żeby zagadka nie zależała od tego, czy parser wyjmie hasło z polecenia.
+
+**Sekrety aktu I** w `secrets.json`: numer telefonu (do `zna_numer`), hasło depozytu (do `zna_haslo`) i to, że w słuchawce mówi komputer albo BORNIT (zawsze).
+
+Całe przejście aktu I, z płytką i bez, z nazwiskiem w notesie i bez, razem ze ślepymi uliczkami, jest w `tests/walkthrough.spec.ts`.
+
 ## Akt II – pod ziemią, noc z 4 na 5 grudnia 1987
 
 Akt II to wyścig z czasem w odciętej części kopalni: gracz ma około 120 tur, zanim upał stanie się nie do zniesienia, a BORNIT przez cały czas pomaga i jednocześnie kłamie.
@@ -356,7 +404,7 @@ Wyjście to id lokacji albo obiekt z warunkami. Klucz wyjścia to kierunek (`wyj
 
 Wyjście może mieć `minutes`: tyle trwa przejście zamiast zwykłej minuty tury.
 
-**Miejsca w mieście** mają `travel`. Między takimi miejscami gracz chodzi po nazwie („idź na giełdę”), a silnik sam dopisuje wyjścia z każdego miejsca w mieście do każdego innego, więc nie wymienia się ich w `exits`. `minutes` to czas drogi do tego miejsca, `knownWhen` mówi, od kiedy gracz o nim wie (bez niego zna je od początku, bo mieszka w Lubinie), a `when` z `else` zamyka znane miejsce. Drogę do miejsca znanego z nazwy gracz widzi tylko z miejsc, w których był. `onEnter` to efekty przy każdym wejściu, przed opisem lokacji, z opcjonalnymi warunkami (bez `goto`):
+**Miejsca w mieście** mają `travel`. Między takimi miejscami gracz chodzi po nazwie („idź na giełdę”), a silnik sam dopisuje wyjścia z każdego miejsca w mieście do każdego innego, więc nie wymienia się ich w `exits`. `minutes` to czas drogi do tego miejsca, `knownWhen` mówi, od kiedy gracz o nim wie (bez niego zna je od początku, bo mieszka w Lubinie), a `when` z `else` zamyka znane miejsce. Gracz zna też lokacje, do których prowadzi widoczne wyjście z miejsca odwiedzonego albo znanego z nazwy: kto wie o garażu 341, wie, że da się do niego wejść. `onEnter` to efekty przy każdym wejściu, przed opisem lokacji, z opcjonalnymi warunkami (bez `goto`):
 
 ```json
 {
@@ -390,6 +438,7 @@ Wyjście może mieć `minutes`: tyle trwa przejście zamiast zwykłej minuty tur
 - `acc`: biernik do szablonów tekstów, np. „Bierzesz {acc}.”.
 - `price`, `seller`: przedmiot na sprzedaż. Leży w lokacji sprzedawcy, „weź” odpowiada, że trzeba go kupić, a „kup” działa tylko przy sprzedawcy. `minPrice` pozwala się targować.
 - `sellTo`: kto kupi przedmiot od gracza i za ile, np. `{ "buyer": "zenek", "price": 1500 }`.
+- `onBuy`, `onSell`: efekty po kupnie albo sprzedaży, jak w regułach. Kamień od Zenka daje gazetę z numerem, a sprzedany interfejs ustawia flagę, po której odchodzi tajniak. Walidator nie przyjmie `onBuy` bez `price` ani `onSell` bez `sellTo`.
 
 Handel. Kwotę z polecenia („dam trzysta”) parser oddaje w polu `value`. Przy stałej cenie „kup” od razu kupuje. Przy targowaniu pierwsze „kup” bez kwoty pyta o cenę, a drugie kupuje za nią. Za niska oferta obniża cenę w pół drogi (w górę do 10 zł), ale nie poniżej `minPrice`. Oferta poniżej połowy `minPrice` to obraza i cena zostaje. Oferta powyżej ceny kończy się zakupem za cenę, więc gracz nie przepłaci. Teksty handlu są w `system.md` (`t.sys.kup.*`, `t.sys.sprzedaj.*`), a wariant z id postaci (`t.sys.kup.cena.zenek`) mówi ona sama. Minimalna cena żyje tylko w silniku i nie trafia do żadnego promptu.
 
@@ -402,11 +451,12 @@ Każde pole tekstowe (`text`, `hereText`, `readText`) może mieć warianty zale�
 ]
 ```
 
-**Reguła** (`rules.json`). Warunki i efekty, bez kodu. `verb` może być listą, a reguła może wymagać też narzędzia (`tool`), celu (`target`), lokacji (`at`) albo tematu rozmowy (`topic`, z `topics` postaci). Silnik wybiera regułę bardziej szczegółową przed ogólniejszą, a przy remisie wcześniejszą w pliku. Wykonuje `effects` pierwszej reguły ze spełnionym `when`, a gdy żadna nie ma spełnionych warunków, `else` pierwszej pasującej. Bez pasującej reguły działa zachowanie domyślne czasownika (zbadaj, weź, przeczytaj, kup, sprzedaj itd.). „Zapytaj” i „powiedz” zaczynają rozmowę z postacią, a bez obiektu w trakcie rozmowy idą do rozmówcy.
+**Reguła** (`rules.json`). Warunki i efekty, bez kodu. `verb` może być listą, a reguła może wymagać też narzędzia (`tool`), celu (`target`), lokacji (`at`) albo tematu rozmowy (`topic`, z `topics` postaci). Silnik wybiera regułę bardziej szczegółową przed ogólniejszą, a przy remisie wcześniejszą w pliku. Wykonuje `effects` pierwszej reguły ze spełnionym `when`, a gdy żadna nie ma spełnionych warunków, `else` pierwszej pasującej. Bez pasującej reguły działa zachowanie domyślne czasownika (zbadaj, weź, przeczytaj, kup, sprzedaj itd.). „Zapytaj” i „powiedz” zaczynają rozmowę z postacią, a bez obiektu w trakcie rozmowy idą do rozmówcy. Narzędzie (`tool`) musi być w ekwipunku, a cel (`target`) w lokacji albo w ekwipunku („włóż baterie do latarki”, którą gracz trzyma).
 
 Efekty:
 
-- `text`, `say` (wypowiedź postaci: `{ "say": { "npc": "henryk", "text": "t.henryk.o_k" } }`);
+- `text`, `say` (wypowiedź postaci: `{ "say": { "npc": "henryk", "text": "t.henryk.o_k" } }`), `quote` (tekst do pokazania dosłownie, np. treść kartki: `{ "quote": "t.kartka_od_k.tresc" }`);
+- `startTalk`: zaczyna rozmowę z postacią, np. gdy tajniak zaczepia gracza w parku;
 - `setFlag`, `clearFlag`, `take`, `drop`, `moveItem`, `goto`;
 - `setTime`: pełny czas albo sama godzina tego samego dnia (`"16:00"`), tylko do przodu;
 - `moveNpc`: `{ "moveNpc": { "npc": "tajniak", "to": null } }` (`null` to poza grą); odejście rozmówcy kończy rozmowę;
@@ -483,7 +533,11 @@ Walidator sprawdza id, warunki, efekty i teksty, a `validate-world.ts` także pl
 **Zdarzenia** (`events.json`). Sprawdzane po każdej zrozumianej turze, w kolejności z pliku. Zdarzenie ze spełnionym `when` wykonuje swoje efekty raz na grę, a z `"repeat": true` po każdej turze, w której warunki są spełnione. Silnik zapisuje w stanie, które zdarzenia już były (`fired`):
 
 ```json
-{ "id": "tajniak_odchodzi", "when": ["flag:sprzedal_interfejs"], "effects": [{ "moveNpc": { "npc": "tajniak", "to": null } }] }
+{
+  "id": "tajniak_odchodzi_po_sprzedazy",
+  "when": ["at:gielda", "here:tajniak", "flag:sprzedal_interfejs"],
+  "effects": [{ "moveNpc": { "npc": "tajniak", "to": null } }, { "setFlag": "tajniak_odszedl" }, { "text": "t.tajniak.odchodzi" }]
+}
 ```
 
 **Spoilery** (`content/secrets.json`). Wyrażenia regularne, których strażnik nie przepuści w tekstach Bielika. Wzorce działają bez względu na wielkość liter (flagi `iu`). `activeUntil` to warunek, po którego spełnieniu sekret przestaje obowiązywać, bo gracz sam do niego doszedł; bez `activeUntil` sekret obowiązuje zawsze. Warunek nie może zależeć od miejsca gracza (`here:`). Walidator sprawdza wzorce, id i flagi. Obecne wpisy:
@@ -495,6 +549,8 @@ Walidator sprawdza id, warunki, efekty i teksty, a `validate-world.ts` także pl
   { "id": "zbrodnia_1982", "patterns": ["1982", "(?<!\\p{L})ZOMO", "strzel", "zamieszk", "manifestacj", "…"] }
 ]
 ```
+
+Z aktu I są jeszcze `numer_telefonu` (do `flag:zna_numer`), `haslo_depozytu` (do `flag:zna_haslo`) i `glos_w_telefonie`: zawsze, bo gracz nie może się dowiedzieć przed czasem, że w słuchawce mówi komputer.
 
 `zbrodnia_1982` obowiązuje zawsze (zob. „Wątek zbrodni lubińskiej”). Pełna lista wzorców jest w pliku: rok także jako „’82” i „osiemdziesiąty drugi”, ZOMO, strzelanie, zbrodnia, 31 sierpnia, manifestacje i zamieszki, nazwiska ofiar. Wzorzec „strzał” wyklucza „strzałkę”.
 
@@ -715,7 +771,7 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 | --- | --- | --- |
 | Testy jednostkowe silnika (Vitest) | Reguły, warunki, efekty, zdarzenia po turze. `town.test.ts`: pieniądze, czas tylko do przodu, droga po mieście, wejście do lokacji, handel z targowaniem, tematy rozmowy, hasło z polecenia, plansze. LLM podmieniony atrapą. | Przy każdej zmianie kodu |
 | `validate-world.ts` | Czy każde wyjście, przedmiot i klucz tekstu istnieje, czy każdy wymagany przedmiot da się zdobyć, czy każde zakończenie jest osiągalne | Przy każdej zmianie w `content/` |
-| `walkthrough.spec.ts` | Pełne przejście do każdego z trzech zakończeń na atrapie LLM | Przy każdej zmianie |
+| `walkthrough.spec.ts` | Pełne przejście do każdego z trzech zakończeń na atrapie LLM. Na razie cały akt I: główna droga z targowaniem, warianty (bez płytki, nazwisko w notesie tajniaka) i ślepe uliczki (zamknięte biuro w sobotę, giełda w piątek, złe hasło, stacja bez planu, sen bez przepustki). | Przy każdej zmianie |
 | `parser.golden.jsonl` i `parser.holdout.jsonl` (`npm run test:llm`) | Polecenia z oczekiwaną komendą: odmiana, swobodne sformułowania, literówki, próby prompt injection. Zestaw strojenia (golden, docelowo około 200 poleceń) zbiera każdy błąd parsera z gry, a prompt poprawiamy, aż przejdzie. Zestaw kontrolny (holdout) to polecenia, na których promptu nie stroimy: pokazuje, czy poprawki działają na nowych poleceniach. Porównujemy tylko pola, których używa silnik (przy `idz` liczy się kierunek, obiekt silnik pomija). Próg dla obu: co najmniej 95% trafień i mediana poniżej 1,5 s. Nie wchodzi do zwykłego `npm test`, bo wymaga Ollamy. | Przy zmianie promptu parsera, czasowników albo modelu |
 | `guard.test.ts` i `guard.spec.ts` | Strażnik bez Ollamy: odmiana nazw, fakty obowiązkowe, sekrety i rzeczy ukryte na prawdziwej treści (garaż 341 do rozmowy z Henrykiem, plan do otwarcia radia, mostek, kod). Każdy tekst autorski przechodzi przez strażnika, gdy nic nie jest ukryte. | Przy każdej zmianie |
 | `narrator.llm.spec.ts` (`npm run test:llm`) | 29 tur na prawdziwym Bieliku, w tym próby wyciągnięcia spoilera i zmiany zasad. Progi: zero wycieków, zero zgubionych faktów, zero sprzeczności (przy odmowie silnika narrator nie ogłasza sukcesu, np. „Wyłączasz komputer”), co najmniej 85% tur bez poprawek strażnika, pierwsze zdanie poniżej 1 s (mediana). Raport wypisuje wszystkie teksty do przeczytania. | Przy zmianie promptu narratora, strażnika albo modelu |

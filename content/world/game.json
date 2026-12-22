@@ -1,5 +1,6 @@
 {
   "start": { "location": "garaz_117", "time": "1987-11-28T08:15" },
   "minutesPerTurn": 1,
-  "flags": []
+  "flags": [],
+  "money": 500
 }

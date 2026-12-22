@@ -15,15 +15,30 @@
   {
     "id": "aleja_przed_117",
     "name": "Aleja garaży, Katanga",
-    "aliases": ["aleja", "aleja garaży", "na zewnątrz", "dwór", "Katanga"],
+    "aliases": ["aleja", "na zewnątrz", "Katanga", "garaże"],
     "scene": "scenes/aleja_przed_117.png",
     "text": "t.aleja_przed_117.opis",
     "exits": {
       "wejdz": "garaz_117",
-      "garaz_341": { "to": "garaz_341", "visibleWhen": ["flag:zna_garaz_341"] }
+      "aleja_przed_341": { "to": "aleja_przed_341", "visibleWhen": ["flag:zna_garaz_341"], "minutes": 2 }
     },
+    "travel": { "minutes": 15 },
     "objects": ["garaze", "rower", "kaluza", "topole"],
     "npcs": ["henryk"]
+  },
+  {
+    "id": "aleja_przed_341",
+    "name": "Przed garażem 341",
+    "aliases": ["drugi rząd garaży"],
+    "scene": "scenes/aleja_przed_341.png",
+    "text": "t.aleja_przed_341.opis",
+    "exits": {
+      "wejdz": "garaz_341",
+      "aleja_przed_117": { "to": "aleja_przed_117", "minutes": 2 }
+    },
+    "travel": { "minutes": 15, "knownWhen": ["flag:zna_garaz_341"] },
+    "objects": ["klodka_341"],
+    "npcs": []
   },
   {
     "id": "garaz_341",
@@ -31,8 +46,159 @@
     "aliases": ["garaż 341", "garaż K.", "341", "garaż kolegi"],
     "scene": "scenes/garaz_341.png",
     "text": "t.garaz_341.opis",
-    "exits": { "wyjdz": "aleja_przed_117" },
+    "exits": { "wyjdz": "aleja_przed_341" },
     "objects": ["drzwi_341", "polki_341", "rupiecie", "stare_radio", "plan_pracowni"],
+    "npcs": []
+  },
+  {
+    "id": "gielda",
+    "name": "Giełda",
+    "aliases": ["bazar", "targ"],
+    "scene": "scenes/gielda.png",
+    "text": [
+      { "when": ["time>=16:00"], "text": "t.gielda.opis_wieczor" },
+      { "text": "t.gielda.opis" }
+    ],
+    "exits": {},
+    "travel": {
+      "minutes": 20,
+      "knownWhen": ["flag:zna_gielde"],
+      "when": ["time<1987-12-04T00:00"],
+      "else": "t.gielda.piatek"
+    },
+    "objects": ["stoisko_zenka", "bornit", "stragan", "baterie", "zetony"],
+    "npcs": ["zenek", "tajniak"]
+  },
+  {
+    "id": "rynek",
+    "name": "Rynek",
+    "aliases": ["ratusz", "centrum"],
+    "scene": "scenes/rynek.png",
+    "text": [
+      { "when": ["flag:budka_dzwoni"], "text": "t.rynek.opis_dzwoni" },
+      { "when": ["time>=16:00"], "text": "t.rynek.opis_zmierzch" },
+      { "when": ["time>=1987-12-04T00:00"], "text": "t.rynek.opis_piatek" },
+      { "text": "t.rynek.opis" }
+    ],
+    "exits": { "budka": "budka_na_rynku" },
+    "travel": { "minutes": 15 },
+    "onEnter": [
+      {
+        "when": ["has:gazeta_z_numerem", "time<16:00", "time<1987-12-04T00:00"],
+        "effects": [{ "setTime": "16:00" }, { "text": "t.rynek.kolejka" }]
+      }
+    ],
+    "objects": ["ratusz"],
+    "npcs": []
+  },
+  {
+    "id": "budka_na_rynku",
+    "name": "Budka telefoniczna",
+    "aliases": ["budka", "automat telefoniczny"],
+    "scene": "scenes/budka_na_rynku.png",
+    "text": [
+      { "when": ["flag:budka_dzwoni"], "text": "t.budka_na_rynku.opis_dzwoni" },
+      { "text": "t.budka_na_rynku.opis" }
+    ],
+    "exits": { "wyjdz": "rynek" },
+    "objects": ["telefon_w_budce"],
+    "npcs": []
+  },
+  {
+    "id": "park_pod_murami",
+    "name": "Park pod murami",
+    "aliases": ["mury miejskie", "baszta"],
+    "scene": "scenes/park_pod_murami.png",
+    "text": "t.park_pod_murami.opis",
+    "exits": {},
+    "travel": { "minutes": 15, "knownWhen": ["flag:zna_park_pod_murami"] },
+    "onEnter": [
+      {
+        "when": ["time<18:00", "time<1987-12-04T00:00"],
+        "effects": [{ "setTime": "18:00" }, { "text": "t.park_pod_murami.szosta" }]
+      }
+    ],
+    "objects": ["mur_miejski", "wieza_kosciola"],
+    "npcs": []
+  },
+  {
+    "id": "park_jesionowy",
+    "name": "Park Jesionowy",
+    "aliases": ["jesiony"],
+    "scene": "scenes/park_jesionowy.png",
+    "text": [
+      { "when": ["time>=16:00"], "text": "t.park_jesionowy.opis_wieczor" },
+      { "text": "t.park_jesionowy.opis" }
+    ],
+    "exits": {},
+    "travel": { "minutes": 20 },
+    "objects": ["lawka", "jesiony"],
+    "npcs": []
+  },
+  {
+    "id": "droga_nad_rzeka",
+    "name": "Droga nad rzeką",
+    "aliases": ["rzeka", "mostek"],
+    "scene": "scenes/droga_nad_rzeka.png",
+    "text": "t.droga_nad_rzeka.opis",
+    "exits": {},
+    "travel": { "minutes": 30, "knownWhen": ["flag:zna_mostek"] },
+    "objects": ["mostek", "tabliczka_6t", "puszka", "plytka_modemu"],
+    "npcs": []
+  },
+  {
+    "id": "wzgorze_zamkowe",
+    "name": "Wzgórze Zamkowe",
+    "aliases": ["zamek", "kaplica"],
+    "scene": "scenes/wzgorze_zamkowe.png",
+    "text": "t.wzgorze_zamkowe.opis",
+    "exits": {},
+    "travel": { "minutes": 15 },
+    "objects": ["znicz", "kaplica"],
+    "npcs": [],
+    "scriptOnly": true,
+    "defaultText": "t.wzgorze_zamkowe.cisza"
+  },
+  {
+    "id": "ulica_z_notariuszem",
+    "name": "Ulica z notariuszem",
+    "aliases": ["notariusz", "biuro notarialne"],
+    "scene": "scenes/ulica_z_notariuszem.png",
+    "text": "t.ulica_z_notariuszem.opis",
+    "exits": {
+      "wejdz": { "to": "biuro_notarialne", "when": ["time>=1987-12-04T00:00"], "else": "t.biuro_notarialne.zamkniete" }
+    },
+    "travel": { "minutes": 10, "knownWhen": ["flag:zna_notariusza"] },
+    "objects": ["kamienice", "tablica_biura"],
+    "npcs": []
+  },
+  {
+    "id": "biuro_notarialne",
+    "name": "Biuro notarialne",
+    "aliases": ["biuro", "kancelaria"],
+    "scene": "scenes/biuro_notarialne.png",
+    "text": "t.biuro_notarialne.opis",
+    "exits": { "wyjdz": "ulica_z_notariuszem" },
+    "objects": ["biurko_notariusza"],
+    "npcs": ["notariusz"]
+  },
+  {
+    "id": "stacja_lubin_kopalnia",
+    "name": "Stacja Lubin Kopalnia",
+    "aliases": ["stacja", "dworzec"],
+    "scene": "scenes/stacja_lubin_kopalnia.png",
+    "text": "t.stacja_lubin_kopalnia.opis",
+    "exits": {},
+    "travel": {
+      "minutes": 25,
+      "knownWhen": ["flag:ma_list"],
+      "when": ["has:przepustka_k", "has:plan_pracowni", "has:list_k"],
+      "else": "t.stacja_lubin_kopalnia.nie_gotowy"
+    },
+    "onEnter": [
+      { "when": ["time<22:00"], "effects": [{ "setTime": "22:00" }, { "text": "t.stacja_lubin_kopalnia.wieczor" }] }
+    ],
+    "objects": ["wagony", "wieza_szybu"],
     "npcs": []
   }
 ]

@@ -24,5 +24,45 @@
       { "when": ["flag:zna_garaz_341"], "text": "t.henryk.znowu" },
       { "text": "t.henryk.zbywa" }
     ]
+  },
+  {
+    "id": "zenek",
+    "name": "Zenek",
+    "acc": "Zenka",
+    "aliases": ["handlarz", "sprzedawca", "facet od kamieni"],
+    "text": "t.zenek.opis",
+    "hereText": "t.zenek.tutaj",
+    "topics": [{ "id": "k", "name": "K.", "aliases": ["kolega", "przyjaciel"] }]
+  },
+  {
+    "id": "tajniak",
+    "name": "mężczyzna w skórzanej kurtce",
+    "acc": "mężczyznę w skórzanej kurtce",
+    "aliases": ["tajniak", "facet w kurtce", "skórzana kurtka", "ubek", "esbek"],
+    "text": "t.tajniak.opis",
+    "hereText": [
+      { "when": ["at:gielda"], "text": "t.tajniak.tutaj_gielda" },
+      { "when": ["flag:tajniak_zapisal"], "text": "t.tajniak.tutaj_z_notesem" },
+      { "text": "t.tajniak.tutaj_park" }
+    ],
+    "topics": [
+      { "id": "k", "name": "K.", "aliases": ["kolega", "przyjaciel"] },
+      { "id": "przepustka", "name": "przepustka", "aliases": ["przepustka do kopalni", "kopalnia"], "when": ["has:przepustka_k"] },
+      { "id": "pracownia", "name": "pracownia", "aliases": ["Pracownia nr 7", "plan", "laboratorium"], "when": ["has:plan_pracowni"] }
+    ]
+  },
+  {
+    "id": "notariusz",
+    "name": "notariusz",
+    "acc": "notariusza",
+    "aliases": ["pan notariusz", "urzędnik", "rejent"],
+    "text": "t.notariusz.opis",
+    "hereText": "t.notariusz.tutaj"
+  },
+  {
+    "id": "glos_w_sluchawce",
+    "name": "głos w słuchawce",
+    "aliases": ["głos", "rozmówca"],
+    "text": "t.glos_w_sluchawce.opis"
   }
 ]

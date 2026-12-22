@@ -24,7 +24,7 @@ describe('loadWorld', () => {
     expect(w.rules.map((r) => [r.id, r.specificity, r.order])).toEqual([
       ['otworz_skrzynie', 1, 0], ['otworz_brame', 1, 1], ['wez_list', 1, 2], ['zapytaj_dozorce', 1, 3],
       ['listonosz_o_paczce', 1, 4], ['listonosz_o_zakupach', 2, 5], ['listonosz_o_pogodzie', 2, 6], ['haslo', 1, 7],
-      ['burza', 1, 8], ['noc_w_ogrodzie', 1, 9],
+      ['burza', 1, 8], ['noc_w_ogrodzie', 1, 9], ['przeczytaj_gazete', 1, 10], ['lampa_do_gazety', 2, 11],
     ]);
     expect(w.rules[0]?.verbs).toEqual(['otworz', 'przeszukaj']);
   });

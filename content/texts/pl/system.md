@@ -5,6 +5,8 @@ Silnik bierze te klucze po nazwie (rules.ts, SYS). Warianty dla czasowników:
 - t.sys.brak_obiektu.<czasownik>: pytanie, gdy czasownik nie ma obiektu,
 - t.sys.domyslnie.<czasownik>: odpowiedź, gdy żadna reguła nie pasuje.
 Szablony: {name} i {acc} (nazwa obiektu w mianowniku i bierniku), {lista}.
+Handel: {cena} (cena w tej chwili), {oferta} (kwota gracza), {kwota} (pieniądze gracza).
+Wariant z id postaci (t.sys.kup.cena.zenek) mówi ona sama, inaczej pada tekst ogólny.
 -->
 
 ## t.sys.nie_rozumiem
@@ -34,6 +36,30 @@ Co chcesz przeczytać?
 ## t.sys.brak_obiektu.odloz
 Co chcesz odłożyć?
 
+## t.sys.brak_obiektu.kup
+Co chcesz kupić?
+
+## t.sys.brak_obiektu.sprzedaj
+Co chcesz sprzedać?
+
+## t.sys.brak_obiektu.wloz
+Co i gdzie chcesz włożyć?
+
+## t.sys.brak_obiektu.daj
+Co i komu chcesz dać?
+
+## t.sys.brak_obiektu.zadzwon
+Stąd nie ma jak zadzwonić. Telefon w domu to rzadkość, budka jest na rynku.
+
+## t.sys.brak_obiektu.odbierz
+Nic tu nie dzwoni.
+
+## t.sys.brak_obiektu.spij
+Nie tutaj. Wyśpisz się u siebie w garażu.
+
+## t.sys.brak_obiektu.powiedz
+Komu i co chcesz powiedzieć?
+
 ## t.sys.brak_obiektu.zapytaj
 Z kim chcesz porozmawiać?
 
@@ -57,6 +83,21 @@ Tego nie da się wyłączyć.
 
 ## t.sys.domyslnie.uzyj
 Nie bardzo wiesz, jak miałoby się to przydać.
+
+## t.sys.domyslnie.wloz
+Tego nie da się tam włożyć.
+
+## t.sys.domyslnie.daj
+Nikt tu tego od ciebie nie chce.
+
+## t.sys.domyslnie.zadzwon
+Stąd nie ma jak zadzwonić. Telefon w domu to rzadkość, budka jest na rynku.
+
+## t.sys.domyslnie.odbierz
+Nic tu nie dzwoni.
+
+## t.sys.domyslnie.spij
+Nie tutaj. Wyśpisz się u siebie w garażu.
 
 ## t.sys.wez.ok
 Bierzesz {acc}.
@@ -105,3 +146,40 @@ Czekasz chwilę. Nic się nie dzieje.
 
 ## t.sys.zapytaj.rzecz
 Rzeczy rzadko odpowiadają.
+
+<!-- Handel (rules.ts, TRADE). Ceny jako fakty obowiązkowe, żeby narrator ich nie zmienił. -->
+## t.sys.kup.nie_na_sprzedaz
+Tego nikt tu nie sprzedaje.
+
+## t.sys.kup.brak_sprzedawcy
+Nie ma tu nikogo, kto by ci to sprzedał.
+
+## t.sys.kup.cena
+Cena: **{cena}** zł.
+
+## t.sys.kup.ok
+Płacisz **{cena}** zł i bierzesz {acc}.
+
+## t.sys.kup.za_malo
+Cena jest stała: **{cena}** zł.
+
+## t.sys.kup.schodzi
+Cena spada do **{cena}** zł.
+
+## t.sys.kup.nie_zejdzie
+Taniej nie będzie: **{cena}** zł.
+
+## t.sys.kup.obraza
+Za {oferta} zł? Nie ma mowy. Cena zostaje: **{cena}** zł.
+
+## t.sys.kup.nie_stac
+Masz przy sobie tylko **{kwota}** zł.
+
+## t.sys.wez.na_sprzedaz
+Tego nie bierze się za darmo. Trzeba kupić.
+
+## t.sys.sprzedaj.nikt
+Nikt tu tego od ciebie nie kupi.
+
+## t.sys.sprzedaj.ok
+Sprzedajesz {acc} za **{cena}** zł.

@@ -77,7 +77,7 @@ describe('droga po mieście', () => {
   });
 
   it('miejsca w mieście łączą się same, a nieznane miejsce nie ma wyjścia', () => {
-    const s = standingAt('rynek');
+    const s = standingAt('rynek', 'brama_otwarta');
     expect(buildScope(world, s).exits.map((e) => [e.id, e.to, e.name])).toEqual([['ulica', 'ulica', 'Ulica']]);
     s.flags['zna_targ'] = true;
     expect(buildScope(world, s).exits.map((e) => [e.id, e.to, e.name])).toEqual([
@@ -89,12 +89,14 @@ describe('droga po mieście', () => {
   it('wejście do lokacji: zegar skacze do 8:00 przed opisem, ale tylko do przodu', () => {
     const first = playFrom(standingAt('rynek', 'zna_targ'), go('targ'));
     expect(first.state.time).toBe('2000-01-02T08:00');
-    expect(texts(first).slice(0, 3)).toEqual([
-      'Czekasz do rana, aż rozłożą stragany.', 'Targ pod blaszanymi daszkami.', 'Za straganem stoi handlarz.',
+    expect(texts(first).slice(0, 4)).toEqual([
+      'Czekasz do rana, aż rozłożą stragany.', '— Czym mogę służyć?', 'Targ pod blaszanymi daszkami.',
+      'Za straganem stoi handlarz.',
     ]);
+    expect(first.state.talk.with).toBe('handlarz'); // efekt startTalk przy wejściu
     const again = playFrom(first.state, go('rynek'), go('targ'));
     expect(again.state.time).toBe('2000-01-02T08:25');
-    expect(texts(again)[0]).toBe('Targ pod blaszanymi daszkami.');
+    expect(texts(again)[1]).toBe('Targ pod blaszanymi daszkami.');
   });
 
   it('znane miejsce może być zamknięte: wtedy pada tekst z travel.else', () => {
@@ -104,12 +106,14 @@ describe('droga po mieście', () => {
     expect(r.events).toContain('zablokowane:targ');
   });
 
-  it('miejsca w mieście gracz zna z nazwy, ale drogi widzi tylko z miejsc, w których był', () => {
+  it('miejsca w mieście gracz zna z nazwy, razem z widocznymi drogami z nich', () => {
     const start = createInitialState(world);
-    expect([...knownLocations(world, start)]).toEqual(['piwnica', 'podworze', 'rynek']);
+    expect([...knownLocations(world, start)]).toEqual(['piwnica', 'rynek', 'podworze']);
     start.flags['zna_targ'] = true;
     expect(knownLocations(world, start).has('targ')).toBe(true);
     expect(hiddenThings(world, start).map((h) => h.id)).toEqual(['klucz', 'ulica', 'ogrod', 'wzgorze']);
+    start.flags['brama_otwarta'] = true; // z rynku widać teraz drogę na ulicę
+    expect(knownLocations(world, start).has('ulica')).toBe(true);
   });
 });
 
@@ -139,7 +143,7 @@ describe('handel', () => {
     expect(asked.state.money).toBe(1000);
 
     const bought = playFrom(asked.state, buy());
-    expect(texts(bought)).toEqual(['Płacisz 500 zł i bierzesz lampę.']);
+    expect(texts(bought)).toEqual(['Płacisz 500 zł i bierzesz lampę.', 'Handlarz zawija lampę w gazetę.']);
     expect(bought.state.money).toBe(500);
     expect(bought.state.items['lampa']).toBe(INVENTORY);
     expect(bought.state.asks).toEqual({});
@@ -161,13 +165,13 @@ describe('handel', () => {
       s = r.state;
     }
     const done = playFrom(s, buy('330'));
-    expect(texts(done)).toEqual(['Płacisz 330 zł i bierzesz lampę.']);
+    expect(texts(done)[0]).toBe('Płacisz 330 zł i bierzesz lampę.');
     expect(done.state.money).toBe(670);
   });
 
   it('oferta powyżej ceny: płaci się cenę, nie więcej', () => {
     const r = playFrom(market(1000), buy('900'));
-    expect(texts(r)).toEqual(['Płacisz 500 zł i bierzesz lampę.']);
+    expect(texts(r)[0]).toBe('Płacisz 500 zł i bierzesz lampę.');
     expect(r.state.money).toBe(500);
   });
 
@@ -196,6 +200,7 @@ describe('handel', () => {
     s.items['moneta'] = INVENTORY;
     const sold = playFrom(s, action('sprzedaj', { object: 'moneta' }));
     expect(sold.texts[0]).toMatchObject({ kind: 'speech', text: '— Biorę. Masz 150 zł.', speaker: 'handlarz' });
+    expect(texts(sold)[1]).toBe('Handlarz chowa monetę do kieszeni.'); // onSell
     expect(sold.state.money).toBe(150);
     expect(sold.state.items['moneta']).toBeNull();
     expect(sold.events).toContain('sprzedaj:moneta:150');
@@ -232,6 +237,23 @@ describe('handel', () => {
     expect([parseAmount('1500'), parseAmount('1 500 zł'), parseAmount('dam 1.500'), parseAmount('dużo')])
       .toEqual([1500, 1500, 1500, null]);
     expect([haggle(500, 200, 300), haggle(350, 300, 300), haggle(350, 100, 300)]).toEqual([350, 330, 300]);
+  });
+});
+
+describe('efekty quote i cel w ekwipunku', () => {
+  it('quote pokazuje tekst dosłownie, bez narratora', () => {
+    const r = playFrom(standingAt('targ'), action('przeczytaj', { object: 'gazeta' }));
+    expect(r.texts.at(-1)).toMatchObject({ kind: 'quote', text: '„Sprzedam lampę. Tanio.”', narrate: false });
+  });
+
+  it('cel polecenia może być w ekwipunku, narzędzie tylko w ekwipunku', () => {
+    const s = standingAt('targ');
+    s.items['lampa'] = INVENTORY;
+    s.items['gazeta'] = INVENTORY;
+    const r = playFrom(s, action('uzyj', { object: 'lampa', target: 'gazeta' }));
+    expect(r.command?.target).toBe('gazeta');
+    expect(texts(r)).toEqual(['Handlarz zawija lampę w gazetę.']);
+    expect(playFrom(standingAt('piwnica'), action('uzyj', { object: 'list', tool: 'skrzynia' })).command?.tool).toBeNull();
   });
 });
 

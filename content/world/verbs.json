@@ -13,5 +13,13 @@
   { "id": "wlacz", "description": "włączyć albo zapalić urządzenie, żeby działało", "forms": ["włącz", "uruchom", "zapal"] },
   { "id": "wylacz", "description": "wyłączyć albo zgasić działające urządzenie", "forms": ["wyłącz", "zgaś"] },
   { "id": "uzyj", "description": "użyć przedmiotu na czymś", "forms": ["użyj", "zastosuj"] },
-  { "id": "czekaj", "description": "poczekać", "forms": ["czekaj", "zaczekaj"] }
+  { "id": "czekaj", "description": "poczekać", "forms": ["czekaj", "zaczekaj"] },
+  { "id": "kup", "description": "kupić coś od sprzedawcy, zapytać o cenę albo zaproponować kwotę", "forms": ["kup", "ile kosztuje", "dam", "zapłać", "targuj się"] },
+  { "id": "sprzedaj", "description": "sprzedać coś, co gracz ma przy sobie", "forms": ["sprzedaj", "opchnij", "zaproponuj"] },
+  { "id": "zadzwon", "description": "zadzwonić z telefonu, wybrać numer", "forms": ["zadzwoń", "wybierz numer", "wykręć numer", "dzwoń"] },
+  { "id": "odbierz", "description": "odebrać dzwoniący telefon", "forms": ["odbierz", "podnieś słuchawkę"] },
+  { "id": "powiedz", "description": "powiedzieć coś postaci: hasło, odpowiedź, imię", "forms": ["powiedz", "odpowiedz", "podaj hasło", "przedstaw się"] },
+  { "id": "wloz", "description": "włożyć albo schować jedną rzecz do drugiej", "forms": ["włóż", "wsadź", "wsuń", "schowaj do"] },
+  { "id": "daj", "description": "dać albo pokazać coś postaci", "forms": ["daj", "pokaż", "wręcz", "oddaj"] },
+  { "id": "spij", "description": "położyć się spać, przespać się do rana", "forms": ["śpij", "idź spać", "prześpij się", "połóż się"] }
 ]

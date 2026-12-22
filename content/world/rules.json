@@ -6,10 +6,75 @@
     "effects": [{ "text": "t.drzwi_117.wychodzisz" }, { "goto": "aleja_przed_117" }]
   },
   {
+    "id": "przeczytaj_kartke_od_k",
+    "verb": "przeczytaj",
+    "object": "kartka_od_k",
+    "effects": [{ "quote": "t.kartka_od_k.tresc" }, { "setFlag": "zna_gielde" }]
+  },
+  {
     "id": "wlacz_latarke",
     "verb": "wlacz",
     "object": "latarka",
-    "effects": [{ "text": "t.latarka.bez_baterii" }]
+    "when": ["flag:latarka_z_bateriami"],
+    "effects": [{ "text": "t.latarka.swieci" }],
+    "else": [{ "text": "t.latarka.bez_baterii" }]
+  },
+  {
+    "id": "wloz_baterie_do_latarki",
+    "verb": ["wloz", "uzyj"],
+    "object": "baterie",
+    "target": "latarka",
+    "effects": [
+      { "moveItem": { "item": "baterie", "to": null } },
+      { "setFlag": "latarka_z_bateriami" },
+      { "text": "t.baterie.wkladasz" }
+    ]
+  },
+  {
+    "id": "wloz_baterie",
+    "verb": ["wloz", "uzyj"],
+    "object": "baterie",
+    "when": ["has:latarka"],
+    "effects": [
+      { "moveItem": { "item": "baterie", "to": null } },
+      { "setFlag": "latarka_z_bateriami" },
+      { "text": "t.baterie.wkladasz" }
+    ]
+  },
+  {
+    "id": "schowaj_przepustke",
+    "verb": "wloz",
+    "object": "przepustka_k",
+    "target": "latarka",
+    "when": ["!flag:przepustka_w_latarce"],
+    "effects": [{ "setFlag": "przepustka_w_latarce" }, { "text": "t.przepustka_k.chowasz" }],
+    "else": [{ "text": "t.przepustka_k.juz_schowana" }]
+  },
+  {
+    "id": "wyjmij_przepustke",
+    "verb": "wez",
+    "object": "przepustka_k",
+    "when": ["flag:przepustka_w_latarce"],
+    "effects": [{ "clearFlag": "przepustka_w_latarce" }, { "text": "t.przepustka_k.wyjmujesz" }]
+  },
+  {
+    "id": "odloz_latarke_z_przepustka",
+    "verb": "odloz",
+    "object": "latarka",
+    "when": ["flag:przepustka_w_latarce"],
+    "effects": [{ "clearFlag": "przepustka_w_latarce" }, { "drop": "latarka" }, { "text": "t.latarka.odkladasz_bez_przepustki" }]
+  },
+  {
+    "id": "spij_do_piatku",
+    "verb": "spij",
+    "at": "garaz_117",
+    "when": ["has:przepustka_k", "flag:zna_haslo", "time<1987-12-04T00:00"],
+    "effects": [
+      { "setTime": "1987-12-04T08:00" },
+      { "card": "t.plansza.piatek" },
+      { "text": "t.garaz_117.budzisz_sie" }
+    ],
+    "else": [{ "text": "t.garaz_117.nie_pora" }]
   },
   {
     "id": "wlacz_komputer",
@@ -79,5 +144,259 @@
     "verb": "przeszukaj",
     "object": "polki_341",
     "effects": [{ "text": "t.polki_341.szukasz" }]
+  },
+  {
+    "id": "zenek_o_k_przy_tajniaku",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "zenek",
+    "topic": "k",
+    "when": ["here:tajniak"],
+    "effects": [
+      { "say": { "npc": "zenek", "text": "t.zenek.nie_zna" } },
+      { "endTalk": true },
+      { "text": "t.zenek.milknie" }
+    ]
+  },
+  {
+    "id": "zenek_o_k",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "zenek",
+    "topic": "k",
+    "when": ["!flag:zenek_mowil_o_k"],
+    "effects": [{ "say": { "npc": "zenek", "text": "t.zenek.o_k" } }, { "setFlag": "zenek_mowil_o_k" }],
+    "else": [{ "say": { "npc": "zenek", "text": "t.zenek.o_k_znowu" } }]
+  },
+  {
+    "id": "zapytaj_zenka",
+    "verb": "zapytaj",
+    "object": "zenek",
+    "effects": [{ "say": { "npc": "zenek", "text": "t.zenek.zachwala" } }]
+  },
+  {
+    "id": "tajniak_na_gieldzie",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "tajniak",
+    "at": "gielda",
+    "effects": [{ "say": { "npc": "tajniak", "text": "t.tajniak.spadaj" } }]
+  },
+  {
+    "id": "przeczytaj_gazete",
+    "verb": "przeczytaj",
+    "object": "gazeta_z_numerem",
+    "effects": [{ "quote": "t.gazeta_z_numerem.numer" }, { "setFlag": "zna_numer" }]
+  },
+  {
+    "id": "zadzwon_gdy_dzwoni",
+    "verb": "zadzwon",
+    "at": "budka_na_rynku",
+    "when": ["flag:budka_dzwoni"],
+    "effects": [{ "text": "t.budka_na_rynku.dzwoni_odbierz" }]
+  },
+  {
+    "id": "zadzwon_bez_zetonu",
+    "verb": "zadzwon",
+    "at": "budka_na_rynku",
+    "when": ["!has:zetony"],
+    "effects": [{ "text": "t.budka_na_rynku.bez_zetonu" }]
+  },
+  {
+    "id": "zadzwon_bez_numeru",
+    "verb": "zadzwon",
+    "at": "budka_na_rynku",
+    "when": ["!has:gazeta_z_numerem"],
+    "effects": [{ "text": "t.budka_na_rynku.bez_numeru" }]
+  },
+  {
+    "id": "zadzwon_pod_numer",
+    "verb": "zadzwon",
+    "at": "budka_na_rynku",
+    "when": ["!flag:modem_pisk"],
+    "effects": [
+      { "setFlag": "modem_pisk" },
+      { "setFlag": "budka_dzwoni" },
+      { "text": "t.budka_na_rynku.pisk" }
+    ]
+  },
+  {
+    "id": "zadzwon_znowu",
+    "verb": "zadzwon",
+    "at": "budka_na_rynku",
+    "effects": [{ "text": "t.budka_na_rynku.znowu_pisk" }]
+  },
+  {
+    "id": "odbierz_w_budce",
+    "verb": "odbierz",
+    "at": "budka_na_rynku",
+    "when": ["flag:budka_dzwoni"],
+    "effects": [
+      { "clearFlag": "budka_dzwoni" },
+      { "say": { "npc": "glos_w_sluchawce", "text": "t.glos_w_sluchawce.park" } },
+      { "setFlag": "zna_park_pod_murami" },
+      { "text": "t.budka_na_rynku.rozlaczyl" }
+    ]
+  },
+  {
+    "id": "podnies_sluchawke",
+    "verb": ["wez", "uzyj"],
+    "object": "telefon_w_budce",
+    "when": ["flag:budka_dzwoni"],
+    "effects": [
+      { "clearFlag": "budka_dzwoni" },
+      { "say": { "npc": "glos_w_sluchawce", "text": "t.glos_w_sluchawce.park" } },
+      { "setFlag": "zna_park_pod_murami" },
+      { "text": "t.budka_na_rynku.rozlaczyl" }
+    ]
+  },
+  {
+    "id": "odbierz_na_rynku",
+    "verb": "odbierz",
+    "at": "rynek",
+    "when": ["flag:budka_dzwoni"],
+    "effects": [
+      { "clearFlag": "budka_dzwoni" },
+      { "text": "t.rynek.wbiegasz" },
+      { "goto": "budka_na_rynku" },
+      { "say": { "npc": "glos_w_sluchawce", "text": "t.glos_w_sluchawce.park" } },
+      { "setFlag": "zna_park_pod_murami" },
+      { "text": "t.budka_na_rynku.rozlaczyl" }
+    ]
+  },
+  {
+    "id": "odbierz_cisza",
+    "verb": "odbierz",
+    "at": "budka_na_rynku",
+    "effects": [{ "text": "t.budka_na_rynku.telefon_milczy" }]
+  },
+  {
+    "id": "schowek_w_murze",
+    "verb": ["przeszukaj", "otworz"],
+    "object": "mur_miejski",
+    "when": ["has:latarka", "flag:latarka_z_bateriami", "!flag:schowek_oprozniony"],
+    "effects": [
+      { "take": "przepustka_k" },
+      { "take": "kartka_ze_schowka" },
+      { "setFlag": "schowek_oprozniony" },
+      { "text": "t.mur_miejski.schowek" }
+    ]
+  },
+  {
+    "id": "mur_po_ciemku",
+    "verb": ["przeszukaj", "otworz"],
+    "object": "mur_miejski",
+    "when": ["!flag:schowek_oprozniony"],
+    "effects": [{ "text": "t.mur_miejski.szukasz_po_ciemku" }]
+  },
+  {
+    "id": "mur_pusty",
+    "verb": ["przeszukaj", "otworz"],
+    "object": "mur_miejski",
+    "effects": [{ "text": "t.mur_miejski.szukasz_pusty" }]
+  },
+  {
+    "id": "przeczytaj_kartke_ze_schowka",
+    "verb": "przeczytaj",
+    "object": "kartka_ze_schowka",
+    "effects": [
+      { "quote": "t.kartka_ze_schowka.tresc" },
+      { "setFlag": "zna_haslo" },
+      { "setFlag": "zna_notariusza" }
+    ]
+  },
+  {
+    "id": "tajniak_o_przepustke",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "tajniak",
+    "topic": "przepustka",
+    "at": "park_jesionowy",
+    "effects": [{ "setFlag": "tajniak_zapisal" }, { "say": { "npc": "tajniak", "text": "t.tajniak.przepustka" } }]
+  },
+  {
+    "id": "tajniak_o_pracownie",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "tajniak",
+    "topic": "pracownia",
+    "at": "park_jesionowy",
+    "effects": [{ "setFlag": "tajniak_zapisal" }, { "say": { "npc": "tajniak", "text": "t.tajniak.pracownia" } }]
+  },
+  {
+    "id": "tajniak_o_k",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "tajniak",
+    "topic": "k",
+    "at": "park_jesionowy",
+    "effects": [{ "say": { "npc": "tajniak", "text": "t.tajniak.o_k" } }]
+  },
+  {
+    "id": "tajniak_w_parku",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "tajniak",
+    "at": "park_jesionowy",
+    "effects": [{ "say": { "npc": "tajniak", "text": "t.tajniak.wypytuje" } }]
+  },
+  {
+    "id": "zajrzyj_pod_mostek",
+    "verb": ["przeszukaj", "zbadaj"],
+    "object": "mostek",
+    "when": ["!flag:puszka_znaleziona"],
+    "effects": [{ "setFlag": "puszka_znaleziona" }, { "text": "t.mostek.znajdujesz" }]
+  },
+  {
+    "id": "otworz_puszke",
+    "verb": ["otworz", "przeszukaj", "wez"],
+    "object": "puszka",
+    "when": ["!flag:puszka_otwarta"],
+    "effects": [{ "setFlag": "puszka_otwarta" }, { "text": "t.puszka.otwierasz" }],
+    "else": [{ "text": "t.puszka.juz_otwarta" }]
+  },
+  {
+    "id": "wez_puszke",
+    "verb": "wez",
+    "object": "puszka",
+    "when": ["flag:puszka_otwarta"],
+    "effects": [{ "text": "t.puszka.zostaje" }]
+  },
+  {
+    "id": "wez_znicz",
+    "verb": ["wez", "wylacz"],
+    "object": "znicz",
+    "effects": [{ "text": "t.znicz.zostawiasz" }]
+  },
+  {
+    "id": "notariusz_po_wszystkim",
+    "verb": ["zapytaj", "powiedz", "daj"],
+    "object": "notariusz",
+    "when": ["flag:ma_list"],
+    "effects": [{ "say": { "npc": "notariusz", "text": "t.notariusz.do_widzenia" } }]
+  },
+  {
+    "id": "haslo_u_notariusza",
+    "verb": ["powiedz", "zapytaj"],
+    "object": "notariusz",
+    "when": ["value=chalkozyn"],
+    "effects": [
+      { "say": { "npc": "notariusz", "text": "t.notariusz.wydaje" } },
+      { "moveItem": { "item": "list_k", "to": "inventory" } },
+      { "setFlag": "ma_list" }
+    ],
+    "else": [{ "say": { "npc": "notariusz", "text": "t.notariusz.zle_haslo" } }]
+  },
+  {
+    "id": "zapytaj_notariusza",
+    "verb": "zapytaj",
+    "object": "notariusz",
+    "effects": [{ "say": { "npc": "notariusz", "text": "t.notariusz.slucham" } }]
+  },
+  {
+    "id": "kartka_u_notariusza",
+    "verb": "daj",
+    "object": "kartka_ze_schowka",
+    "at": "biuro_notarialne",
+    "when": ["!flag:ma_list"],
+    "effects": [
+      { "say": { "npc": "notariusz", "text": "t.notariusz.wydaje_po_kartce" } },
+      { "moveItem": { "item": "list_k", "to": "inventory" } },
+      { "setFlag": "ma_list" }
+    ],
+    "else": [{ "say": { "npc": "notariusz", "text": "t.notariusz.do_widzenia" } }]
   }
 ]

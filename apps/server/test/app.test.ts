@@ -15,7 +15,7 @@ const COMMANDS: Record<string, Command> = {
   'wyjdź': action('idz', { direction: 'wyjdz' }),
   'rozejrzyj się': action('patrz'),
   'porozmawiaj z henrykiem': action('zapytaj', { object: 'henryk' }),
-  'idź do garażu 341': action('idz', { direction: 'garaz_341' }),
+  'idź do garażu 341': action('idz', { direction: 'aleja_przed_341' }),
 };
 
 /** Atrapa parsera: gotowe komendy, „wolno” to przekroczony czas, „czekaj” czeka na release(). */
@@ -99,10 +99,10 @@ describe('serwer gry', () => {
     for (const loc of ['garaz_341', '..%2F..%2Fsecrets.json', '__proto__', 'constructor']) {
       expect((await scene(loc)).statusCode).toBe(404);
     }
-    // Garaż 341 nie ma jeszcze grafiki: widok mówi to wprost (scene: null), zamiast dawać adres do 404.
+    // Przed garażem 341 nie ma jeszcze grafiki: widok mówi to wprost (scene: null), zamiast dawać adres do 404.
     await say(a, id, 'porozmawiaj z henrykiem');
-    const in341 = await say(a, id, 'idź do garażu 341');
-    expect(in341.events[0]).toMatchObject({ type: 'turn', view: { location: { id: 'garaz_341' }, scene: null } });
+    const at341 = await say(a, id, 'idź do garażu 341');
+    expect(at341.events[0]).toMatchObject({ type: 'turn', view: { location: { id: 'aleja_przed_341' }, scene: null } });
   });
 
   it('przeglądarka widzi tylko ekran: bez stanu gry, odpowiedzi parsera i nazw rzeczy jeszcze ukrytych', async () => {

@@ -292,7 +292,9 @@ export function endTalk(state: GameState, out: TurnOutput): void {
 export function applyEffects(world: World, state: GameState, effects: Effect[], out: TurnOutput): void {
   for (const e of effects) {
     if ('text' in e) out.text('narration', e.text);
+    else if ('quote' in e) out.text('quote', e.quote);
     else if ('say' in e) out.text('speech', e.say.text, {}, e.say.npc);
+    else if ('startTalk' in e) startTalk(state, e.startTalk, out);
     else if ('endTalk' in e) endTalk(state, out);
     else if ('setFlag' in e) { state.flags[e.setFlag] = true; out.event(`flaga:${e.setFlag}`); }
     else if ('clearFlag' in e) { delete state.flags[e.clearFlag]; out.event(`flaga:-${e.clearFlag}`); }
@@ -392,7 +394,8 @@ function buy(world: World, state: GameState, cmd: RuleMatch, out: TurnOutput): v
     state.items[item.id] = INVENTORY;
     delete state.asks[item.id];
     out.event(`kup:${item.id}:${price}`);
-    return say(TRADE.bought, price);
+    say(TRADE.bought, price);
+    return applyEffects(world, state, item.onBuy, out);
   }
   if (item.minPrice === null) return say(TRADE.tooLow, ask);
   if (price < item.minPrice / 2) {
@@ -415,6 +418,7 @@ function sell(world: World, state: GameState, cmd: RuleMatch, out: TurnOutput): 
   state.money += deal.price;
   out.event(`sprzedaj:${item.id}:${deal.price}`);
   out.trader(TRADE.sold, deal.buyer, { name: item.name, acc: item.acc, cena: String(deal.price) });
+  applyEffects(world, state, item.onSell, out);
 }
 
 // ---------- Zachowania domyślne czasowników ----------

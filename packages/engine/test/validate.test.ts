@@ -98,7 +98,8 @@ describe('validateWorld', () => {
     item('lampa').minPrice = 600;
     item('gazeta').seller = 'nikt';
     item('moneta').sellTo = { buyer: 'handlarz', price: 0 };
-    Object.assign(item('krzyz'), { price: 10 });
+    Object.assign(item('krzyz'), { price: 10, onSell: [{ startTalk: 'duch' }] });
+    item('brama').onBuy = [{ quote: 't.brak_cytatu' }];
     item('list').visibleWhen = ['value=abc'];
     b.npcs.find((n) => n.id === 'listonosz')!.topics!.push({ id: 'bez_nazwy', name: ' ' });
     b.rules.push({ id: 'temat', verb: 'zapytaj', object: 'dozorca', topic: 'pogoda', effects: [{ text: 't.dozorca.ogrod' }] });
@@ -110,11 +111,15 @@ describe('validateWorld', () => {
       'error: game.json: money musi być liczbą całkowitą od 0',
       'error: lokacja ulica, wyjście rynek: minutes musi być liczbą całkowitą od 1',
       'error: lokacja targ, travel: warunek here:lampa: here: nie wolno tu użyć, bo zależy od miejsca gracza',
-      'error: lokacja targ, onEnter 2: goto przy wejściu do lokacji jest zabronione (pętla przejść)',
+      'error: lokacja targ, onEnter 3: goto przy wejściu do lokacji jest zabronione (pętla przejść)',
       'error: przedmiot list: warunek value=abc: value= działa tylko w regułach',
       'error: przedmiot moneta: sellTo.price musi być liczbą całkowitą od 1',
+      'error: przedmiot brama: onBuy bez ceny (price)',
+      'error: przedmiot brama: brak tekstu t.brak_cytatu',
       'error: przedmiot krzyz: przedmiot z ceną potrzebuje sprzedawcy (seller)',
       'error: przedmiot krzyz: przedmiot z ceną musi dać się zabrać (portable)',
+      'error: przedmiot krzyz: onSell bez kupca (sellTo)',
+      'error: przedmiot krzyz: startTalk: nieznana postać duch',
       'error: przedmiot lampa: minPrice musi być od 1 do price',
       'error: przedmiot gazeta: seller: nieznany sprzedawca nikt',
       'error: postać listonosz, temat bez_nazwy: brak nazwy tematu dla promptu parsera',

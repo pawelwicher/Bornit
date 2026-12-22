@@ -55,14 +55,21 @@
     "aliases": ["interfejs", "przystawka", "mydelniczka", "interfejs do joysticka"],
     "text": "t.interfejs_joysticka.opis",
     "hereText": "t.interfejs_joysticka.tutaj",
-    "portable": true
+    "portable": true,
+    "sellTo": { "buyer": "zenek", "price": 3000 },
+    "onSell": [{ "setFlag": "sprzedal_interfejs" }]
   },
   {
     "id": "latarka",
     "name": "latarka",
     "acc": "latarkę",
-    "aliases": ["latarka bez baterii", "lampka"],
-    "text": "t.latarka.opis",
+    "aliases": ["lampka", "pojemnik na baterie"],
+    "text": [
+      { "when": ["flag:latarka_z_bateriami", "flag:przepustka_w_latarce"], "text": "t.latarka.opis_pelna" },
+      { "when": ["flag:latarka_z_bateriami"], "text": "t.latarka.opis_z_bateriami" },
+      { "when": ["flag:przepustka_w_latarce"], "text": "t.latarka.opis_z_przepustka" },
+      { "text": "t.latarka.opis" }
+    ],
     "hereText": "t.latarka.tutaj",
     "portable": true
   },
@@ -151,5 +158,234 @@
     "readText": "t.plan_pracowni.napisy",
     "portable": true,
     "visibleWhen": ["flag:radio_otwarte"]
+  },
+  {
+    "id": "klodka_341",
+    "name": "wyrwana kłódka",
+    "acc": "wyrwaną kłódkę",
+    "aliases": ["kłódka", "skobel"],
+    "text": "t.klodka_341.opis",
+    "hereText": "t.klodka_341.tutaj"
+  },
+  {
+    "id": "stoisko_zenka",
+    "name": "stoisko z kryształkami",
+    "aliases": ["stoisko", "kryształki", "minerały", "kamienie", "łóżko polowe"],
+    "text": "t.stoisko_zenka.opis"
+  },
+  {
+    "id": "bornit",
+    "name": "fioletowy kamień",
+    "acc": "fioletowy kamień",
+    "aliases": ["kamień", "bornit", "zawiniątko", "kamień w gazecie"],
+    "text": [
+      { "when": ["has:bornit"], "text": "t.bornit.opis" },
+      { "text": "t.bornit.opis_na_stoisku" }
+    ],
+    "hereText": "t.bornit.tutaj",
+    "portable": true,
+    "price": 3000,
+    "minPrice": 1800,
+    "seller": "zenek",
+    "onBuy": [{ "moveItem": { "item": "gazeta_z_numerem", "to": "inventory" } }, { "text": "t.gazeta_z_numerem.dostajesz" }]
+  },
+  {
+    "id": "gazeta_z_numerem",
+    "name": "gazeta",
+    "acc": "gazetę",
+    "aliases": ["stara gazeta", "papier", "numer telefonu", "numer"],
+    "text": "t.gazeta_z_numerem.opis",
+    "readText": "t.gazeta_z_numerem.numer",
+    "portable": true
+  },
+  {
+    "id": "stragan",
+    "name": "stragan z drobiazgami",
+    "aliases": ["stragan", "koc", "drobiazgi", "sprzedawczyni"],
+    "text": "t.stragan.opis",
+    "hereText": "t.stragan.tutaj"
+  },
+  {
+    "id": "baterie",
+    "name": "baterie",
+    "acc": "baterie",
+    "aliases": ["bateria", "płaskie baterie", "baterie do latarki"],
+    "text": "t.baterie.opis",
+    "hereText": "t.baterie.tutaj",
+    "portable": true,
+    "price": 120,
+    "seller": "stragan",
+    "onBuy": [{ "setFlag": "kupil_baterie" }]
+  },
+  {
+    "id": "zetony",
+    "name": "żetony telefoniczne",
+    "acc": "żetony telefoniczne",
+    "aliases": ["żetony", "żeton", "żetony do telefonu"],
+    "text": "t.zetony.opis",
+    "hereText": "t.zetony.tutaj",
+    "portable": true,
+    "price": 30,
+    "seller": "stragan"
+  },
+  {
+    "id": "ratusz",
+    "name": "ratusz",
+    "aliases": ["zegar na ratuszu", "wieża ratusza", "kamienice", "płyta rynku"],
+    "text": [
+      { "when": ["time>=16:00"], "text": "t.ratusz.opis_zmierzch" },
+      { "text": "t.ratusz.opis" }
+    ]
+  },
+  {
+    "id": "telefon_w_budce",
+    "name": "telefon",
+    "aliases": ["aparat", "słuchawka", "automat", "tarcza", "aparat telefoniczny"],
+    "text": [
+      { "when": ["flag:budka_dzwoni"], "text": "t.telefon_w_budce.dzwoni" },
+      { "text": "t.telefon_w_budce.opis" }
+    ]
+  },
+  {
+    "id": "mur_miejski",
+    "name": "mur miejski",
+    "aliases": ["mur", "mury", "baszta", "szczelina", "cegły", "schowek"],
+    "text": [
+      { "when": ["flag:schowek_oprozniony"], "text": "t.mur_miejski.pusty" },
+      { "when": ["has:latarka", "flag:latarka_z_bateriami"], "text": "t.mur_miejski.w_swietle" },
+      { "text": "t.mur_miejski.po_ciemku" }
+    ]
+  },
+  {
+    "id": "wieza_kosciola",
+    "name": "wieża kościoła",
+    "acc": "wieżę kościoła",
+    "aliases": ["wieża", "kościół", "zegar", "dzwonnica"],
+    "text": "t.wieza_kosciola.opis"
+  },
+  {
+    "id": "przepustka_k",
+    "name": "przepustka K.",
+    "acc": "przepustkę K.",
+    "aliases": ["przepustka", "przepustka do kopalni", "legitymacja", "karta"],
+    "text": [
+      { "when": ["flag:przepustka_w_latarce"], "text": "t.przepustka_k.w_latarce" },
+      { "text": "t.przepustka_k.opis" }
+    ],
+    "portable": true
+  },
+  {
+    "id": "kartka_ze_schowka",
+    "name": "kartka ze schowka",
+    "acc": "kartkę ze schowka",
+    "aliases": ["kartka", "druga kartka", "liścik", "hasło"],
+    "text": "t.kartka_ze_schowka.opis",
+    "readText": "t.kartka_ze_schowka.tresc",
+    "portable": true
+  },
+  {
+    "id": "lawka",
+    "name": "ławka",
+    "acc": "ławkę",
+    "aliases": ["ławki", "alejka"],
+    "text": "t.lawka.opis"
+  },
+  {
+    "id": "jesiony",
+    "name": "jesiony",
+    "aliases": ["drzewa", "jesion", "liście"],
+    "text": "t.jesiony.opis"
+  },
+  {
+    "id": "mostek",
+    "name": "mostek",
+    "aliases": ["most", "kładka", "deski", "belki"],
+    "text": [
+      { "when": ["flag:puszka_znaleziona"], "text": "t.mostek.opis_po" },
+      { "text": "t.mostek.opis" }
+    ]
+  },
+  {
+    "id": "tabliczka_6t",
+    "name": "znak",
+    "aliases": ["tabliczka", "6 t", "znak drogowy"],
+    "text": "t.tabliczka_6t.opis"
+  },
+  {
+    "id": "puszka",
+    "name": "blaszana puszka",
+    "acc": "blaszaną puszkę",
+    "aliases": ["puszka", "puszka po herbacie"],
+    "text": [
+      { "when": ["flag:puszka_otwarta"], "text": "t.puszka.otwarta" },
+      { "text": "t.puszka.opis" }
+    ],
+    "hereText": "t.puszka.tutaj",
+    "visibleWhen": ["flag:puszka_znaleziona"]
+  },
+  {
+    "id": "plytka_modemu",
+    "name": "płytka modemu",
+    "acc": "płytkę modemu",
+    "aliases": ["płytka drukowana"],
+    "text": "t.plytka_modemu.opis",
+    "hereText": "t.plytka_modemu.tutaj",
+    "portable": true,
+    "visibleWhen": ["flag:puszka_otwarta"]
+  },
+  {
+    "id": "znicz",
+    "name": "znicz",
+    "aliases": ["świeczka", "płomień"],
+    "text": "t.znicz.opis"
+  },
+  {
+    "id": "kaplica",
+    "name": "kaplica",
+    "acc": "kaplicę",
+    "aliases": ["mur kaplicy", "mury", "drzwi kaplicy"],
+    "text": "t.kaplica.opis"
+  },
+  {
+    "id": "kamienice",
+    "name": "kamienice",
+    "aliases": ["lipy", "drzewa", "chodnik", "okna"],
+    "text": "t.kamienice.opis"
+  },
+  {
+    "id": "tablica_biura",
+    "name": "tablica przy drzwiach",
+    "acc": "tablicę przy drzwiach",
+    "aliases": ["tablica", "szyld", "godziny otwarcia", "drzwi biura"],
+    "text": "t.tablica_biura.opis",
+    "readText": "t.tablica_biura.napis"
+  },
+  {
+    "id": "biurko_notariusza",
+    "name": "biurko",
+    "aliases": ["kontuar", "pieczątki", "papiery", "segregatory"],
+    "text": "t.biurko_notariusza.opis"
+  },
+  {
+    "id": "list_k",
+    "name": "list od K.",
+    "acc": "list od K.",
+    "aliases": ["list", "koperta", "depozyt"],
+    "text": "t.list_k.opis",
+    "readText": "t.list_k.tresc",
+    "portable": true
+  },
+  {
+    "id": "wagony",
+    "name": "wagony z rudą",
+    "aliases": ["wagony", "pociąg", "ruda", "tory"],
+    "text": "t.wagony.opis"
+  },
+  {
+    "id": "wieza_szybu",
+    "name": "wieża szybu",
+    "acc": "wieżę szybu",
+    "aliases": ["wieża", "szyb", "kopalnia", "koło"],
+    "text": "t.wieza_szybu.opis"
   }
 ]

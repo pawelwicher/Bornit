@@ -159,6 +159,9 @@ export function validateWorld(world: World): Issue[] {
       if (!positive(item.sellTo.price)) error(where, 'sellTo.price musi być liczbą całkowitą od 1');
       if (!item.portable) error(where, 'przedmiot na sprzedaż musi dać się zabrać (portable)');
     }
+    if (item.onBuy.length && item.price === null) error(where, 'onBuy bez ceny (price)');
+    if (item.onSell.length && item.sellTo === null) error(where, 'onSell bez kupca (sellTo)');
+    for (const e of [...item.onBuy, ...item.onSell]) checkEffect(where, e);
   }
   // Handel: teksty i czasowniki potrzebne dopiero wtedy, gdy coś ma cenę albo kupca.
   const items = Object.values(world.items);
@@ -242,6 +245,8 @@ export function validateWorld(world: World): Issue[] {
 
   function checkEffect(where: string, e: Effect): void {
     if ('text' in e) checkText(where, e.text);
+    else if ('quote' in e) checkText(where, e.quote);
+    else if ('startTalk' in e) { if (!(e.startTalk in world.npcs)) error(where, `startTalk: nieznana postać ${e.startTalk}`); }
     else if ('say' in e) {
       checkText(where, e.say.text);
       if (!(e.say.npc in world.npcs)) error(where, `say: nieznana postać ${e.say.npc}`);

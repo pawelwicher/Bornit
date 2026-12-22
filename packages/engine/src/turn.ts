@@ -106,7 +106,8 @@ export function sanitizeCommand(world: World, scope: TurnScope, cmd: Command): C
     verb: cmd.verb !== null && cmd.verb in world.verbs ? cmd.verb : null,
     object: cmd.object === OTHER ? OTHER : pick(cmd.object, new Set([...visible, ...held]), OTHER),
     tool: pick(cmd.tool, held, null),
-    target: pick(cmd.target, visible, null),
+    // Cel może być w ekwipunku: „włóż baterie do latarki”, którą gracz trzyma.
+    target: pick(cmd.target, new Set([...visible, ...held]), null),
     direction: pick(cmd.direction, exits, null),
     value: value === '' ? null : value,
     topic: pick(cmd.topic ?? null, topics, null),
