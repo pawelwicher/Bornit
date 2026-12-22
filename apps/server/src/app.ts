@@ -4,7 +4,7 @@
 import { Readable } from 'node:stream';
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
 import {
-  createInitialState, currentScene, formatClock, heatDisplay, sceneName, uiList, uiText, type TextKey, type TurnResult,
+  createInitialState, currentAmbient, currentScene, formatClock, heatDisplay, sceneName, uiList, uiText, type TextKey, type TurnResult,
   type World,
 } from '@bornit/engine';
 import { describeEvent, describeResult, playTurn, type GameLlm } from '@bornit/llm';
@@ -64,6 +64,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       clock: formatClock(s.state.time, days),
       heat: heatDisplay(world, s.state),
       scene: name ? `/api/games/${s.id}/scenes/${name}` : null,
+      ambient: currentAmbient(world, s.state),
+      ended: s.state.ended !== null,
     };
   };
 
@@ -88,7 +90,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
           result = ev.result;
           session.state = result.state;
           if (deps.debug) for (const l of describeResult(result)) log(`${tag} ${l}`);
-          yield line({ type: 'turn', view: view(session), moved: result.moved });
+          yield line({ type: 'turn', view: view(session), moved: result.moved, sounds: result.sounds, shake: result.shake });
         } else if (ev.type === 'text') {
           yield line({ type: 'text', block: ev.block, kind: ev.kind, text: ev.text, ...(ev.speaker ? { speaker: ev.speaker } : {}) });
         } else if (deps.debug) {

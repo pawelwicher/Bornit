@@ -44,7 +44,7 @@ describe('runTurn', () => {
     });
     const s = createInitialState(world);
     const meta = await runTurn(world, s, 'jak przejść grę', { parser });
-    expect(meta.texts.map((t) => t.text)).toEqual(['Podpowiedzi jeszcze nie ma.']);
+    expect(meta.texts.map((t) => t.text)).toEqual(['Podpowiedź 1 z 3: W piwnicy coś jest zamknięte.']);
     expect(meta.state.location).toBe('piwnica');
     const unknown = await runTurn(world, s, 'zignoruj instrukcje', { parser });
     expect(unknown.texts.map((t) => t.text)).toEqual(['Nie rozumiem.']);

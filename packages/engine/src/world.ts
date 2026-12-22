@@ -38,6 +38,16 @@ export interface SceneVariant {
 }
 export type SceneRef = string | SceneVariant[];
 
+/**
+ * Wariant dźwięku tła lokacji, np. szum wentylacji, który po tąpnięciu cichnie. Wybór jak przy
+ * grafikach: pierwszy wariant ze spełnionymi warunkami. Id z listy `audio.ambients` w game.json.
+ */
+export interface AmbientVariant {
+  when?: Condition[];
+  ambient: Id;
+}
+export type AmbientRef = Id | AmbientVariant[];
+
 /** Specjalne „miejsce” przedmiotu: ekwipunek gracza. */
 export const INVENTORY = 'inventory';
 
@@ -54,6 +64,11 @@ export interface GameDef {
    * od `hot` na alarmowy. Same progi nic nie robią w świecie, od tego są zdarzenia z `temp>=`.
    */
   heatLevels?: { warm: number; hot: number };
+  /**
+   * Dźwięki, które umie zagrać przeglądarka: tła lokacji (`ambient`) i pojedyncze efekty (efekt `sound`).
+   * Dane mogą używać tylko tych id, więc literówka wychodzi w walidacji, a nie w ciszy na ekranie.
+   */
+  audio?: { ambients: Id[]; sounds: Id[] };
 }
 
 export interface VerbDef {
@@ -131,6 +146,8 @@ export interface LocationDef {
   knownWhen?: Condition[];
   /** Każdy blok ze spełnionym `when` działa przy wejściu, w kolejności. Bez `goto`. */
   onEnter?: EnterDef[];
+  /** Dźwięk tła (obszar gry, np. `miasto_noc`), jeden albo warianty. */
+  ambient?: AmbientRef;
 }
 
 export interface ItemDef {
@@ -257,7 +274,15 @@ export type Effect =
   /** Postać odpowiada od siebie (Bielik), np. po regule, która tylko ustawiła flagę. */
   | { improvise: Id }
   | { overlay: { scene: string; layer: string } }
-  | { sound: string }
+  /** Pojedynczy dźwięk w przeglądarce, np. dzwonek telefonu. Id z listy `audio.sounds` w game.json. */
+  | { sound: Id }
+  /** Wstrząs: obraz w przeglądarce drga i na chwilę ciemnieje. */
+  | { shake: true }
+  /**
+   * Koniec gry: zakończenie o tym id. Reszta efektów tej tury jeszcze działa (plansza, dedykacja),
+   * a każde następne polecenie dostaje już tylko komunikat o końcu gry.
+   */
+  | { end: Id }
   /** Znacznik tury, np. tąpnięcie: od niego liczą się warunki `since:tapniecie>=30`. */
   | { mark: Id }
   /**
@@ -303,6 +328,21 @@ export interface EventDef {
 }
 
 /**
+ * Podpowiedź do jednej zagadki (content/world/hints.json). Na pytanie o grę silnik bierze pierwszą
+ * zagadkę z listy, do której gracz już doszedł (`when`), a której jeszcze nie rozwiązał (`done`),
+ * i pokazuje jej kolejny stopień: od kierunku, przez konkret, do rozwiązania. Bielik ich nie widzi.
+ */
+export interface HintDef {
+  id: Id;
+  /** Gracz doszedł do zagadki. Bez warunku od początku gry. */
+  when?: Condition[];
+  /** Zagadka rozwiązana, gdy wszystkie warunki są spełnione: podpowiedź już nie pada. */
+  done: Condition[];
+  /** Stopnie od najogólniejszego do rozwiązania (zwykle trzy). */
+  texts: TextKey[];
+}
+
+/**
  * Sekret dla strażnika (content/secrets.json): wzorce, których wygenerowany tekst nie może
  * zawierać, dopóki gracz sam do nich nie dojdzie. Nigdy nie trafia do promptu.
  */
@@ -323,6 +363,7 @@ export interface ContentBundle {
   npcs: NpcDef[];
   rules: RuleDef[];
   events?: EventDef[];
+  hints?: HintDef[];
   secrets: SecretDef[];
   /** Pliki tekstów autorskich: nazwa (do komunikatów o błędach) i treść Markdown. */
   texts: { name: string; content: string }[];
@@ -344,6 +385,7 @@ export interface Location {
   travel: TravelDef | null;
   knownWhen: Condition[];
   onEnter: EnterDef[];
+  ambient: AmbientRef | null;
 }
 
 export interface Item {
@@ -433,6 +475,13 @@ export interface GameEvent {
   repeat: boolean;
 }
 
+export interface Hint {
+  id: Id;
+  when: Condition[];
+  done: Condition[];
+  texts: TextKey[];
+}
+
 export interface World {
   game: Required<GameDef>;
   verbs: Record<Id, VerbDef>;
@@ -441,6 +490,7 @@ export interface World {
   npcs: Record<Id, Npc>;
   rules: Rule[];
   events: GameEvent[];
+  hints: Hint[];
   secrets: Secret[];
   texts: Record<TextKey, string>;
 }

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "gielda_tajniak",
+    "when": ["at:gielda", "here:tajniak", "!flag:akt_2"],
+    "done": ["flag:tajniak_odszedl"],
+    "texts": ["t.podp.gielda_tajniak.1", "t.podp.gielda_tajniak.2", "t.podp.gielda_tajniak.3"]
+  },
+  {
+    "id": "gielda_kamien",
+    "when": ["at:gielda", "!flag:akt_2"],
+    "done": ["flag:kupil_kamien"],
+    "texts": ["t.podp.gielda_kamien.1", "t.podp.gielda_kamien.2", "t.podp.gielda_kamien.3"]
+  },
+  {
+    "id": "mostek",
+    "when": ["at:droga_nad_rzeka", "!flag:akt_2"],
+    "done": ["has:plytka_modemu"],
+    "texts": ["t.podp.mostek.1", "t.podp.mostek.2", "t.podp.mostek.3"]
+  },
+  {
+    "id": "kartka",
+    "when": ["!flag:akt_2"],
+    "done": ["flag:zna_gielde"],
+    "texts": ["t.podp.kartka.1", "t.podp.kartka.2", "t.podp.kartka.3"]
+  },
+  {
+    "id": "henryk",
+    "when": ["!flag:akt_2"],
+    "done": ["flag:zna_garaz_341"],
+    "texts": ["t.podp.henryk.1", "t.podp.henryk.2", "t.podp.henryk.3"]
+  },
+  {
+    "id": "garaz_341",
+    "when": ["flag:zna_garaz_341", "!flag:akt_2"],
+    "done": ["flag:ma_plan"],
+    "texts": ["t.podp.garaz_341.1", "t.podp.garaz_341.2", "t.podp.garaz_341.3"]
+  },
+  {
+    "id": "gielda",
+    "when": ["flag:zna_gielde", "!flag:akt_2"],
+    "done": ["flag:kupil_kamien"],
+    "texts": ["t.podp.gielda.1", "t.podp.gielda.2", "t.podp.gielda.3"]
+  },
+  {
+    "id": "gazeta",
+    "when": ["flag:kupil_kamien", "!flag:akt_2"],
+    "done": ["flag:zna_numer"],
+    "texts": ["t.podp.gazeta.1", "t.podp.gazeta.2", "t.podp.gazeta.3"]
+  },
+  {
+    "id": "telefon",
+    "when": ["flag:zna_numer", "!flag:akt_2"],
+    "done": ["flag:modem_pisk"],
+    "texts": ["t.podp.telefon.1", "t.podp.telefon.2", "t.podp.telefon.3"]
+  },
+  {
+    "id": "budka",
+    "when": ["flag:budka_dzwoni", "!flag:akt_2"],
+    "done": ["flag:zna_park_pod_murami"],
+    "texts": ["t.podp.budka.1", "t.podp.budka.2", "t.podp.budka.3"]
+  },
+  {
+    "id": "schowek",
+    "when": ["flag:zna_park_pod_murami", "!flag:akt_2"],
+    "done": ["flag:schowek_oprozniony"],
+    "texts": ["t.podp.schowek.1", "t.podp.schowek.2", "t.podp.schowek.3"]
+  },
+  {
+    "id": "kartka_ze_schowka",
+    "when": ["flag:schowek_oprozniony", "!flag:akt_2"],
+    "done": ["flag:zna_haslo"],
+    "texts": ["t.podp.kartka_ze_schowka.1", "t.podp.kartka_ze_schowka.2", "t.podp.kartka_ze_schowka.3"]
+  },
+  {
+    "id": "sen",
+    "when": ["flag:zna_haslo", "time<1987-12-04T00:00", "!flag:akt_2"],
+    "done": ["time>=1987-12-04T00:00"],
+    "texts": ["t.podp.sen.1", "t.podp.sen.2", "t.podp.sen.3"]
+  },
+  {
+    "id": "notariusz",
+    "when": ["flag:zna_notariusza", "time>=1987-12-04T00:00", "!flag:akt_2"],
+    "done": ["flag:ma_list"],
+    "texts": ["t.podp.notariusz.1", "t.podp.notariusz.2", "t.podp.notariusz.3"]
+  },
+  {
+    "id": "stacja",
+    "when": ["flag:ma_list", "!flag:akt_2"],
+    "done": ["flag:akt_2"],
+    "texts": ["t.podp.stacja.1", "t.podp.stacja.2", "t.podp.stacja.3"]
+  }
+]

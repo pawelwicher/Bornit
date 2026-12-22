@@ -16,7 +16,13 @@ Nie rozumiem. Spróbuj powiedzieć to inaczej.
 To za długie polecenie. Spróbuj krócej.
 
 ## t.sys.meta
-Na pytania o grę odpowie kiedyś system podpowiedzi. Na razie pisz zwyczajnie, co chcesz zrobić, np. „obejrzyj stół”, „weź latarkę”, „wyjdź na zewnątrz”.
+Tu podpowiedź nic nie da. Pisz zwyczajnie, co chcesz zrobić, np. „obejrzyj stół”, „weź latarkę”, „wyjdź na zewnątrz”.
+
+## t.sys.podpowiedz
+Podpowiedź {nr} z {z}: {tekst}
+
+## t.sys.koniec_gry
+Ta gra się skończyła.
 
 ## t.sys.nie_widzisz
 Nie widzisz tu niczego takiego.

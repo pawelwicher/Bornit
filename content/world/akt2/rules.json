@@ -283,7 +283,7 @@
   {
     "id": "zadzwon_bez_telefonu",
     "verb": "zadzwon",
-    "when": ["flag:zjechal"],
+    "when": ["flag:zjechal", "!flag:na_powierzchni"],
     "effects": [{"text": "t.telefon.tu_nie_ma"}]
   },
   {
@@ -601,7 +601,7 @@
     "verb": ["zapytaj", "powiedz"],
     "object": "k",
     "topic": "procedura",
-    "when": ["flag:k_powiedzial", "!flag:bornit_wolny", "!flag:gniazdo_zalane"],
+    "when": ["flag:k_powiedzial", "!flag:bornit_wolny", "!flag:gniazdo_zalane", "!flag:na_powierzchni"],
     "effects": [{"setFlag": "zna_procedure"}, {"say": {"npc": "k", "text": "t.k.procedura"}}]
   },
   {
@@ -609,7 +609,7 @@
     "verb": ["zapytaj", "powiedz"],
     "object": "k",
     "topic": "wyjscie",
-    "when": ["flag:k_powiedzial"],
+    "when": ["flag:k_powiedzial", "!flag:na_powierzchni"],
     "effects": [{"setFlag": "k_mowil_o_wyjsciu"}, {"say": {"npc": "k", "text": "t.k.wyjscie"}}]
   },
   {

@@ -303,14 +303,14 @@
       { "when": ["flag:zakonczenie_ucieczka"], "text": "t.nadszybie.opis_ucieczka" }
     ],
     "onEnter": [
-      { "effects": [{ "heat": { "set": null } }, { "setTime": "1987-12-05T04:30" }, { "text": "t.nadszybie.wspinaczka" }] },
+      { "effects": [{ "heat": { "set": null } }, { "setTime": "1987-12-05T04:30" }, { "setFlag": "na_powierzchni" }, { "text": "t.nadszybie.wspinaczka" }] },
       { "when": ["flag:bornit_wolny"], "effects": [{ "setFlag": "zakonczenie_wolny" }] },
       { "when": ["flag:gniazdo_zalane"], "effects": [{ "setFlag": "zakonczenie_zatopione" }] },
       { "when": ["!flag:bornit_wolny", "!flag:gniazdo_zalane"], "effects": [{ "setFlag": "zakonczenie_ucieczka" }] },
       { "when": ["here:k"], "effects": [{ "setFlag": "k_wyprowadzony" }] },
       { "when": ["has:wydruki"], "effects": [{ "setFlag": "wydruki_wyniesione" }] }
     ],
-    "exits": {},
+    "exits": { "miasto": "rynek_swit" },
     "objects": [],
     "npcs": [],
     "scriptOnly": true,

@@ -9,6 +9,7 @@ const UI = Object.fromEntries(WEB_UI_KEYS.map((k) => [k, k])) as unknown as UiTe
 
 const view = (name: string): View => ({
   location: { id: name, name }, time: '1987-11-28T08:15', clock: 'SOBOTA 28.11.1987  8:15', heat: null, scene: null,
+  ambient: null, ended: false,
 });
 
 /** Serwer gry w pamięci. `restart()` gubi sesje jak prawdziwy serwer po ponownym starcie. */
@@ -32,7 +33,7 @@ class FakeServer implements GameServer {
     const session = `s${++this.count}`;
     this.sessions.add(session);
     yield { type: 'start', session };
-    yield { type: 'turn', view: view('Garaż 117'), moved: true };
+    yield { type: 'turn', view: view('Garaż 117'), moved: true, sounds: [], shake: false };
     yield { type: 'text', block: 0, kind: 'description', text: 'Twój warsztat.' };
     yield { type: 'end' };
   }
@@ -41,7 +42,7 @@ class FakeServer implements GameServer {
     this.calls.push(`${session}: ${input}`);
     if (this.down) throw new ApiError(0, 'TypeError: Failed to fetch');
     if (!this.sessions.has(session)) throw new ApiError(404, 'Nie ma takiej gry.');
-    yield { type: 'turn', view: view('Aleja'), moved: true };
+    yield { type: 'turn', view: view('Aleja'), moved: true, sounds: [], shake: false };
     if (this.hold) await this.hold;
     if (input === 'śpij') yield { type: 'text', block: 0, kind: 'card', text: 'Piątek, 4 grudnia 1987\n\nBarbórka' };
     yield { type: 'text', block: 1, kind: 'description', text: `Po „${input}”.` };

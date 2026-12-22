@@ -6,7 +6,7 @@
 // model sprawdza osobno `npm run test:llm`.
 import { describe, expect, it } from 'vitest';
 import {
-  action, createInitialState, currentScene, inventory, loadWorld, runTurn, sceneName, startGame, turnsSince,
+  action, createInitialState, currentHint, currentScene, inventory, loadWorld, runTurn, sceneName, startGame, turnsSince,
   type Command, type GameState, type ParserPort, type TurnResult,
 } from '@bornit/engine';
 import { readContent } from '@bornit/content';
@@ -35,11 +35,16 @@ function scriptedParser(steps: Step[]): ParserPort {
   };
 }
 
-/** scenes: jeśli podane, zbiera nazwy grafik po każdej turze (bez powtórzeń pod rząd). */
-async function play(steps: Step[], start: GameState = createInitialState(world), scenes?: string[]): Promise<GameState> {
+/**
+ * scenes: jeśli podane, zbiera nazwy grafik po każdej turze (bez powtórzeń pod rząd).
+ * hints: jeśli podane, zbiera przed każdym poleceniem id bieżącej podpowiedzi („-”: żadnej), też bez powtórzeń.
+ */
+async function play(steps: Step[], start: GameState = createInitialState(world), scenes?: string[], hints?: string[]): Promise<GameState> {
   const parser = scriptedParser(steps);
   let state = start;
   for (const step of steps) {
+    const hint = currentHint(world, state)?.id ?? '-';
+    if (hints && hints.at(-1) !== hint) hints.push(hint);
     const r = await runTurn(world, state, step.say, { parser });
     expect(r.understood, step.say).toBe(true);
     step.check?.(r);
@@ -715,8 +720,14 @@ const CLIMB: Step = {
     expect(r.hud.heat).toBeNull();
     expect(r.texts.at(-1)).toMatchObject({ kind: 'card', text: expect.stringContaining('Koniec aktu II') });
     expect(r.texts.some((t) => t.narrate)).toBe(false);
+    // K. wychodzi z przedziału raz, bez dodatkowego „Obok ciebie stoi K.”.
+    expect(all(r)).not.toContain('Obok ciebie stoi K.');
+    expect(all(r).split('wychodzi K.').length).toBeLessThanOrEqual(2);
   },
 };
+
+/** Akt II do nadszybia: najkrótsza droga z płytką w slocie. */
+const ROUTE_FREE: Step[] = [...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FREE, CLIMB];
 
 /** Decyzja druga: prąd odcięty w rozdzielni, zawór w gnieździe, pamięć BORNIT-a pod wodą. */
 const FLOOD: Step[] = [
@@ -776,10 +787,32 @@ const LOADER: Step[] = [
   { say: 'idź do drabiny', cmd: go('drabina'), check: (r) => expect(r.location.id).toBe('szyb_z_drabina') },
 ];
 
+/** Akt II do nadszybia: zalanie gniazda, rygle, ładowarka. */
+const ROUTE_FLOOD: Step[] = [...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FLOOD, ...LOADER, CLIMB];
+
+/** Akt II do nadszybia bez płytki i bez decyzji (start z ACT_ONE_NO_MODEM): K. zostaje w komorze. */
+const ROUTE_ESCAPE: Step[] = [
+  ...GATE.map((s) => (s.say === 'pokaż strażnikowi przepustkę'
+    ? { ...s, check: (r: TurnResult) => expect(all(r)).toContain('Strażnik zerka na zdjęcie') }
+    : s)),
+  ...LIFT, ...QUAKE, ...HALL,
+  { say: 'idź do gniazda', cmd: go('gniazdo') },
+  {
+    // Płytki nie ma w ekwipunku: parser by jej nie wskazał, a silnik i tak odmawia.
+    say: 'włóż płytkę do slotu', cmd: action('wloz', { object: 'plytka_modemu', target: 'slot_modemu' }),
+    check: (r) => expect(r.state.flags['bornit_wolny']).toBeUndefined(),
+  },
+  { say: 'wyjdź', cmd: go('wyjdz') },
+  { say: 'wyjdź z pracowni', cmd: go('wyjdz') },
+  ...LOADER, CLIMB,
+];
+
 describe('akt II: przejście główne', () => {
   it('najkrótsza droga: płytka w slocie, K. i wydruki na górze, w 70 turach ze 120', async () => {
     const seen: string[] = [];
-    const state = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FREE, CLIMB], await atStation(), seen);
+    const state = await play(ROUTE_FREE.map((s) => (s === CLIMB
+      ? { ...s, check: (r: TurnResult) => { CLIMB.check?.(r); expect(all(r)).toContain('Za tobą z przedziału wychodzi K.'); } }
+      : s)), await atStation(), seen);
     expect(seen).toEqual([
       'brama_kopalni', 'winda', 'stacja_przy_windzie', 'korytarz_z_rurami', 'hala_z_kolumnami', 'hala_srodek', 'kapliczka',
       'hala_srodek', 'przed_pracownia', 'przed_pracownia_otwarte', 'laboratorium', 'rozdzielnia', 'rozdzielnia_dzwignia',
@@ -795,7 +828,7 @@ describe('akt II: przejście główne', () => {
 
   it('zalanie gniazda: drzwi pracowni ryglują się, dźwignia je otwiera, a ładowarka odkopuje drogę do drabiny', async () => {
     const seen: string[] = [];
-    const state = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FLOOD, ...LOADER, CLIMB], await atStation(), seen);
+    const state = await play(ROUTE_FLOOD, await atStation(), seen);
     // Dźwignia w dole, wyłącznik na „0”; po zalaniu BORNIT rygluje drzwi i dźwignia wraca do góry.
     expect(seen.slice(19)).toEqual([
       'laboratorium_komora', 'rozdzielnia_dzwignia', 'rozdzielnia_dzwignia_wylaczony', 'laboratorium_komora',
@@ -809,21 +842,7 @@ describe('akt II: przejście główne', () => {
 
   it('bez płytki i bez decyzji: ucieczka sama, K. zostaje w komorze', async () => {
     const seen: string[] = [];
-    const state = await play([
-      ...GATE.map((s) => (s.say === 'pokaż strażnikowi przepustkę'
-        ? { ...s, check: (r: TurnResult) => expect(all(r)).toContain('Strażnik zerka na zdjęcie') }
-        : s)),
-      ...LIFT, ...QUAKE, ...HALL,
-      { say: 'idź do gniazda', cmd: go('gniazdo') },
-      {
-        // Płytki nie ma w ekwipunku: parser by jej nie wskazał, a silnik i tak odmawia.
-        say: 'włóż płytkę do slotu', cmd: action('wloz', { object: 'plytka_modemu', target: 'slot_modemu' }),
-        check: (r) => expect(r.state.flags['bornit_wolny']).toBeUndefined(),
-      },
-      { say: 'wyjdź', cmd: go('wyjdz') },
-      { say: 'wyjdź z pracowni', cmd: go('wyjdz') },
-      ...LOADER, CLIMB,
-    ], await atStation(ACT_ONE_NO_MODEM), seen);
+    const state = await play(ROUTE_ESCAPE, await atStation(ACT_ONE_NO_MODEM), seen);
     expect(seen.slice(10)).toEqual([
       'laboratorium', 'gniazdo', 'laboratorium', 'przed_pracownia_otwarte', 'hala_srodek', 'hala_z_kolumnami', 'warsztat',
       'korytarz_z_rurami_ladowarka', 'stacja_przy_windzie_ciemno', 'szyb_z_drabina', 'nadszybie',
@@ -1210,5 +1229,135 @@ describe('akt II: grafiki, do których główne przejścia nie dochodzą', () =>
     // Ładowarka odgarnęła rumowisko już po drugim wstrząsie: stoi w korytarzu, nie pod gruzem.
     expect(at('korytarz_z_rurami', ['wstrzas_2', 'rumowisko_odgarniete'], (s) => { s.items['ladowarka'] = 'korytarz_z_rurami'; }))
       .toBe('korytarz_z_rurami_ladowarka');
+  });
+});
+
+// ---------- Epilog: rynek o świcie, sobota 5 grudnia ----------
+
+const TO_TOWN: Step = {
+  say: 'idź do miasta', cmd: go('miasto'),
+  check: (r) => {
+    expect(r.location.id).toBe('rynek_swit');
+    expect(r.state.time).toBe('1987-12-05T07:20');
+    expect(r.texts.some((t) => t.narrate)).toBe(false);
+    expect(r.ended).toBeNull();
+  },
+};
+const town = (check: (r: TurnResult) => void): Step => ({ ...TO_TOWN, check: (r) => { TO_TOWN.check?.(r); check(r); } });
+const titles = (r: TurnResult) => r.texts.filter((t) => t.kind === 'card').map((t) => t.text.split('\n')[0]);
+const DEDICATION = 'Pamięci ofiar zbrodni lubińskiej';
+
+/** Po końcu gry każde polecenie dostaje ten sam komunikat, a parser już nie pracuje. */
+async function afterEnd(state: GameState): Promise<string> {
+  return all(await runTurn(world, state, 'rozejrzyj się', { parser: scriptedParser([]) }));
+}
+
+describe('epilog: rynek o świcie', () => {
+  it('wolny BORNIT: K. idzie do miasta, telefon w budce dzwoni, po odebraniu plansza i dedykacja', async () => {
+    const end = await play([
+      town((r) => {
+        expect(all(r)).toContain('Długo siedzicie z K. na betonie');
+        expect(all(r)).not.toContain('skórzanej kurtce');
+        expect(all(r)).toContain('a w niej dzwoni telefon');
+        expect(all(r)).toContain('Mruży oczy w szarym świetle');
+      }),
+      {
+        say: 'odbierz telefon', cmd: action('odbierz', { object: 'budka_o_swicie' }),
+        check: (r) => {
+          expect(all(r)).toContain('Słychać tylko pisk');
+          expect(titles(r)).toEqual(['Wolny BORNIT', DEDICATION]);
+          expect(r.texts.at(-1)?.kind).toBe('card');
+          expect(r.ended).toBe('zakonczenie_wolny');
+        },
+      },
+    ], await play(ROUTE_FREE, await atStation()));
+    expect(await afterEnd(end)).toBe('Ta gra się skończyła.');
+  });
+
+  it('zatopione gniazdo: śnieg, K. bierze wydruki i chowa je pod kurtkę', async () => {
+    await play([
+      town((r) => expect(all(r)).toContain('Pada śnieg')),
+      {
+        say: 'daj wydruki K.', cmd: action('daj', { object: 'wydruki', target: 'k' }),
+        check: (r) => {
+          expect(r.texts[0]).toMatchObject({ kind: 'speech', speaker: 'k', voice: false, text: expect.stringContaining('Jeszcze nie teraz.') });
+          expect(r.state.items['wydruki']).toBeNull();
+          expect(titles(r)).toEqual(['Zatopione gniazdo', DEDICATION]);
+          expect(r.ended).toBe('zakonczenie_zatopione');
+        },
+      },
+    ], await play(ROUTE_FLOOD, await atStation()));
+  });
+
+  it('czekanie kończy epilog od razu, a K. sam chowa wydruki', async () => {
+    await play([
+      TO_TOWN,
+      {
+        say: 'czekaj', cmd: action('czekaj'),
+        check: (r) => {
+          expect(all(r)).toContain('Jeszcze nie teraz.');
+          expect(all(r)).toContain('Śnieg sypie dalej.');
+          expect(r.ended).toBe('zakonczenie_zatopione');
+        },
+      },
+    ], await play(ROUTE_FLOOD, await atStation()));
+  });
+
+  it('ucieczka bez K.: tajniak patrzy z peronu, a po trzecim poleceniu gra się kończy', async () => {
+    await play([
+      town((r) => {
+        expect(all(r)).toContain('Długo siedzisz na betonie');
+        expect(all(r)).toContain('Na peronie stoi mężczyzna w skórzanej kurtce');
+        expect(all(r)).toContain('Wszystko wygląda tak samo jak wczoraj.');
+      }),
+      { say: 'rozejrzyj się', cmd: action('patrz'), check: (r) => expect(r.ended).toBeNull() },
+      {
+        say: 'wejdź do budki', cmd: action('idz', { object: 'budka_o_swicie' }),
+        check: (r) => {
+          expect(all(r)).toBe('Wchodzisz do budki i podnosisz słuchawkę. W słuchawce tylko sygnał. Nie masz już do kogo dzwonić.');
+          expect(r.ended).toBeNull();
+        },
+      },
+      {
+        say: 'zbadaj budkę', cmd: action('zbadaj', { object: 'budka_o_swicie' }),
+        check: (r) => {
+          expect(all(r)).toContain('Miasto budzi się');
+          expect(titles(r)).toEqual(['Ucieczka', DEDICATION]);
+          expect(r.ended).toBe('zakonczenie_ucieczka');
+        },
+      },
+    ], await play(ROUTE_ESCAPE, await atStation(ACT_ONE_NO_MODEM)));
+  });
+});
+
+// ---------- Podpowiedzi: w każdej chwili przejścia jest pomoc do bieżącej zagadki ----------
+
+describe('podpowiedzi w przejściu', () => {
+  it('przejście główne: przed każdym poleceniem jest podpowiedź, a po końcu gry już żadnej', async () => {
+    const trail: string[] = [];
+    const station = await play(ACT_ONE, createInitialState(world), undefined, trail);
+    const top = await play(ROUTE_FREE, station, undefined, trail);
+    const end = await play([TO_TOWN, { say: 'odbierz', cmd: action('odbierz') }], top, undefined, trail);
+    // Przy giełdzie, mostku i drzwiach pracowni pomoc dotyczy miejsca, a gdzie indziej następnego kroku.
+    expect(trail).toEqual([
+      'kartka', 'henryk', 'garaz_341', 'gielda', 'gielda_tajniak', 'gielda_kamien', 'gazeta', 'telefon', 'budka', 'schowek',
+      'kartka_ze_schowka', 'sen', 'mostek', 'sen', 'notariusz', 'stacja',
+      'brama', 'winda', 'korytarz', 'droga_do_pracowni', 'drzwi_pracowni', 'k', 'decyzja', 'wyjscie_wolny',
+      'nadszybie', 'epilog_telefon',
+    ]);
+    expect(currentHint(world, end)).toBeNull();
+  });
+
+  it('zalanie gniazda i ucieczka bez K.', async () => {
+    const flood: string[] = [];
+    await play([...ROUTE_FLOOD, TO_TOWN], await atStation(), undefined, flood);
+    const escape: string[] = [];
+    await play([...ROUTE_ESCAPE, TO_TOWN], await atStation(ACT_ONE_NO_MODEM), undefined, escape);
+    expect(flood).toEqual([
+      'brama', 'winda', 'korytarz', 'droga_do_pracowni', 'drzwi_pracowni', 'k', 'decyzja', 'rygle', 'wyjscie_zatopione',
+      'warsztat', 'wyjscie_zatopione', 'nadszybie',
+    ]);
+    // Bez uwolnienia K. podpowiedź prowadzi do komory aż do wyjścia na górę.
+    expect(escape).toEqual(['brama', 'winda', 'korytarz', 'droga_do_pracowni', 'drzwi_pracowni', 'k', 'warsztat', 'k', 'nadszybie']);
   });
 });

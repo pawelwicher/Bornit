@@ -22,8 +22,9 @@ export function takeCheckpoint(state: GameState, id: Id): void {
 export function restoreCheckpoint(state: GameState): Id | null {
   const cp: Checkpoint | null = state.checkpoint;
   if (cp === null) return null;
-  // Kopia ma te same pola co stan, więc nadpisuje wszystkie.
+  // Kopia ma te same pola co stan, więc nadpisuje wszystkie. Oprócz podpowiedzi: to, co gracz
+  // już przeczytał, zostaje mu w głowie także po powrocie.
   const restored = JSON.parse(JSON.stringify(cp.state)) as Omit<GameState, 'checkpoint'>;
-  Object.assign(state, restored, { checkpoint: cp });
+  Object.assign(state, restored, { checkpoint: cp, hints: state.hints });
   return cp.id;
 }

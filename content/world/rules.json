@@ -131,7 +131,7 @@
     "verb": "wez",
     "object": "plan_pracowni",
     "when": ["here:plan_pracowni"],
-    "effects": [{ "take": "plan_pracowni" }, { "text": "t.plan_pracowni.bierzesz" }]
+    "effects": [{ "take": "plan_pracowni" }, { "setFlag": "ma_plan" }, { "text": "t.plan_pracowni.bierzesz" }]
   },
   {
     "id": "przeczytaj_plan_w_hali",

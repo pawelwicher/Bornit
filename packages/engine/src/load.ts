@@ -2,7 +2,7 @@
 // (zdublowane id, zepsute teksty). Spójność odwołań sprawdza osobno validate.ts.
 import { parseTexts, TextsError } from './texts.ts';
 import type {
-  ContentBundle, ExitDef, GameEvent, Id, Item, Location, Npc, Rule, Secret, TextKey, VerbDef, World,
+  ContentBundle, ExitDef, GameEvent, Hint, Id, Item, Location, Npc, Rule, Secret, TextKey, VerbDef, World,
 } from './world.ts';
 
 /** Domyślnie postać pamięta 8 ostatnich wymian (docs/projekt.md, „Postacie”). */
@@ -50,6 +50,7 @@ export function loadWorld(bundle: ContentBundle): World {
     travel: d.travel ?? null,
     knownWhen: d.knownWhen ?? [],
     onEnter: d.onEnter ?? [],
+    ambient: d.ambient ?? null,
   })));
   addTravelExits(locations);
 
@@ -117,6 +118,10 @@ export function loadWorld(bundle: ContentBundle): World {
   index('zdarzenia', eventDefs);
   const events = eventDefs.map((d): GameEvent => ({ id: d.id, when: d.when, effects: d.effects, repeat: d.repeat ?? false }));
 
+  const hintDefs = bundle.hints ?? [];
+  index('podpowiedzi', hintDefs);
+  const hints = hintDefs.map((d): Hint => ({ id: d.id, when: d.when ?? [], done: d.done, texts: d.texts }));
+
   index('sekrety', bundle.secrets);
   const secrets = bundle.secrets.map((d): Secret => ({
     id: d.id,
@@ -152,6 +157,7 @@ export function loadWorld(bundle: ContentBundle): World {
       flags: bundle.game.flags ?? [],
       money: bundle.game.money ?? 0,
       heatLevels: bundle.game.heatLevels ?? DEFAULT_HEAT_LEVELS,
+      audio: bundle.game.audio ?? { ambients: [], sounds: [] },
     },
     verbs,
     locations,
@@ -159,6 +165,7 @@ export function loadWorld(bundle: ContentBundle): World {
     npcs,
     rules,
     events,
+    hints,
     secrets,
     texts,
   };

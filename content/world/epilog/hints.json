@@ -1,0 +1,32 @@
+[
+  {
+    "id": "nadszybie",
+    "when": ["at:nadszybie"],
+    "done": ["flag:epilog"],
+    "texts": ["t.podp.nadszybie.1", "t.podp.nadszybie.2", "t.podp.nadszybie.3"]
+  },
+  {
+    "id": "epilog_telefon",
+    "when": ["at:rynek_swit", "flag:zakonczenie_wolny"],
+    "done": ["flag:epilog_koniec"],
+    "texts": ["t.podp.epilog_telefon.1", "t.podp.epilog_telefon.2", "t.podp.epilog_telefon.3"]
+  },
+  {
+    "id": "epilog_wydruki_k",
+    "when": ["at:rynek_swit", "flag:zakonczenie_zatopione", "has:wydruki", "here:k"],
+    "done": ["flag:epilog_koniec"],
+    "texts": ["t.podp.epilog_wydruki_k.1", "t.podp.epilog_wydruki_k.2", "t.podp.epilog_wydruki_k.3"]
+  },
+  {
+    "id": "epilog_wydruki",
+    "when": ["at:rynek_swit", "flag:zakonczenie_zatopione", "has:wydruki"],
+    "done": ["flag:epilog_koniec"],
+    "texts": ["t.podp.epilog_wydruki.1", "t.podp.epilog_wydruki.2", "t.podp.epilog_wydruki.3"]
+  },
+  {
+    "id": "epilog_cisza",
+    "when": ["at:rynek_swit"],
+    "done": ["flag:epilog_koniec"],
+    "texts": ["t.podp.epilog_cisza.1", "t.podp.epilog_cisza.2", "t.podp.epilog_cisza.3"]
+  }
+]

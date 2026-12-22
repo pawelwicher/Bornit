@@ -1,0 +1,74 @@
+[
+  {
+    "id": "warsztat",
+    "when": ["at:warsztat", "flag:droga_zasypana", "!flag:na_powierzchni"],
+    "done": ["flag:rumowisko_odgarniete"],
+    "texts": ["t.podp.warsztat.1", "t.podp.warsztat.2", "t.podp.warsztat.3"]
+  },
+  {
+    "id": "drzwi_pracowni",
+    "when": ["at:przed_pracownia", "!flag:na_powierzchni"],
+    "done": ["flag:pracownia_otwarta"],
+    "texts": ["t.podp.drzwi_pracowni.1", "t.podp.drzwi_pracowni.2", "t.podp.drzwi_pracowni.3"]
+  },
+  {
+    "id": "brama",
+    "when": ["flag:akt_2", "!flag:na_powierzchni"],
+    "done": ["flag:przepustka_pokazana"],
+    "texts": ["t.podp.brama.1", "t.podp.brama.2", "t.podp.brama.3"]
+  },
+  {
+    "id": "winda",
+    "when": ["flag:przepustka_pokazana", "!flag:na_powierzchni"],
+    "done": ["flag:zjechal"],
+    "texts": ["t.podp.winda.1", "t.podp.winda.2", "t.podp.winda.3"]
+  },
+  {
+    "id": "korytarz",
+    "when": ["flag:zjechal", "!flag:na_powierzchni"],
+    "done": ["flag:tapniecie"],
+    "texts": ["t.podp.korytarz.1", "t.podp.korytarz.2", "t.podp.korytarz.3"]
+  },
+  {
+    "id": "droga_do_pracowni",
+    "when": ["flag:tapniecie", "!flag:pracownia_otwarta", "!flag:na_powierzchni"],
+    "done": ["flag:zna_pracownie"],
+    "texts": ["t.podp.droga_do_pracowni.1", "t.podp.droga_do_pracowni.2", "t.podp.droga_do_pracowni.3"]
+  },
+  {
+    "id": "szyfr",
+    "when": ["flag:zna_pracownie", "!flag:na_powierzchni"],
+    "done": ["flag:pracownia_otwarta"],
+    "texts": ["t.podp.szyfr.1", "t.podp.szyfr.2", "t.podp.szyfr.3"]
+  },
+  {
+    "id": "k",
+    "when": ["flag:pracownia_otwarta", "!flag:na_powierzchni"],
+    "done": ["flag:k_uwolniony"],
+    "texts": ["t.podp.k.1", "t.podp.k.2", "t.podp.k.3"]
+  },
+  {
+    "id": "decyzja",
+    "when": ["flag:k_uwolniony", "!flag:bornit_wolny", "!flag:gniazdo_zalane", "!flag:na_powierzchni"],
+    "done": ["flag:zakonczenie_ucieczka"],
+    "texts": ["t.podp.decyzja.1", "t.podp.decyzja.2", "t.podp.decyzja.3"]
+  },
+  {
+    "id": "wyjscie_wolny",
+    "when": ["flag:bornit_wolny", "!flag:na_powierzchni"],
+    "done": ["flag:zakonczenie_wolny"],
+    "texts": ["t.podp.wyjscie_wolny.1", "t.podp.wyjscie_wolny.2", "t.podp.wyjscie_wolny.3"]
+  },
+  {
+    "id": "rygle",
+    "when": ["flag:pracownia_zablokowana", "!flag:na_powierzchni"],
+    "done": ["!flag:pracownia_zablokowana"],
+    "texts": ["t.podp.rygle.1", "t.podp.rygle.2", "t.podp.rygle.3"]
+  },
+  {
+    "id": "wyjscie_zatopione",
+    "when": ["flag:gniazdo_zalane", "!flag:na_powierzchni"],
+    "done": ["flag:zakonczenie_zatopione"],
+    "texts": ["t.podp.wyjscie_zatopione.1", "t.podp.wyjscie_zatopione.2", "t.podp.wyjscie_zatopione.3"]
+  }
+]

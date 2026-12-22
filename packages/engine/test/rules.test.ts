@@ -178,7 +178,7 @@ describe('ruch', () => {
   it('wyjście prowadzi do nowej lokacji z opisem i zapisuje wizytę', () => {
     const r = play(action('idz', { direction: 'wyjdz' }));
     expect(r.moved).toBe(true);
-    expect(r.location).toEqual({ id: 'podworze', name: 'Podwórze', scene: 'scenes/podworze.png' });
+    expect(r.location).toEqual({ id: 'podworze', name: 'Podwórze', scene: 'scenes/podworze.png', ambient: null });
     expect(r.texts.every((t) => t.kind === 'description')).toBe(true);
     expect(r.state.visited).toEqual(['piwnica', 'podworze']);
   });
@@ -198,7 +198,7 @@ describe('ruch', () => {
   it('idź bez kierunku pyta dokąd, a idź do miejsca spoza wyjść mówi, że przejścia nie ma', () => {
     expect(texts(play(action('idz')))).toEqual(['Dokąd?']);
     expect(texts(play(action('idz', { object: 'inne' })))).toEqual(['Tędy nie przejdziesz.']);
-    expect(texts(play(action('idz', { object: 'skrzynia' })))).toEqual(['Tędy nie przejdziesz.']);
+    expect(texts(play(action('idz', { object: 'list' })))).toEqual(['Tędy nie przejdziesz.']);
   });
 });
 

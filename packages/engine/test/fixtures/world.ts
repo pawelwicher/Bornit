@@ -16,7 +16,13 @@ Nie rozumiem.
 Za długie polecenie.
 
 ## t.sys.meta
-Podpowiedzi jeszcze nie ma.
+Tu podpowiedź nic nie da.
+
+## t.sys.podpowiedz
+Podpowiedź {nr} z {z}: {tekst}
+
+## t.sys.koniec_gry
+Gra się skończyła.
 
 ## t.sys.nie_widzisz
 Nie widzisz tu niczego takiego.
@@ -162,6 +168,9 @@ Podważasz wieko. W środku błyszczy **klucz**.
 ## t.skrzynia.juz_otwarta
 Skrzynia jest już otwarta.
 
+## t.skrzynia.za_mala
+Skrzynia jest za mała, żeby do niej wejść.
+
 ## t.klucz.opis
 Mały mosiężny klucz.
 
@@ -290,17 +299,41 @@ Noc mija powoli.
 
 ## t.dzwon.bije
 Gdzieś bije dzwon.
+
+## t.plansza.koniec
+Wiatr cichnie. Koniec.
+
+## t.podp.skrzynia.1
+W piwnicy coś jest zamknięte.
+
+## t.podp.skrzynia.2
+Skrzynia ma wieko.
+
+## t.podp.skrzynia.3
+Napisz „otwórz skrzynię”.
+
+## t.podp.brama.1
+Klucz do czegoś pasuje.
+
+## t.podp.brama.2
+Brama na podwórzu ma kłódkę.
+
+## t.podp.brama.3
+Weź klucz i napisz „otwórz bramę”.
 `;
 
 export function fixtureBundle(): ContentBundle {
   return {
-    game: { start: { location: 'piwnica', time: '2000-01-01T23:58' }, minutesPerTurn: 1, flags: [] },
+    game: {
+      start: { location: 'piwnica', time: '2000-01-01T23:58' }, minutesPerTurn: 1, flags: [],
+      audio: { ambients: ['piwnica', 'miasto', 'burza'], sounds: ['brama', 'grzmot'] },
+    },
     verbs: ['patrz', 'zbadaj', 'wez', 'odloz', 'przeczytaj', 'idz', 'inwentarz', 'otworz', 'przeszukaj',
       'zapytaj', 'wlacz', 'uzyj', 'czekaj', 'kup', 'sprzedaj', 'powiedz'].map((id) => ({ id, description: id, forms: [id] })),
     locations: [
       {
         id: 'piwnica', name: 'Piwnica', aliases: ['piwnica'], text: 't.piwnica.opis',
-        exits: { wyjdz: 'podworze' }, objects: ['skrzynia', 'klucz', 'list'],
+        exits: { wyjdz: 'podworze' }, objects: ['skrzynia', 'klucz', 'list'], ambient: 'piwnica',
       },
       {
         id: 'podworze', name: 'Podwórze', aliases: ['podwórze'], scene: 'scenes/podworze.png',
@@ -327,6 +360,7 @@ export function fixtureBundle(): ContentBundle {
         // Drogę z rynku na ulicę gracz widzi dopiero, gdy wie o bramie (ulica jest za nią ukryta).
         exits: { ulica: { to: 'ulica', visibleWhen: ['flag:brama_otwarta'] } },
         travel: { minutes: 10 },
+        ambient: [{ when: ['flag:burza'], ambient: 'burza' }, { ambient: 'miasto' }],
       },
       {
         id: 'targ', name: 'Targ', aliases: ['bazar'], text: 't.targ.opis', objects: ['lampa', 'gazeta'], npcs: ['handlarz'],
@@ -434,17 +468,30 @@ export function fixtureBundle(): ContentBundle {
         effects: [{ setFlag: 'brama_otwarta' }, { say: { npc: 'dozorca', text: 't.dozorca.haslo' } }],
         else: [{ say: { npc: 'dozorca', text: 't.dozorca.zle_haslo' } }],
       },
-      { id: 'burza', verb: 'czekaj', at: 'rynek', effects: [{ setFlag: 'burza' }, { text: 't.rynek.burza' }] },
+      {
+        id: 'burza', verb: 'czekaj', at: 'rynek',
+        effects: [{ setFlag: 'burza' }, { text: 't.rynek.burza' }, { sound: 'grzmot' }, { shake: true }],
+      },
       { id: 'noc_w_ogrodzie', verb: 'czekaj', at: 'ogrod', effects: [{ card: 't.plansza.noc' }, { setFlag: 'dzwon' }] },
+      { id: 'koniec', verb: 'czekaj', at: 'wzgorze', effects: [{ card: 't.plansza.koniec' }, { end: 'cisza' }] },
       { id: 'przeczytaj_gazete', verb: 'przeczytaj', object: 'gazeta', effects: [{ quote: 't.gazeta.ogloszenie' }] },
       {
         id: 'lampa_do_gazety', verb: 'uzyj', object: 'lampa', target: 'gazeta',
         effects: [{ text: 't.lampa.zawija' }],
       },
+      // „Wejdź do skrzyni”: żadne wyjście nie prowadzi przez skrzynię, więc ruch obsługuje reguła.
+      { id: 'wejdz_do_skrzyni', verb: 'idz', object: 'skrzynia', effects: [{ text: 't.skrzynia.za_mala' }] },
     ],
     events: [
       { id: 'swit', when: ['time>=2000-01-02T06:00'], effects: [{ moveNpc: { npc: 'listonosz', to: 'rynek' } }] },
       { id: 'dzwon', when: ['flag:dzwon'], effects: [{ text: 't.dzwon.bije' }], repeat: true },
+    ],
+    hints: [
+      { id: 'skrzynia', done: ['flag:skrzynia_otwarta'], texts: ['t.podp.skrzynia.1', 't.podp.skrzynia.2', 't.podp.skrzynia.3'] },
+      {
+        id: 'brama', when: ['flag:skrzynia_otwarta'], done: ['flag:brama_otwarta'],
+        texts: ['t.podp.brama.1', 't.podp.brama.2', 't.podp.brama.3'],
+      },
     ],
     secrets: [
       { id: 'ogrod', patterns: ['ogr[oó]d'], activeUntil: 'flag:zna_ogrod' },

@@ -24,7 +24,8 @@ describe('loadWorld', () => {
     expect(w.rules.map((r) => [r.id, r.specificity, r.order])).toEqual([
       ['otworz_skrzynie', 1, 0], ['otworz_brame', 1, 1], ['wez_list', 1, 2], ['zapytaj_dozorce', 1, 3],
       ['listonosz_o_paczce', 1, 4], ['listonosz_o_zakupach', 2, 5], ['listonosz_o_pogodzie', 2, 6], ['haslo', 1, 7],
-      ['burza', 1, 8], ['noc_w_ogrodzie', 1, 9], ['przeczytaj_gazete', 1, 10], ['lampa_do_gazety', 2, 11],
+      ['burza', 1, 8], ['noc_w_ogrodzie', 1, 9], ['koniec', 1, 10], ['przeczytaj_gazete', 1, 11], ['lampa_do_gazety', 2, 12],
+      ['wejdz_do_skrzyni', 1, 13],
     ]);
     expect(w.rules[0]?.verbs).toEqual(['otworz', 'przeszukaj']);
   });
@@ -52,7 +53,7 @@ describe('stan gry', () => {
   it('stan początkowy rozkłada przedmioty i postacie według lokacji', () => {
     const s = createInitialState(loadWorld(fixtureBundle()));
     expect(s).toEqual({
-      version: 2,
+      version: 3,
       location: 'piwnica',
       turn: 0,
       time: '2000-01-01T23:58',
@@ -73,6 +74,8 @@ describe('stan gry', () => {
       money: 0,
       asks: {},
       fired: [],
+      hints: {},
+      ended: null,
     });
     expect(inventory(s)).toEqual([]);
   });

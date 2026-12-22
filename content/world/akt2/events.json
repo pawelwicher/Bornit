@@ -105,14 +105,14 @@
     "effects": [{ "say": { "npc": "k", "text": "t.k.zalane" } }]
   },
   {
-    "id": "k_na_powierzchni",
-    "when": ["at:nadszybie", "flag:k_wyprowadzony"],
-    "effects": [{ "text": "t.nadszybie.k" }]
-  },
-  {
     "id": "wydruki_na_powierzchni",
     "when": ["at:nadszybie", "flag:wydruki_wyniesione"],
     "effects": [{ "text": "t.nadszybie.wydruki" }]
+  },
+  {
+    "id": "nadszybie_do_miasta",
+    "when": ["at:nadszybie"],
+    "effects": [{ "text": "t.nadszybie.do_miasta" }]
   },
   {
     "id": "koniec_aktu_2",

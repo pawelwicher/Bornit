@@ -6,7 +6,7 @@ import { priceRefs, SYS, SYS_DEFAULT_PREFIX, SYSTEM_VERBS, TRADE, TRADE_VERBS } 
 import { SCENE_PATH_RE } from './scenes.ts';
 import { isGameTime, isTimeSpec } from './state.ts';
 import { textRefKeys } from './texts.ts';
-import type { Condition, Effect, Id, SceneRef, SceneVariant, TextKey, TextRef, World } from './world.ts';
+import type { AmbientRef, Condition, Effect, Id, SceneRef, SceneVariant, TextKey, TextRef, World } from './world.ts';
 import { INVENTORY } from './world.ts';
 
 export interface Issue {
@@ -80,6 +80,16 @@ export function validateWorld(world: World): Issue[] {
   const { warm, hot } = world.game.heatLevels;
   if (!Number.isFinite(warm) || !Number.isFinite(hot) || warm >= hot) error('game.json', 'heatLevels: warm musi być niższe niż hot');
   const positive = (n: number) => Number.isInteger(n) && n > 0;
+  const { ambients, sounds } = world.game.audio;
+  for (const [kind, ids] of [['ambients', ambients], ['sounds', sounds]] as const) {
+    const seen = new Set<Id>();
+    for (const id of ids) {
+      checkId(`game.json, audio.${kind}`, id);
+      if (seen.has(id)) error('game.json', `audio.${kind}: ${id} występuje dwa razy`);
+      seen.add(id);
+    }
+  }
+  const ambientsUsed = new Set<Id>();
 
   // Czasowniki
   for (const v of Object.values(world.verbs)) checkId(`czasownik ${v.id}`, v.id);
@@ -104,12 +114,27 @@ export function validateWorld(world: World): Issue[] {
     });
   };
 
+  const checkAmbientRef = (where: string, ref: AmbientRef | null) => {
+    if (ref === null) return;
+    const variants = typeof ref === 'string' ? [{ ambient: ref }] : ref;
+    if (variants.length === 0) error(where, 'pusta lista dźwięków tła: bez dźwięku pomiń pole ambient');
+    variants.forEach((v: { ambient: Id; when?: Condition[] }, i) => {
+      ambientsUsed.add(v.ambient);
+      if (!ambients.includes(v.ambient)) error(where, `dźwięk tła ${v.ambient} nie jest na liście audio.ambients w game.json`);
+      checkConditions(`${where}, dźwięk tła ${v.ambient}`, v.when ?? []);
+      const last = i === variants.length - 1;
+      if (!last && !v.when?.length) error(where, `dźwięk tła ${v.ambient} bez warunków zasłania następne warianty: musi być ostatni`);
+      if (last && v.when?.length) warn(where, `ostatni dźwięk tła ${v.ambient} ma warunki: lokacja może zostać w ciszy`);
+    });
+  };
+
   const placedNpcs = new Map<Id, Id>();
   for (const loc of Object.values(world.locations)) {
     const where = `lokacja ${loc.id}`;
     checkId(where, loc.id);
     checkTextRef(where, loc.text);
     checkSceneRef(where, loc.scene);
+    checkAmbientRef(where, loc.ambient);
     if (loc.defaultText !== null) checkText(where, loc.defaultText);
     for (const [dir, exit] of Object.entries(loc.exits)) {
       if (exit.travel) continue; // dorobione z travel innej lokacji, sprawdzane niżej raz, przy niej
@@ -324,6 +349,8 @@ export function validateWorld(world: World): Issue[] {
     else if ('restore' in e) restoreAt ??= where;
     else if ('follow' in e) { if (!(e.follow in world.npcs)) error(where, `follow: nieznana postać ${e.follow}`); }
     else if ('unfollow' in e) { if (!(e.unfollow in world.npcs)) error(where, `unfollow: nieznana postać ${e.unfollow}`); }
+    else if ('sound' in e) { if (!sounds.includes(e.sound)) error(where, `sound: ${e.sound} nie jest na liście audio.sounds w game.json`); }
+    else if ('end' in e) checkId(where, e.end);
   }
 
   // Zdarzenia po turze
@@ -333,6 +360,18 @@ export function validateWorld(world: World): Issue[] {
     if (ev.when.length === 0) warn(where, 'zdarzenie bez warunków wydarzy się po pierwszej turze');
     checkConditions(where, ev.when);
     for (const e of ev.effects) checkEffect(where, e);
+  }
+
+  // Podpowiedzi. Mogą zależeć od miejsca gracza (here:, at:), bo gracz pyta tam, gdzie stoi.
+  for (const h of world.hints) {
+    const where = `podpowiedź ${h.id}`;
+    checkId(where, h.id);
+    checkConditions(where, h.when);
+    if (h.done.length === 0) error(where, 'brak warunku done: podpowiedź padałaby do końca gry');
+    checkConditions(`${where}, done`, h.done);
+    if (h.texts.length === 0) error(where, 'brak stopni podpowiedzi (texts)');
+    else if (h.texts.length !== 3) warn(where, `${h.texts.length} stopnie zamiast trzech (kierunek, konkret, rozwiązanie)`);
+    for (const key of h.texts) checkText(where, key);
   }
 
   // Sekrety strażnika. Warunek bez here:, bo sekret nie zależy od miejsca, w którym stoi gracz.
@@ -355,6 +394,9 @@ export function validateWorld(world: World): Issue[] {
   }
   for (const [counter, where] of countersRead) {
     if (!countersSet.has(counter)) error(where, `licznik ${counter} jest sprawdzany (count:), ale nic go nie zmienia (counter)`);
+  }
+  for (const id of ambients) {
+    if (!ambientsUsed.has(id)) warn('game.json', `dźwięk tła ${id} nie gra w żadnej lokacji`);
   }
   if (restoreAt !== null && !checkpointSet) error(restoreAt, 'restore: żaden efekt nie ustawia punktu zapisu (checkpoint)');
 

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "epilog_wejdz_do_budki",
+    "verb": "idz",
+    "object": "budka_o_swicie",
+    "when": ["flag:zakonczenie_wolny"],
+    "effects": [{ "text": "t.rynek_swit.budka" }, { "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
+  },
+  {
+    "id": "epilog_sluchawka",
+    "verb": ["odbierz", "wez", "uzyj", "otworz", "zbadaj"],
+    "object": "budka_o_swicie",
+    "when": ["flag:zakonczenie_wolny"],
+    "effects": [{ "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
+  },
+  {
+    "id": "epilog_odbierz",
+    "verb": "odbierz",
+    "at": "rynek_swit",
+    "when": ["flag:zakonczenie_wolny"],
+    "effects": [{ "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
+  },
+  {
+    "id": "epilog_zadzwon_wolny",
+    "verb": "zadzwon",
+    "at": "rynek_swit",
+    "when": ["flag:zakonczenie_wolny"],
+    "effects": [{ "text": "t.rynek_swit.budka" }, { "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
+  },
+  {
+    "id": "epilog_zadzwon",
+    "verb": "zadzwon",
+    "at": "rynek_swit",
+    "effects": [{ "text": "t.rynek_swit.budka_milczy" }]
+  },
+  {
+    "id": "epilog_budka_milczy",
+    "verb": ["idz", "odbierz", "wez", "uzyj", "otworz", "zadzwon"],
+    "object": "budka_o_swicie",
+    "effects": [{ "text": "t.rynek_swit.budka_milczy" }]
+  },
+  {
+    "id": "epilog_k_o_wydrukach",
+    "verb": ["zapytaj", "powiedz"],
+    "object": "k",
+    "at": "rynek_swit",
+    "when": ["flag:zakonczenie_zatopione", "has:wydruki"],
+    "effects": [
+      { "say": { "npc": "k", "text": "t.rynek_swit.k_chowa" } },
+      { "moveItem": { "item": "wydruki", "to": null } },
+      { "setFlag": "epilog_koniec" }
+    ]
+  },
+  {
+    "id": "epilog_wydruki_dla_k",
+    "verb": ["daj", "wloz", "wez", "odloz", "uzyj"],
+    "object": "wydruki",
+    "at": "rynek_swit",
+    "when": ["flag:zakonczenie_zatopione", "here:k"],
+    "effects": [
+      { "say": { "npc": "k", "text": "t.rynek_swit.k_chowa" } },
+      { "moveItem": { "item": "wydruki", "to": null } },
+      { "setFlag": "epilog_koniec" }
+    ]
+  },
+  {
+    "id": "epilog_schowaj_wydruki",
+    "verb": ["daj", "wloz", "wez", "odloz", "uzyj"],
+    "object": "wydruki",
+    "at": "rynek_swit",
+    "when": ["flag:zakonczenie_zatopione"],
+    "effects": [{ "text": "t.rynek_swit.chowasz" }, { "setFlag": "epilog_koniec" }]
+  },
+  {
+    "id": "epilog_czekaj_wolny",
+    "verb": "czekaj",
+    "at": "rynek_swit",
+    "when": ["flag:zakonczenie_wolny"],
+    "effects": [{ "text": "t.rynek_swit.koniec_wolny" }, { "setFlag": "epilog_koniec" }]
+  },
+  {
+    "id": "epilog_czekaj_wydruki_k",
+    "verb": "czekaj",
+    "at": "rynek_swit",
+    "when": ["flag:zakonczenie_zatopione", "has:wydruki", "here:k"],
+    "effects": [
+      { "say": { "npc": "k", "text": "t.rynek_swit.k_chowa" } },
+      { "moveItem": { "item": "wydruki", "to": null } },
+      { "text": "t.rynek_swit.koniec_zatopione" },
+      { "setFlag": "epilog_koniec" }
+    ]
+  },
+  {
+    "id": "epilog_czekaj_zatopione",
+    "verb": "czekaj",
+    "at": "rynek_swit",
+    "when": ["flag:zakonczenie_zatopione"],
+    "effects": [{ "text": "t.rynek_swit.koniec_zatopione" }, { "setFlag": "epilog_koniec" }]
+  },
+  {
+    "id": "epilog_czekaj_ucieczka",
+    "verb": "czekaj",
+    "at": "rynek_swit",
+    "when": ["flag:zakonczenie_ucieczka"],
+    "effects": [{ "text": "t.rynek_swit.koniec_ucieczka" }, { "setFlag": "epilog_koniec" }]
+  }
+]

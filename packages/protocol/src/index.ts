@@ -22,13 +22,20 @@ export interface View {
   heat: { celsius: number; level: HeatLevel } | null;
   /** Adres grafiki lokacji albo null, gdy jej jeszcze nie ma. */
   scene: string | null;
+  /** Dźwięk tła lokacji (id z game.json, np. `miasto_noc`) albo null: cisza. */
+  ambient: string | null;
+  /** Gra się skończyła: zostaje ekran końca i można zacząć nową. */
+  ended: boolean;
 }
 
 export type ServerEvent =
   /** Nowa gra: id sesji, które klient podaje w kolejnych turach. */
   | { type: 'start'; session: string }
-  /** Początek tury: widok po decyzji silnika. `moved`: gracz wszedł do nowej lokacji (nagłówek, grafika). */
-  | { type: 'turn'; view: View; moved: boolean }
+  /**
+   * Początek tury: widok po decyzji silnika. `moved`: gracz wszedł do nowej lokacji (nagłówek, grafika).
+   * `sounds`: pojedyncze dźwięki tej tury (id z game.json), `shake`: obraz ma drgnąć (wstrząs).
+   */
+  | { type: 'turn'; view: View; moved: boolean; sounds: string[]; shake: boolean }
   /**
    * Zdanie albo cały tekst autorski. `block` rośnie z każdym fragmentem tury: nowy blok to nowy akapit.
    * `speaker`: id postaci przy wypowiedziach.

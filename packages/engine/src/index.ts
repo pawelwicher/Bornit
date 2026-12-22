@@ -6,6 +6,8 @@ export * from './timeline.ts';
 export * from './save.ts';
 export * from './texts.ts';
 export * from './scenes.ts';
+export * from './audio.ts';
+export * from './hints.ts';
 export * from './load.ts';
 export * from './conditions.ts';
 export * from './knowledge.ts';

@@ -190,7 +190,7 @@
     "price": 3000,
     "minPrice": 1800,
     "seller": "zenek",
-    "onBuy": [{ "moveItem": { "item": "gazeta_z_numerem", "to": "inventory" } }, { "text": "t.gazeta_z_numerem.dostajesz" }]
+    "onBuy": [{ "setFlag": "kupil_kamien" }, { "moveItem": { "item": "gazeta_z_numerem", "to": "inventory" } }, { "text": "t.gazeta_z_numerem.dostajesz" }]
   },
   {
     "id": "gazeta_z_numerem",

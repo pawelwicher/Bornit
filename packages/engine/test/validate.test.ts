@@ -203,4 +203,35 @@ describe('validateWorld', () => {
       'error: reguła zle_czasy: restore: żaden efekt nie ustawia punktu zapisu (checkpoint)',
     ]);
   });
+
+  it('finał: dźwięki, podpowiedzi i zakończenia', () => {
+    const b = fixtureBundle();
+    b.game.audio = { ambients: ['piwnica', 'miasto', 'burza', 'Wiatr', 'cisza_nocna', 'miasto'], sounds: ['brama', 'grzmot'] };
+    b.locations.find((l) => l.id === 'ulica')!.ambient = [{ when: ['flag:burza'], ambient: 'burza' }];
+    b.locations.find((l) => l.id === 'ogrod')!.ambient = [{ ambient: 'miasto' }, { when: ['flag:burza'], ambient: 'deszcz' }];
+    b.rules.push({ id: 'dzwiek', verb: 'patrz', at: 'ogrod', effects: [{ sound: 'dzwonek' }, { end: 'Zly-Koniec' }] });
+    b.hints!.push(
+      { id: 'pusta', done: ['flag:nigdy_nie'], texts: [] },
+      { id: 'Zla', when: ['kiedys'], done: [], texts: ['t.podp.brak', 't.podp.skrzynia.1'] },
+    );
+    expect(messages(b)).toEqual([
+      'error: game.json, audio.ambients: id „Wiatr” musi być w snake_case bez polskich znaków',
+      'error: game.json: audio.ambients: miasto występuje dwa razy',
+      'warning: lokacja ulica: ostatni dźwięk tła burza ma warunki: lokacja może zostać w ciszy',
+      'error: lokacja ogrod: dźwięk tła miasto bez warunków zasłania następne warianty: musi być ostatni',
+      'error: lokacja ogrod: dźwięk tła deszcz nie jest na liście audio.ambients w game.json',
+      'warning: lokacja ogrod: ostatni dźwięk tła deszcz ma warunki: lokacja może zostać w ciszy',
+      'error: reguła dzwiek: sound: dzwonek nie jest na liście audio.sounds w game.json',
+      'error: reguła dzwiek: id „Zly-Koniec” musi być w snake_case bez polskich znaków',
+      'error: podpowiedź pusta: brak stopni podpowiedzi (texts)',
+      'error: podpowiedź Zla: id „Zla” musi być w snake_case bez polskich znaków',
+      'error: podpowiedź Zla: zły warunek „kiedys”',
+      'error: podpowiedź Zla: brak warunku done: podpowiedź padałaby do końca gry',
+      'warning: podpowiedź Zla: 2 stopnie zamiast trzech (kierunek, konkret, rozwiązanie)',
+      'error: podpowiedź Zla: brak tekstu t.podp.brak',
+      'error: podpowiedź pusta, done: flaga nigdy_nie jest sprawdzana, ale nic jej nie ustawia',
+      'warning: game.json: dźwięk tła Wiatr nie gra w żadnej lokacji',
+      'warning: game.json: dźwięk tła cisza_nocna nie gra w żadnej lokacji',
+    ]);
+  });
 });

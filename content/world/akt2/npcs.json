@@ -123,6 +123,8 @@
     "aliases": ["inżynier", "inżynier K.", "kolega", "przyjaciel", "konstruktor"],
     "text": "t.k.opis",
     "hereText": [
+      { "when": ["at:nadszybie"], "text": "t.nadszybie.k" },
+      { "when": ["at:rynek_swit"], "text": "t.rynek_swit.k" },
       { "when": ["flag:k_uwolniony"], "text": "t.k.tutaj_z_toba" },
       { "text": "t.k.tutaj" }
     ],
@@ -144,6 +146,8 @@
       }
     ],
     "fallbackText": [
+      { "when": ["at:nadszybie"], "text": "t.k.na_nadszybiu" },
+      { "when": ["at:rynek_swit"], "text": "t.k.na_rynku" },
       { "when": ["flag:bornit_wolny"], "text": "t.k.po_wolnym" },
       { "when": ["flag:gniazdo_zalane"], "text": "t.k.po_zalaniu" },
       { "text": "t.k.decyzja" }

@@ -232,7 +232,7 @@ Punkty zapisu `pracownia_otwarta` i `k_uwolniony` powstają tylko poniżej 40°C
 - `zakonczenie_zatopione`: najpierw wyłącznik zasilania gniazda w rozdzielni, potem zawór w gnieździe. Woda zalewa pamięć BORNIT-a, ale BORNIT rygluje drzwi pracowni i odcina wentylację (0,4°C na turę). Rygle zwalnia ręczna dźwignia w rozdzielni, a do drabiny prowadzi ładowarka albo pęknięcie. Zawór bez odcięcia prądu nie puszcza, a płytka bez prądu nie działa.
 - `zakonczenie_ucieczka`: wyjście drabiną bez żadnej z tych decyzji, np. bez płytki z aktu I.
 
-Na nadszybiu zegar skacze na sobotę 5 grudnia, 4:30, a temperatura znika. Flagi `k_wyprowadzony` (K. idzie z graczem) i `wydruki_wyniesione` (wydruki w ekwipunku) czekają na epilog z kamienia 7. Plansza „Koniec aktu II” jest tymczasowa.
+Na nadszybiu zegar skacze na sobotę 5 grudnia, 4:30, a temperatura znika. Flagi `k_wyprowadzony` (K. idzie z graczem) i `wydruki_wyniesione` (wydruki w ekwipunku) ustawia wejście na nadszybie. Po planszy „Koniec aktu II” gracz idzie do miasta, na epilog (podrozdział „Epilog i podpowiedzi w danych”).
 
 **Plan i przepustka.** Plan pracowni ma dopisek „poz. 850”, a przeczytany w hali (`zna_hale`) pokazuje też drogi między kolumnami. Przeczytanie planu ustawia `zna_poziom`, do której obowiązuje sekret `poziom_850`. Przepustka K. ma numer 0417.
 
@@ -296,6 +296,44 @@ Decyzja zapada przy gnieździe, a każde zakończenie ma własny epilog na rynku
 | Ucieczka | Zostawić gniazdo w spokoju i wyjść szybem | Średnia: BORNIT nie pomaga, ale nie przeszkadza | Zostają na dole | Kopalnia zamyka tę część. Po latach ktoś słyszy w nocnym telefonie pisk modemu. |
 
 Porażka (upał albo zalanie) nie jest zakończeniem: gra wraca do ostatniego punktu zapisu.
+
+**Decyzje z 22 grudnia 2026** (plan kamienia milowego 7: finał):
+
+1. **Epilog to krótka scena z poleceniami** na rynku o świcie (`rynek_swit`), w trybie `scriptOnly`, bo dotyka prawdy o 1982 roku. Gracz ma 1–3 polecenia z regułami: przy wolnym BORNIT-cie odbiera dzwoniący telefon w budce i słyszy pisk modemu, przy zatopionym gnieździe K. chowa wydruki, przy ucieczce zostaje cisza. Kluczowa akcja albo trzecia tura kończy grę planszą zakończenia.
+2. **SB na stacji** (`tajniak_zapisal`) to jeden akapit w drodze na rynek: tajniak stoi na peronie i patrzy, ale nikogo nie zatrzymuje i niczego nie zabiera. O zakończeniu decyduje tylko wybór przy gnieździe.
+3. **Dedykacja po każdym zakończeniu**, jako ostatni ekran. Tekst z faktów z rozdziału „Wątek zbrodni lubińskiej” (data, trzy nazwiska, wyrok z 2007 roku, krzyż z kwiatów); Paweł zatwierdza go słowo w słowo. Przed publikacją konsultacja z Muzeum Historycznym w Lubinie.
+4. **Zapis automatyczny** po każdej turze, jedna gra na kartę, bez slotów i bez poleceń „zapisz” i „wczytaj”. Serwer trzyma sesje w `saves/<id>.json` i wczytuje je po restarcie, klient trzyma id gry w `localStorage`. Po końcu gry można zacząć nową.
+5. **Podpowiedzi:** „podpowiedź” albo pytanie o grę (`meta`) daje kolejny stopień dla bieżącej zagadki (1: kierunek, 2: konkret, 3: rozwiązanie), bez limitu i bez kary. Teksty pisze autor, wybiera silnik, Bielik ich nie widzi.
+6. **Dźwięk z syntezy w Web Audio**; nagrania z Lubina i muzyka później. Klawisz F2 przełącza dźwięk (włączony, ciszej, wyłączony), stan w `localStorage`, napis na chwilę w nagłówku.
+7. **Grafika epilogu:** rynek o świcie (nowa pora `swit`) w trzech wariantach: wolny (budka z dzwoniącym telefonem), zatopione (śnieg), ucieczka; K. jako mały sprite, gdy gracz go wyprowadził (razem 6 grafik).
+8. **Testy z ludźmi lokalnie:** `npm run dev:playtest` zapisuje tury do `logs/*.jsonl` (nic nie jest wysyłane), skrypt robi raport w Markdown, a niezrozumiane polecenia stają się synonimami i przykładami w zestawach golden i holdout.
+
+Kroki: 1. mechanika w silniku (koniec gry, podpowiedzi, `ambient`, `shake`, wersja stanu 3), 2. zakończenia, epilogi, dedykacja i podpowiedzi jako dane, 3. grafika epilogu, 4. przeglądarka i serwer (zapis na dysk, ekran końca, wstrząs), 5. dźwięk, 6. narzędzia do testów z ludźmi, 7. demo w Chrome wszystkich trzech zakończeń.
+
+### Epilog i podpowiedzi w danych
+
+Kamień milowy 7, krok 2. Epilog leży w `content/world/epilog/`, teksty w `content/texts/pl/epilog.md` (szkice), podpowiedzi w `hints.json` każdego aktu i w `content/texts/pl/podpowiedzi.md`.
+
+**Z nadszybia do miasta.** Nadszybie ma wyjście `miasto` do rynku o świcie (`rynek_swit`), a zdarzenie `nadszybie_do_miasta` mówi o nim zaraz po wyjściu z szybu. Wejście na nadszybie ustawia `na_powierzchni`: od tej chwili K. nie podaje już procedury ani drogi wyjścia (`k_procedura`, `k_wyjscie`), a „zadzwoń” nie trafia w regułę z kopalni. K. na górze mówi tylko tekstami autorskimi (`t.k.na_nadszybiu`, `t.k.na_rynku`), bo obie lokacje mają `scriptOnly`. Linię „Obok ciebie stoi K.” daje na nadszybiu wariant `hereText` z `at:nadszybie`, więc po „Za tobą z przedziału wychodzi K.” nie pada już drugi raz to samo.
+
+**Rynek o świcie** (`rynek_swit`, `scriptOnly`). Wejście ustawia zegar na sobotę 5 grudnia, 7:20, flagę i znacznik `epilog` i pokazuje drogę do miasta: sam albo z K. (`k_wyprowadzony`), a z tajniakiem na peronie tylko przy `tajniak_zapisal`. Opis lokacji zależy od zakończenia. Rynek nie ma wyjść ani drogi po mieście. Jedyny przedmiot to budka (`budka_o_swicie`), która dzwoni tylko przy wolnym BORNIT-cie.
+
+| Zakończenie | Kluczowe polecenie | Co się dzieje |
+| --- | --- | --- |
+| Wolny BORNIT | „odbierz telefon”, „wejdź do budki”, „zadzwoń” | Pisk modemu w słuchawce, ten sam co w akcie I. |
+| Zatopione gniazdo, z K. | „daj wydruki K.”, „zapytaj K. o wydruki”, „czekaj” | K. chowa wydruki pod kurtkę i mówi, że jeszcze nie czas. |
+| Zatopione gniazdo, bez K. | „schowaj wydruki”, „czekaj” | Gracz chowa wydruki głębiej. |
+| Ucieczka | „czekaj” | Miasto budzi się, jakby w nocy nic się nie stało. |
+
+Kluczowe polecenie ustawia `epilog_koniec`. Bez niego po trzech poleceniach (`since:epilog>=4`) zdarzenie `epilog_czas_*` robi to samo co „czekaj”. Wtedy zdarzenie `plansza_*` pokazuje planszę zakończenia, dedykację (`t.plansza.dedykacja`) i kończy grę efektem `end`. Polecenia bez reguły dostają `t.rynek_swit.cisza`. Po końcu gry parser już nie pracuje, a każde polecenie dostaje „Ta gra się skończyła.”
+
+**Wejście do przedmiotu.** „Wejdź do budki” parser rozumie jako `idz` z obiektem. Gdy obiekt nie jest nazwanym wyjściem, silnik szuka reguły z czasownikiem `idz` dla tego obiektu, a bez niej odpowiada jak dotąd („Tędy nie przejdziesz.”).
+
+**Flagi dla podpowiedzi.** Żeby każdą zagadkę dało się zamknąć warunkiem, doszły flagi `akt_2` (zdarzenie `koniec_aktu_1`), `ma_plan` (plan z garażu 341) i `kupil_kamien` (kupiony bornit).
+
+**Podpowiedzi.** Akt I ma 15 zagadek, akt II 12, epilog 5. Silnik bierze pierwszą pasującą, więc w każdym pliku najpierw stoją podpowiedzi zależne od miejsca (giełda z tajniakiem, mostek, warsztat, drzwi pracowni, nadszybie), a potem zagadki w kolejności gry. Podpowiedzi aktu I mają `!flag:akt_2`, a aktu II `!flag:na_powierzchni`, żeby niezamknięta zagadka z wcześniejszego aktu (np. kamień niekupiony, bo gracz poszedł inną drogą) nie zasłaniała bieżącej. Trzeci stopień podaje dokładne polecenie w cudzysłowie. `tests/walkthrough.spec.ts` sprawdza, jaka podpowiedź obowiązuje przed każdym krokiem trzech przejść, i że po końcu gry podpowiedzi już nie ma.
+
+**Dedykacja** to szkic do zatwierdzenia przez Pawła słowo w słowo, z faktów z rozdziału „Wątek zbrodni lubińskiej”.
 
 ## Wątek zbrodni lubińskiej
 
@@ -399,7 +437,7 @@ bornit/
 ├─ packages/
 │  ├─ engine/                    czysty TypeScript, zero zależności
 │  │  ├─ src/world.ts            typy: Location, Item, Rule, Npc, Secret
-│  │  ├─ src/state.ts            GameState: flagi, ekwipunek, czas, pieniądze, ceny po targu, zdarzenia, temperatura, znaczniki, liczniki
+│  │  ├─ src/state.ts            GameState (wersja 3): flagi, ekwipunek, czas, pieniądze, ceny po targu, zdarzenia, temperatura, znaczniki, liczniki, podpowiedzi, zakończenie
 │  │  ├─ src/texts.ts            teksty autorskie z plików .md, warianty, szablony
 │  │  ├─ src/load.ts             składanie świata z danych (bez czytania plików)
 │  │  ├─ src/scope.ts            co gracz ma w zasięgu w tej turze
@@ -409,6 +447,8 @@ bornit/
 │  │  ├─ src/timeline.ts         znaczniki tur, temperatura, liczniki, temperatura do HUD-u
 │  │  ├─ src/knowledge.ts        co gracz już wie: znane lokacje, rzeczy jeszcze ukryte, aktywne sekrety
 │  │  ├─ src/npc.ts              postacie: faza, odsłonięte fakty, dostępne akcje, wynik rozmowy (applyTalk)
+│  │  ├─ src/hints.ts            podpowiedzi: bieżąca zagadka i jej następny stopień
+│  │  ├─ src/audio.ts            dźwięk tła bieżącej lokacji
 │  │  ├─ src/turn.ts             pętla tury, wywołuje porty LLM
 │  │  └─ src/save.ts             punkty zapisu i powrót do nich (zapis na dysk później)
 │  ├─ llm/
@@ -444,7 +484,9 @@ bornit/
 │     ├─ test/                   logika klienta w Vitest, bez przeglądarki
 │     └─ proxy.conf.json         /api z ng serve do serwera gry
 ├─ content/
-│  ├─ world/                     gra, czasowniki, lokacje, przedmioty, reguły, postacie, zdarzenia (JSON)
+│  ├─ world/                     gra, czasowniki, lokacje, przedmioty, reguły, postacie, zdarzenia, podpowiedzi (JSON)
+│  │  ├─ akt2/                   akt II w tych samych plikach, czytnik dokleja je do aktu I
+│  │  └─ epilog/                 rynek o świcie, budka, reguły i zdarzenia końca, podpowiedzi epilogu
 │  ├─ texts/pl/                  teksty autorskie: fakty dla narratora i tekst awaryjny
 │  ├─ prompts/                   prompty: parser, narrator, wspólny szablon postaci (postac.md), opis każdej fazy postaci
 │  ├─ secrets.json               lista spoilerów dla strażnika
@@ -581,6 +623,8 @@ Wyjście może mieć `via`: przedmioty tej lokacji, przez które prowadzi. „Ws
 
 Wariant od 16:00 nazywa się `<lokacja>_wieczor` (warunek `time>=16:00`, ten sam co przy tekstach wieczornych). W kliencie nowa lokacja wczytuje się z taśmy, a inny wariant tego samego miejsca pojawia się od razu.
 
+**Dźwięk tła** (`ambient`) to id z listy `audio.ambients` w `game.json` albo lista wariantów, wybierana tak jak grafika: `"ambient": [{ "when": ["flag:wentylacja_stoi"], "ambient": "kopalnia_cisza" }, { "ambient": "kopalnia" }]`. Silnik tylko wybiera id, a dźwięk gra przeglądarka. Lokacja bez `ambient` jest cicha. Walidator sprawdza id z listy i ostrzega przed dźwiękiem, którego nie gra żadna lokacja.
+
 `scriptOnly: true` wyłącza w lokacji narratora i postacie (zob. „Wątek zbrodni lubińskiej”). Taka lokacja ma zwykle `defaultText`: klucz tekstu, który dostaje każde polecenie bez reguły, zamiast domyślnej odpowiedzi czasownika, np. `"defaultText": "t.wzgorze.cisza"`.
 
 **Przedmiot** (`items.json`). Potoczna nazwa plus synonimy, które trafiają do promptu parsera. Przedmioty nieruchome (drzwi, stół, radio) mają `portable: false`:
@@ -632,7 +676,10 @@ Efekty:
 - `money`: zmiana pieniędzy w złotych, np. `-200`, nigdy poniżej zera;
 - `card`: plansza, np. koniec aktu (`{ "card": "t.plansza.koniec_aktu_1" }`);
 - `improvise`: postać z głosem Bielika odpowiada od siebie (np. po regule z tematem, która tylko ustawia flagę);
-- `overlay`, `sound`;
+- `overlay`;
+- `sound`: pojedynczy dźwięk w przeglądarce, np. dzwonek telefonu (`{ "sound": "telefon" }`). Id musi być na liście `audio.sounds` w `game.json`;
+- `shake`: wstrząs (`{ "shake": true }`), obraz w przeglądarce drga;
+- `end`: koniec gry z tym zakończeniem (`{ "end": "zakonczenie_wolny" }`). Reszta efektów tej tury jeszcze działa (plansza, dedykacja). Każde następne polecenie dostaje już tylko „Ta gra się skończyła.” i nie trafia do parsera, a gra w terminalu kończy się sama;
 - `mark`: znacznik tury, od którego liczą się warunki `since:` (`{ "mark": "tapniecie" }`);
 - `heat`: temperatura, `{ "heat": { "set": 28, "perTurn": 0.15 } }`. `set` ustawia ją od razu (w tej turze przyrost już nie dochodzi, tak jak minuta przy `setTime`), a `"set": null` ją wyłącza, np. na powierzchni. `perTurn` mówi, o ile zmienia się po każdej zrozumianej turze. Pominięte pole zostaje bez zmian, więc wentylacja to `{ "heat": { "perTurn": 0 } }`;
 - `counter`: licznik, `{ "counter": { "id": "powietrze", "set": 15 } }` albo `"add": -1`;
@@ -718,6 +765,17 @@ Zdarzenia czasowe aktu II to zwykłe zdarzenia z warunkami `since:`, `temp` i `c
 ```
 
 Po każdej zrozumianej turze silnik kolejno: przesuwa zegar, dodaje przyrost temperatury (oba pomija, jeśli w tej turze ustawił je efekt `setTime` albo `heat.set`), sprawdza zdarzenia i na końcu robi punkt zapisu, jeśli w turze był efekt `checkpoint` (chyba że gra właśnie wróciła do poprzedniego).
+
+**Podpowiedzi** (`hints.json`, także w podkatalogach aktów). Jedna podpowiedź na zagadkę, w kolejności gry. Na „podpowiedź” albo inne pytanie o grę (`meta`) silnik bierze pierwszą zagadkę, do której gracz już doszedł (`when`, bez niego od początku), a której jeszcze nie rozwiązał (`done`, wymagane), i pokazuje jej następny stopień: „Podpowiedź 2 z 3: …”. Po ostatnim stopniu pada znowu ostatni. Bez pasującej zagadki gracz dostaje ogólną radę (`t.sys.meta`). Podpowiedź nie zużywa tury i nie trafia do żadnego promptu. Stan pamięta, ile stopni gracz już widział (`hints`), także po powrocie do punktu zapisu. Warunki mogą zależeć od miejsca (`at:`, `here:`), bo gracz pyta tam, gdzie stoi:
+
+```json
+{
+  "id": "szyfr",
+  "when": ["flag:zna_pracownie", "!flag:na_powierzchni"],
+  "done": ["flag:pracownia_otwarta"],
+  "texts": ["t.podp.szyfr.1", "t.podp.szyfr.2", "t.podp.szyfr.3"]
+}
+```
 
 **Spoilery** (`content/secrets.json`). Wyrażenia regularne, których strażnik nie przepuści w tekstach Bielika. Wzorce działają bez względu na wielkość liter (flagi `iu`). `activeUntil` to warunek, po którego spełnieniu sekret przestaje obowiązywać, bo gracz sam do niego doszedł; bez `activeUntil` sekret obowiązuje zawsze. Warunek nie może zależeć od miejsca gracza (`here:`). Walidator sprawdza wzorce, id i flagi. Obecne wpisy:
 

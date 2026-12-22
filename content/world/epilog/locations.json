@@ -1,0 +1,23 @@
+[
+  {
+    "id": "rynek_swit",
+    "name": "Rynek o świcie",
+    "aliases": ["miasto o świcie", "powrót do miasta"],
+    "text": [
+      { "when": ["flag:zakonczenie_wolny"], "text": "t.rynek_swit.opis_wolny" },
+      { "when": ["flag:zakonczenie_zatopione"], "text": "t.rynek_swit.opis_zatopione" },
+      { "text": "t.rynek_swit.opis_ucieczka" }
+    ],
+    "onEnter": [
+      { "effects": [{ "setTime": "1987-12-05T07:20" }, { "mark": "epilog" }, { "setFlag": "epilog" }] },
+      { "when": ["flag:k_wyprowadzony"], "effects": [{ "text": "t.rynek_swit.droga_z_k" }] },
+      { "when": ["!flag:k_wyprowadzony"], "effects": [{ "text": "t.rynek_swit.droga" }] },
+      { "when": ["flag:tajniak_zapisal"], "effects": [{ "text": "t.rynek_swit.tajniak" }] }
+    ],
+    "exits": {},
+    "objects": ["budka_o_swicie"],
+    "npcs": [],
+    "scriptOnly": true,
+    "defaultText": "t.rynek_swit.cisza"
+  }
+]

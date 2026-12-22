@@ -14,8 +14,11 @@ export interface Checkpoint {
   state: Omit<GameState, 'checkpoint'>;
 }
 
+/** Wersja zapisu stanu. Zapis z inną wersją nie nadaje się do wczytania. */
+export const STATE_VERSION = 3;
+
 export interface GameState {
-  version: 2;
+  version: typeof STATE_VERSION;
   /** Bieżąca lokacja gracza. */
   location: Id;
   /** Liczba zrozumianych tur. */
@@ -52,6 +55,10 @@ export interface GameState {
   asks: Record<Id, number>;
   /** Zdarzenia z events.json, które już się wydarzyły. */
   fired: Id[];
+  /** Ile stopni podpowiedzi do każdej zagadki gracz już zobaczył. */
+  hints: Record<Id, number>;
+  /** Zakończenie gry (efekt `end`) albo null, dopóki gra trwa. */
+  ended: Id | null;
 }
 
 export function createInitialState(world: World): GameState {
@@ -66,7 +73,7 @@ export function createInitialState(world: World): GameState {
   const flags: Record<string, true> = {};
   for (const f of world.game.flags) flags[f] = true;
   return {
-    version: 2,
+    version: STATE_VERSION,
     location: world.game.start.location,
     turn: 0,
     time: world.game.start.time,
@@ -84,6 +91,8 @@ export function createInitialState(world: World): GameState {
     money: world.game.money,
     asks: {},
     fired: [],
+    hints: {},
+    ended: null,
   };
 }
 

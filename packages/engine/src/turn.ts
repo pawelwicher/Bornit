@@ -1,6 +1,8 @@
 // Pętla tury: jedyne miejsce, gdzie składa się tura. Polecenie gracza rozumie parser
 // (port, w grze Bielik), a silnik sprawdza jego odpowiedź, zanim cokolwiek zmieni.
+import { currentAmbient } from './audio.ts';
 import { checkAll, normalizeValue } from './conditions.ts';
+import { takeHint } from './hints.ts';
 import { talkPartner } from './npc.ts';
 import {
   advanceTime, commitCheckpoint, defaultAction, describeLocation, moveTo, runEvents, runRules, startTalk, SYS, TALK_VERBS,
@@ -58,14 +60,18 @@ export interface TurnResult {
   command: Command | null;
   parse: ParseResult | null;
   texts: TurnText[];
-  location: { id: Id; name: string; scene: string | null };
+  location: { id: Id; name: string; scene: string | null; ambient: Id | null };
   /** Czy gracz zmienił lokację w tej turze. */
   moved: boolean;
   /** Zegar i temperatura (w akcie II) do nagłówka. */
   hud: { time: string; heat: { celsius: number; level: HeatLevel } | null };
   events: string[];
   sounds: string[];
+  /** Wstrząs w tej turze: obraz w przeglądarce drga. */
+  shake: boolean;
   overlays: { scene: string; layer: string }[];
+  /** Zakończenie, gdy gra się skończyła (w tej albo wcześniejszej turze), inaczej null. */
+  ended: Id | null;
 }
 
 function result(world: World, before: GameState, state: GameState, out: TurnOutput,
@@ -75,13 +81,41 @@ function result(world: World, before: GameState, state: GameState, out: TurnOutp
     state,
     ...extra,
     texts: out.texts,
-    location: { id: state.location, name: loc?.name ?? state.location, scene: currentScene(world, state) },
+    location: {
+      id: state.location, name: loc?.name ?? state.location, scene: currentScene(world, state), ambient: currentAmbient(world, state),
+    },
     moved: before.location !== state.location,
     hud: { time: state.time, heat: heatDisplay(world, state) },
     events: out.events,
     sounds: out.sounds,
+    shake: out.shake,
     overlays: out.overlays,
+    ended: state.ended,
   };
+}
+
+/** Gra skończona: polecenie nic już nie zmienia, gracz dostaje tylko komunikat o końcu gry. */
+function afterEnd(world: World, state: GameState, out: TurnOutput, parse: ParseResult | null): TurnResult {
+  out.event('koniec_gry');
+  out.sys(SYS.gameOver);
+  return result(world, state, state, out, { understood: false, command: null, parse });
+}
+
+/**
+ * Pytanie o grę: kolejny stopień podpowiedzi do bieżącej zagadki albo ogólna rada, gdy żadna
+ * podpowiedź nie pasuje. Podpowiedź nie zużywa tury.
+ */
+function hint(world: World, state: GameState, out: TurnOutput): void {
+  const step = takeHint(world, state);
+  if (step === null) {
+    out.event('meta');
+    out.sys(SYS.meta);
+    return;
+  }
+  out.event(`podpowiedz:${step.hint.id}:${step.level}`);
+  out.sys(SYS.hint, null, {
+    nr: String(step.level), z: String(step.hint.texts.length), tekst: world.texts[step.text] ?? '',
+  });
 }
 
 /** Początek gry: opis lokacji startowej, bez zużycia tury. */
@@ -180,12 +214,12 @@ function namesItem(world: World, id: Id, value: string | null): boolean {
 export function applyCommand(world: World, before: GameState, raw: Command, parse: ParseResult | null = null): TurnResult {
   const state = cloneState(before);
   const out = new TurnOutput(world, state);
+  if (before.ended !== null) return afterEnd(world, before, out, parse);
   const cmd = exitVia(world, before, normalizeRoles(world, sanitizeCommand(world, buildScope(world, before), raw)));
   const done = (understood: boolean) => result(world, before, state, out, { understood, command: cmd, parse });
 
   if (cmd.intent === 'meta') {
-    out.event('meta');
-    out.sys(SYS.meta);
+    hint(world, state, out);
     return done(false);
   }
   // Kierunek z parsera liczy się jako chęć ruchu, nawet gdy silnik go odrzucił (wyjście spoza zasięgu).
@@ -201,8 +235,13 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
     const exit = cmd.direction !== null ? world.locations[state.location]?.exits[cmd.direction] : undefined;
     // „Dokąd?” tylko przy gołym „idź”. Gdy gracz wymienił miejsce, którego nie ma wśród wyjść
     // (parser oddaje wtedy sam obiekt albo „inne”), przejścia po prostu nie ma.
-    if (named === null) out.sys(cmd.object !== null ? SYS.noExit : SYS.whereTo);
-    else if (!exit) out.sys(SYS.noExit);
+    if (named === null) {
+      // „Wejdź do budki”, gdy żadne wyjście nie prowadzi przez budkę: ruch do przedmiotu może
+      // obsłużyć reguła z czasownikiem idz (epilog na rynku).
+      const toObject = cmd.object !== null && cmd.object !== OTHER
+        && runRules(world, state, { verb: 'idz', object: cmd.object, tool: cmd.tool, target: cmd.target, value: cmd.value, topic: cmd.topic }, out);
+      if (!toObject) out.sys(cmd.object !== null ? SYS.noExit : SYS.whereTo);
+    } else if (!exit) out.sys(SYS.noExit);
     else if (!checkAll(world, state, exit.when ?? [])) {
       out.event(`zablokowane:${cmd.direction}`);
       if (exit.else) out.text('narration', exit.else);
@@ -240,6 +279,8 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
 export async function runTurn(world: World, state: GameState, input: string, ports: TurnPorts): Promise<TurnResult> {
   const text = input.trim();
   const out = new TurnOutput(world, state);
+  // Po końcu gry parser już nie pracuje: każde polecenie dostaje ten sam komunikat.
+  if (state.ended !== null && text !== '') return afterEnd(world, state, out, null);
   if (text === '') return result(world, state, state, out, { understood: false, command: null, parse: null });
   if (text.length > MAX_INPUT) {
     out.event('za_dlugie');

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "epilog_czas_wolny",
+    "when": ["at:rynek_swit", "since:epilog>=4", "!flag:epilog_koniec", "flag:zakonczenie_wolny"],
+    "effects": [{ "text": "t.rynek_swit.koniec_wolny" }, { "setFlag": "epilog_koniec" }]
+  },
+  {
+    "id": "epilog_czas_wydruki_k",
+    "when": ["at:rynek_swit", "since:epilog>=4", "!flag:epilog_koniec", "flag:zakonczenie_zatopione", "has:wydruki", "here:k"],
+    "effects": [
+      { "say": { "npc": "k", "text": "t.rynek_swit.k_chowa" } },
+      { "moveItem": { "item": "wydruki", "to": null } },
+      { "text": "t.rynek_swit.koniec_zatopione" },
+      { "setFlag": "epilog_koniec" }
+    ]
+  },
+  {
+    "id": "epilog_czas_zatopione",
+    "when": ["at:rynek_swit", "since:epilog>=4", "!flag:epilog_koniec", "flag:zakonczenie_zatopione"],
+    "effects": [{ "text": "t.rynek_swit.koniec_zatopione" }, { "setFlag": "epilog_koniec" }]
+  },
+  {
+    "id": "epilog_czas_ucieczka",
+    "when": ["at:rynek_swit", "since:epilog>=4", "!flag:epilog_koniec", "flag:zakonczenie_ucieczka"],
+    "effects": [{ "text": "t.rynek_swit.koniec_ucieczka" }, { "setFlag": "epilog_koniec" }]
+  },
+  {
+    "id": "plansza_wolny",
+    "when": ["flag:epilog_koniec", "flag:zakonczenie_wolny"],
+    "effects": [{ "card": "t.plansza.zakonczenie_wolny" }, { "card": "t.plansza.dedykacja" }, { "end": "zakonczenie_wolny" }]
+  },
+  {
+    "id": "plansza_zatopione",
+    "when": ["flag:epilog_koniec", "flag:zakonczenie_zatopione"],
+    "effects": [{ "card": "t.plansza.zakonczenie_zatopione" }, { "card": "t.plansza.dedykacja" }, { "end": "zakonczenie_zatopione" }]
+  },
+  {
+    "id": "plansza_ucieczka",
+    "when": ["flag:epilog_koniec", "flag:zakonczenie_ucieczka"],
+    "effects": [{ "card": "t.plansza.zakonczenie_ucieczka" }, { "card": "t.plansza.dedykacja" }, { "end": "zakonczenie_ucieczka" }]
+  }
+]

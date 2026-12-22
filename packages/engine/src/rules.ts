@@ -56,6 +56,8 @@ export class TurnOutput {
   texts: TurnText[] = [];
   events: string[] = [];
   sounds: string[] = [];
+  /** Wstrząs w tej turze (efekt `shake`): obraz w przeglądarce drga. */
+  shake = false;
   overlays: { scene: string; layer: string }[] = [];
   /** Zegar ustawiono w tej turze (setTime, droga po mieście): zwykła minuta tury już nie dochodzi. */
   clockSet = false;
@@ -139,6 +141,9 @@ export const SYS = {
   notUnderstood: 't.sys.nie_rozumiem',
   tooLong: 't.sys.za_dlugie',
   meta: 't.sys.meta',
+  /** Stopień podpowiedzi: `{nr}` z `{z}`, a w `{tekst}` sama podpowiedź. */
+  hint: 't.sys.podpowiedz',
+  gameOver: 't.sys.koniec_gry',
   notHere: 't.sys.nie_widzisz',
   needObject: 't.sys.brak_obiektu',
   nothingHappens: 't.sys.nic_sie_nie_dzieje',
@@ -335,6 +340,8 @@ export function applyEffects(world: World, state: GameState, effects: Effect[], 
     else if ('improvise' in e) talkFreely(world, state, e.improvise, out);
     else if ('overlay' in e) out.overlays.push(e.overlay);
     else if ('sound' in e) out.sounds.push(e.sound);
+    else if ('shake' in e) { out.shake = true; out.event('wstrzas'); }
+    else if ('end' in e) { state.ended = e.end; out.event(`koniec:${e.end}`); }
     else if ('mark' in e) { setMark(state, e.mark); out.event(`znacznik:${e.mark}`); }
     else if ('heat' in e) { setHeat(state, e.heat); if (e.heat.set != null) out.heatSet = true; out.event(`temperatura:${state.temperature ?? '-'}:${state.heatRate}`); }
     else if ('counter' in e) { changeCounter(state, e.counter); out.event(`licznik:${e.counter.id}:${state.counters[e.counter.id]}`); }

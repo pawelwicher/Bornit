@@ -135,6 +135,8 @@ async function main(): Promise<number> {
     if (!process.stdin.isTTY) print(paint('och3', input));
     if (exitWords.has(input.trim().replace(/[.!]+$/, '').toLocaleLowerCase('pl-PL'))) break;
     state = await show(world, state, input, llm);
+    // Po zakończeniu (plansza i dedykacja już na ekranie) gra nie czeka na następne polecenie.
+    if (state.ended !== null) break;
     print('');
     prompt();
   }

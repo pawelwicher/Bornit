@@ -1,0 +1,12 @@
+[
+  {
+    "id": "budka_o_swicie",
+    "name": "budka",
+    "acc": "budkę",
+    "aliases": ["budka telefoniczna", "telefon", "słuchawka", "telefon w budce"],
+    "text": [
+      { "when": ["flag:zakonczenie_wolny"], "text": "t.budka_o_swicie.dzwoni" },
+      { "text": "t.budka_o_swicie.opis" }
+    ]
+  }
+]

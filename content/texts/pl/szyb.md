@@ -30,7 +30,7 @@ Wspinasz się. Szczebel, szczebel, pomost, odpoczynek i znowu szczebel. Lampa wy
 kawałek drabiny. Ręce drętwieją, potem przestajesz je czuć. Po godzinach nad głową pojawia się pomarańczowa łuna
 latarń, a w twarz wieje mróz.
 
-<!-- Zakończenia aktu II. Epilogi na rynku to kamień milowy 7: tu tylko wyjście i flagi. -->
+<!-- Zakończenia aktu II. Stąd gracz idzie do miasta, na epilog na rynku o świcie (epilog.md). -->
 ## t.nadszybie.opis_wolny
 Nadszybie przed świtem, puste i ciche. Wyczołgujesz się z przedziału drabinowego na zimny beton. W dyżurce
 za szybą dzwoni telefon, choć nikt w niej nie siedzi. Dzwoni i dzwoni.
@@ -44,10 +44,17 @@ Nadszybie przed świtem, puste i ciche. Wyczołgujesz się z przedziału drabino
 wszystko zostało tak, jak było.
 
 ## t.nadszybie.cisza
-Do świtu jeszcze daleko. Na razie nie masz tu nic więcej do zrobienia.
+Nie masz tu już nic do roboty. Pora wracać do miasta.
 
+## t.nadszybie.do_miasta
+Do świtu jeszcze daleko. Trzeba wracać do miasta.
+
+<!-- K. na nadszybiu: zamiast „Obok ciebie stoi K.” (wariant hereText postaci). -->
 ## t.nadszybie.k
-Za tobą z przedziału wychodzi K. Siada na betonie, zadziera głowę i długo patrzy w nocne niebo.
+Za tobą z przedziału wychodzi **K.** Siada na betonie, zadziera głowę i długo patrzy w nocne niebo.
+
+## t.k.na_nadszybiu
+— Udało się. — K. nie odrywa wzroku od nieba. — Daj mi chwilę. Potem pójdziemy do miasta.
 
 ## t.nadszybie.wydruki
 Pod kurtką szeleszczą wydruki z szafy.
