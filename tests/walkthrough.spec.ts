@@ -798,8 +798,8 @@ describe('akt II: przejście główne', () => {
     const state = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FLOOD, ...LOADER, CLIMB], await atStation(), seen);
     // Dźwignia w dole, wyłącznik na „0”; po zalaniu BORNIT rygluje drzwi i dźwignia wraca do góry.
     expect(seen.slice(19)).toEqual([
-      'laboratorium_komora', 'rozdzielnia_dzwignia', 'rozdzielnia_dzwignia_wylaczony', 'laboratorium_komora', 'gniazdo',
-      'laboratorium_zalane_komora', 'rozdzielnia_wylaczony', 'rozdzielnia_dzwignia_wylaczony',
+      'laboratorium_komora', 'rozdzielnia_dzwignia', 'rozdzielnia_dzwignia_wylaczony', 'laboratorium_komora',
+      'gniazdo_bez_zasilania', 'laboratorium_zalane_komora', 'rozdzielnia_wylaczony', 'rozdzielnia_dzwignia_wylaczony',
       'laboratorium_zalane_komora', 'przed_pracownia_otwarte', 'hala_srodek', 'hala_z_kolumnami', 'warsztat',
       'korytarz_z_rurami_ladowarka', 'stacja_przy_windzie_ciemno', 'szyb_z_drabina', 'nadszybie',
     ]);

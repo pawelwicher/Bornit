@@ -93,6 +93,11 @@ PREVIEW = {
     "rozdzielnia_wylaczony": ("PIĄTEK 04.12.1987  23:22", ["t.dzwignia.opis", "t.wylacznik_gniazda.opis_wylaczony"]),
     "rozdzielnia_dzwignia_wylaczony": ("PIĄTEK 04.12.1987  23:15", ["t.wylacznik_gniazda.wylaczasz"]),
     "zamknieta_komora": ("PIĄTEK 04.12.1987  23:06", ["t.zamknieta_komora.opis", "t.k.tutaj"]),
+    "gniazdo": ("PIĄTEK 04.12.1987  23:16", ["t.gniazdo.opis"]),
+    "gniazdo_bez_zasilania": ("PIĄTEK 04.12.1987  23:16", ["t.slot_modemu.bez_zasilania"]),
+    "gniazdo_wolny": ("PIĄTEK 04.12.1987  23:17", ["t.slot_modemu.wkladasz"]),
+    "szyb_z_drabina": ("PIĄTEK 04.12.1987  23:24", ["t.szyb_z_drabina.opis"]),
+    "nadszybie": ("SOBOTA 05.12.1987  4:30", ["t.nadszybie.wspinaczka"]),
 }
 
 

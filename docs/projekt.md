@@ -979,9 +979,9 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 | Archiwum pracowni | II | opis w dokumencie | Szkic gotowy: żarówka w koszyku, lamperia; szafa zamknięta z kluczykiem; otwarta z plikiem wydruków (`here:wydruki`); otwarta i pusta |
 | Rozdzielnia | II | opis w dokumencie | Szkic gotowy: dym w smugach, szafy z korkami, iskry, tabliczka „GNIAZDO” (sprite); dźwignia w górze albo w dole × wyłącznik włączony albo na „0” (cztery grafiki, warunki jak w tekstach przedmiotów) |
 | Zamknięta komora | II | opis w dokumencie | Szkic gotowy: K. na pryczy (sprite 24×44), szary koc, żarówka w kratce, miska, kubek, butelka, opakowania po sucharach |
-| Gniazdo bornitu | II | opis w dokumencie | Do narysowania: w świetle lampy; jarzące się od środka z diodami modemu |
-| Szyb z drabiną | II | opis w dokumencie | Do narysowania: pomosty i drabiny w ciemność, światło z góry |
-| Nadszybie | II | opis w dokumencie | Do narysowania: nocą |
+| Gniazdo bornitu | II | opis w dokumencie | Szkic gotowy: w świetle lampy ściana rudy w fioletowe, miedziane i granatowe pasy, elektrody, kable, skrzynka ze slotem, zawór na rurze; zasilane (lampki, iskry); bez zasilania (`flag:zasilanie_gniazda_odciete`); BORNIT wolny (żyły świecą, płytka modemu w slocie jako sprite) |
+| Szyb z drabiną | II | opis w dokumencie | Szkic gotowy: pomost z kraty, drabina w górę przez właz (słabe światło z góry), właz z barierką i drabiną w dół, numer „850” farbą, siatka do szybu windy z linami, krata ze stacji na jednym zawiasie |
+| Nadszybie | II | opis w dokumencie | Szkic gotowy: nocą, kamera nisko przy włazie przedziału drabinowego, nogi wieży poza kadr, klatka za bramką, dyżurka z oknem (puste krzesło, telefon), latarnie sodowe, druga wieża, gwiazdy; bez postaci (jedna grafika na trzy zakończenia) |
 | Rynek o świcie | epilog | Twoje zdjęcie rynku (`zdjecia/rynek.jpg`), światło świtu | Jest zdjęcie |
 
 **Efekty**

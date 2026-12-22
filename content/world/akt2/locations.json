@@ -266,6 +266,7 @@
     "aliases": ["gniazdo", "pamięć BORNIT-a"],
     "scene": [
       { "when": ["flag:bornit_wolny"], "scene": "scenes/gniazdo_wolny.png" },
+      { "when": ["flag:zasilanie_gniazda_odciete"], "scene": "scenes/gniazdo_bez_zasilania.png" },
       { "scene": "scenes/gniazdo.png" }
     ],
     "text": [

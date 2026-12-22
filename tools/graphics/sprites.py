@@ -746,6 +746,19 @@ EKRAN_MIGA = [
     "GGGGGGGddddddddddd",
     "dddddddddddddddddd",
 ]
+# Płytka modemu wsunięta w slot w gnieździe: zielony laminat (g), kości (c), złocone styki (s),
+# diody: zielone (G), czerwona (r), żółta (Y).
+PLYTKA_W_SLOCIE = [
+    "kkkkkkkkkkkkkk",
+    "kGgrgYgGgrgGgk",
+    "kgcccggcccgggk",
+    "kgcccggcccggsk",
+    "kggggggggggssk",
+    "kkkkkkkkkkkkkk",
+]
+PLYTKA_W_SLOCIE_PAL = {"k": "#0e0c14", "g": "#2e6a34", "c": "#1c1a26", "s": "#c9a227", "G": "#a8f09a",
+                       "r": "#ff4020", "Y": "#f0d264"}
+
 EKRAN_PAL = {"d": "#0a2a14", "g": "#5cc85a", "G": "#a8f09a"}
 
 
