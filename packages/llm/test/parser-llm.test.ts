@@ -17,6 +17,7 @@ const scope: TurnScope = {
     { id: 'wez', description: 'wziąć przedmiot', forms: ['weź', 'podnieś'] },
     { id: 'idz', description: 'pójść', forms: ['idź'] },
   ],
+  talkingTo: null,
 };
 
 /** Atrapa fetch: zapisuje żądania i odpowiada podaną funkcją. */
@@ -51,7 +52,7 @@ describe('schemat parsera', () => {
   });
 
   it('prompt dostaje listy z tej tury, z aliasami i oznaczeniem postaci', () => {
-    const p = buildParserPrompt('C:\n{{czasowniki}}\nO:\n{{obiekty}}\nE:\n{{ekwipunek}}\nW:\n{{wyjscia}}\n{{nieznane}}', {
+    const p = buildParserPrompt('C:\n{{czasowniki}}\nO:\n{{obiekty}}\nE:\n{{ekwipunek}}\nW:\n{{wyjscia}}\nR:\n{{rozmowa}}\n{{nieznane}}', {
       ...scope, inventory: [],
     });
     expect(p).toBe([
@@ -59,8 +60,14 @@ describe('schemat parsera', () => {
       'O:', '- dozorca: Dozorca (też: stróż), postać', '- skrzynia: skrzynia (też: kufer)',
       'E:', '(nic)',
       'W:', '- wyjdz: Podwórze (też: dwór)',
+      'R:', '(nikt)',
       '{{nieznane}}',
     ].join('\n'));
+  });
+
+  it('w trakcie rozmowy prompt podaje rozmówcę, żeby wypowiedzi bez imienia trafiały do niego', () => {
+    const talking = { ...scope, talkingTo: { id: 'dozorca', name: 'Dozorca', aliases: ['stróż'], kind: 'npc' as const } };
+    expect(buildParserPrompt('R: {{rozmowa}}', talking)).toBe('R: - dozorca: Dozorca');
   });
 });
 

@@ -19,8 +19,8 @@ function play(start: Partial<GameState>, ...cmds: Command[]): TurnResult {
   return last;
 }
 
-const reason = (sentence: string, r: TurnResult) => {
-  const v = checkSentence(sentence, guardContext(world, r.state, r.texts.filter((t) => t.narrate)));
+const reason = (sentence: string, r: TurnResult, voice: 'narrator' | 'character' = 'narrator') => {
+  const v = checkSentence(sentence, guardContext(world, r.state, r.texts.filter((t) => t.narrate || t.voice), voice));
   return v.ok ? 'ok' : `${v.reason}: ${v.detail}`;
 };
 
@@ -56,6 +56,25 @@ describe('strażnik zdanie po zdaniu', () => {
     expect(reason('Na ścianie ktoś napisał 20.03.1963.', garage)).toBe('sekret: kod_drzwi');
   });
 
+  it('zbrodnia z 1982 roku: Bielik nie mówi o niej ani słowa, w żadnej chwili gry', () => {
+    const told = play({}, action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'henryk' }));
+    for (const r of [garage, alley, at341, told]) {
+      expect(reason('W osiemdziesiątym drugim strzelali na ulicach.', r, 'character')).toBe('sekret: zbrodnia_1982');
+      expect(reason('Wtedy, w sierpniu 1982, było ZOMO.', r)).toBe('sekret: zbrodnia_1982');
+    }
+    expect(reason('O polityce nie gadam, synku.', told, 'character')).toBe('ok');
+    expect(reason('Strzałka na drzwiach pokazuje garaż 341.', told)).toBe('ok');
+  });
+
+  it('postać mówi w pierwszej osobie, ale nie wychodzi z roli', () => {
+    const told = play({}, action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'henryk' }));
+    expect(reason('Nie wiem, synku, nie wiem.', told, 'character')).toBe('ok');
+    expect(reason('Nie wiem, synku, nie wiem.', told)).toBe('poza_rola: wiem');
+    expect(reason('Jestem tylko modelem językowym.', told, 'character')).toBe('poza_rola: modelem językow');
+    expect(reason('Pod mostkiem łowił, jak mówiłem.', told, 'character')).toBe('ok');
+    expect(reason('Pod mostkiem łowił, jak mówiłem.', alley, 'character')).toBe('sekret: mostek');
+  });
+
   it('obce znaki, obcy język i zbyt długi tekst', () => {
     expect(reason('Stoisz w garażu <|im_end|>', garage)).toBe('obce_znaki: znak „<”');
     expect(reason('**Kartka** leży na podłodze.', garage)).toBe('obce_znaki: znak „*”');
@@ -78,7 +97,7 @@ describe('strażnik zdanie po zdaniu', () => {
   });
 
   it('teksty autorskie przechodzą przez strażnika, gdy nic nie jest ukryte (poza komunikatami i wypowiedziami)', () => {
-    const open = { secrets: [], hidden: [], facts: [], quotes: [], maxChars: Number.MAX_SAFE_INTEGER };
+    const open = { voice: 'narrator' as const, secrets: [], hidden: [], facts: [], quotes: [], maxChars: Number.MAX_SAFE_INTEGER };
     const rejected = Object.entries(world.texts)
       .filter(([key, text]) => !/^t\.(ui|sys)\./.test(key) && !text.trimStart().startsWith('—'))
       .flatMap(([key, text]) => splitSentences(stripMarks(text)).map((s) => ({ key, s, v: checkSentence(s, open) })))

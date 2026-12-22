@@ -9,7 +9,12 @@ describe('loadWorld', () => {
     const w = loadWorld(fixtureBundle());
     expect(w.items['brama']).toMatchObject({ acc: 'bramę', portable: false, visibleWhen: [], readText: null });
     expect(w.items['klucz']?.acc).toBe('klucz');
-    expect(w.locations['ulica']).toMatchObject({ aliases: [], scene: null, objects: [], npcs: [], scriptOnly: false });
+    expect(w.locations['ogrod']).toMatchObject({ aliases: [], scene: null, objects: [], npcs: [], scriptOnly: false });
+    expect(w.npcs['dozorca']).toMatchObject({ phases: [], facts: [], intents: [], fallbackText: null, memory: 8 });
+    expect(w.npcs['listonosz']?.phases[1]).toEqual({ id: 'po_sluzbie', until: null, prompt: 'prompts/listonosz.po_sluzbie.md' });
+    expect(w.npcs['listonosz']?.facts[0]).toEqual({ id: 'rejon', text: 't.listonosz.fakt.rejon', revealWhen: [] });
+    expect(w.npcs['listonosz']?.intents[0]?.when).toEqual([]);
+    expect(w.npcs['listonosz']?.memory).toBe(3);
     expect(w.locations['piwnica']?.exits['wyjdz']).toEqual({ to: 'podworze' });
     expect(w.texts['t.piwnica.opis']).toBe('Ciemna piwnica. Pachnie kartoflami.');
   });
@@ -18,6 +23,7 @@ describe('loadWorld', () => {
     const w = loadWorld(fixtureBundle());
     expect(w.rules.map((r) => [r.id, r.specificity, r.order])).toEqual([
       ['otworz_skrzynie', 1, 0], ['otworz_brame', 1, 1], ['wez_list', 1, 2], ['zapytaj_dozorce', 1, 3],
+      ['listonosz_o_paczce', 1, 4],
     ]);
     expect(w.rules[0]?.verbs).toEqual(['otworz', 'przeszukaj']);
   });
@@ -51,9 +57,12 @@ describe('stan gry', () => {
       time: '2000-01-01T23:58',
       temperature: null,
       flags: {},
-      items: { skrzynia: 'piwnica', klucz: 'piwnica', list: 'piwnica', moneta: null, brama: 'podworze', krzyz: 'wzgorze' },
-      npcs: { dozorca: 'podworze' },
+      items: {
+        skrzynia: 'piwnica', klucz: 'piwnica', list: 'piwnica', moneta: null, brama: 'podworze', krzyz: 'wzgorze', paczka: null,
+      },
+      npcs: { dozorca: 'podworze', listonosz: 'ulica' },
       visited: ['piwnica'],
+      talk: { with: null, memory: {} },
     });
     expect(inventory(s)).toEqual([]);
   });

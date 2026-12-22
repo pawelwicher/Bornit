@@ -15,6 +15,14 @@ function main(): number {
         issues.push({ level: 'warning', where: `lokacja ${loc.id}`, message: `brak grafiki ${loc.scene}` });
       }
     }
+    // Prompty postaci też sprawdza narzędzie. Bez promptu postać nie mogłaby mówić.
+    for (const npc of Object.values(world.npcs)) {
+      for (const phase of npc.phases) {
+        if (!existsSync(contentPath(phase.prompt))) {
+          issues.push({ level: 'error', where: `postać ${npc.id}, faza ${phase.id}`, message: `brak pliku ${phase.prompt}` });
+        }
+      }
+    }
   } catch (e) {
     if (e instanceof WorldError) {
       console.error(e.message);

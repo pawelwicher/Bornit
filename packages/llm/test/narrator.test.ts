@@ -5,6 +5,7 @@ import {
 } from '@bornit/engine';
 import { Narrator, narratorMessages, OllamaClient, type NarrationEvent } from '@bornit/llm';
 import { fixtureBundle } from '../../engine/test/fixtures/world.ts';
+import { fakeOllama } from './fake-ollama.ts';
 
 const world = loadWorld(fixtureBundle());
 const TEMPLATE = 'Miejsce: {{miejsce}}. Obiekty: {{obiekty}}. Masz: {{ekwipunek}}.\n=== TURA ===\n'
@@ -18,43 +19,6 @@ function play(...cmds: Command[]): TurnResult {
     state = last.state;
   }
   return last;
-}
-
-/**
- * Atrapa Ollamy: kolejne wywołania dostają kolejne odpowiedzi. Odpowiedź to tekst (płynie po
- * kilka znaków), 'cisza' (nic nie przychodzi) albo 'brak' (Ollama nie działa).
- */
-function fakeOllama(replies: (string | 'cisza' | 'brak')[]) {
-  const prompts: string[] = [];
-  let cancelled = 0;
-  const fetchFn = (async (_url: string | URL | Request, init?: RequestInit) => {
-    const body = JSON.parse(String(init?.body)) as { prompt: string };
-    prompts.push(body.prompt);
-    const reply = replies[prompts.length - 1] ?? 'brak';
-    if (reply === 'brak') throw new TypeError('fetch failed');
-    const signal = init?.signal;
-    const chunks = reply === 'cisza' ? [] : [...reply.matchAll(/.{1,7}/gsu)].map((m) => m[0]);
-    let i = 0;
-    const stream = new ReadableStream<Uint8Array>({
-      async pull(controller) {
-        if (reply === 'cisza') {
-          // Nic nie przychodzi, dopóki narrator nie przerwie połączenia.
-          await new Promise<void>((resolve) => signal?.addEventListener('abort', () => resolve()));
-          controller.error(new DOMException('aborted', 'AbortError'));
-          return;
-        }
-        const line = i < chunks.length
-          ? { response: chunks[i], done: false }
-          : { response: '', done: true, prompt_eval_count: 300, eval_count: 40 };
-        i++;
-        controller.enqueue(new TextEncoder().encode(`${JSON.stringify(line)}\n`));
-        if (i > chunks.length) controller.close();
-      },
-      cancel() { cancelled++; },
-    });
-    return new Response(stream, { status: 200 });
-  }) as typeof fetch;
-  return { fetchFn, prompts, cancelled: () => cancelled };
 }
 
 async function tell(turn: TurnResult, replies: (string | 'cisza' | 'brak')[], input = 'polecenie') {

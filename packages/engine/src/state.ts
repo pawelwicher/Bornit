@@ -1,6 +1,13 @@
 // Stan gry. Zwykły JSON bez klas i funkcji, więc zapis gry to JSON.stringify.
 import { INVENTORY, type Id, type World } from './world.ts';
 
+/** Jedna wymiana w rozmowie: co powiedział gracz, co odpowiedziała postać i o jaką akcję poprosiła. */
+export interface Exchange {
+  player: string;
+  npc: string;
+  intent: Id;
+}
+
 export interface GameState {
   version: 1;
   /** Bieżąca lokacja gracza. */
@@ -18,6 +25,11 @@ export interface GameState {
   npcs: Record<Id, Id | null>;
   /** Lokacje odwiedzone przez gracza, w kolejności pierwszej wizyty. */
   visited: Id[];
+  /**
+   * Rozmowy. `with`: postać, z którą gracz właśnie rozmawia (wypowiedzi bez imienia idą do niej).
+   * `memory`: ostatnie wymiany z każdą postacią. Pamięć jest częścią zapisu gry.
+   */
+  talk: { with: Id | null; memory: Record<Id, Exchange[]> };
 }
 
 export function createInitialState(world: World): GameState {
@@ -41,6 +53,7 @@ export function createInitialState(world: World): GameState {
     items,
     npcs,
     visited: [world.game.start.location],
+    talk: { with: null, memory: {} },
   };
 }
 

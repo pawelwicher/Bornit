@@ -10,7 +10,12 @@
 //    tekstu już jest na ekranie, opowieść kończy się na ostatnim dobrym zdaniu.
 // 4. Na końcu gra dopisuje zdania autorskie z faktami obowiązkowymi i cytatami, których zabrakło.
 // 5. Gdy Ollama nie działa albo nie zdąży, gra pokazuje tekst autorski: działa jak bez narratora.
-import type { GameState, Id, TurnResult, TurnText, TurnTextKind, World } from '@bornit/engine';
+// 6. Wypowiedzi postaci z głosem Bielika (voice) oddaje modułowi postaci (character.ts). Jego wynik
+//    wraca do silnika przez applyTalk, a teksty z akcji postaci opowiada dalej, jak resztę tury.
+import {
+  applyTalk, type GameState, type Id, type TurnResult, type TurnText, type TurnTextKind, type World,
+} from '@bornit/engine';
+import type { Characters } from './character.ts';
 import { narratorMessages, splitNarratorTemplate } from './context.ts';
 import { checkFinal, checkSentence, completingSentences, guardContext, type GuardReason } from './guard.ts';
 import { OllamaError, type OllamaClient } from './ollama.ts';
@@ -21,11 +26,13 @@ export type NarrationEvent =
   | { type: 'text'; block: number; kind: TurnTextKind; text: string; source: 'bielik' | 'autor'; speaker?: Id }
   /** Strażnik odrzucił zdanie (dla trybu debug i logów, nie dla gracza). */
   | { type: 'rejected'; block: number; attempt: number; sentence: string; reason: GuardReason; detail: string }
-  /** Fragment pokazany jako tekst autorski, bo Bielik zawiódł. */
-  | { type: 'fallback'; block: number; why: string }
+  /** Fragment pokazany jako tekst autorski, bo Bielik zawiódł. `speaker`: postać (bez niego narrator). */
+  | { type: 'fallback'; block: number; why: string; speaker?: Id }
   /** Dopisane zdania autorskie z brakującymi faktami lub cytatami. */
   | { type: 'completed'; block: number; facts: string[]; quotes: string[] }
-  | { type: 'stats'; block: number; attempt: number; firstTokenMs: number | null; ms: number; promptTokens: number; outputTokens: number };
+  | { type: 'stats'; block: number; attempt: number; firstTokenMs: number | null; ms: number; promptTokens: number; outputTokens: number; speaker?: Id }
+  /** Postać poprosiła o akcję; `allowed` mówi, czy silnik się zgodził. */
+  | { type: 'intent'; block: number; npc: Id; intent: Id; allowed: boolean };
 
 export interface NarratorOptions {
   /** Szablon z content/prompts/narrator.md. */
@@ -33,6 +40,8 @@ export interface NarratorOptions {
   firstTokenTimeoutMs: number;
   totalTimeoutMs: number;
   temperature?: number;
+  /** Postacie z głosem Bielika. Bez nich wypowiedzi postaci idą dosłownie. */
+  characters?: Characters;
 }
 
 /** Fragment tury: ciąg tekstów do opowiedzenia albo jeden tekst dosłowny. */
@@ -69,18 +78,32 @@ export class Narrator {
     this.opts = opts;
   }
 
-  /** Opowiada turę. Teksty bez narrate idą dosłownie, w swojej kolejności. */
-  async *tell(world: World, turn: TurnResult, input: string): AsyncGenerator<NarrationEvent> {
-    let block = 0;
-    for (const part of parts(turn.texts)) {
+  /**
+   * Opowiada turę. Teksty bez narrate idą dosłownie, w swojej kolejności, a wypowiedzi z voice
+   * mówią postacie. Zwraca stan gry po rozmowie (pamięć, akcje postaci); bez rozmowy to stan tury.
+   */
+  async *tell(world: World, turn: TurnResult, input: string): AsyncGenerator<NarrationEvent, GameState> {
+    return yield* this.tellTexts(world, turn.state, turn.texts, input, { block: 0 });
+  }
+
+  private async *tellTexts(world: World, start: GameState, texts: TurnText[], input: string, counter: { block: number }): AsyncGenerator<NarrationEvent, GameState> {
+    let state = start;
+    for (const part of parts(texts)) {
+      const block = counter.block++;
       if (part.narrate) {
-        yield* this.narrate(world, turn.state, part.texts, input, block);
-      } else {
-        const t = part.text;
-        yield { type: 'text', block, kind: t.kind, text: t.text, source: 'autor', ...(t.speaker ? { speaker: t.speaker } : {}) };
+        yield* this.narrate(world, state, part.texts, input, block);
+        continue;
       }
-      block++;
+      const t = part.text;
+      if (t.voice && this.opts.characters) {
+        const outcome = yield* this.opts.characters.speak(world, state, t, input, block);
+        const talk = applyTalk(world, state, outcome);
+        state = yield* this.tellTexts(world, talk.state, talk.texts, input, counter);
+        continue;
+      }
+      yield { type: 'text', block, kind: t.kind, text: t.text, source: 'autor', ...(t.speaker ? { speaker: t.speaker } : {}) };
     }
+    return state;
   }
 
   private async *narrate(world: World, state: GameState, texts: TurnText[], input: string, block: number): AsyncGenerator<NarrationEvent> {

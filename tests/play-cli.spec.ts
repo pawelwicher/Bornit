@@ -1,7 +1,8 @@
 // Gra w terminalu jako osobny proces, bez prawdziwej Ollamy: npm run play z poleceniami z potoku.
-// Atrapa Ollamy odpowiada na /api/tags i /api/generate: parserowi gotowymi komendami, a narratorowi
-// strumieniem z tekstem autorskim wyciętym z promptu. Sprawdzamy całą drogę: sprawdzenie modelu,
-// rozgrzewanie, prompty w ChatML, silnik, narratora ze strażnikiem i to, co widzi gracz.
+// Atrapa Ollamy odpowiada na /api/tags i /api/generate: parserowi gotowymi komendami, narratorowi
+// strumieniem z tekstem autorskim wyciętym z promptu, a postaci strumieniem JSON-a { akcja, mowa }.
+// Sprawdzamy całą drogę: sprawdzenie modelu, rozgrzewanie, prompty w ChatML, silnik, narratora
+// i postacie ze strażnikiem, pamięć rozmowy i to, co widzi gracz.
 import { spawn } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -37,20 +38,42 @@ const cmd = (fields: Record<string, string>) => ({
 const ANSWERS: Record<string, object> = {
   'przeczytaj kartkę': cmd({ verb: 'przeczytaj', object: 'kartka_od_k' }),
   'wyjdź': cmd({ verb: 'idz', direction: 'wyjdz' }),
+  'porozmawiaj z henrykiem': cmd({ verb: 'zapytaj', object: 'henryk' }),
+  'a gdzie łowił ryby?': cmd({ verb: 'zapytaj', object: 'henryk' }),
+  'do widzenia': cmd({ verb: 'zapytaj', object: 'henryk' }),
 };
 
-interface FakeOllama { server: Server; url: string; prompts: string[]; narratorPrompts: string[] }
+/** Odpowiedź atrapy postaci: tekst z reguły, jeśli jest, a na pożegnanie akcja koniec_rozmowy. */
+function characterReply(prompt: string): { akcja: string; mowa: string } {
+  const last = [...prompt.matchAll(/<\|im_start\|>user\n([\s\S]*?)<\|im_end\|>/g)].at(-1)?.[1] ?? '';
+  const say = /Powiedz mu w tej odpowiedzi po swojemu: ([\s\S]*?)\nKoniecznie:/.exec(last)?.[1];
+  if (say) return { akcja: 'nic', mowa: say };
+  if (last.includes('Gracz mówi: do widzenia')) return { akcja: 'koniec_rozmowy', mowa: 'No, bywaj, sąsiad.' };
+  return { akcja: 'nic', mowa: 'Pod mostkiem siedział, synku, ale co łowił, nie wiem.' };
+}
+
+interface FakeOllama { server: Server; url: string; prompts: string[]; narratorPrompts: string[]; characterPrompts: string[] }
 
 function fakeOllama(models: string[]): Promise<FakeOllama> {
   const prompts: string[] = [];
   const narratorPrompts: string[] = [];
+  const characterPrompts: string[] = [];
   const server = createServer((req, res) => {
     let body = '';
     req.setEncoding('utf8').on('data', (d: string) => { body += d; }).on('end', () => {
       res.setHeader('content-type', 'application/json');
       if (req.url === '/api/tags') return res.end(JSON.stringify({ models: models.map((name) => ({ name })) }));
-      const data = JSON.parse(body) as { prompt?: string; stream?: boolean };
+      const data = JSON.parse(body) as { prompt?: string; stream?: boolean; format?: object };
       if (data.prompt === undefined) return res.end(JSON.stringify({ done: true, done_reason: 'load' }));
+      if (data.stream && data.format) {
+        // Postać: JSON { akcja, mowa } strumieniem, kawałek po kawałku.
+        characterPrompts.push(data.prompt);
+        res.setHeader('content-type', 'application/x-ndjson');
+        for (const piece of JSON.stringify(characterReply(data.prompt)).match(/.{1,7}/gsu) ?? []) {
+          res.write(`${JSON.stringify({ response: piece, done: false })}\n`);
+        }
+        return res.end(`${JSON.stringify({ response: '', done: true, prompt_eval_count: 555, eval_count: 44 })}\n`);
+      }
       if (data.stream) {
         // Narrator: „opowiada” tekstem autorskim z promptu, kawałek po kawałku.
         narratorPrompts.push(data.prompt);
@@ -66,7 +89,7 @@ function fakeOllama(models: string[]): Promise<FakeOllama> {
     });
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => {
-    resolve({ server, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, prompts, narratorPrompts });
+    resolve({ server, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, prompts, narratorPrompts, characterPrompts });
   }));
 }
 
@@ -99,6 +122,26 @@ describe('npm run play', () => {
     expect(r.stdout).toMatch(/\[parser \d+ ms, 1234 tok\.\] \{"intent":"akcja","verb":"przeczytaj"/);
     expect(r.stdout).toContain('[silnik] akcja przeczytaj object=kartka_od_k');
     expect(r.stdout).toMatch(/\[narrator \d+ ms do pierwszego słowa, \d+ ms całość, 777\+99 tok\.\]/);
+  });
+
+  it('rozmowa z panem Henrykiem: fakty z reguły, wolna rozmowa z pamięcią i pożegnanie', async () => {
+    const r = await play(ollama.url, 'wyjdź\nporozmawiaj z henrykiem\na gdzie łowił ryby?\ndo widzenia\nkoniec\n', ['--debug']);
+    expect(r.stderr).toBe('');
+    expect(r.code).toBe(0);
+    // Pierwsza rozmowa: Henryk mówi tekst z reguły swoim głosem, z myślnikiem i wcięciem mowy.
+    expect(r.stdout).toMatch(/^— A, sąsiad\. Ty, a ten twój kolega, K\./m);
+    expect(r.stdout).toContain('341');
+    expect(r.stdout).toMatch(/\[henryk \d+ ms do pierwszego słowa, \d+ ms całość, 555\+44 tok\.\]/);
+    // Wolna rozmowa: wiedza Henryka w prompcie, poprzednia wymiana jako wcześniejsza tura ChatML.
+    expect(r.stdout).toContain('— Pod mostkiem siedział, synku, ale co łowił, nie wiem.');
+    const free = ollama.characterPrompts.at(-2) ?? '';
+    expect(free).toContain('K. ma garaż w tej samej alei, numer 341, dwa rzędy dalej.');
+    expect(free).toMatch(/<\|im_start\|>user\nGracz mówi: porozmawiaj z henrykiem<\|im_end\|>\n<\|im_start\|>assistant\n\{"akcja":"nic","mowa":"A, sąsiad/);
+    expect(free).toMatch(/Gracz mówi: a gdzie łowił ryby\?<\|im_end\|>\n<\|im_start\|>assistant\n<think><\/think>$/);
+    // Pożegnanie: akcja postaci sprawdzona przez silnik, jej tekst opowiada narrator.
+    expect(r.stdout).toContain('[henryk] akcja koniec_rozmowy');
+    expect(r.stdout).toContain('Pan Henryk macha ręką i wraca do swojego roweru.');
+    expect(ollama.characterPrompts).toHaveLength(3);
   });
 
   it('--no-narrator: same teksty autorskie, narrator nie jest wywoływany', async () => {

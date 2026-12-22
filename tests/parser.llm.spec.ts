@@ -23,6 +23,8 @@ interface GoldenLine {
   at: string;
   flags?: string[];
   inventory?: string[];
+  /** Postać, z którą gracz właśnie rozmawia. */
+  talk?: string;
   say: string;
   expect: Partial<Record<Field, string | string[] | null>>;
 }
@@ -49,6 +51,7 @@ function stateFor(line: GoldenLine): GameState {
   s.location = line.at;
   for (const f of line.flags ?? []) s.flags[f] = true;
   for (const id of line.inventory ?? []) s.items[id] = 'inventory';
+  if (line.talk) s.talk.with = line.talk;
   return s;
 }
 

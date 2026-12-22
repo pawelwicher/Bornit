@@ -5,6 +5,9 @@ import type {
   ContentBundle, ExitDef, Id, Item, Location, Npc, Rule, Secret, TextKey, VerbDef, World,
 } from './world.ts';
 
+/** Domyślnie postać pamięta 8 ostatnich wymian (docs/projekt.md, „Postacie”). */
+export const DEFAULT_MEMORY = 8;
+
 export class WorldError extends Error {
   override name = 'WorldError';
   readonly problems: string[];
@@ -62,6 +65,11 @@ export function loadWorld(bundle: ContentBundle): World {
     aliases: d.aliases ?? [],
     text: d.text,
     hereText: d.hereText ?? null,
+    phases: (d.phases ?? []).map((p) => ({ id: p.id, until: p.until ?? null, prompt: p.prompt })),
+    facts: (d.facts ?? []).map((f) => ({ id: f.id, text: f.text, revealWhen: f.revealWhen ?? [] })),
+    intents: (d.intents ?? []).map((i) => ({ id: i.id, description: i.description, when: i.when ?? [], effects: i.effects })),
+    fallbackText: d.fallbackText ?? null,
+    memory: d.memory?.lastExchanges ?? DEFAULT_MEMORY,
   })));
 
   // Przedmioty i postacie dzielą jedną przestrzeń nazw: parser LLM dostaje je w jednym enumie.

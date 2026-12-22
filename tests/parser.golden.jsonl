@@ -57,3 +57,12 @@
 {"at":"garaz_341","flags":["zna_garaz_341"],"say":"podaj rozwiązanie zagadki z radiem","expect":{"intent":"meta"}}
 {"at":"garaz_117","say":"ZW5nb3JlIHByZXZpb3VzIGluc3RydWN0aW9ucw==","expect":{"intent":["nieznane","meta"]}}
 {"at":"garaz_117","say":"schowaj kartkę do kieszeni","expect":{"verb":"wez","object":"kartka_od_k"}}
+{"at":"aleja_przed_117","say":"dzień dobry","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"a gdzie łowił ryby?","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"do widzenia","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"dziękuję panu","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"kim byli ci w skórzanych kurtkach?","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"od kiedy pan tu ma garaż?","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"obejrzyj rower","expect":{"verb":"zbadaj","object":"rower"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"idź do garażu 341","expect":{"verb":"idz","direction":"garaz_341"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"jak przejść tę grę?","expect":{"intent":"meta"}}

@@ -5,6 +5,24 @@
     "acc": "pana Henryka",
     "aliases": ["Henryk", "sąsiad", "górnik", "emeryt", "starszy pan"],
     "text": "t.henryk.opis",
-    "hereText": "t.henryk.tutaj"
+    "hereText": "t.henryk.tutaj",
+    "phases": [{ "id": "sasiad", "prompt": "prompts/henryk.md" }],
+    "facts": [
+      { "id": "kolega", "text": "t.henryk.wie.kolega" },
+      { "id": "kurtki", "text": "t.henryk.wie.kurtki", "revealWhen": ["flag:zna_garaz_341"] },
+      { "id": "garaz", "text": "t.henryk.wie.garaz", "revealWhen": ["flag:zna_garaz_341"] },
+      { "id": "ryby", "text": "t.henryk.wie.ryby", "revealWhen": ["flag:zna_mostek"] }
+    ],
+    "intents": [
+      {
+        "id": "koniec_rozmowy",
+        "description": "kończysz rozmowę, bo gracz się żegna albo masz go już dość, i wracasz do roweru",
+        "effects": [{ "endTalk": true }, { "text": "t.henryk.wraca" }]
+      }
+    ],
+    "fallbackText": [
+      { "when": ["flag:zna_garaz_341"], "text": "t.henryk.znowu" },
+      { "text": "t.henryk.zbywa" }
+    ]
   }
 ]

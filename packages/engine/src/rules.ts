@@ -34,6 +34,16 @@ export interface TurnText {
   facts: string[];
   /** Czy narrator może opowiedzieć ten tekst. Nie w lokacjach `scriptOnly` i nie dla cytatów, wypowiedzi i komunikatów. */
   narrate: boolean;
+  /**
+   * Czy za postać mówi Bielik (`speech` postaci z fazami, poza `scriptOnly`). Tekst autorski to wtedy
+   * fakty, które postać ma powiedzieć po swojemu, i wypowiedź awaryjna.
+   */
+  voice: boolean;
+  /**
+   * Swobodna rozmowa: żadna reguła nie wskazała, co postać ma powiedzieć, więc mówi od siebie,
+   * a tekst autorski to tylko wypowiedź awaryjna (nie fakty do przekazania).
+   */
+  improvise?: true;
   /** Kto mówi (dla `speech`). */
   speaker?: Id;
 }
@@ -59,15 +69,25 @@ export class TurnOutput {
     const filled = fillTemplate(raw, vars);
     const plain = stripMarks(filled);
     const scriptOnly = this.world.locations[this.state.location]?.scriptOnly ?? false;
+    // Ten sam warunek co isVoiced w npc.ts (tu bez importu, bo npc.ts sam korzysta z rules.ts).
+    const voiced = speaker !== undefined && (this.world.npcs[speaker]?.phases.length ?? 0) > 0;
     const t: TurnText = {
       kind,
       key,
       text: plain.charAt(0).toUpperCase() + plain.slice(1),
       facts: keyFacts(filled),
       narrate: NARRATED_KINDS.includes(kind) && !scriptOnly,
+      voice: kind === 'speech' && voiced && !scriptOnly,
     };
     if (speaker !== undefined) t.speaker = speaker;
     this.texts.push(t);
+  }
+
+  /** Swobodna wypowiedź postaci: Bielik mówi od siebie, a tekst autorski jest awaryjny. */
+  improvise(npc: Id, key: TextKey): void {
+    this.text('speech', key, {}, npc);
+    const t = this.texts[this.texts.length - 1];
+    if (t?.voice) t.improvise = true;
   }
 
   /** Komunikat interfejsu z opcjonalnym wariantem dla czasownika, np. `t.sys.brak_obiektu.wez`. */
@@ -199,16 +219,31 @@ export function runRules(world: World, state: GameState, cmd: RuleMatch, out: Tu
 
 export function moveTo(world: World, state: GameState, location: Id, out: TurnOutput): void {
   if (!(location in world.locations)) throw new Error(`Nieznana lokacja: ${location}`);
+  if (location !== state.location) endTalk(state, out);
   state.location = location;
   if (!state.visited.includes(location)) state.visited.push(location);
   out.event(`ruch:${location}`);
   describeLocation(world, state, out);
 }
 
+/** Gracz zaczyna rozmowę z postacią albo ją ciągnie. */
+export function startTalk(state: GameState, npc: Id, out: TurnOutput): void {
+  if (state.talk.with === npc) return;
+  state.talk.with = npc;
+  out.event(`rozmowa:${npc}`);
+}
+
+export function endTalk(state: GameState, out: TurnOutput): void {
+  if (state.talk.with === null) return;
+  out.event(`rozmowa:-${state.talk.with}`);
+  state.talk.with = null;
+}
+
 export function applyEffects(world: World, state: GameState, effects: Effect[], out: TurnOutput): void {
   for (const e of effects) {
     if ('text' in e) out.text('narration', e.text);
     else if ('say' in e) out.text('speech', e.say.text, {}, e.say.npc);
+    else if ('endTalk' in e) endTalk(state, out);
     else if ('setFlag' in e) { state.flags[e.setFlag] = true; out.event(`flaga:${e.setFlag}`); }
     else if ('clearFlag' in e) { delete state.flags[e.clearFlag]; out.event(`flaga:-${e.clearFlag}`); }
     else if ('take' in e) { state.items[e.take] = INVENTORY; out.event(`wez:${e.take}`); }
@@ -271,6 +306,11 @@ export function defaultAction(world: World, state: GameState, cmd: RuleMatch, ou
       return;
     }
     case 'zapytaj':
+      // Postać z głosem Bielika rozmawia swobodnie; bez niego (albo bez Ollamy) pada tekst awaryjny.
+      if (npc && npc.phases.length > 0) {
+        const key = resolve(world, state, npc.fallbackText);
+        if (key !== null) return out.improvise(npc.id, key);
+      }
       return out.reply(npc ? SYS.talkNpc : SYS.talkThing, { name, acc });
     default: {
       // Najpierw stała odpowiedź lokacji (np. w scenach scriptOnly), potem tekst czasownika, potem ogólny.

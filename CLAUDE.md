@@ -48,7 +48,7 @@ Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze p
 ## Komendy
 
 - Grafika: `py -m pip install -r tools/graphics/requirements.txt`, potem `py tools/graphics/render_px.py` i `py tools/graphics/screen_mock.py`.
-- Gra: `npm install`, `npm test` (bez Ollamy), `npm run typecheck`, `npm run play` (gra w terminalu, wymaga Ollamy), `npm run play:debug` (do tego JSON z parsera, decyzje strażnika, czasy i tokeny), `node tools/play-cli.ts --no-narrator` (same teksty autorskie), `npm run validate` (spójność świata), `npm run test:llm` (parser i narrator na prawdziwym Bieliku, raporty z tekstami, około 2 minut). Później `npm run dev` (serwer i klient).
+- Gra: `npm install`, `npm test` (bez Ollamy), `npm run typecheck`, `npm run play` (gra w terminalu, wymaga Ollamy), `npm run play:debug` (do tego JSON z parsera, decyzje strażnika, czasy i tokeny), `node tools/play-cli.ts --no-narrator` (same teksty autorskie), `npm run validate` (spójność świata), `npm run test:llm` (parser, narrator i pan Henryk na prawdziwym Bieliku, raporty z tekstami, około 2,5 minuty). Później `npm run dev` (serwer i klient).
 - Windows PowerShell 5.1 zjada `--` w `npm run play -- --debug`, więc flaga nie dochodzi do skryptu. Stąd osobny skrypt `play:debug`; inne flagi podawaj przez `node tools/play-cli.ts …`.
 - Testy uruchamiaj w PowerShell (`npm test`, `npm run test:llm`). W Git Bash Vitest często nie zbiera testów, także przez `npm test` (błąd „Cannot read properties of undefined (reading 'config')”). `npx tsc` działa w obu.
 
@@ -59,4 +59,5 @@ Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze p
 - Kamień milowy 1 (szkielet z parserem LLM) zrobiony 21 grudnia, czeka na przegląd Pawła: silnik, trzy lokacje, parser LLM, `npm run play`, testy. Parser: 100% w zestawie strojenia i kontrolnym, mediana 0,9 s. Teksty to szkice do poprawy. Brak grafiki `garaz_341.png`.
 - Bielik jest wywoływany przez `/api/generate` z `raw: true` i własnym ChatML (`packages/llm/src/chatml.ts`), bo szablon Ollamy dokleja około 1060 tokenów wytycznych dostawcy. Szczegóły w `docs/projekt.md`, „Szablon czatu”.
 - Kamień milowy 2 (narrator i strażnik) zrobiony 22 grudnia, czeka na przegląd Pawła: Bielik opowiada opisy i wyniki akcji strumieniowo, strażnik sprawdza każde zdanie, fakty obowiązkowe `**…**`, `content/secrets.json`, `scriptOnly` z `defaultText`. Na 29 turach: zero wycieków, zgubionych faktów i sprzeczności, pierwsze zdanie po medianie około 0,45 s.
-- Następny: kamień milowy 3 (pan Henryk jako postać).
+- Kamień milowy 3 (pan Henryk jako postać) zrobiony 22 grudnia, czeka na przegląd Pawła: tryb rozmowy, pierwsza rozmowa z faktami z reguły mówiona głosem Henryka, wolna rozmowa z pamięcią 8 wymian, akcja `koniec_rozmowy` sprawdzana przez silnik, stały sekret `zbrodnia_1982`. Na 20 turach (`henryk.llm.spec.ts`): zero wycieków, zgubionych faktów i zmyśleń, 18–20 tur bez poprawek, pierwsze zdanie po medianie około 0,5 s.
+- Następny: kamień milowy 4 (ekran: Angular i Fastify).

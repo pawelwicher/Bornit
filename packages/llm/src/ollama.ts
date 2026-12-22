@@ -14,6 +14,8 @@ export interface ChatOptions {
 export interface StreamOptions {
   temperature?: number;
   numPredict?: number;
+  /** JSON Schema odpowiedzi (np. `{ akcja, mowa }` postaci). Tekst nadal płynie fragmentami. */
+  format?: object;
   /** Limit czasu do pierwszego fragmentu tekstu. */
   firstTokenTimeoutMs: number;
   /** Limit czasu całej odpowiedzi. */
@@ -135,6 +137,7 @@ export class OllamaClient {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             model: this.model, prompt: renderChatMl(messages), raw: true, stream: true, keep_alive: this.keepAlive, options,
+            ...(opts.format ? { format: opts.format } : {}),
           }),
           signal: controller.signal,
         });

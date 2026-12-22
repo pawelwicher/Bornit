@@ -109,7 +109,7 @@ describe('reguły', () => {
     const r = play(action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'dozorca' }));
     expect(r.texts).toEqual([{
       kind: 'speech', key: 't.dozorca.ogrod', text: '— Za szopą jest ogród, ale cicho sza.', speaker: 'dozorca',
-      facts: [], narrate: false,
+      facts: [], narrate: false, voice: false,
     }]);
     expect(buildScope(world, r.state).exits.map((e) => e.id)).toContain('ogrod');
   });
@@ -151,7 +151,7 @@ describe('zachowania domyślne', () => {
   it('przeczytaj daje cytat albo tekst systemowy', () => {
     const r = play(action('przeczytaj', { object: 'list' }));
     expect(r.texts).toEqual([
-      { kind: 'quote', key: 't.list.tresc', text: '„Spotkajmy się o północy.”', facts: [], narrate: false },
+      { kind: 'quote', key: 't.list.tresc', text: '„Spotkajmy się o północy.”', facts: [], narrate: false, voice: false },
     ]);
     expect(texts(play(action('przeczytaj', { object: 'skrzynia' })))).toEqual(['Nie ma tu nic do czytania.']);
   });

@@ -122,8 +122,12 @@ describe('akt I, sobota rano: od garażu 117 do planu pracowni', () => {
       },
       { say: 'porozmawiaj z henrykiem', cmd: action('zapytaj', { object: 'henryk' }) },
       {
+        // Druga rozmowa jest już wolna: mówi Bielik, a tekst autorski czeka na wypadek jego awarii.
         say: 'zagadaj do sąsiada', cmd: action('zapytaj', { object: 'henryk' }),
-        check: (r) => expect(all(r)).toMatch(/^— Mówiłem ci już: garaż 341/),
+        check: (r) => {
+          expect(r.texts).toEqual([expect.objectContaining({ kind: 'speech', speaker: 'henryk', voice: true, improvise: true })]);
+          expect(all(r)).toMatch(/^— Mówiłem ci już: garaż 341/);
+        },
       },
       { say: 'wejdź do garażu K.', cmd: action('idz', { direction: 'garaz_341' }) },
       {

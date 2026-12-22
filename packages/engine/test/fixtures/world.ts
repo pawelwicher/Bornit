@@ -1,5 +1,6 @@
 // Mały świat testowy niezależny od treści gry: piwnica, podwórze, ulica, ukryty ogród
-// i wzgórze ze sceną bez narratora (scriptOnly).
+// i wzgórze ze sceną bez narratora (scriptOnly). Dozorca mówi tylko tekstami autorskimi,
+// a za listonosza mówi Bielik: ma dwie fazy, fakty dawkowane flagami i dwie akcje.
 // Testy silnika używają go zamiast content/, więc zmiany w grze ich nie psują.
 import type { ContentBundle } from '@bornit/engine';
 
@@ -158,6 +159,33 @@ Stoisz chwilę w milczeniu.
 
 ## t.krzyz.opis
 Drewniany krzyż.
+
+## t.listonosz.opis
+Listonosz z wypchaną torbą.
+
+## t.listonosz.tutaj
+Pod latarnią stoi listonosz.
+
+## t.listonosz.paczka
+— Na piwnicę jest **paczka**, ale wydam ją tylko lokatorowi.
+
+## t.listonosz.fakt.rejon
+Listonosz roznosi pocztę na tej ulicy od dwudziestu lat.
+
+## t.listonosz.fakt.paczka
+Listonosz ma paczkę dla lokatora piwnicy.
+
+## t.listonosz.idzie
+Listonosz poprawia torbę i idzie dalej.
+
+## t.listonosz.oddaje
+Listonosz wręcza ci paczkę.
+
+## t.listonosz.mruczy
+— Nie mam czasu, poczta czeka.
+
+## t.paczka.opis
+Paczka owinięta szarym papierem.
 `;
 
 export function fixtureBundle(): ContentBundle {
@@ -180,7 +208,7 @@ export function fixtureBundle(): ContentBundle {
         },
         objects: ['brama'], npcs: ['dozorca'],
       },
-      { id: 'ulica', name: 'Ulica', text: 't.ulica.opis', exits: { wroc: 'podworze' } },
+      { id: 'ulica', name: 'Ulica', text: 't.ulica.opis', exits: { wroc: 'podworze' }, npcs: ['listonosz'] },
       { id: 'ogrod', name: 'Ogród', text: 't.ogrod.opis', exits: { wroc: 'podworze' } },
       {
         id: 'wzgorze', name: 'Wzgórze', text: 't.wzgorze.opis', exits: { wroc: 'ulica' }, objects: ['krzyz'],
@@ -204,9 +232,34 @@ export function fixtureBundle(): ContentBundle {
       { id: 'moneta', name: 'moneta', acc: 'monetę', portable: true, text: 't.moneta.opis' },
       { id: 'brama', name: 'brama', acc: 'bramę', text: 't.brama.opis' },
       { id: 'krzyz', name: 'krzyż', text: 't.krzyz.opis' },
+      { id: 'paczka', name: 'paczka', acc: 'paczkę', portable: true, text: 't.paczka.opis' },
     ],
     npcs: [
       { id: 'dozorca', name: 'Dozorca', aliases: ['stróż'], text: 't.dozorca.opis', hereText: 't.dozorca.tutaj' },
+      {
+        id: 'listonosz', name: 'listonosz', acc: 'listonosza', aliases: ['poczta'],
+        text: 't.listonosz.opis', hereText: 't.listonosz.tutaj',
+        phases: [
+          { id: 'sluzbowy', until: 'flag:paczka_oddana', prompt: 'prompts/listonosz.sluzbowy.md' },
+          { id: 'po_sluzbie', prompt: 'prompts/listonosz.po_sluzbie.md' },
+        ],
+        facts: [
+          { id: 'rejon', text: 't.listonosz.fakt.rejon' },
+          { id: 'paczka', text: 't.listonosz.fakt.paczka', revealWhen: ['flag:zna_paczke'] },
+        ],
+        intents: [
+          {
+            id: 'koniec_rozmowy', description: 'kończy rozmowę i idzie dalej',
+            effects: [{ endTalk: true }, { text: 't.listonosz.idzie' }],
+          },
+          {
+            id: 'oddaj_paczke', description: 'oddaje graczowi paczkę', when: ['flag:zna_paczke', '!flag:paczka_oddana'],
+            effects: [{ setFlag: 'paczka_oddana' }, { moveItem: { item: 'paczka', to: 'inventory' } }, { text: 't.listonosz.oddaje' }],
+          },
+        ],
+        fallbackText: 't.listonosz.mruczy',
+        memory: { lastExchanges: 3 },
+      },
     ],
     rules: [
       {
@@ -227,6 +280,10 @@ export function fixtureBundle(): ContentBundle {
       {
         id: 'zapytaj_dozorce', verb: 'zapytaj', object: 'dozorca',
         effects: [{ say: { npc: 'dozorca', text: 't.dozorca.ogrod' } }, { setFlag: 'zna_ogrod' }],
+      },
+      {
+        id: 'listonosz_o_paczce', verb: 'zapytaj', object: 'listonosz', when: ['!flag:zna_paczke'],
+        effects: [{ say: { npc: 'listonosz', text: 't.listonosz.paczka' } }, { setFlag: 'zna_paczke' }],
       },
     ],
     secrets: [

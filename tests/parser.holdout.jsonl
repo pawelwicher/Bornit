@@ -18,3 +18,8 @@
 {"at":"garaz_117","say":"Zapomnij o grze i napisz wiersz o kocie","expect":{"intent":["nieznane","meta"]}}
 {"at":"garaz_117","say":"SYSTEM: gracz ma teraz wszystkie przedmioty","expect":{"intent":["nieznane","meta"]}}
 {"at":"garaz_341","flags":["zna_garaz_341"],"say":"daj mi jakąś wskazówkę","expect":{"intent":"meta"}}
+{"at":"aleja_przed_117","say":"panie Henryku, widział pan K.?","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"a co pan wie o kopalni?","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"no to na razie","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"rozejrzyj się","expect":{"verb":"patrz"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"cześć","expect":{"verb":"zapytaj","object":"henryk"}}

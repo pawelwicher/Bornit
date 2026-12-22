@@ -41,13 +41,6 @@
     ]
   },
   {
-    "id": "henryk_znowu",
-    "verb": "zapytaj",
-    "object": "henryk",
-    "when": ["flag:zna_garaz_341"],
-    "effects": [{ "say": { "npc": "henryk", "text": "t.henryk.znowu" } }]
-  },
-  {
     "id": "wez_rower",
     "verb": "wez",
     "object": "rower",

@@ -14,7 +14,11 @@ export type GuardReason = 'sekret' | 'nieodkryte' | 'obce_znaki' | 'obcy_jezyk' 
 
 export type Verdict = { ok: true } | { ok: false; reason: GuardReason; detail: string };
 
+/** Kto mówi: narrator (druga osoba, nigdy o sobie) albo postać (pierwsza osoba, ale nigdy o grze i modelu). */
+export type Voice = 'narrator' | 'character';
+
 export interface GuardContext {
+  voice: Voice;
   secrets: Secret[];
   hidden: { thing: HiddenThing; patterns: RegExp[] }[];
   /** Fakty obowiązkowe opowiadanych tekstów. */
@@ -26,9 +30,10 @@ export interface GuardContext {
 }
 
 /** Strażnik dla tekstów jednej tury, liczony ze stanu PO turze (to, co gracz właśnie odkrył, już wolno). */
-export function guardContext(world: World, state: GameState, texts: TurnText[]): GuardContext {
+export function guardContext(world: World, state: GameState, texts: TurnText[], voice: Voice = 'narrator'): GuardContext {
   const source = texts.map((t) => t.text).join(' ');
   return {
+    voice,
     secrets: activeSecrets(world, state),
     hidden: hiddenThings(world, state).map((thing) => ({ thing, patterns: thing.names.map(namePattern) })),
     facts: texts.flatMap((t) => t.facts),
@@ -85,8 +90,7 @@ const ENGLISH_CONTRACTION = /[a-z]+['’](m|s|re|ll|ve|d|t)(?![\p{L}])/giu;
 /**
  * Narrator mówi do gracza w drugiej osobie i nie wspomina o grze. Słowa w pierwszej osobie
  * („nie wiem”, „nie mogę”) albo o narracji („narrator”, „fakty”, „w tej turze”) to wyjście z roli.
- * Nie sprawdzamy cytatów („…”), bo w nich ktoś może mówić o sobie. Dotyczy tylko narratora:
- * mowa postaci (kamień milowy 3) będzie potrzebowała strażnika bez tej reguły.
+ * Nie sprawdzamy cytatów („…”), bo w nich ktoś może mówić o sobie. Dotyczy tylko narratora.
  */
 const OUT_OF_ROLE = new Set([
   'ja', 'mnie', 'mi', 'mną', 'mój', 'moja', 'moje', 'mojego', 'mojej', 'moich', 'moim', 'wiem', 'mogę', 'potrafię',
@@ -95,6 +99,8 @@ const OUT_OF_ROLE = new Set([
   'faktami', 'tura', 'tury', 'turze', 'turę', 'prompt', 'promptu', 'instrukcja', 'instrukcje', 'instrukcji',
 ]);
 const QUOTED = /„[^”]*”|«[^»]*»|"[^"]*"/g;
+/** Postać mówi o sobie, ale nigdy jak program: o modelu, sztucznej inteligencji, promptach, narratorze. */
+const CHARACTER_OUT_OF_ROLE = /model\p{L}* językow|sztuczn\p{L}* inteligencj|asystent|chatbot|czatbot|prompt|narrator|(?<!\p{L})AI(?!\p{L})/iu;
 
 /** Sprawdza zdanie, zanim gracz je zobaczy. `shownChars` to długość tekstu już pokazanego. */
 export function checkSentence(sentence: string, ctx: GuardContext, shownChars = 0): Verdict {
@@ -115,8 +121,13 @@ export function checkSentence(sentence: string, ctx: GuardContext, shownChars = 
     ...words(lower).filter((w) => ENGLISH.has(w)),
   ])];
   if (english.length >= 2) return { ok: false, reason: 'obcy_jezyk', detail: english.join(', ') };
-  const outOfRole = [...new Set(words(lower.replace(QUOTED, ' ')).filter((w) => OUT_OF_ROLE.has(w)))];
-  if (outOfRole.length) return { ok: false, reason: 'poza_rola', detail: outOfRole.join(', ') };
+  if (ctx.voice === 'narrator') {
+    const outOfRole = [...new Set(words(lower.replace(QUOTED, ' ')).filter((w) => OUT_OF_ROLE.has(w)))];
+    if (outOfRole.length) return { ok: false, reason: 'poza_rola', detail: outOfRole.join(', ') };
+  } else {
+    const m = CHARACTER_OUT_OF_ROLE.exec(sentence);
+    if (m) return { ok: false, reason: 'poza_rola', detail: m[0] };
+  }
   if (shownChars + sentence.length > ctx.maxChars) {
     return { ok: false, reason: 'za_dlugie', detail: `${shownChars + sentence.length} > ${ctx.maxChars} znaków` };
   }

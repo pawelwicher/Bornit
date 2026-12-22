@@ -9,7 +9,7 @@ import {
 const plain = painter(false);
 /** Tekst tury do testów formatowania: pola dla narratora nie mają tu znaczenia. */
 const tt = (kind: TurnText['kind'], text: string, speaker?: string): TurnText => ({
-  kind, key: 't.x', text, facts: [], narrate: false, ...(speaker ? { speaker } : {}),
+  kind, key: 't.x', text, facts: [], narrate: false, voice: false, ...(speaker ? { speaker } : {}),
 });
 const world = loadWorld(readContent());
 const days = uiList(world, 't.ui.dni_tygodnia');

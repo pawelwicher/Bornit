@@ -1,8 +1,9 @@
 // Pętla tury: jedyne miejsce, gdzie składa się tura. Polecenie gracza rozumie parser
 // (port, w grze Bielik), a silnik sprawdza jego odpowiedź, zanim cokolwiek zmieni.
 import { checkAll } from './conditions.ts';
+import { talkPartner } from './npc.ts';
 import {
-  advanceTime, defaultAction, describeLocation, moveTo, runRules, SYS, TurnOutput, type TurnText,
+  advanceTime, defaultAction, describeLocation, moveTo, runRules, startTalk, SYS, TurnOutput, type TurnText,
 } from './rules.ts';
 import { buildScope, type TurnScope } from './scope.ts';
 import { cloneState, type GameState } from './state.ts';
@@ -135,7 +136,10 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
     out.event('nie_widzisz');
     out.reply(SYS.notHere);
   } else {
-    const match = { verb: cmd.verb ?? '', object: cmd.object, tool: cmd.tool, target: cmd.target };
+    // „Zapytaj” bez obiektu w trakcie rozmowy to wypowiedź do rozmówcy.
+    const object = cmd.verb === 'zapytaj' && cmd.object === null ? talkPartner(world, state) : cmd.object;
+    const match = { verb: cmd.verb ?? '', object, tool: cmd.tool, target: cmd.target };
+    if (match.verb === 'zapytaj' && object !== null && object in world.npcs) startTalk(state, object, out);
     if (!runRules(world, state, match, out)) defaultAction(world, state, match, out);
   }
 

@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type {
-  ContentBundle, GameDef, ItemDef, LocationDef, NpcDef, RuleDef, SecretDef, VerbDef,
+  ContentBundle, GameDef, ItemDef, LocationDef, NpcDef, RuleDef, SecretDef, VerbDef, World,
 } from '@bornit/engine';
 
 export const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -33,6 +33,17 @@ export function readContent(contentDir = CONTENT_DIR, lang = 'pl'): ContentBundl
       .sort()
       .map((f) => ({ name: `texts/${lang}/${f}`, content: readFileSync(path.join(textsDir, f), 'utf8') })),
   };
+}
+
+/** Prompty faz postaci: ścieżka z npcs.json (np. `prompts/henryk.md`) → treść pliku. */
+export function readNpcPrompts(world: World, contentDir = CONTENT_DIR): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const npc of Object.values(world.npcs)) {
+    for (const phase of npc.phases) {
+      out[phase.prompt] = readFileSync(contentPath(phase.prompt, contentDir), 'utf8').replace(/\r\n?/g, '\n');
+    }
+  }
+  return out;
 }
 
 /** Prompt z content/prompts, np. `parser` → content/prompts/parser.md. */

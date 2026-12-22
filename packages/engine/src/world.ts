@@ -74,6 +74,33 @@ export interface ItemDef {
   visibleWhen?: Condition[];
 }
 
+/** Faza osobowości postaci. Obowiązuje pierwsza faza, której `until` jest jeszcze niespełnione. */
+export interface NpcPhaseDef {
+  id: Id;
+  /** Faza się kończy, gdy warunek jest spełniony. Ostatnia faza zwykle go nie ma. */
+  until?: Condition;
+  /** Prompt postaci w tej fazie: ścieżka w content/, np. `prompts/henryk.md`. */
+  prompt: string;
+}
+
+/** Fakt, który postać zna i może powiedzieć, gdy warunek jest spełniony. */
+export interface NpcFactDef {
+  id: Id;
+  /** Tekst autorski faktu (wiedza postaci, nie wypowiedź). */
+  text: TextKey;
+  /** Bez warunku postać zna fakt od początku. */
+  revealWhen?: Condition[];
+}
+
+/** Akcja, o którą postać może poprosić silnik. Silnik sprawdza warunki i dopiero wtedy wykonuje efekty. */
+export interface NpcIntentDef {
+  id: Id;
+  /** Opis dla promptu postaci: kiedy wybrać tę akcję. */
+  description: string;
+  when?: Condition[];
+  effects: Effect[];
+}
+
 export interface NpcDef {
   id: Id;
   name: string;
@@ -81,11 +108,24 @@ export interface NpcDef {
   aliases?: string[];
   text: TextRef;
   hereText?: TextRef;
+  /** Fazy osobowości. Postać bez faz nie mówi głosem Bielika: jej wypowiedzi idą dosłownie. */
+  phases?: NpcPhaseDef[];
+  facts?: NpcFactDef[];
+  /** Akcje postaci poza `nic`, która jest zawsze dostępna. */
+  intents?: NpcIntentDef[];
+  /**
+   * Wypowiedź, gdy postać nie może odpowiedzieć sama (Bielik zawiódł, strażnik odrzucił, brak Ollamy).
+   * Może mieć warianty, np. inną, gdy gracz już zna fakt z rozmowy.
+   */
+  fallbackText?: TextRef;
+  memory?: { lastExchanges: number };
 }
 
 export type Effect =
   | { text: TextKey }
   | { say: { npc: Id; text: TextKey } }
+  /** Kończy rozmowę: następne polecenia nie trafiają już domyślnie do rozmówcy. */
+  | { endTalk: true }
   | { setFlag: string }
   | { clearFlag: string }
   | { take: Id }
@@ -161,6 +201,25 @@ export interface Item {
   visibleWhen: Condition[];
 }
 
+export interface NpcPhase {
+  id: Id;
+  until: Condition | null;
+  prompt: string;
+}
+
+export interface NpcFact {
+  id: Id;
+  text: TextKey;
+  revealWhen: Condition[];
+}
+
+export interface NpcIntent {
+  id: Id;
+  description: string;
+  when: Condition[];
+  effects: Effect[];
+}
+
 export interface Npc {
   id: Id;
   name: string;
@@ -168,6 +227,12 @@ export interface Npc {
   aliases: string[];
   text: TextRef;
   hereText: TextRef | null;
+  phases: NpcPhase[];
+  facts: NpcFact[];
+  intents: NpcIntent[];
+  fallbackText: TextRef | null;
+  /** Ile ostatnich wymian postać pamięta. */
+  memory: number;
 }
 
 export interface Rule {

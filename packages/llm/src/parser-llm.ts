@@ -50,6 +50,7 @@ export function buildParserPrompt(template: string, scope: TurnScope): string {
     obiekty: lines(scope.visible.map((o) => `- ${o.id}: ${describe(o.name, o.aliases)}${o.kind === 'npc' ? ', postać' : ''}`)),
     ekwipunek: lines(scope.inventory.map((o) => `- ${o.id}: ${describe(o.name, o.aliases)}`)),
     wyjscia: lines(scope.exits.map((e) => `- ${e.id}: ${describe(e.name, e.aliases)}`)),
+    rozmowa: scope.talkingTo ? `- ${scope.talkingTo.id}: ${scope.talkingTo.name}` : '(nikt)',
   };
   return template.replace(/\{\{([a-z]+)\}\}/g, (m, name: string) => lists[name] ?? m);
 }

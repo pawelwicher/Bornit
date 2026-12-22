@@ -27,6 +27,8 @@ export interface TurnScope {
   inventory: ScopeObject[];
   exits: ScopeExit[];
   verbs: VerbDef[];
+  /** Postać, z którą gracz właśnie rozmawia. Wypowiedzi bez imienia parser kieruje do niej. */
+  talkingTo: ScopeObject | null;
 }
 
 /** Widoczne przedmioty w bieżącej lokacji: najpierw w kolejności z lokacji, potem pozostałe (np. upuszczone). */
@@ -56,6 +58,8 @@ export function buildScope(world: World, state: GameState): TurnScope {
     if (!item) throw new Error(`Nieznany obiekt: ${id}`);
     return { id, name: item.name, aliases: item.aliases, kind: 'item' };
   };
+  // Jak talkPartner w npc.ts (bez importu, bo npc.ts korzysta z tego modułu): rozmówca musi stać obok.
+  const partner = state.talk.with !== null && npcsHere(world, state).includes(state.talk.with) ? state.talk.with : null;
   return {
     location: { id: loc.id, name: loc.name },
     visible: [...npcsHere(world, state), ...visibleItemsHere(world, state)].map(asObject),
@@ -65,5 +69,6 @@ export function buildScope(world: World, state: GameState): TurnScope {
       return { id, to: e.to, name: to?.name ?? e.to, aliases: to?.aliases ?? [] };
     }),
     verbs: Object.values(world.verbs),
+    talkingTo: partner !== null ? asObject(partner) : null,
   };
 }
