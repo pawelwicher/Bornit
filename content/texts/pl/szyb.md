@@ -1,4 +1,4 @@
-# Upał, szyb z drabiną i nadszybie o świcie 5 grudnia (szkic)
+# Upał, szyb z drabiną i nadszybie przed świtem 5 grudnia (szkic)
 
 <!-- Ostrzeżenia przed omdleniem. Progi takie jak kolory temperatury w nagłówku (38 i 43). -->
 ## t.upal.38
@@ -27,27 +27,27 @@ Stalowe drabiny, mokre i zimne, a co kilka metrów pomost. W górę, w górę i 
 
 ## t.nadszybie.wspinaczka
 Wspinasz się. Szczebel, szczebel, pomost, odpoczynek i znowu szczebel. Lampa wyciąga z ciemności tylko
-kawałek drabiny. Ręce drętwieją, potem przestajesz je czuć. Po godzinach nad głową robi się szaro i zimno,
-a w twarz wieje mróz.
+kawałek drabiny. Ręce drętwieją, potem przestajesz je czuć. Po godzinach nad głową pojawia się pomarańczowa łuna
+latarń, a w twarz wieje mróz.
 
 <!-- Zakończenia aktu II. Epilogi na rynku to kamień milowy 7: tu tylko wyjście i flagi. -->
 ## t.nadszybie.opis_wolny
-Nadszybie o świcie, puste i ciche. Wyczołgujesz się z przedziału drabinowego na zimny beton. W dyżurce
-za szybą dzwoni telefon, choć nikt w nim nie siedzi. Dzwoni i dzwoni.
+Nadszybie przed świtem, puste i ciche. Wyczołgujesz się z przedziału drabinowego na zimny beton. W dyżurce
+za szybą dzwoni telefon, choć nikt w niej nie siedzi. Dzwoni i dzwoni.
 
 ## t.nadszybie.opis_zatopione
-Nadszybie o świcie, puste i ciche. Wyczołgujesz się z przedziału drabinowego na zimny beton. Gdzieś
+Nadszybie przed świtem, puste i ciche. Wyczołgujesz się z przedziału drabinowego na zimny beton. Gdzieś
 pod tobą, osiemset pięćdziesiąt metrów niżej, woda zalewa gniazdo rudy.
 
 ## t.nadszybie.opis_ucieczka
-Nadszybie o świcie, puste i ciche. Wyczołgujesz się z przedziału drabinowego na zimny beton. Na dole
+Nadszybie przed świtem, puste i ciche. Wyczołgujesz się z przedziału drabinowego na zimny beton. Na dole
 wszystko zostało tak, jak było.
 
 ## t.nadszybie.cisza
-Świta. Na razie nie masz tu nic więcej do zrobienia.
+Do świtu jeszcze daleko. Na razie nie masz tu nic więcej do zrobienia.
 
 ## t.nadszybie.k
-Za tobą z przedziału wychodzi K. Siada na betonie, zadziera głowę i długo patrzy w szare niebo.
+Za tobą z przedziału wychodzi K. Siada na betonie, zadziera głowę i długo patrzy w nocne niebo.
 
 ## t.nadszybie.wydruki
 Pod kurtką szeleszczą wydruki z szafy.

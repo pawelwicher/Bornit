@@ -504,6 +504,66 @@ TABLICA_BIURA_PAL = {"k": "#1c1a26", "r": "#9c3229", "w": "#f2ece4", "p": "#bdb8
                      "P": "#f2ece4"}
 
 
+# ---------- Akt II: kopalnia ----------
+
+# Strażnik w oknie budki przy szlabanie, od pasa w górę: czapka z daszkiem (c, C daszek), wąsy (m),
+# kożuch narzucony na mundur (z futrzany kołnierz, u mundur), gazeta na kolanach w rękach (g, G druk).
+STRAZNIK = [
+    "....kkkkkk....",
+    "...kccccccck..",
+    "..kccccccccck.",
+    "..kkCCCCCCkk..",
+    "....kffffFk...",
+    "....kfefefk...",
+    "....kffffFk...",
+    "....kmmmmmk...",
+    ".....kfFFk....",
+    "..kkzzzzzzkk..",
+    ".kzzuuuuuuzzk.",
+    "kzzuuuuuuuuzzk",
+    "kzuuuuuuuuuuzk",
+    "kfggggggggggfk",
+    "kgGgGGgGgGGggk",
+    "kgggggggggggggk",
+]
+STRAZNIK_PAL = {"k": "#0e0c14", "c": "#2e4078", "C": "#151c3a", "f": "#dc9a6a", "F": "#b8704a",
+                "e": "#1c1a26", "m": "#9c98a6", "z": "#cf9a4c", "u": "#33200f", "g": "#dcd6d4",
+                "G": "#7d7a8c"}
+
+# Operator windy: młody, w kasku (w, W cień), w gumowym płaszczu (p, P cień), gumowce (b). Prawa ręka
+# uniesiona do linki sygnałowej (linkę rysuje scena), lewa wzdłuż ciała.
+OPERATOR = [
+    ".....kkkk.....",
+    "....kwwwwk....",
+    "...kwwwwwWk...",
+    "..kkkkkkkkkk..",
+    "....kffffk..kf",
+    "....kfefek..kf",
+    "....kffffk.kpk",
+    ".....kfFk..kpk",
+    "...kkppppkkpPk",
+    "..kpppppppPPk.",
+    ".kppppppppPPk.",
+    ".kppkpppppPPk.",
+    ".kppkppppppPk.",
+    ".kppkppppppPk.",
+    ".kppkppppppPk.",
+    ".kffkppppppPk.",
+    "..kk.kpppppPk.",
+    ".....kpppppPk.",
+    ".....kpppppPk.",
+    ".....kppkppPk.",
+    ".....kppkppPk.",
+    ".....kttktttk.",
+    ".....kttktttk.",
+    ".....kttktttk.",
+    "....kbbbkbbbk.",
+    "....kbbbkbbbbk",
+]
+OPERATOR_PAL = {"k": "#0e0c14", "w": "#e6c650", "W": "#9a7422", "f": "#dc9a6a", "F": "#b8704a",
+                "e": "#1c1a26", "p": "#244a26", "P": "#18301e", "t": "#2e2c3c", "b": "#1c1a26"}
+
+
 # Font 3x5 na szyldy i tabliczki. Szósty wiersz to ogonek (Ę, Ą) pod linią.
 FONT = {
     "A": [".w.", "w.w", "www", "w.w", "w.w"], "E": ["www", "w..", "ww.", "w..", "www"],

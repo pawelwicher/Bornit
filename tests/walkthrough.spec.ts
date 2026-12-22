@@ -6,7 +6,7 @@
 // model sprawdza osobno `npm run test:llm`.
 import { describe, expect, it } from 'vitest';
 import {
-  action, createInitialState, inventory, loadWorld, runTurn, startGame, turnsSince,
+  action, createInitialState, currentScene, inventory, loadWorld, runTurn, sceneName, startGame, turnsSince,
   type Command, type GameState, type ParserPort, type TurnResult,
 } from '@bornit/engine';
 import { readContent } from '@bornit/content';
@@ -35,13 +35,16 @@ function scriptedParser(steps: Step[]): ParserPort {
   };
 }
 
-async function play(steps: Step[], start: GameState = createInitialState(world)): Promise<GameState> {
+/** scenes: jeśli podane, zbiera nazwy grafik po każdej turze (bez powtórzeń pod rząd). */
+async function play(steps: Step[], start: GameState = createInitialState(world), scenes?: string[]): Promise<GameState> {
   const parser = scriptedParser(steps);
   let state = start;
   for (const step of steps) {
     const r = await runTurn(world, state, step.say, { parser });
     expect(r.understood, step.say).toBe(true);
     step.check?.(r);
+    const scene = sceneName(r.location.scene ?? '') ?? '-';
+    if (scenes && scenes.at(-1) !== scene) scenes.push(scene);
     state = r.state;
   }
   return state;
@@ -775,7 +778,14 @@ const LOADER: Step[] = [
 
 describe('akt II: przejście główne', () => {
   it('najkrótsza droga: płytka w slocie, K. i wydruki na górze, w 70 turach ze 120', async () => {
-    const state = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FREE, CLIMB], await atStation());
+    const seen: string[] = [];
+    const state = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FREE, CLIMB], await atStation(), seen);
+    expect(seen).toEqual([
+      'brama_kopalni', 'winda', 'stacja_przy_windzie', 'korytarz_z_rurami', 'hala_z_kolumnami', 'hala_srodek', 'kapliczka',
+      'hala_srodek', 'przed_pracownia', 'przed_pracownia_otwarte', 'laboratorium', 'rozdzielnia', 'laboratorium_komora',
+      'zamknieta_komora', 'laboratorium_komora', 'archiwum_pracowni', 'archiwum_pracowni_otwarta', 'laboratorium_komora',
+      'gniazdo', 'gniazdo_wolny', 'laboratorium_wolny', 'szyb_z_drabina', 'nadszybie',
+    ]);
     // Upał zabija po 120 turach od tąpnięcia; najkrótsza droga musi zostawić graczowi zapas.
     expect(since(state)).toBeLessThanOrEqual(70);
     expect(state.flags).toMatchObject({ zakonczenie_wolny: true, k_wyprowadzony: true, wydruki_wyniesione: true });
@@ -783,12 +793,19 @@ describe('akt II: przejście główne', () => {
   });
 
   it('zalanie gniazda: drzwi pracowni ryglują się, dźwignia je otwiera, a ładowarka odkopuje drogę do drabiny', async () => {
-    const state = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FLOOD, ...LOADER, CLIMB], await atStation());
+    const seen: string[] = [];
+    const state = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FLOOD, ...LOADER, CLIMB], await atStation(), seen);
+    expect(seen.slice(17)).toEqual([
+      'laboratorium_komora', 'rozdzielnia', 'laboratorium_komora', 'gniazdo', 'laboratorium_zalane_komora', 'rozdzielnia',
+      'laboratorium_zalane_komora', 'przed_pracownia_otwarte', 'hala_srodek', 'hala_z_kolumnami', 'warsztat',
+      'korytarz_z_rurami_ladowarka', 'stacja_przy_windzie_ciemno', 'szyb_z_drabina', 'nadszybie',
+    ]);
     expect(state.flags).toMatchObject({ zakonczenie_zatopione: true, k_wyprowadzony: true, wydruki_wyniesione: true });
     expect(state.flags['zakonczenie_wolny']).toBeUndefined();
   });
 
   it('bez płytki i bez decyzji: ucieczka sama, K. zostaje w komorze', async () => {
+    const seen: string[] = [];
     const state = await play([
       ...GATE.map((s) => (s.say === 'pokaż strażnikowi przepustkę'
         ? { ...s, check: (r: TurnResult) => expect(all(r)).toContain('Strażnik zerka na zdjęcie') }
@@ -803,7 +820,11 @@ describe('akt II: przejście główne', () => {
       { say: 'wyjdź', cmd: go('wyjdz') },
       { say: 'wyjdź z pracowni', cmd: go('wyjdz') },
       ...LOADER, CLIMB,
-    ], await atStation(ACT_ONE_NO_MODEM));
+    ], await atStation(ACT_ONE_NO_MODEM), seen);
+    expect(seen.slice(10)).toEqual([
+      'laboratorium', 'gniazdo', 'laboratorium', 'przed_pracownia_otwarte', 'hala_srodek', 'hala_z_kolumnami', 'warsztat',
+      'korytarz_z_rurami_ladowarka', 'stacja_przy_windzie_ciemno', 'szyb_z_drabina', 'nadszybie',
+    ]);
     expect(state.flags['zakonczenie_ucieczka']).toBe(true);
     expect(state.flags['k_wyprowadzony']).toBeUndefined();
     expect(state.npcs['k']).toBe('zamknieta_komora');
@@ -1090,13 +1111,17 @@ describe('akt II: ślepe uliczki i czas', () => {
         say: 'idź do kolumny 19', cmd: go('kolumna_19'),
         check: (r) => {
           expect(r.location.id).toBe('hala_z_kolumnami');
+          expect(r.location.scene).toBe('scenes/hala_z_kolumnami_woda.png');
           expect(all(r)).toContain('Zostaje droga górą.');
         },
       },
       { say: 'idź do kolumny 27', cmd: go('kolumna_27'), check: (r) => expect(r.location.id).toBe('hala_gorna') },
       { say: 'idź do kolumny 40', cmd: go('kolumna_40'), check: (r) => expect(r.location.id).toBe('hala_slepa') },
       { say: 'wracaj do kolumny 27', cmd: go('kolumna_27') },
-      { say: 'idź do kolumny 35', cmd: go('kolumna_35'), check: (r) => expect(r.location.id).toBe('hala_srodek') },
+      {
+        say: 'idź do kolumny 35', cmd: go('kolumna_35'),
+        check: (r) => expect(r.location).toMatchObject({ id: 'hala_srodek', scene: 'scenes/hala_srodek_woda.png' }),
+      },
       {
         say: 'wracaj do kolumny 19', cmd: go('kolumna_19'),
         check: (r) => expect(r.location.id).toBe('hala_srodek'),
@@ -1123,10 +1148,17 @@ describe('akt II: ślepe uliczki i czas', () => {
           expect(all(r)).toContain('Tędy nie przejdziesz.');
         },
       },
-      { say: 'rozejrzyj się', cmd: action('patrz'), check: (r) => expect(all(r)).toContain('Spod skał wystaje łyżka ładowarki.') },
+      {
+        say: 'rozejrzyj się', cmd: action('patrz'),
+        check: (r) => {
+          expect(all(r)).toContain('Spod skał wystaje łyżka ładowarki.');
+          expect(r.location.scene).toBe('scenes/korytarz_z_rurami_zasypana_ladowarka.png');
+        },
+      },
       { say: 'idź do hali', cmd: go('hala') },
       { say: 'wracaj na górną część hali', cmd: go('kolumna_27') },
       { say: 'idź do kolumny 35', cmd: go('kolumna_35') },
+      { say: 'rozejrzyj się w hali', cmd: action('patrz'), check: (r) => expect(r.location.scene).toBe('scenes/hala_srodek_pekniecie.png') },
       { say: 'przejdź przez pęknięcie', cmd: go('pekniecie'), check: (r) => expect(r.location.id).toBe('szyb_z_drabina') },
       CLIMB,
     ], shake.at(-1)!.state);
@@ -1155,5 +1187,25 @@ describe('akt II: ślepe uliczki i czas', () => {
     // Po powrocie ostrzeżenia przychodzą znowu.
     const again = await waitUntil(faint.state, (r) => (r.state.temperature ?? 0) >= 38);
     expect(all(again.at(-1)!)).toContain('Pot zalewa ci oczy');
+  });
+});
+
+describe('akt II: grafiki, do których główne przejścia nie dochodzą', () => {
+  const at = (location: string, flags: string[], change: (s: GameState) => void = () => {}) => {
+    const s = createInitialState(world);
+    s.location = location;
+    for (const f of flags) s.flags[f] = true;
+    change(s);
+    return sceneName(currentScene(world, s) ?? '');
+  };
+
+  it('warsztat bez ładowarki, zalane laboratorium przy zamkniętej komorze, korytarz przed odgarnięciem', () => {
+    expect(at('warsztat', [])).toBe('warsztat');
+    expect(at('warsztat', ['rumowisko_odgarniete'], (s) => { s.items['ladowarka'] = 'korytarz_z_rurami'; })).toBe('warsztat_pusty');
+    expect(at('laboratorium', ['gniazdo_zalane', 'pracownia_zablokowana'])).toBe('laboratorium_zalane');
+    expect(at('korytarz_z_rurami', ['tapniecie', 'droga_zasypana'])).toBe('korytarz_z_rurami');
+    // Ładowarka odgarnęła rumowisko już po drugim wstrząsie: stoi w korytarzu, nie pod gruzem.
+    expect(at('korytarz_z_rurami', ['wstrzas_2', 'rumowisko_odgarniete'], (s) => { s.items['ladowarka'] = 'korytarz_z_rurami'; }))
+      .toBe('korytarz_z_rurami_ladowarka');
   });
 });

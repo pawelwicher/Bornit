@@ -14,6 +14,10 @@ P = {  # wybrane kolory z palety "Lubin '87" (arcade_convert.py)
 }
 P.update(gr1="#1f3a24", gr2="#3a6b3a", gr3="#6c9a4a", gr4="#a7c46a",
          blue2="#3d5ea8", blue3="#6f93d1")
+# Kopalnia (akt II): bornit (fiolet jak pawie pióro), ruda świecąca od środka, zielony ekran
+# terminala, czerwone światło awaryjne i zimne jarzeniówki.
+P.update(vi1="#3c1e5e", vi2="#6c3c9c", vi3="#a070cc", vig="#c080f0",
+         ph1="#0a3018", ph2="#60e070", al="#ff4020", tube="#e8fff8")
 
 RAMPS = {
     "concrete": ["#1c1a26", "#2e2c3c", "#45435a", "#5f5d72", "#7d7a8c", "#9c98a6", "#bdb8c0", "#dcd6d4", "#f2ece4"],
@@ -29,7 +33,15 @@ RAMPS = {
     # Niebo po zmroku: od granatu u góry do ciepłej łuny nad horyzontem, i niebo nocne.
     "dusk": ["#0c0e1e", "#151c3a", "#1f2c58", "#2e3a6a", "#4a4a78", "#6e5a7a", "#a0707a", "#d08a6a"],
     "night": ["#07080f", "#0c0e1e", "#121834", "#1a2448", "#243058", "#2e3c66"],
+    # Bornit: fiolet przechodzący w granat; miedź daje rampa "wood".
+    "violet": ["#100a1c", "#1e1034", "#321a52", "#4a2672", "#663492", "#8448ae", "#a86cc8", "#d0a0e4"],
+    # Rampy, które świecą same (bez ściemniania po zmroku i pod ziemią), jak "light".
+    "aura": ["#5a2a8a", "#8a4ac0", "#b878e8", "#e0b8ff", "#f8ecff"],
+    "phosphor": ["#04140a", "#0a2a14", "#12441e", "#1e6a2c", "#32983c", "#5cc85a", "#a8f09a"],
+    "alarm": ["#7a1010", "#b82418", "#e84a2c", "#ff8a5c", "#ffd0b0"],
+    "coldlight": ["#9cc0c4", "#c8e6e6", "#eefcfa", "#ffffff"],
 }
+GLOW = ("light", "aura", "phosphor", "alarm", "coldlight")  # rampy materiałów świecących
 NIGHT_TINT = "#141c3a"  # granat, w który wieczorem i nocą przechodzą cienie
 LAMP_TINT = "#e6a050"   # ciepłe światło żarówek i latarń po zmroku
 MAT = {  # materiał projektowy -> (rampa, jasność bazowa, faktura)
@@ -44,6 +56,9 @@ MAT = {  # materiał projektowy -> (rampa, jasność bazowa, faktura)
     "sky": ("sky", 0.82, None), "blue3": ("sky", 0.5, None), "blue2": ("navy", 0.66, None),
     "gr1": ("green", 0.22, "leaf"), "gr2": ("green", 0.45, "leaf"), "gr3": ("green", 0.68, "leaf"),
     "gr4": ("green", 0.86, "leaf"),
+    "vi1": ("violet", 0.3, "speck"), "vi2": ("violet", 0.56, "speck"), "vi3": ("violet", 0.82, "speck"),
+    "vig": ("aura", 0.7, None), "ph1": ("phosphor", 0.22, None), "ph2": ("phosphor", 0.86, None),
+    "al": ("alarm", 0.6, None), "tube": ("coldlight", 0.8, None),
 }
 TEX_AMP = {"speck": 0.08, "streak": 0.07, "grain": 0.07, "leaf": 0.16}
 

@@ -138,7 +138,7 @@ Akt II to wyścig z czasem w odciętej części kopalni: gracz ma około 120 tur
 - **Wydruki** leżą w osobnej małej lokacji, archiwum pracowni za laboratorium. Ma `scriptOnly` i własną grafikę, a terminala nie ma w kadrze.
 - **BORNIT** mówi wielkimi literami jak terminal: Bielik pisze zwyczajnie, strażnik sprawdza ten tekst, a gra zamienia go na wielkie litery dopiero przed pokazaniem. Rozmawia się z nim przy terminalu w laboratorium, a przez telefony kopalniane odzywa się jako fałszywy dyspozytor.
 - **K.** Wolną rozmowę prowadzi Bielik, ale prawdę o drugim zastosowaniu BORNIT-a K. mówi tekstem autorskim, pokazanym dosłownie. Po uwolnieniu idzie z graczem.
-- **Granica kamieni milowych.** Kamień 6 kończy się wyjściem z kopalni po jednej z trzech decyzji, z tymczasową planszą i flagami dla epilogu. Epilogi, dedykacja, dźwięk, efekty w przeglądarce (drganie, ciemność poza plamą lampy), zapis gry na dysk i podpowiedzi to kamień 7.
+- **Granica kamieni milowych.** Kamień 6 kończy się wyjściem z kopalni po jednej z trzech decyzji, z tymczasową planszą i flagami dla epilogu. Epilogi, dedykacja, dźwięk, efekty w przeglądarce (drganie przy wstrząsie), zapis gry na dysk i podpowiedzi to kamień 7.
 
 ```
 stacja → brama → winda → stacja przy windzie ─ szyb z drabiną (wyjście)
@@ -936,6 +936,16 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 
 **Lokacje bez zdjęć**, czyli wnętrza i cała kopalnia, rysuje się z opisu. Wzorem kompozycji mogą być zdjęcia archiwalne, np. z kronik ZG Lubin w Bibliotece Miedziowej, albo makieta z kartonu sfotografowana jako szkic perspektywy. Rysunek i tak powstaje w kodzie, więc styl zostaje spójny.
 
+**Grafika aktu II** (decyzje z 22 grudnia):
+
+- **Ciemność w grafice.** Pod ziemią renderer pracuje w trybie `"pora": "lampa"`: cały obraz ginie w zimnej ciemności, a materiał w pełnym kolorze wydobywa tylko światło z `light()`: plama lampy górniczej (białej, lekko ciepłej, o miękkiej krawędzi) i to, co świeci samo (świeca, iskry, ekran, żarówka). Tryb `"awaryjne"` to czerwone światło awaryjne w zalanym laboratorium, a `"jarzeniowki"` jasne wnętrze w zimnym, lekko zielonkawym świetle (stacja przy windzie przed tąpnięciem, laboratorium).
+- **Nowe rampy:** `violet` (bornit: fiolet, granat i miedź jak pawie pióro), `aura` (ruda świecąca od środka), `phosphor` (zielony ekran terminala), `alarm` (czerwone lampki) i `coldlight` (jarzeniówki). Rampy świecące (`GLOW` w `palette.py`) nie ciemnieją ani po zmroku, ani pod ziemią.
+- **Wspólne elementy kopalni** w `tools/graphics/mine.py` (jak rośliny we `flora.py`): ściana skały z warstwami rudy, kolumny z malowanym numerem, kotwy w stropie, rury, kable, lutnia wentylacyjna, rumowisko, czarna woda z odbiciem lampy i plama światła lampy do `light()`.
+- **K. tylko w komorze.** Rysowany jest raz, na pryczy w zamkniętej komorze. Gdy idzie z graczem, grafiki go nie pokazują.
+- **Tablica pamiątkowa i mapa są nieczytelne.** Data z tablicy to szyfr do pracowni, więc jest tylko w tekście. Wydruki w archiwum to składany papier z perforacją: bez zdjęć, ludzi i twarzy (zasady wątku zbrodni).
+- **Nadszybie nocą.** Gra kończy akt II o 4:30, więc nadszybie jest nocne: lampy sodowe i oświetlone okno dyżurki. Teksty mówią „przed świtem”.
+- **Bez zdjęć wzorcowych.** Kopalnia jest rysowana z opisu w tym dokumencie.
+
 **Lista grafik** w kolejności gry. Status zmieniasz w ostatniej kolumnie. Zdjęcia wzorcowe leżą w `docs/zdjecia/` i służą tylko jako wzór kompozycji: nie trafiają do gry, a w scenie z 1987 roku nie ma dzisiejszych budynków, samochodów ani tablic.
 
 | Lokacja | Akt | Wzór kompozycji | Status |
@@ -954,26 +964,31 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 | Ulica z notariuszem | I | Twoje zdjęcie (`zdjecia/ulica_z_notariuszem.jpg`), kamienice i lipy | Szkic gotowy: w dzień i o zmierzchu, kamera ukosem na drzwi biura z emaliowaną tablicą i kartką za szybką |
 | Biuro notarialne, wnętrze | I | opis w dokumencie | Szkic gotowy: notariusz za biurkiem (sprite), szafy z segregatorami, lamperia, okno z firanką, godło |
 | Stacja Lubin Kopalnia | I | Twoje zdjęcie (`zdjecia/stacja_lubin_kopalnia.jpg`), noc, bez nowego budynku: z kadru zostają tory, wagony z rudą i wieża szybu w tle | Szkic gotowy: nocą, peron z zegarem na dziesiątej, nastawnia, wagony z rudą, ścieżka między torami do wieży szybu |
-| Brama i okienko z lampami | II | zdjęcia archiwalne albo makieta | Do narysowania |
-| Winda | II | opis w dokumencie | Do narysowania |
-| Stacja przy windzie | II | makieta albo zdjęcia archiwalne | Do narysowania |
-| Korytarz z rurami | II | makieta | Do narysowania |
-| Hala z kolumnami (3–4 grafiki labiryntu) | II | makieta | Do narysowania |
-| Warsztat z ładowarką | II | zdjęcia archiwalne | Do narysowania |
-| Kapliczka św. Barbary | II | opis w dokumencie | Do narysowania |
-| Drzwi pracowni | II | opis w dokumencie | Do narysowania |
-| Laboratorium | II | zdjęcia archiwalne albo makieta | Do narysowania |
-| Rozdzielnia | II | opis w dokumencie | Do narysowania |
-| Zamknięta komora | II | opis w dokumencie | Do narysowania |
-| Gniazdo bornitu | II | opis w dokumencie | Do narysowania |
-| Szyb z drabiną | II | makieta | Do narysowania |
+| Brama kopalni | II | opis w dokumencie | Szkic gotowy: nocą, szlaban, latarnia, okienko lampiarni, wieża szybu, strażnik w budce |
+| Winda | II | opis w dokumencie | Szkic gotowy: widok wzdłuż klatki z siatki, żarówka, operator przy kracie z ręką na lince |
+| Stacja przy windzie | II | opis w dokumencie | Szkic gotowy: w świetle jarzeniówek; po tąpnięciu w świetle lampy, krata na jednym zawiasie |
+| Korytarz z rurami | II | opis w dokumencie | Szkic gotowy: rumowisko; odgarnięte z ładowarką; ładowarka pod gruzem |
+| Hala, kolumna 12 | II | opis w dokumencie | Do narysowania: sucho i z wodą |
+| Hala, kolumna 27 | II | opis w dokumencie | Do narysowania: niski strop, rozwidlenie |
+| Hala, kolumna 40 | II | opis w dokumencie | Do narysowania: osiadły strop, płyty skały |
+| Hala, kolumna 31 | II | opis w dokumencie | Do narysowania: zwykła, z wodą, z wodą i pęknięciem |
+| Warsztat z ładowarką | II | opis w dokumencie | Do narysowania: z ładowarką i pusty |
+| Kapliczka św. Barbary | II | opis w dokumencie | Do narysowania: obrazek, kwiaty w słoiku, płomyk świecy |
+| Przed Pracownią nr 7 | II | opis w dokumencie | Do narysowania: drzwi zamknięte i uchylone |
+| Laboratorium | II | opis w dokumencie | Do narysowania: komora zamknięta; otwarta; BORNIT wolny; zalane (komora zamknięta i otwarta) |
+| Archiwum pracowni | II | opis w dokumencie | Do narysowania: szafa zamknięta i otwarta z wydrukami |
+| Rozdzielnia | II | opis w dokumencie | Do narysowania: dym, iskry, dźwignia, wyłącznik z plombą |
+| Zamknięta komora | II | opis w dokumencie | Do narysowania: K. na pryczy, żarówka w kratce |
+| Gniazdo bornitu | II | opis w dokumencie | Do narysowania: w świetle lampy; jarzące się od środka z diodami modemu |
+| Szyb z drabiną | II | opis w dokumencie | Do narysowania: pomosty i drabiny w ciemność, światło z góry |
+| Nadszybie | II | opis w dokumencie | Do narysowania: nocą |
 | Rynek o świcie | epilog | Twoje zdjęcie rynku (`zdjecia/rynek.jpg`), światło świtu | Jest zdjęcie |
 
 **Efekty**
 
 - Przy wejściu do lokacji obraz pojawia się wiersz po wierszu z góry na dół, z kolorowymi pasami pod wczytywanym wierszem, jak przy wczytywaniu z taśmy (zrobione, około 0,9 s). Inny wariant tego samego miejsca pojawia się od razu (zrobione).
 - Kiedy Bielik myśli, mruga znak „>” w wierszu polecenia (zrobione). Mrugająca ramka ekranu później.
-- Pod ziemią obraz jest ciemny poza plamą światła lampy.
+- Pod ziemią obraz jest ciemny poza plamą światła lampy. Ciemność jest częścią grafiki (tryb `lampa` w rendererze), więc przeglądarka niczego nie zaciemnia (zrobione w grafikach aktu II).
 - Wstrząs: drganie obrazu o 2 piksele i chwilowe ściemnienie.
 
 **Muzyka i dźwięk.** Każdy obszar gry ma własny ambient, a na nim grają efekty lokacji i zdarzeń. Przy zmianie obszaru ambient przechodzi w następny w ciągu około 2 sekund.

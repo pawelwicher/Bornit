@@ -58,6 +58,16 @@ PREVIEW = {
     "ulica_z_notariuszem_wieczor": ("SOBOTA 28.11.1987  16:30", ["t.ulica_z_notariuszem.opis"]),
     "biuro_notarialne": ("PIĄTEK 04.12.1987  8:12", ["t.biuro_notarialne.opis", "t.notariusz.tutaj"]),
     "stacja_lubin_kopalnia": ("PIĄTEK 04.12.1987  22:00", ["t.stacja_lubin_kopalnia.opis"]),
+    # Akt II: pod ziemią nagłówek gry pokazuje też temperaturę, tu tylko zegar.
+    "brama_kopalni": ("PIĄTEK 04.12.1987  22:12", ["t.brama_kopalni.opis", "t.straznik.tutaj"]),
+    "winda": ("PIĄTEK 04.12.1987  22:24", ["t.winda.opis", "t.operator_windy.tutaj"]),
+    "stacja_przy_windzie": ("PIĄTEK 04.12.1987  22:35", ["t.stacja_przy_windzie.opis"]),
+    "stacja_przy_windzie_ciemno": ("PIĄTEK 04.12.1987  23:58", ["t.stacja_przy_windzie.opis_ciemno"]),
+    "korytarz_z_rurami": ("PIĄTEK 04.12.1987  22:47", ["t.korytarz_z_rurami.opis", "t.rumowisko.tutaj"]),
+    "korytarz_z_rurami_ladowarka": ("PIĄTEK 04.12.1987  23:55", ["t.korytarz_z_rurami.opis",
+                                                                "t.rumowisko.tutaj_odgarniete"]),
+    "korytarz_z_rurami_zasypana_ladowarka": ("SOBOTA 05.12.1987  0:31", ["t.korytarz_z_rurami.opis",
+                                                                         "t.rumowisko.tutaj_z_ladowarka"]),
 }
 
 
@@ -77,8 +87,12 @@ def texts():
 
 
 def location_names():
-    data = json.loads((REPO / "content" / "world" / "locations.json").read_text(encoding="utf-8"))
-    return {loc["id"]: loc["name"] for loc in data}
+    """Nazwy lokacji ze wszystkich aktów (content/world/locations.json i podkatalogi aktów)."""
+    world = REPO / "content" / "world"
+    out = {}
+    for f in [world / "locations.json", *sorted(world.glob("*/locations.json"))]:
+        out.update({loc["id"]: loc["name"] for loc in json.loads(f.read_text(encoding="utf-8"))})
+    return out
 
 
 def text(d, x, y, s, color):

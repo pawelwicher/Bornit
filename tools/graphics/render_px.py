@@ -32,7 +32,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
-from palette import P, RAMPS, MAT, TEX_AMP, NIGHT_TINT, LAMP_TINT, hx  # noqa: E402
+from palette import P, RAMPS, MAT, GLOW, TEX_AMP, NIGHT_TINT, LAMP_TINT, hx  # noqa: E402
 
 KEYS = list(P.keys())
 INK = KEYS.index("ink")
@@ -46,6 +46,18 @@ PORY = {
     "dzien": {"mul": 0.0, "add": 0.0, "cool": 0.0, "sky": "sky", "sky_top": None, "sky_bottom": None},
     "wieczor": {"mul": 0.45, "add": 0.1, "cool": 0.45, "sky": "dusk", "sky_top": 0.05, "sky_bottom": 0.95},
     "noc": {"mul": 0.5, "add": 0.1, "cool": 0.6, "sky": "night", "sky_top": 0.1, "sky_bottom": 0.75},
+    # Pod ziemią (akt II). "dark": ciemność, z której światło z light() wydobywa materiał w pełnym
+    # kolorze (0 ciemno, 0,3 pełne światło, więcej to prześwietlony środek plamy). "tint": domieszka
+    # w cieniu, "lamp" i "lamp_k": domieszka w świetle.
+    # lampa: tylko lampa górnicza i to, co świeci samo (świeca, iskry, ekran); światło białe, lekko ciepłe.
+    "lampa": {"mul": 0.85, "add": 0.16, "cool": 0.72, "tint": "#06070f", "lamp": "#f6e4c4", "lamp_k": 0.14,
+              "dark": True, "sky": "night", "sky_top": 0.05, "sky_bottom": 0.3},
+    # awaryjne: czerwone światło awaryjne w zalanym laboratorium.
+    "awaryjne": {"mul": 0.7, "add": 0.1, "cool": 0.6, "tint": "#2a0408", "lamp": "#e8402c", "lamp_k": 0.42,
+                 "dark": True, "sky": "night", "sky_top": 0.05, "sky_bottom": 0.3},
+    # jarzeniowki: jasne wnętrze w zimnym, lekko zielonkawym świetle (stacja przy windzie, laboratorium).
+    "jarzeniowki": {"mul": 0.0, "add": 0.0, "cool": 0.12, "tint": "#a0d4c8", "lamp": "#a0d4c8", "lamp_k": 0.12,
+                    "sky": "sky", "sky_top": None, "sky_bottom": None},
 }
 
 
@@ -109,6 +121,8 @@ def render(idx, light, pora="dzien", horizon=None):
     thr2 = (thr + 0.5) % 1.0                                 # drugi próg: przejście światło/półmrok
     # Gdzie scena daje światło (latarnia, okno), kolory zostają ciepłe; dalej przechodzą w granat.
     warm = np.clip(np.maximum(light, 0) / 0.2, 0, 1) > thr2
+    if p.get("dark"):                                        # pod ziemią ciepło dopiero w plamie światła
+        warm = np.clip((light - 0.06) / 0.25, 0, 1) > thr2
     out = np.zeros((h, w, 3), np.uint8)
     ys = np.arange(h)[:, None] * np.ones((1, w))
     for i, key in enumerate(KEYS):
@@ -116,7 +130,7 @@ def render(idx, light, pora="dzien", horizon=None):
         if not m.any() or i == INK:
             continue
         ramp, base, t = MAT[key]
-        glows = ramp == "light"                              # żarówki, okna, lampy świecą same
+        glows = ramp in GLOW                                 # żarówki, okna, lampy, ekran świecą same
         sky = key in SKY_KEYS
         v = np.full((h, w), base, np.float32)
         if t:
@@ -129,18 +143,25 @@ def render(idx, light, pora="dzien", horizon=None):
                 k = np.clip(np.where(ys <= horizon, ys, 2 * horizon - ys) / horizon, 0, 1)
                 v = p["sky_top"] + (p["sky_bottom"] - p["sky_top"]) * k ** 1.5
             ramp = p["sky"]
-        else:
-            if not glows:
-                v = v * (1 - p["mul"]) - p["add"]
+        elif glows:
             v = v + light
+        elif p.get("dark"):
+            # Pod ziemią światło nie dodaje jasności do ciemności, tylko odsłania materiał:
+            # w pełnym świetle ma swoją jasność i fakturę, a środek plamy jest prześwietlony.
+            lit = np.clip(light / 0.32, 0, 1) ** 0.8
+            dim = v * (1 - p["mul"]) - p["add"]
+            v = dim + (v - dim) * lit + np.minimum(light, 0) + 0.4 * np.maximum(light - 0.32, 0)
+        else:
+            v = v * (1 - p["mul"]) - p["add"] + light
         cols = RAMPS[ramp]
         q = np.clip(v, 0, 1) * (len(cols) - 1)
         lo = np.floor(q).astype(int)
         pick = np.clip(lo + (q - lo > thr), 0, len(cols) - 1)
         pal = np.stack([hx(c) for c in cols])
         if p["cool"] and not glows and not sky:
-            night = cooled(cols, p["cool"])
-            lamp = cooled(cols, 0.22, LAMP_TINT)             # w świetle lampy odcień cieplejszy
+            night = cooled(cols, p["cool"], p.get("tint", NIGHT_TINT))
+            # w świetle lampy odcień cieplejszy (pod ziemią: barwa lampy górniczej albo awaryjnej)
+            lamp = cooled(cols, p.get("lamp_k", 0.22), p.get("lamp", LAMP_TINT))
             out[m] = np.where(warm[m][:, None], lamp[pick[m]], night[pick[m]])
         else:
             out[m] = pal[pick[m]]
@@ -155,8 +176,8 @@ def render(idx, light, pora="dzien", horizon=None):
         ramp_name, base, _ = MAT[key]
         if base <= 0.25:
             out[y, x] = hx("#0e0c14")
-        elif p["cool"] and ramp_name != "light" and not warm[y, x]:
-            out[y, x] = cooled(RAMPS[ramp_name][:1], p["cool"])[0]
+        elif p["cool"] and ramp_name not in GLOW and not warm[y, x]:
+            out[y, x] = cooled(RAMPS[ramp_name][:1], p["cool"], p.get("tint", NIGHT_TINT))[0]
         else:
             out[y, x] = hx(RAMPS[ramp_name][0])
     return out
