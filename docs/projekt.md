@@ -743,10 +743,10 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 
 | Lokacja | Akt | Wzór kompozycji | Status |
 | --- | --- | --- | --- |
-| Garaż 117, wnętrze | I | opis w dokumencie | Szkic gotowy |
-| Aleja przed garażem 117 | I | Twoje zdjęcie Katangi (`zdjecia/katanga_garaze.jpg`) | Szkic gotowy |
-| Przed garażem 341 | I | inne ujęcie alei na Katandze | Zdjęcie do zrobienia |
-| Garaż 341, wnętrze | I | jak garaż 117, inne ujęcie | Do narysowania |
+| Garaż 117, wnętrze | I | opis w dokumencie | Szkic gotowy: z kartką na podłodze i bez |
+| Aleja przed garażem 117 | I | Twoje zdjęcie Katangi (`zdjecia/katanga_garaze.jpg`) | Szkic gotowy: dzień i wieczór (garaż Henryka otwarty, żarówka) |
+| Przed garażem 341 | I | inne ujęcie alei na Katandze: rząd garaży na skos | Szkic gotowy: dzień i wieczór |
+| Garaż 341, wnętrze | I | jak garaż 117, inne ujęcie: drzwi na lewej ścianie, światło dnia | Szkic gotowy |
 | Giełda | I | Twoje zdjęcie (`zdjecia/gielda.jpg`), bez dzisiejszych busów | Jest zdjęcie |
 | Rynek, 16:00 | I | Twoje zdjęcie (`zdjecia/rynek.jpg`), zmierzch | Jest zdjęcie |
 | Budka telefoniczna na rynku | I | opis w dokumencie | Do narysowania |

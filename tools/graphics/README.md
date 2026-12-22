@@ -23,7 +23,7 @@ Wyniki:
 | --- | --- |
 | `palette.py` | Materiały (`P`), rampy kolorów (`RAMPS`), przypisanie materiał → rampa (`MAT`), siła faktur (`TEX_AMP`) |
 | `render_px.py` | Renderer: 640×240 → 320×120, światło, pora dnia, faktury, dithering, kontury |
-| `sprites.py` | Sprite'y stawiane piksel po pikselu: pan Henryk, cyfry, rower; `shade()` przyciemnia paletę po zmroku |
+| `sprites.py` | Sprite'y stawiane piksel po pikselu: pan Henryk, cyfry, rower, kłódka; `shade()` przyciemnia paletę po zmroku |
 | `screen_mock.py` | Podgląd ekranu gry z nazwą i opisem lokacji z `content/` |
 | `scenes/<id>.py` | Jedna lokacja: `VARIANTS`, `draw(v)`, `light(h, w, v)`, opcjonalnie `post(a, v)` |
 | `fonts/` | Press Start 2P (licencja OFL w `OFL.txt`), czcionka tymczasowa |

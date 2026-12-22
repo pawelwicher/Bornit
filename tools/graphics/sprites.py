@@ -41,7 +41,23 @@ HENRYK = [
 HENRYK_PAL = {"k": "#0e0c14", "c": "#45435a", "C": "#5f5d72", "f": "#dc9a6a", "F": "#b8704a",
               "g": "#2e2c3c", "j": "#1f2c58", "J": "#2e4078", "h": "#dc9a6a", "w": "#9c98a6",
               "t": "#2e2c3c", "s": "#1c1a26"}
-DIGITS = {"1": [".k.", "kk.", ".k.", ".k.", "kkk"], "7": ["kkk", "..k", ".k.", ".k.", ".k."]}
+DIGITS = {
+    "1": [".k.", "kk.", ".k.", ".k.", "kkk"],
+    "3": ["kkk", "..k", ".kk", "..k", "kkk"],
+    "4": ["k.k", "k.k", "kkk", "..k", "..k"],
+    "7": ["kkk", "..k", ".k.", ".k.", ".k."],
+}
+# Wyrwana kłódka ze skoblem, leżąca w trawie (przed garażem 341).
+KLODKA = [
+    ".ss...",
+    "s..s..",
+    "s..s..",
+    "kkkkk.",
+    "kbbbkw",
+    "kbkbkw",
+    "kkkkk.",
+]
+KLODKA_PAL = {"k": "#1c1a26", "b": "#9c98a6", "s": "#bdb8c0", "w": "#5f5d72"}
 
 
 def shade(pal, k, tint=NIGHT_TINT):

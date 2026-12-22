@@ -34,6 +34,9 @@ PREVIEW = {
     "garaz_117": ("SOBOTA 28.11.1987 19:20", ["t.garaz_117.opis"]),
     "aleja_przed_117": ("SOBOTA 28.11.1987  8:16", ["t.aleja_przed_117.opis", "t.henryk.tutaj"]),
     "aleja_przed_117_wieczor": ("SOBOTA 28.11.1987 19:13", ["t.aleja_przed_117.opis", "t.henryk.tutaj"]),
+    "aleja_przed_341": ("SOBOTA 28.11.1987  8:25", ["t.aleja_przed_341.opis", "t.klodka_341.tutaj"]),
+    "aleja_przed_341_wieczor": ("SOBOTA 28.11.1987 19:05", ["t.aleja_przed_341.opis", "t.klodka_341.tutaj"]),
+    "garaz_341": ("SOBOTA 28.11.1987  8:26", ["t.garaz_341.opis", "t.stare_radio.tutaj"]),
 }
 
 
