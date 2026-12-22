@@ -223,7 +223,8 @@
     "name": "Archiwum pracowni",
     "aliases": ["archiwum", "pokój z szafą"],
     "scene": [
-      { "when": ["flag:szafa_otwarta"], "scene": "scenes/archiwum_pracowni_otwarta.png" },
+      { "when": ["here:wydruki"], "scene": "scenes/archiwum_pracowni_otwarta.png" },
+      { "when": ["flag:szafa_otwarta"], "scene": "scenes/archiwum_pracowni_pusta.png" },
       { "scene": "scenes/archiwum_pracowni.png" }
     ],
     "text": "t.archiwum_pracowni.opis",
@@ -237,7 +238,12 @@
     "id": "rozdzielnia",
     "name": "Rozdzielnia",
     "aliases": ["rozdzielnia elektryczna", "zadymiony chodnik"],
-    "scene": "scenes/rozdzielnia.png",
+    "scene": [
+      { "when": ["flag:drzwi_komory_otwarte", "!flag:pracownia_zablokowana", "flag:zasilanie_gniazda_odciete"], "scene": "scenes/rozdzielnia_dzwignia_wylaczony.png" },
+      { "when": ["flag:drzwi_komory_otwarte", "!flag:pracownia_zablokowana"], "scene": "scenes/rozdzielnia_dzwignia.png" },
+      { "when": ["flag:zasilanie_gniazda_odciete"], "scene": "scenes/rozdzielnia_wylaczony.png" },
+      { "scene": "scenes/rozdzielnia.png" }
+    ],
     "text": "t.rozdzielnia.opis",
     "onEnter": [{ "effects": [{ "text": "t.rozdzielnia.maska" }] }],
     "exits": { "wyjdz": "laboratorium" },

@@ -78,6 +78,21 @@ PREVIEW = {
     "kapliczka": ("PIĄTEK 04.12.1987  22:53", ["t.kapliczka.opis"]),
     "warsztat": ("PIĄTEK 04.12.1987  23:40", ["t.warsztat.opis"]),
     "warsztat_pusty": ("SOBOTA 05.12.1987  0:05", ["t.warsztat.opis_pusty"]),
+    "przed_pracownia": ("PIĄTEK 04.12.1987  22:58", ["t.przed_pracownia.opis"]),
+    "przed_pracownia_otwarte": ("PIĄTEK 04.12.1987  23:00", ["t.zamek_szyfrowy.otwiera"]),
+    "laboratorium": ("PIĄTEK 04.12.1987  23:01", ["t.laboratorium.opis"]),
+    "laboratorium_komora": ("PIĄTEK 04.12.1987  23:06", ["t.laboratorium.opis_cisza"]),
+    "laboratorium_wolny": ("PIĄTEK 04.12.1987  23:18", ["t.laboratorium.opis_wolny"]),
+    "laboratorium_zalane": ("PIĄTEK 04.12.1987  23:20", ["t.laboratorium.opis_zalane"]),
+    "laboratorium_zalane_komora": ("PIĄTEK 04.12.1987  23:20", ["t.laboratorium.opis_zalane"]),
+    "archiwum_pracowni": ("PIĄTEK 04.12.1987  23:10", ["t.archiwum_pracowni.opis"]),
+    "archiwum_pracowni_otwarta": ("PIĄTEK 04.12.1987  23:11", ["t.szafa_z_wydrukami.otwierasz"]),
+    "archiwum_pracowni_pusta": ("PIĄTEK 04.12.1987  23:13", ["t.szafa_z_wydrukami.otwarta"]),
+    "rozdzielnia": ("PIĄTEK 04.12.1987  23:03", ["t.rozdzielnia.maska", "t.rozdzielnia.opis"]),
+    "rozdzielnia_dzwignia": ("PIĄTEK 04.12.1987  23:04", ["t.dzwignia.komora"]),
+    "rozdzielnia_wylaczony": ("PIĄTEK 04.12.1987  23:22", ["t.dzwignia.opis", "t.wylacznik_gniazda.opis_wylaczony"]),
+    "rozdzielnia_dzwignia_wylaczony": ("PIĄTEK 04.12.1987  23:15", ["t.wylacznik_gniazda.wylaczasz"]),
+    "zamknieta_komora": ("PIĄTEK 04.12.1987  23:06", ["t.zamknieta_komora.opis", "t.k.tutaj"]),
 }
 
 

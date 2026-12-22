@@ -974,11 +974,11 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 | Hala, kolumna 31 | II | opis w dokumencie | Szkic gotowy: telefon na kolumnie, płomyk we wnęce; zwykła, z wodą, z wodą i pęknięciem |
 | Warsztat z ładowarką | II | opis w dokumencie | Szkic gotowy: z ładowarką i pusty |
 | Kapliczka św. Barbary | II | opis w dokumencie | Szkic gotowy: obrazek, kwiaty w słoiku, płomyk świecy |
-| Przed Pracownią nr 7 | II | opis w dokumencie | Do narysowania: drzwi zamknięte i uchylone |
-| Laboratorium | II | opis w dokumencie | Do narysowania: komora zamknięta; otwarta; BORNIT wolny; zalane (komora zamknięta i otwarta) |
-| Archiwum pracowni | II | opis w dokumencie | Do narysowania: szafa zamknięta i otwarta z wydrukami |
-| Rozdzielnia | II | opis w dokumencie | Do narysowania: dym, iskry, dźwignia, wyłącznik z plombą |
-| Zamknięta komora | II | opis w dokumencie | Do narysowania: K. na pryczy, żarówka w kratce |
+| Przed Pracownią nr 7 | II | opis w dokumencie | Szkic gotowy: kolumna 44 z kółkiem „P7”, stalowe drzwi z tabliczką (sprite), zamek z ośmioma pokrętłami; zamknięte i uchylone (w szparze jarzeniówki) |
+| Laboratorium | II | opis w dokumencie | Szkic gotowy: szafy z taśmami i lampkami, terminal z ekranem (sprite), komora z czerwoną lampką, przejście do gniazda, drzwi awaryjne za szybą z tabliczką „SZYB DRABINOWY”, dym z rozdzielni; komora zamknięta; otwarta; BORNIT wolny (fiolet w gnieździe, drabina, numery na ekranie); zalane w świetle awaryjnym (komora zamknięta i otwarta) |
+| Archiwum pracowni | II | opis w dokumencie | Szkic gotowy: żarówka w koszyku, lamperia; szafa zamknięta z kluczykiem; otwarta z plikiem wydruków (`here:wydruki`); otwarta i pusta |
+| Rozdzielnia | II | opis w dokumencie | Szkic gotowy: dym w smugach, szafy z korkami, iskry, tabliczka „GNIAZDO” (sprite); dźwignia w górze albo w dole × wyłącznik włączony albo na „0” (cztery grafiki, warunki jak w tekstach przedmiotów) |
+| Zamknięta komora | II | opis w dokumencie | Szkic gotowy: K. na pryczy (sprite 24×44), szary koc, żarówka w kratce, miska, kubek, butelka, opakowania po sucharach |
 | Gniazdo bornitu | II | opis w dokumencie | Do narysowania: w świetle lampy; jarzące się od środka z diodami modemu |
 | Szyb z drabiną | II | opis w dokumencie | Do narysowania: pomosty i drabiny w ciemność, światło z góry |
 | Nadszybie | II | opis w dokumencie | Do narysowania: nocą |

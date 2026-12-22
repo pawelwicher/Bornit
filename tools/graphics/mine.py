@@ -231,6 +231,51 @@ def water(d, pts, seed, ripples=14, box=None):
         d.line([(round(x), round(y)), (round(x + L), round(y))], fill=P["blue2"], width=1)
 
 
+BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) / 16
+
+
+def smoke(d, x0, y0, x1, y1, seed, density=0.5, mats=("g3", "g4"), cell=14, fade=None):
+    """Dym: kłęby w prostokącie (x0, y0)-(x1, y1) obrazu 640x240, rysowane blokami 2x2 (jeden
+    piksel gry), z poszarpanym, ditherowanym brzegiem. density: jaką część obszaru zakrywa (0-1).
+    cell: wielkość kłębu w pikselach gry albo para (szerokość, wysokość) dla smug.
+    fade: opcjonalnie tablica (wiersze, kolumny) w pikselach gry, 0-1, która gasi dym."""
+    import cv2
+    x0, y0 = x0 // 2 * 2, y0 // 2 * 2
+    w, h = max(1, (x1 - x0) // 2), max(1, (y1 - y0) // 2)
+    rng = np.random.default_rng(seed)
+
+    cx, cy = cell if isinstance(cell, tuple) else (cell, cell)
+
+    def octave(a, b):
+        g = rng.random((h // b + 2, w // a + 2)).astype(np.float32)
+        big = cv2.resize(g, ((w // a + 2) * a, (h // b + 2) * b), interpolation=cv2.INTER_CUBIC)
+        return big[b:b + h, a:a + w]
+
+    n = 0.65 * octave(cx, cy) + 0.35 * octave(max(2, cx // 3), max(2, cy // 3))
+    n = (n - n.min()) / max(1e-6, n.max() - n.min())
+    if fade is not None:
+        n = n * fade
+    thr = np.tile(BAYER4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    cut = 1 - density
+    show = n > cut + (thr - 0.5) * 0.18
+    light = n > cut + (1 - cut) * 0.55 + (thr - 0.5) * 0.18
+    for (yy, xx) in zip(*np.nonzero(show)):
+        x, y = x0 + 2 * xx, y0 + 2 * yy
+        d.rectangle([x, y, x + 1, y + 1], fill=P[mats[1] if light[yy, xx] else mats[0]])
+
+
+def sparks(d, x, y, seed, n=7, spread=14):
+    """Iskry z przepalonego kabla: kilka jasnych punktów i krótkich kresek (materiał świecący)."""
+    rnd = random.Random(seed)
+    d.rectangle([x - 2, y - 2, x + 1, y + 1], fill=P["white"])
+    for _ in range(n):
+        a = rnd.uniform(0, 2 * math.pi)
+        r = rnd.uniform(4, spread)
+        ex, ey = x + r * math.cos(a), y + r * math.sin(a) * 0.8
+        d.line([(round(x + 0.4 * (ex - x)), round(y + 0.4 * (ey - y))), (round(ex), round(ey))],
+               fill=P["och3"], width=2)
+
+
 def pillar(d, box, u0, u1, kf, kb, seed, face="g3", side="g2", bands=True):
     """Kolumna (filar skały od stropu do spągu) między u0 i u1, front na głębokości kf, tył na kb.
     Widać przednią ścianę i bok zwrócony do środka kadru. Zwraca prostokąt frontu (x0, y0, x1, y1)."""

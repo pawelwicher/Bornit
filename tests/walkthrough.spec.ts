@@ -782,9 +782,10 @@ describe('akt II: przejście główne', () => {
     const state = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FREE, CLIMB], await atStation(), seen);
     expect(seen).toEqual([
       'brama_kopalni', 'winda', 'stacja_przy_windzie', 'korytarz_z_rurami', 'hala_z_kolumnami', 'hala_srodek', 'kapliczka',
-      'hala_srodek', 'przed_pracownia', 'przed_pracownia_otwarte', 'laboratorium', 'rozdzielnia', 'laboratorium_komora',
-      'zamknieta_komora', 'laboratorium_komora', 'archiwum_pracowni', 'archiwum_pracowni_otwarta', 'laboratorium_komora',
-      'gniazdo', 'gniazdo_wolny', 'laboratorium_wolny', 'szyb_z_drabina', 'nadszybie',
+      'hala_srodek', 'przed_pracownia', 'przed_pracownia_otwarte', 'laboratorium', 'rozdzielnia', 'rozdzielnia_dzwignia',
+      'laboratorium_komora', 'zamknieta_komora', 'laboratorium_komora', 'archiwum_pracowni', 'archiwum_pracowni_otwarta',
+      'archiwum_pracowni_pusta', 'laboratorium_komora', 'gniazdo', 'gniazdo_wolny', 'laboratorium_wolny', 'szyb_z_drabina',
+      'nadszybie',
     ]);
     // Upał zabija po 120 turach od tąpnięcia; najkrótsza droga musi zostawić graczowi zapas.
     expect(since(state)).toBeLessThanOrEqual(70);
@@ -795,8 +796,10 @@ describe('akt II: przejście główne', () => {
   it('zalanie gniazda: drzwi pracowni ryglują się, dźwignia je otwiera, a ładowarka odkopuje drogę do drabiny', async () => {
     const seen: string[] = [];
     const state = await play([...GATE, ...LIFT, ...QUAKE, ...HALL, ...LAB, ...FLOOD, ...LOADER, CLIMB], await atStation(), seen);
-    expect(seen.slice(17)).toEqual([
-      'laboratorium_komora', 'rozdzielnia', 'laboratorium_komora', 'gniazdo', 'laboratorium_zalane_komora', 'rozdzielnia',
+    // Dźwignia w dole, wyłącznik na „0”; po zalaniu BORNIT rygluje drzwi i dźwignia wraca do góry.
+    expect(seen.slice(19)).toEqual([
+      'laboratorium_komora', 'rozdzielnia_dzwignia', 'rozdzielnia_dzwignia_wylaczony', 'laboratorium_komora', 'gniazdo',
+      'laboratorium_zalane_komora', 'rozdzielnia_wylaczony', 'rozdzielnia_dzwignia_wylaczony',
       'laboratorium_zalane_komora', 'przed_pracownia_otwarte', 'hala_srodek', 'hala_z_kolumnami', 'warsztat',
       'korytarz_z_rurami_ladowarka', 'stacja_przy_windzie_ciemno', 'szyb_z_drabina', 'nadszybie',
     ]);

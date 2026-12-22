@@ -626,6 +626,11 @@ FONT = {
     "T": ["www", ".w.", ".w.", ".w.", ".w."], "U": ["w.w", "w.w", "w.w", "w.w", "www"],
     "Ę": ["www", "w..", "ww.", "w..", "www", "..w"], "Ą": [".w.", "w.w", "www", "w.w", "w.w", "..w"],
     " ": ["..", "..", "..", "..", ".."],
+    # Akt II: tabliczki pracowni, rozdzielni i szybu.
+    "C": [".ww", "w..", "w..", "w..", ".ww"], "W": ["w...w", "w...w", "w.w.w", "ww.ww", "w...w"],
+    "Z": ["www", "..w", ".w.", "w..", "www"], "B": ["ww.", "w.w", "ww.", "w.w", "ww."],
+    "Y": ["w.w", "w.w", ".w.", ".w.", ".w."], "D": ["ww.", "w.w", "w.w", "w.w", "ww."],
+    "G": [".ww", "w..", "w.w", "w.w", ".ww"], "7": ["www", "..w", ".w.", ".w.", ".w."],
 }
 
 
@@ -644,6 +649,157 @@ def sign(text, margin=1):
                 line += "r"
         rows.append((line + "r" * margin)[:width].ljust(width, "r"))
     return rows
+
+
+# K. na pryczy w zamkniętej komorze, przodem: chudy, zarośnięty (s szczecina), oczy zapadnięte
+# (F cienie), za duża szara koszula wisi na nim jak na wieszaku (w, W fałdy), dłonie na kolanach,
+# ciemne spodnie (t, T cień), buty (b). Między nogami prześwituje front pryczy.
+K_SIEDZI = [
+    "........kkkkkkk.........",
+    "......kkhhhhhhhkk.......",
+    ".....khhhhHhhhhhhk......",
+    "....khhHhhhhhhHhhhk.....",
+    "....khhhffffffffhhk.....",
+    "....khhffffffffffhk.....",
+    "....khfFFffffffFFfk.....",
+    "....kffeeFffffFeefk.....",
+    "....kFfFFffffffFFFk.....",
+    "....kFffffFffFfffFk.....",
+    ".....kssffFFFffssk......",
+    ".....ksssfffffsssk......",
+    ".....kssseeeessk........",
+    "......ksssssssk.........",
+    ".......kFffffFk.........",
+    ".....kkkwwfffwwkkk......",
+    "...kkwwwwwkfkwwwwwkk....",
+    "..kwwwwwwwwkwwwwwwwwk...",
+    ".kwwwWwwwwwwwwwwwWwwwk..",
+    "kwwwWkwwwwwkwwwwwkWwwwk.",
+    "kwwWwkwwwwwwwwwwwkwWwwk.",
+    "kwwWwkwwWwwkwwWwwkwWwwk.",
+    "kwwwwkwwWwwwwwWwwkwwwwk.",
+    "kwwWwkwwWwwkwwWwwkwWwwk.",
+    "kwwwwkwwwwwwwwwwwkwwwwk.",
+    "kwwWwkWwwwwkwwwwWkwWwwk.",
+    "kwwwwkwwwwwwwwwwwkwwwwk.",
+    "kwwwwkWWWWWWWWWWWkwwwwk.",
+    "kffffkttttttttttkffffk..",
+    "kfFffttttttTtttttffFfk..",
+    "ktttttttttTTtttttttttk..",
+    "ktttttttttTTtttttttttk..",
+    ".kttttttk.kk.kttttttk...",
+    "..kttttk.....ktttTk.....",
+    "..kttttk.....ktttTk.....",
+    "..kttttk.....ktttTk.....",
+    "..kttttk.....ktttTk.....",
+    "..kttttk.....ktttTk.....",
+    "..kttttk.....ktttTk.....",
+    "..kttttk.....ktttTk.....",
+    "..kttttk.....ktttTk.....",
+    "..kbbbbk.....kbbbbk.....",
+    ".kbbbbbk.....kbbbbbk....",
+    ".kkkkkkk.....kkkkkkk....",
+]
+K_SIEDZI_PAL = {"k": "#0e0c14", "h": "#33200f", "H": "#4e3016", "f": "#c89070", "F": "#8a5a46",
+                "e": "#1c1a26", "s": "#6e5a50", "w": "#9c98a6", "W": "#7d7a8c", "t": "#2e2c3c",
+                "T": "#1f1e2a", "b": "#1c1a26"}
+
+# Ekran terminala BORNIT-a (18x11): linijki tekstu z kursorem za znakiem zachęty; przewijane
+# kolumny numerów telefonów (BORNIT wolny); rwący się obraz z jasnymi pasami (gniazdo zalane).
+# d tło, g litery, G jaśniejsze (kursor, bieżąca linijka).
+EKRAN_TEKST = [
+    "dddddddddddddddddd",
+    "dgggdggggdggdgggdd",
+    "dddddddddddddddddd",
+    "dggggdgggdggggdddd",
+    "dddddddddddddddddd",
+    "dgggdggdgggggdgggd",
+    "dddddddddddddddddd",
+    "dggggggdgggddddddd",
+    "dddddddddddddddddd",
+    "dgdGdddddddddddddd",
+    "dddddddddddddddddd",
+]
+EKRAN_NUMERY = [
+    "dggdggdgggdggdggdd",
+    "dddddddddddddddddd",
+    "dgdggdggdgdgggdggd",
+    "dddddddddddddddddd",
+    "dggdgdgggdggdgdggd",
+    "dddddddddddddddddd",
+    "dgggdggdgdgggdggdd",
+    "dddddddddddddddddd",
+    "dGGdGGdGGGdGGdGGdd",
+    "dddddddddddddddddd",
+    "dGdGGdGdddddddddGd",
+]
+EKRAN_MIGA = [
+    "dddddddddddddddddd",
+    "ddddgggdggdgggdddd",
+    "GGGGGGGGGGGGGGGGGG",
+    "dddddddddddddddddd",
+    "ggdggggddddddgggdd",
+    "dddddddddddddddddd",
+    "dddddddddGGGGGGGGG",
+    "dddddddddddddddddd",
+    "dgggddddddggdggggd",
+    "GGGGGGGddddddddddd",
+    "dddddddddddddddddd",
+]
+EKRAN_PAL = {"d": "#0a2a14", "g": "#5cc85a", "G": "#a8f09a"}
+
+
+
+def plate(lines, bg="w", frame="s"):
+    """Tabliczka z kilku linijek wyśrodkowanych jedna pod drugą. lines: lista (tekst, znak koloru
+    liter); tło bg, ramka frame. Ogonek Ę i Ą schodzi w odstęp pod linijką."""
+    blocks = []
+    for text, ink in lines:
+        glyphs = [FONT[ch] for ch in text]
+        width = sum(len(g[0]) for g in glyphs) + len(glyphs) - 1
+        rows = []
+        for y in range(6):
+            line = ""
+            for i, g in enumerate(glyphs):
+                gw = len(g[0])
+                line += g[y].replace("w", ink).replace(".", bg) if y < len(g) else bg * gw
+                if i < len(glyphs) - 1:
+                    line += bg
+            rows.append(line)
+        blocks.append((width, rows))
+    inner = max(w for w, _ in blocks) + 4
+    out = [frame * (inner + 2), frame + bg * inner + frame]
+    for width, rows in blocks:
+        left = (inner - width) // 2
+        out += [frame + bg * left + row + bg * (inner - width - left) + frame for row in rows]
+    out += [frame * (inner + 2)]
+    return out
+
+
+# Tabliczka na drzwiach pracowni: emalia, nazwa czarnymi literami, zakaz czerwonymi.
+TABLICZKA_PRACOWNI = plate([("PRACOWNIA", "k"), ("NR 7", "k"), ("WSTĘP", "r"), ("WZBRONIONY", "r")])
+TABLICZKA_PRACOWNI_PAL = {"s": "#45435a", "w": "#dcd6d4", "k": "#1c1a26", "r": "#9c3229"}
+# Podpis wyłącznika zasilania gniazda w rozdzielni.
+TABLICZKA_GNIAZDO = plate([("GNIAZDO", "k")])
+TABLICZKA_GNIAZDO_PAL = TABLICZKA_PRACOWNI_PAL
+# Zielona tabliczka nad drzwiami awaryjnymi w laboratorium.
+TABLICZKA_SZYBU = plate([("SZYB", "w"), ("DRABINOWY", "w")], bg="g")
+TABLICZKA_SZYBU_PAL = {"s": "#1c1a26", "g": "#2e6a34", "w": "#e8e4dc"}
+
+# Kółko z napisem „P7” pod numerem kolumny 44, malowane farbą (mine.paint, znak „k”).
+P7_KOLKO = [
+    "....kkkkk....",
+    "..kk.....kk..",
+    ".k.........k.",
+    "k..kk..kkk..k",
+    "k..k.k...k..k",
+    "k..kk...k...k",
+    "k..k....k...k",
+    "k..k....k...k",
+    ".k.........k.",
+    "..kk.....kk..",
+    "....kkkkk....",
+]
 
 
 # Szyld sklepu mięsnego na rynku: biały napis na czerwonym tle.
