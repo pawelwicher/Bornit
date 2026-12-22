@@ -1,0 +1,17 @@
+// Teksty interfejsu, których używa przeglądarka. Teksty gry przychodzą z serwera, a te są potrzebne
+// także wtedy, gdy serwer nie działa. tools/export-web-assets.ts zapisuje je z content/texts/pl/ui.md
+// do public/ui.json, a test treści (tests/content.spec.ts) sprawdza, że wszystkie istnieją.
+// Plik bez importów: czyta go też Node w narzędziach.
+
+export const WEB_UI_KEYS = [
+  't.ui.tytul',
+  't.ui.wskazowka_ekran',
+  't.ui.polecenie',
+  't.ui.serwer_nie_odpowiada',
+  't.ui.gra_od_nowa',
+  't.ui.brak_grafiki',
+  't.ui.blad_serwera',
+] as const;
+
+export type UiKey = (typeof WEB_UI_KEYS)[number];
+export type UiTexts = Readonly<Record<UiKey, string>>;

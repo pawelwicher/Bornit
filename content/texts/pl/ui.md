@@ -1,4 +1,4 @@
-# Teksty interfejsu (gra w terminalu, później klient w przeglądarce)
+# Teksty interfejsu (gra w terminalu i w przeglądarce)
 
 ## t.ui.tytul
 BORNIT · Lubin 1987
@@ -35,3 +35,37 @@ koniec, quit, exit
 <!-- Nazwy dni dla nagłówka, od niedzieli, po przecinku. -->
 ## t.ui.dni_tygodnia
 NIEDZIELA, PONIEDZIAŁEK, WTOREK, ŚRODA, CZWARTEK, PIĄTEK, SOBOTA
+
+<!-- Gra w przeglądarce. Klient dostaje te teksty z public/ui.json (tools/export-web-assets.ts), także gdy serwer nie działa.
+     Listę kluczy klienta trzyma apps/web/src/app/ui-keys.ts. -->
+## t.ui.wskazowka_ekran
+Pisz po polsku, co chcesz zrobić. Strzałki w górę i w dół przywołują poprzednie polecenia.
+
+<!-- Etykieta pola polecenia dla czytników ekranu. -->
+## t.ui.polecenie
+Polecenie dla gry
+
+## t.ui.serwer_nie_odpowiada
+Serwer gry nie odpowiada. Uruchom npm run dev i odśwież stronę.
+
+## t.ui.gra_od_nowa
+Serwer gry wystartował od nowa, więc gra zaczyna się od początku.
+
+## t.ui.brak_grafiki
+Grafiki tego miejsca jeszcze nie ma.
+
+## t.ui.blad_serwera
+Coś się zepsuło po stronie gry. Spróbuj jeszcze raz.
+
+## t.ui.zajety
+Bielik jeszcze opowiada poprzednią turę.
+
+## t.ui.zle_polecenie
+Polecenie musi mieć od 1 do 120 znaków.
+
+## t.ui.brak_gry
+Nie ma takiej gry. Odśwież stronę, żeby zacząć od nowa.
+
+<!-- Konsola serwera gry (apps/server). -->
+## t.ui.serwer_dziala
+Serwer gry działa pod adresem {adres}. Grę otwiera npm run dev w przeglądarce.

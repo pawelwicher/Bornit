@@ -2,7 +2,7 @@
 // Kończy się kodem 1, gdy są błędy. Ostrzeżenia tylko wypisuje.
 import { existsSync } from 'node:fs';
 import { loadWorld, validateWorld, WorldError, type Issue } from '@bornit/engine';
-import { contentPath, readContent } from './lib/read-content.ts';
+import { contentPath, readContent } from '@bornit/content';
 
 function main(): number {
   let issues: Issue[];

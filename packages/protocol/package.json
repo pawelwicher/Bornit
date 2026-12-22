@@ -1,0 +1,10 @@
+{
+  "name": "@bornit/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Kontrakt między serwerem gry a przeglądarką: zdarzenia tury i widok. Bez zależności, bez danych świata.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

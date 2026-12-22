@@ -1,0 +1,14 @@
+{
+  "name": "@bornit/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Serwer gry BORNIT: Fastify z silnikiem i warstwą LLM. Przeglądarka dostaje tylko to, co gracz widzi.",
+  "dependencies": {
+    "@bornit/content": "0.1.0",
+    "@bornit/engine": "0.1.0",
+    "@bornit/llm": "0.1.0",
+    "@bornit/protocol": "0.1.0",
+    "fastify": "^5.12.10"
+  }
+}

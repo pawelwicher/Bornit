@@ -20,7 +20,7 @@ import {
 import {
   Characters, checkFinal, checkSentence, guardContext, loadConfig, Narrator, OllamaClient, type NarrationEvent,
 } from '@bornit/llm';
-import { readContent, readNpcPrompts, readPrompt } from '../tools/lib/read-content.ts';
+import { readContent, readNpcPrompts, readPrompt } from '@bornit/content';
 
 const MIN_CLEAN = 0.85;
 const MAX_MEDIAN_FIRST_MS = 1500;

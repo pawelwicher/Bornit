@@ -15,8 +15,8 @@ Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze p
 
 ## Stack
 
-- npm workspaces: `packages/engine`, `packages/llm`, `apps/server` (Node + Fastify), `apps/web` (Angular: standalone components, sygnały).
-- TypeScript w trybie `strict`, Node.js 22.18 lub nowszy (Node uruchamia pliki `.ts` sam, bez `tsx`), testy w Vitest (silnik, LLM, serwer).
+- npm workspaces: `packages/engine`, `packages/llm`, `packages/content` (czytanie `content/` z dysku), `packages/protocol` (kontrakt serwer–przeglądarka, same typy), `apps/server` (Node + Fastify 5), `apps/web` (Angular 22: standalone components, sygnały, bez zone.js).
+- TypeScript 6.0 w trybie `strict` w całym repozytorium (Angular 22 wymaga `>=6.0 <6.1`, nie podnoś do 7), Node.js 22.18 lub nowszy (Node uruchamia pliki `.ts` sam, bez `tsx`), testy w Vitest (silnik, LLM, serwer, logika klienta). Komponentów Angulara nie testujemy jednostkowo: logika klienta siedzi w zwykłych modułach bez dekoratorów, a komponenty sprawdza demo w Chrome.
 - Ollama lokalnie pod `http://localhost:11434`. Jeden model do wszystkich ról (parser, narrator, postacie): `SpeakLeash/bielik-11b-v3.2-instruct:Q5_K_M`. Karta: RTX 4070, 12 GB.
 - Grafika: Python 3 w `tools/graphics` (Pillow, NumPy, OpenCV). Instrukcja: `tools/graphics/README.md`.
 
@@ -48,7 +48,7 @@ Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze p
 ## Komendy
 
 - Grafika: `py -m pip install -r tools/graphics/requirements.txt`, potem `py tools/graphics/render_px.py` i `py tools/graphics/screen_mock.py`.
-- Gra: `npm install`, `npm test` (bez Ollamy), `npm run typecheck`, `npm run play` (gra w terminalu, wymaga Ollamy), `npm run play:debug` (do tego JSON z parsera, decyzje strażnika, czasy i tokeny), `node tools/play-cli.ts --no-narrator` (same teksty autorskie), `npm run validate` (spójność świata), `npm run test:llm` (parser, narrator i pan Henryk na prawdziwym Bieliku, raporty z tekstami, około 2,5 minuty). Później `npm run dev` (serwer i klient).
+- Gra: `npm install`, `npm test` (bez Ollamy), `npm run typecheck`, `npm run play` (gra w terminalu, wymaga Ollamy), `npm run play:debug` (do tego JSON z parsera, decyzje strażnika, czasy i tokeny), `node tools/play-cli.ts --no-narrator` (same teksty autorskie), `npm run validate` (spójność świata), `npm run test:llm` (parser, narrator i pan Henryk na prawdziwym Bieliku, raporty z tekstami, około 2,5 minuty). Przeglądarka: `npm run dev` (serwer gry i `ng serve`, gra pod http://localhost:4200, wymaga Ollamy; Ctrl+C zamyka oba), `npm run dev:debug` (log serwera z diagnostyką), `npm run server` (sam serwer gry), `npm run web:assets` (teksty interfejsu i font do `apps/web/public`), `npm run build:web`.
 - Windows PowerShell 5.1 zjada `--` w `npm run play -- --debug`, więc flaga nie dochodzi do skryptu. Stąd osobny skrypt `play:debug`; inne flagi podawaj przez `node tools/play-cli.ts …`.
 - Testy uruchamiaj w PowerShell (`npm test`, `npm run test:llm`). W Git Bash Vitest często nie zbiera testów, także przez `npm test` (błąd „Cannot read properties of undefined (reading 'config')”). `npx tsc` działa w obu.
 
@@ -60,4 +60,6 @@ Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze p
 - Bielik jest wywoływany przez `/api/generate` z `raw: true` i własnym ChatML (`packages/llm/src/chatml.ts`), bo szablon Ollamy dokleja około 1060 tokenów wytycznych dostawcy. Szczegóły w `docs/projekt.md`, „Szablon czatu”.
 - Kamień milowy 2 (narrator i strażnik) zrobiony 22 grudnia, czeka na przegląd Pawła: Bielik opowiada opisy i wyniki akcji strumieniowo, strażnik sprawdza każde zdanie, fakty obowiązkowe `**…**`, `content/secrets.json`, `scriptOnly` z `defaultText`. Na 29 turach: zero wycieków, zgubionych faktów i sprzeczności, pierwsze zdanie po medianie około 0,45 s.
 - Kamień milowy 3 (pan Henryk jako postać) zrobiony 22 grudnia, czeka na przegląd Pawła: tryb rozmowy, pierwsza rozmowa z faktami z reguły mówiona głosem Henryka, wolna rozmowa z pamięcią 8 wymian, akcja `koniec_rozmowy` sprawdzana przez silnik, stały sekret `zbrodnia_1982`. Na 20 turach (`henryk.llm.spec.ts`): zero wycieków, zgubionych faktów i zmyśleń, 18–20 tur bez poprawek, pierwsze zdanie po medianie około 0,5 s.
-- Następny: kamień milowy 4 (ekran: Angular i Fastify).
+- Kamień milowy 4 (ekran: Angular i Fastify) zrobiony 22 grudnia, czeka na przegląd Pawła: serwer gry z API `/api/games…` i turą jako strumień NDJSON, klient 640×360 z grafiką wczytywaną pasami, maszyną do pisania, historią poleceń i grą zachowaną po odświeżeniu, `npm run dev`. Przerwanie tury przy zamknięciu karty (`AbortSignal` aż do Ollamy). Całe obecne przejście działa w Chrome. 206 testów bez Ollamy.
+- Zdjęcia wzorcowe lokacji z Lubina leżą w `docs/zdjecia/` (tylko wzór kompozycji, lista grafik w `docs/projekt.md`).
+- Następny: kamień milowy 5 (cały akt I).

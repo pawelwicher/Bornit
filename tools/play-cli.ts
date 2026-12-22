@@ -6,15 +6,15 @@
 // Wymaga Ollamy z Bielikiem (adres i model: packages/llm/src/config.ts, zmienne BORNIT_*).
 // Bez Ollamy kończy się czytelnym komunikatem i kodem 1.
 import readline from 'node:readline';
+import { readContent, readNpcPrompts, readPrompt } from '@bornit/content';
 import {
-  createInitialState, loadWorld, runTurn, startGame, WorldError, type GameState, type TurnResult, type World,
+  createInitialState, loadWorld, WorldError, type GameState, type TurnResult, type World,
 } from '@bornit/engine';
 import {
-  Characters, LlmParser, loadConfig, Narrator, OllamaClient, OllamaError, type NarrationEvent,
+  createGameLlm, describeEvent, describeResult, loadConfig, OllamaClient, OllamaError, playTurn, type GameLlm,
 } from '@bornit/llm';
-import { readContent, readNpcPrompts, readPrompt } from './lib/read-content.ts';
 import {
-  formatClock, formatHeader, formatTexts, painter, TextFlow, uiList, uiText, WIDTH,
+  formatClock, formatHeader, painter, TextFlow, uiList, uiText, WIDTH,
 } from './lib/terminal.ts';
 
 const debug = process.argv.includes('--debug');
@@ -34,62 +34,42 @@ function loadGame(): World | null {
   }
 }
 
-/** Wiersz diagnostyki narratora, postaci i strażnika (tylko w trybie --debug). */
-function debugLine(ev: NarrationEvent): string | null {
-  switch (ev.type) {
-    case 'rejected': return `[strażnik] odrzucone (próba ${ev.attempt}, ${ev.reason}: ${ev.detail}): ${ev.sentence}`;
-    case 'fallback': return `[${ev.speaker ?? 'narrator'}] tekst autorski: ${ev.why}`;
-    case 'completed': return `[strażnik] dopisane z tekstu autorskiego: ${[...ev.facts, ...ev.quotes.map((q) => `„${q}”`)].join('; ')}`;
-    case 'intent': return `[${ev.npc}] akcja ${ev.intent}${ev.allowed ? '' : ': silnik odmówił'}`;
-    case 'stats': return `[${ev.speaker ?? 'narrator'} ${ev.firstTokenMs ?? '–'} ms do pierwszego słowa, ${ev.ms} ms całość, ${ev.promptTokens}+${ev.outputTokens} tok.]`;
-    default: return null;
-  }
-}
-
-/** Pokazuje turę. Zwraca stan gry po rozmowie z postacią (pamięć, akcje postaci). */
-async function show(world: World, r: TurnResult, input: string, narrator: Narrator | null): Promise<GameState> {
-  let state = r.state;
-  if (debug && r.parse) {
-    const p = r.parse;
-    const cost = [p.ms !== undefined ? `${p.ms} ms` : null, p.ok && p.promptTokens ? `${p.promptTokens} tok.` : null]
-      .filter(Boolean).join(', ');
-    dim(`[parser ${cost}] ${p.ok ? (p.raw ?? '') : `${p.reason}: ${p.detail ?? ''}`}`);
-    if (r.command) {
-      const c = r.command;
-      const fields = (['object', 'tool', 'target', 'direction'] as const)
-        .filter((f) => c[f] !== null).map((f) => `${f}=${c[f]}`);
-      dim(`[silnik] ${[c.intent, c.verb ?? '', ...fields].filter(Boolean).join(' ')}` +
-        (r.events.length ? ` · zdarzenia: ${r.events.join(', ')}` : ''));
-    }
-  }
+/** Nagłówek lokacji i (w trybie --debug) odpowiedź parsera z komendą po sprawdzeniu przez silnik. */
+function showResult(world: World, r: TurnResult): void {
+  if (debug) for (const line of describeResult(r)) dim(line);
   if (r.moved) {
     print('', ...formatHeader(r.location.name, formatClock(r.hud.time, uiList(world, 't.ui.dni_tygodnia')), paint));
   }
-  if (narrator) {
-    const flow = new TextFlow((s) => process.stdout.write(s), paint);
-    const events = narrator.tell(world, r, input);
-    for (let next = await events.next(); ; next = await events.next()) {
-      if (next.done) {
-        state = next.value;
-        break;
-      }
-      const ev = next.value;
-      if (ev.type === 'text') {
-        flow.text(ev);
-        continue;
-      }
-      const line = debug ? debugLine(ev) : null;
+}
+
+/** Gra turę i pokazuje ją. Zwraca stan gry po rozmowie z postacią (pamięć, akcje postaci). */
+async function show(world: World, state: GameState, input: string | null, llm: GameLlm): Promise<GameState> {
+  const flow = new TextFlow((s) => process.stdout.write(s), paint);
+  let result: TurnResult | null = null;
+  const events = playTurn(world, state, input, llm);
+  for (let next = await events.next(); ; next = await events.next()) {
+    if (next.done) {
+      state = next.value;
+      break;
+    }
+    const ev = next.value;
+    if (ev.type === 'result') {
+      result = ev.result;
+      showResult(world, result);
+    } else if (ev.type === 'text') {
+      flow.text(ev);
+    } else {
+      const line = debug ? describeEvent(ev) : null;
       if (line) {
         flow.end();
         dim(line);
       }
     }
-    flow.end();
-  } else {
-    print(...formatTexts(r.texts, paint));
   }
-  if (r.parse && !r.parse.ok && r.parse.reason !== 'invalid') {
-    dim(uiText(world, r.parse.reason === 'timeout' ? 't.ui.parser_za_wolno' : 't.ui.parser_bez_ollamy'));
+  flow.end();
+  const parse = result?.parse;
+  if (parse && !parse.ok && parse.reason !== 'invalid') {
+    dim(uiText(world, parse.reason === 'timeout' ? 't.ui.parser_za_wolno' : 't.ui.parser_bez_ollamy'));
   }
   return state;
 }
@@ -130,18 +110,14 @@ async function main(): Promise<number> {
     return 1;
   }
 
-  const parser = new LlmParser(client, { promptTemplate: readPrompt('parser'), timeoutMs: config.parserTimeoutMs });
-  const timeouts = { firstTokenTimeoutMs: config.narratorFirstTokenTimeoutMs, totalTimeoutMs: config.narratorTotalTimeoutMs };
-  const narrator = useNarrator
-    ? new Narrator(client, {
-      promptTemplate: readPrompt('narrator'),
-      ...timeouts,
-      characters: new Characters(client, { promptTemplate: readPrompt('postac'), personas: readNpcPrompts(world), ...timeouts }),
-    })
-    : null;
+  const llm = createGameLlm(client, config, {
+    parser: readPrompt('parser'),
+    narrator: readPrompt('narrator'),
+    character: readPrompt('postac'),
+    personas: readNpcPrompts(world),
+  }, { narrator: useNarrator });
   const exitWords = new Set(uiList(world, 't.ui.slowa_wyjscia').map((w) => w.toLocaleLowerCase('pl-PL')));
-  let state = createInitialState(world);
-  state = await show(world, startGame(world, state), '', narrator);
+  let state = await show(world, createInitialState(world), null, llm);
 
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: Boolean(process.stdin.isTTY) });
   // Readline zamyka się sam na końcu wejścia (potok) albo po Ctrl+C, także w trakcie tury.
@@ -157,8 +133,7 @@ async function main(): Promise<number> {
     // Przy poleceniach z potoku terminal ich nie wyświetla, więc dopisujemy je, żeby zapis gry był czytelny.
     if (!process.stdin.isTTY) print(paint('och3', input));
     if (exitWords.has(input.trim().replace(/[.!]+$/, '').toLocaleLowerCase('pl-PL'))) break;
-    const r = await runTurn(world, state, input, { parser });
-    state = await show(world, r, input, narrator);
+    state = await show(world, state, input, llm);
     print('');
     prompt();
   }

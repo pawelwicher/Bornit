@@ -1,7 +1,7 @@
 // Formatowanie gry w terminalu: nagłówek, zawijanie, kolory i teksty interfejsu.
 import { describe, expect, it } from 'vitest';
 import { loadWorld, type TurnText } from '@bornit/engine';
-import { readContent } from '../tools/lib/read-content.ts';
+import { readContent } from '@bornit/content';
 import {
   formatClock, formatHeader, formatTexts, painter, TextFlow, UI_KEYS, uiList, uiText, wrap,
 } from '../tools/lib/terminal.ts';

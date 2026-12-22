@@ -20,13 +20,15 @@ export interface StreamOptions {
   firstTokenTimeoutMs: number;
   /** Limit czasu całej odpowiedzi. */
   totalTimeoutMs: number;
+  /** Przerwanie z zewnątrz, np. gracz zamknął kartę: strumień kończy się błędem `aborted`. */
+  signal?: AbortSignal;
 }
 
 export type StreamEvent =
   | { type: 'text'; text: string }
   | { type: 'done'; ms: number; firstTokenMs: number | null; promptTokens: number; outputTokens: number };
 
-export type OllamaErrorKind = 'timeout' | 'unavailable' | 'http' | 'bad_response';
+export type OllamaErrorKind = 'timeout' | 'unavailable' | 'http' | 'bad_response' | 'aborted';
 
 export class OllamaError extends Error {
   override name = 'OllamaError';
@@ -125,6 +127,11 @@ export class OllamaClient {
     const timeoutError = (e: unknown) => new OllamaError('timeout', timedOut === 'first'
       ? `Bielik nie zaczął odpowiadać w ${opts.firstTokenTimeoutMs} ms`
       : `Bielik nie skończył odpowiedzi w ${opts.totalTimeoutMs} ms`, { cause: e });
+    const abortedError = (e: unknown) => new OllamaError('aborted', 'Tura przerwana, zanim Bielik skończył', { cause: e });
+    const external = opts.signal;
+    const onAbort = () => controller.abort();
+    external?.addEventListener('abort', onAbort, { once: true });
+    if (external?.aborted) controller.abort();
 
     const options: Record<string, number> = { num_ctx: this.numCtx };
     if (opts.temperature !== undefined) options['temperature'] = opts.temperature;
@@ -142,6 +149,7 @@ export class OllamaClient {
           signal: controller.signal,
         });
       } catch (e) {
+        if (external?.aborted) throw abortedError(e);
         if (timedOut) throw timeoutError(e);
         throw new OllamaError('unavailable', `Ollama nie odpowiada pod adresem ${this.url}`, { cause: e });
       }
@@ -186,11 +194,13 @@ export class OllamaClient {
         }
       } catch (e) {
         if (e instanceof OllamaError) throw e;
+        if (external?.aborted) throw abortedError(e);
         if (timedOut) throw timeoutError(e);
         throw new OllamaError('unavailable', 'Ollama przerwała odpowiedź', { cause: e });
       }
       throw new OllamaError('bad_response', 'Strumień Ollamy skończył się bez done');
     } finally {
+      external?.removeEventListener('abort', onAbort);
       if (firstTimer) clearTimeout(firstTimer);
       clearTimeout(totalTimer);
       // Gdy odbiorca przerwał pętlę wcześniej, zamykamy połączenie, żeby Ollama przestała liczyć.

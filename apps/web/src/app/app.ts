@@ -1,0 +1,66 @@
+// Ekran gry 640×360: grafika lokacji (640×240), kreska, nagłówek, dziennik i wiersz polecenia.
+// Cały ekran rośnie o całkowitą krotność pikseli urządzenia, więc piksele grafiki i fontu
+// zostają ostre także przy skalowaniu Windows 125% czy 150%.
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
+import { ConsolePanel } from './console/console-panel';
+import { GameStore } from './game.store';
+import { InputLine } from './input-line/input-line';
+import { SceneView } from './screen/scene-view';
+import { UI_TEXTS } from './ui-texts';
+
+const SCREEN_WIDTH = 640;
+const SCREEN_HEIGHT = 360;
+
+@Component({
+  selector: 'app-root',
+  imports: [ConsolePanel, InputLine, SceneView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="screen" [style.zoom]="zoom()" (click)="focusInput()">
+      <app-scene-view [src]="store.view()?.scene ?? null" [missing]="missing()" />
+      <div class="rule"></div>
+      <app-console-panel />
+      <app-input-line [busy]="store.busy()" [history]="store.history" (submitted)="send($event)" (skip)="console().revealAll()" />
+    </div>
+  `,
+  styles: `
+    :host { display: grid; place-items: center; height: 100dvh; }
+    .screen { position: relative; width: 640px; height: 360px; overflow: hidden; background: var(--ink); }
+    .rule { position: absolute; left: 0; top: 240px; width: 640px; height: 1px; background: var(--cu2); }
+  `,
+  host: { '(window:resize)': 'measure()' },
+})
+export class App {
+  protected readonly store = inject(GameStore);
+  protected readonly console = viewChild.required(ConsolePanel);
+  private readonly input = viewChild.required(InputLine);
+  private readonly size = signal({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio });
+
+  /** Lokacja bez grafiki: napis zamiast obrazu. Zanim serwer odpowie, ekran jest po prostu czarny. */
+  protected readonly missing = computed(() => this.store.view()?.scene === null);
+  /** Powiększenie w pikselach CSS tak, żeby w pikselach urządzenia była to całkowita krotność. */
+  protected readonly zoom = computed(() => {
+    const { width, height, dpr } = this.size();
+    const factor = Math.max(1, Math.floor(Math.min((width * dpr) / SCREEN_WIDTH, (height * dpr) / SCREEN_HEIGHT)));
+    return factor / dpr;
+  });
+
+  constructor() {
+    document.title = inject(UI_TEXTS)['t.ui.tytul'];
+    void this.store.start();
+  }
+
+  protected measure(): void {
+    this.size.set({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio });
+  }
+
+  protected send(input: string): void {
+    this.console().revealAll();
+    void this.store.send(input);
+  }
+
+  /** Klik w ekran wraca do wiersza polecenia, chyba że gracz zaznacza tekst. */
+  protected focusInput(): void {
+    if (getSelection()?.isCollapsed ?? true) this.input().focus();
+  }
+}

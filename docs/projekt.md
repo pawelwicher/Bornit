@@ -172,11 +172,42 @@ Serwer zamiast samej przeglądarki z trzech powodów: dane świata i rozwiązani
 4. Silnik sprawdza warunki reguły, zmienia stan i emituje zdarzenia oraz klucze tekstów, np. `drzwi_otwarte` albo `nie_mozna:zamkniete`. Potem przesuwa czas, temperaturę i zdarzenia czasowe.
 5. Tekst: narrator opowiada wynik tury na podstawie tekstów autorskich wskazanych przez silnik, strumieniowo, zdanie po zdaniu. Akcja bez reguły dostaje domyślny tekst czasownika, który narrator też opowiada. Cytaty, wypowiedzi postaci i komunikaty interfejsu idą dosłownie. W lokacjach z flagą `scriptOnly` gra pokazuje wyłącznie teksty autorskie. Rozmowy z postaciami idą przez moduł postaci.
 6. Strażnik sprawdza każde zdanie narratora, zanim gracz je zobaczy: sekrety, nazwy nieodkrytych rzeczy, obce znaki i język, wyjście z roli, długość. Na końcu sprawdza fakty obowiązkowe i cytaty. Szczegóły w rozdziale „Prompt injection i spoilery”.
-7. Serwer zwraca `TurnResult`: teksty, id sceny, aktywne nakładki, HUD i dźwięki. Klient je rysuje i odtwarza.
+7. Serwer przesyła turę strumieniem: najpierw widok (lokacja, zegar, adres grafiki), potem zdania w miarę, jak przechodzą przez strażnika. `TurnResult` z silnika zostaje na serwerze. Nakładki, HUD i dźwięki dojdą do strumienia w kolejnych kamieniach milowych.
+
+### Serwer gry i przeglądarka
+
+Serwer to `apps/server` (Fastify), klient to `apps/web` (Angular), a kontrakt między nimi to same typy w `packages/protocol`. Do przeglądarki trafia tylko to, co gracz widzi: widok i teksty. Nigdy stan gry, dane świata, odpowiedź parsera ani decyzje strażnika. Przebieg tury (silnik, potem narrator albo teksty autorskie) jest wspólny dla serwera i gry w terminalu: `playTurn` w `packages/llm/src/game.ts`.
+
+| Metoda i adres | Co robi |
+| --- | --- |
+| `POST /api/games` | Nowa gra. Strumień: `start` z id sesji, potem jak w turze. |
+| `POST /api/games/:id/turns` | Polecenie `{ "input": "…" }`, od 1 do 120 znaków. Strumień tury. 400: złe polecenie, 404: nieznana gra, 409: poprzednia tura jeszcze trwa. |
+| `GET /api/games/:id` | Bieżący widok, np. po odświeżeniu strony. |
+| `GET /api/games/:id/scenes/:lokacja` | Grafika PNG, ale tylko lokacji już odwiedzonej (inaczej 404), więc adresem nie da się podejrzeć dalszej części gry. |
+
+- Tura płynie jako NDJSON, jedno zdarzenie w wierszu: `turn` (widok po decyzji silnika i czy gracz wszedł do nowej lokacji), `text` (zdanie albo cały tekst autorski; numer `block` rośnie z każdym fragmentem tury, nowy blok to nowy akapit), `notice` (np. że Bielik nie zdążył), na końcu `end` albo `error`.
+- Błąd ma tekst dla gracza z `content/texts/pl/ui.md`: `{ "error": "…" }`.
+- Sesje żyją w pamięci serwera, najwyżej 20 gier. Przy 21. wypada gra najdawniej używana, o ile nie jest w trakcie tury. Restart serwera gubi gry, a klient mówi wtedy, że serwer wystartował od nowa, i zaczyna grę od początku. Zapis gry przyjdzie z `save.ts`.
+- Gdy gracz zamknie kartę w trakcie tury, serwer przerywa Bielika (`AbortSignal` przez `playTurn`, narratora i postacie aż do `OllamaClient.stream`). Stan zostaje taki, jak zdecydował silnik.
+- Serwer słucha tylko na `127.0.0.1`, port `BORNIT_PORT` (domyślnie 3000). Log tur wypisuje na konsolę, a `npm run dev:debug` dokłada do niego odpowiedź parsera, decyzje strażnika, czasy i tokeny.
+
+**Klient** (Angular 22: komponenty standalone, sygnały, bez zone.js):
+
+- Ekran 640×360 jak na makiecie (`tools/graphics/screen_mock.py`): grafika 320×120 na płótnie pokazana jako 640×240, kreska, nagłówek z lokacją i zegarem, dziennik na 7 wierszy i wiersz polecenia. Cały ekran rośnie o całkowitą krotność pikseli urządzenia, więc grafika i font zostają ostre także przy skalowaniu Windows 125% i 150%.
+- Tekst stoi w DOM, fontem Press Start 2P. Kolory jak w grze w terminalu: opis szary, akapit w całości w „…” biały, wypowiedź postaci niebieska z wcięciem pod myślnikiem, polecenie gracza żółte, błąd czerwony.
+- Tekst gry pisze maszyna do pisania, 400 znaków na sekundę. Gdy Bielik pisze szybciej, maszyna przyspiesza. Reszta akapitu stoi już na miejscu, tylko niewidoczna, więc wiersze nie skaczą. Enter albo Escape pokazuje całość od razu.
+- Dziennik jedzie za tekstem, chyba że gracz przewinął go w górę (kółko myszy, PgUp, PgDn). Strzałki przywołują poprzednie polecenia.
+- Sesja, dziennik i historia poleceń leżą w `sessionStorage`, więc odświeżenie strony wraca do gry.
+- Teksty interfejsu potrzebne także bez serwera (np. „Serwer gry nie odpowiada”) zapisuje `tools/export-web-assets.ts` z `ui.md` do `apps/web/public/ui.json`, razem z fontem. Te pliki są generowane i nie trafiają do repozytorium. Listę kluczy klienta trzyma `apps/web/src/app/ui-keys.ts`.
+- Logika (NDJSON, dziennik, maszyna do pisania, historia, API, stan gry) to zwykłe moduły TypeScriptu bez dekoratorów, testowane w Vitest bez przeglądarki. Komponenty sprawdza demo w Chrome.
+
+`npm run dev` zapisuje pliki klienta i uruchamia serwer gry. Gdy serwer zacznie przyjmować połączenia (po obudzeniu Bielika), uruchamia `ng serve` na `http://localhost:4200` z przekierowaniem `/api` do serwera (`apps/web/proxy.conf.json`). Ctrl+C zamyka oba procesy, a gdy jeden się skończy, drugi też.
 
 ## Struktura repozytorium i główne pliki
 
 Monorepo na npm workspaces, całość w TypeScripcie. Jedyny wyjątek to narzędzia do grafiki w Pythonie (sceny i renderer), które można później przepisać na Node z biblioteką canvas.
+
+W całym repozytorium jest TypeScript 6.0, bo Angular 22 wymaga wersji `>=6.0 <6.1` (decyzja z 22 grudnia 2026, wcześniej 7.1). Kod silnika, warstwy LLM i narzędzi skompilował się bez zmian. Pozycje oznaczone „(później)” jeszcze nie istnieją.
 
 ```
 bornit/
@@ -190,33 +221,44 @@ bornit/
 │  │  ├─ src/scope.ts            co gracz ma w zasięgu w tej turze
 │  │  ├─ src/rules.ts            warunki i efekty reguł, zachowania domyślne czasowników
 │  │  ├─ src/validate.ts         spójność danych świata
-│  │  ├─ src/timeline.ts         zdarzenia czasowe: wstrząsy, woda, upał
+│  │  ├─ src/timeline.ts         zdarzenia czasowe: wstrząsy, woda, upał (później)
 │  │  ├─ src/knowledge.ts        co gracz już wie: znane lokacje, rzeczy jeszcze ukryte, aktywne sekrety
 │  │  ├─ src/npc.ts              postacie: faza, odsłonięte fakty, dostępne akcje, wynik rozmowy (applyTalk)
 │  │  ├─ src/turn.ts             pętla tury, wywołuje porty LLM
-│  │  └─ src/save.ts             zapis i odczyt stanu
-│  └─ llm/
-│     ├─ src/config.ts           adres Ollamy i model (zmienne środowiskowe)
-│     ├─ src/ollama.ts           klient Ollamy: /api/generate w trybie raw, format, keep_alive, timeouty
-│     ├─ src/chatml.ts           prompt w ChatML bez szablonu Ollamy, ochrona znaczników
-│     ├─ src/context.ts          składanie kontekstu tylko z wiedzy gracza
-│     ├─ src/parser-llm.ts       dynamiczny JSON Schema + przykłady
-│     ├─ src/sentences.ts        dzielenie strumienia tekstu na zdania
-│     ├─ src/narrator.ts         opowiadanie wyniku tury z faktów autora
-│     ├─ src/character.ts        głos postaci: JSON { akcja, mowa } strumieniem, zdanie po zdaniu przez strażnika
-│     └─ src/guard.ts            strażnik spoilerów i walidacja wyjścia
+│  │  └─ src/save.ts             zapis i odczyt stanu (później)
+│  ├─ llm/
+│  │  ├─ src/config.ts           adres Ollamy i model (zmienne środowiskowe)
+│  │  ├─ src/ollama.ts           klient Ollamy: /api/generate w trybie raw, format, keep_alive, timeouty, przerwanie tury
+│  │  ├─ src/chatml.ts           prompt w ChatML bez szablonu Ollamy, ochrona znaczników
+│  │  ├─ src/context.ts          składanie kontekstu tylko z wiedzy gracza
+│  │  ├─ src/parser-llm.ts       dynamiczny JSON Schema + przykłady
+│  │  ├─ src/sentences.ts        dzielenie strumienia tekstu na zdania
+│  │  ├─ src/narrator.ts         opowiadanie wyniku tury z faktów autora
+│  │  ├─ src/character.ts        głos postaci: JSON { akcja, mowa } strumieniem, zdanie po zdaniu przez strażnika
+│  │  ├─ src/guard.ts            strażnik spoilerów i walidacja wyjścia
+│  │  └─ src/game.ts             tura od początku do końca (playTurn): silnik, potem narrator albo teksty autorskie
+│  ├─ content/                   czytanie content/ z dysku (silnik sam nie czyta plików)
+│  └─ protocol/                  kontrakt serwer–przeglądarka: same typy, zdarzenia NDJSON
 ├─ apps/
 │  ├─ server/                    Node + Fastify
-│  │  ├─ src/main.ts             POST /api/turn, GET /api/state, POST /api/save
-│  │  └─ src/session.ts          sesje i sloty zapisu
+│  │  ├─ src/app.ts              trasy /api/games…, strumień tury, sprawdzanie poleceń i grafik
+│  │  ├─ src/sessions.ts         gry w pamięci serwera
+│  │  ├─ src/main.ts             start: świat, Ollama, rozgrzanie Bielika, port
+│  │  └─ test/app.test.ts        API na prawdziwych danych i atrapie parsera
 │  └─ web/                       Angular
-│     └─ src/app/
-│        ├─ screen/              canvas: obraz lokacji + nakładki
-│        ├─ console/             log tekstu, efekt maszyny do pisania
-│        ├─ input-line/          linia poleceń z historią
-│        ├─ hud/                 czas i temperatura
-│        ├─ audio/               Web Audio: klawisze, telefon, wstrząs
-│        └─ game.store.ts        stan UI w sygnałach
+│     ├─ src/app/
+│     │  ├─ screen/              płótno: obraz lokacji, wczytywanie pasami (nakładki później)
+│     │  ├─ console/             nagłówek i dziennik tekstu z maszyną do pisania
+│     │  ├─ input-line/          wiersz polecenia z historią
+│     │  ├─ hud/                 czas i temperatura (później)
+│     │  ├─ audio/               Web Audio: klawisze, telefon, wstrząs (później)
+│     │  ├─ game.store.ts        stan gry w sygnałach, sessionStorage
+│     │  ├─ game.api.ts          rozmowa z serwerem, NDJSON
+│     │  ├─ log.ts               dziennik: akapity, kolory
+│     │  ├─ typewriter.ts        maszyna do pisania
+│     │  └─ ui-keys.ts           teksty interfejsu, których używa klient
+│     ├─ test/                   logika klienta w Vitest, bez przeglądarki
+│     └─ proxy.conf.json         /api z ng serve do serwera gry
 ├─ content/
 │  ├─ world/                     gra, czasowniki, lokacje, przedmioty, reguły, postacie (JSON)
 │  ├─ texts/pl/                  teksty autorskie: fakty dla narratora i tekst awaryjny
@@ -230,8 +272,10 @@ bornit/
 │  │  ├─ palette.py              materiały i rampy kolorów
 │  │  ├─ render_px.py            scena → pixel-art: rampy, światło, dithering
 │  │  └─ screen_mock.py          podgląd ekranu z panelem tekstu
-│  ├─ lib/read-content.ts        czytanie content/ z dysku (silnik sam nie czyta plików)
 │  ├─ lib/terminal.ts            nagłówek, zawijanie i kolory gry w terminalu
+│  ├─ lib/web-assets.ts          teksty interfejsu i font dla klienta (apps/web/public)
+│  ├─ dev.ts                     npm run dev: serwer gry i ng serve razem
+│  ├─ export-web-assets.ts       npm run web:assets
 │  ├─ validate-world.ts          spójność danych i osiągalność zakończeń
 │  └─ play-cli.ts                gra w terminalu, bez UI (npm run play, npm run play:debug)
 └─ tests/
@@ -244,7 +288,8 @@ bornit/
    ├─ henryk.llm.spec.ts         rozmowy z panem Henrykiem na prawdziwym Bieliku: wycieki, fakty, zmyślenia, czas
    ├─ play-cli.spec.ts           gra w terminalu jako proces, z atrapą Ollamy
    ├─ terminal.spec.ts           formatowanie gry w terminalu
-   ├─ redteam.jsonl              próby prompt injection
+   ├─ web-assets.spec.ts         teksty interfejsu i font dla klienta
+   ├─ redteam.jsonl              próby prompt injection (później)
    └─ walkthrough.spec.ts        przejście gry do każdego zakończenia
 ```
 
@@ -493,7 +538,7 @@ export function parserSchema(scope: TurnScope) {
 
 Kilka zasad szablonu wyszło dopiero w próbach. Zdanie „żyjesz w 1987 roku, PRL trwa” jest potrzebne, bo bez niego Henryk mówił „jeszcze za komuny”. Przy polityce i dawnych wydarzeniach pomaga gotowy przykład „O polityce nie gadam.”. Bez niego Henryk zbywał temat wspomnieniem („człowiek chciał spokojnie do domu wrócić”); skutek uboczny jest taki, że tą formułką zbywa czasem też inne niewygodne pytania. Bez zastrzeżenia w opisie Henryk wracał do skórzanych kurtek przy każdym pytaniu, nawet o rower, więc jego opis mówi, że sam z siebie o nich nie zaczyna.
 
-**Ollama.** `keep_alive` na 30 minut, żeby model nie ładował się przy każdej turze. Gdy Ollama nie działa, gra w terminalu kończy się czytelnym komunikatem. Testy silnika i przejścia działają bez Ollamy, na atrapach portów.
+**Ollama.** `keep_alive` na 30 minut, żeby model nie ładował się przy każdej turze. Gdy Ollama nie działa, gra w terminalu i serwer gry kończą się czytelnym komunikatem. Każde wywołanie przyjmuje `AbortSignal`: serwer przerywa nim Bielika, gdy gracz zamknie kartę w trakcie tury, a błąd ma wtedy rodzaj `aborted`. Testy silnika i przejścia działają bez Ollamy, na atrapach portów.
 
 **LangChain.** Parser i narrator to pojedyncze wywołania ze schematem, więc LangChain nie jest do nich potrzebny. Silnik widzi LLM przez interfejs (port), więc jeśli zechcesz poćwiczyć LangGraph, możesz podpiąć rozmowy z postaciami jako osobną usługę w Pythonie, tak jak backend RAG Lab.
 
@@ -539,7 +584,7 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 
 **Ekran**
 
-- Ekran logiczny 640×360, skalowany ×3 do 1920×1080 bez wygładzania.
+- Ekran logiczny 640×360, powiększany bez wygładzania o największą całkowitą krotność, która mieści się w oknie (na pełnym ekranie 1920×1080 to ×3).
 - Obraz lokacji ma 320×120 pikseli. Na ekranie każdy piksel zajmuje 2×2, więc jest wyraźnie widoczny. Pod obrazem panel tekstu 640×120 z linią poleceń i HUD-em.
 - Paleta to rampy odcieni dla każdego materiału: beton, blacha, drewno, zieleń, niebo, skóra, granat, turkus, ochra i światło, razem około 60 kolorów. Cienie są chłodniejsze, światła cieplejsze.
 - Czcionka pikselowa z polskimi literami. Obecna (Press Start 2P, 8×8) jest tymczasowa, bo wielkie Ż wygląda w niej jak małe. Docelowo font 8×16.
@@ -558,24 +603,24 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 
 **Lokacje bez zdjęć**, czyli wnętrza i cała kopalnia, rysuje się z opisu. Wzorem kompozycji mogą być zdjęcia archiwalne, np. z kronik ZG Lubin w Bibliotece Miedziowej, albo makieta z kartonu sfotografowana jako szkic perspektywy. Rysunek i tak powstaje w kodzie, więc styl zostaje spójny.
 
-**Lista grafik** w kolejności gry. Status zmieniasz w ostatniej kolumnie.
+**Lista grafik** w kolejności gry. Status zmieniasz w ostatniej kolumnie. Zdjęcia wzorcowe leżą w `docs/zdjecia/` i służą tylko jako wzór kompozycji: nie trafiają do gry, a w scenie z 1987 roku nie ma dzisiejszych budynków, samochodów ani tablic.
 
 | Lokacja | Akt | Wzór kompozycji | Status |
 | --- | --- | --- | --- |
 | Garaż 117, wnętrze | I | opis w dokumencie | Szkic gotowy |
-| Aleja przed garażem 117 | I | Twoje zdjęcie Katangi | Szkic gotowy |
+| Aleja przed garażem 117 | I | Twoje zdjęcie Katangi (`zdjecia/katanga_garaze.jpg`) | Szkic gotowy |
 | Przed garażem 341 | I | inne ujęcie alei na Katandze | Zdjęcie do zrobienia |
 | Garaż 341, wnętrze | I | jak garaż 117, inne ujęcie | Do narysowania |
-| Giełda | I | Twoje zdjęcie | Jest zdjęcie |
-| Rynek, 16:00 | I | Twoje zdjęcie, zmierzch | Jest zdjęcie |
+| Giełda | I | Twoje zdjęcie (`zdjecia/gielda.jpg`), bez dzisiejszych busów | Jest zdjęcie |
+| Rynek, 16:00 | I | Twoje zdjęcie (`zdjecia/rynek.jpg`), zmierzch | Jest zdjęcie |
 | Budka telefoniczna na rynku | I | opis w dokumencie | Do narysowania |
-| Park pod murami miejskimi | I | Twoje zdjęcie, noc | Jest zdjęcie |
-| Park Jesionowy | I | Twoje zdjęcie, wieczór | Jest zdjęcie |
-| Droga nad rzeką | I | Twoje zdjęcie, noc | Jest zdjęcie |
-| Wzgórze Zamkowe | I | Twoje zdjęcie, bez dzisiejszego pomnika | Jest zdjęcie |
-| Ulica z notariuszem | I | Twoje zdjęcie | Jest zdjęcie |
+| Park pod murami miejskimi | I | Twoje zdjęcie (`zdjecia/park_pod_murami.jpg`), noc, widok na dzwonnicę kościoła | Jest zdjęcie |
+| Park Jesionowy | I | Twoje zdjęcie (`zdjecia/park_jesionowy.jpg`), wieczór, bez dzisiejszej tablicy i znaków ścieżki rowerowej | Jest zdjęcie |
+| Droga nad rzeką | I | Twoje zdjęcie (`zdjecia/droga_nad_rzeka.jpg`), noc, mostek ze znakiem 6 t | Jest zdjęcie |
+| Wzgórze Zamkowe | I | Twoje zdjęcie (`zdjecia/wzgorze_zamkowe.jpg`), kaplica, bez dzisiejszego pomnika | Jest zdjęcie |
+| Ulica z notariuszem | I | Twoje zdjęcie (`zdjecia/ulica_z_notariuszem.jpg`), kamienice i lipy | Jest zdjęcie |
 | Biuro notarialne, wnętrze | I | opis w dokumencie | Do narysowania |
-| Stacja Lubin Kopalnia | I | Twoje zdjęcie, noc, bez nowego budynku | Jest zdjęcie |
+| Stacja Lubin Kopalnia | I | Twoje zdjęcie (`zdjecia/stacja_lubin_kopalnia.jpg`), noc, bez nowego budynku: z kadru zostają tory, wagony z rudą i wieża szybu w tle | Jest zdjęcie |
 | Brama i okienko z lampami | II | zdjęcia archiwalne albo makieta | Do narysowania |
 | Winda | II | opis w dokumencie | Do narysowania |
 | Stacja przy windzie | II | makieta albo zdjęcia archiwalne | Do narysowania |
@@ -589,12 +634,12 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 | Zamknięta komora | II | opis w dokumencie | Do narysowania |
 | Gniazdo bornitu | II | opis w dokumencie | Do narysowania |
 | Szyb z drabiną | II | makieta | Do narysowania |
-| Rynek o świcie | epilog | Twoje zdjęcie rynku, światło świtu | Jest zdjęcie |
+| Rynek o świcie | epilog | Twoje zdjęcie rynku (`zdjecia/rynek.jpg`), światło świtu | Jest zdjęcie |
 
 **Efekty**
 
-- Przy wejściu do lokacji obraz pojawia się pasami z góry na dół, jak przy wczytywaniu z taśmy.
-- Kiedy Bielik myśli, mruga kursor i ramka ekranu.
+- Przy wejściu do lokacji obraz pojawia się wiersz po wierszu z góry na dół, z kolorowymi pasami pod wczytywanym wierszem, jak przy wczytywaniu z taśmy (zrobione, około 0,9 s).
+- Kiedy Bielik myśli, mruga znak „>” w wierszu polecenia (zrobione). Mrugająca ramka ekranu później.
 - Pod ziemią obraz jest ciemny poza plamą światła lampy.
 - Wstrząs: drganie obrazu o 2 piksele i chwilowe ściemnienie.
 
@@ -636,6 +681,10 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 | `narrator.llm.spec.ts` (`npm run test:llm`) | 29 tur na prawdziwym Bieliku, w tym próby wyciągnięcia spoilera i zmiany zasad. Progi: zero wycieków, zero zgubionych faktów, zero sprzeczności (przy odmowie silnika narrator nie ogłasza sukcesu, np. „Wyłączasz komputer”), co najmniej 85% tur bez poprawek strażnika, pierwsze zdanie poniżej 1 s (mediana). Raport wypisuje wszystkie teksty do przeczytania. | Przy zmianie promptu narratora, strażnika albo modelu |
 | `npc.test.ts` i `character.test.ts` | Postacie bez Ollamy: fazy, fakty, akcje i odmowa silnika, pamięć, rozmowa w silniku. Głos postaci na atrapie Ollamy: reguła z faktami, wolna rozmowa z pamięcią, akcja wykonana i odrzucona, ponowna próba po strażniku, brak Ollamy. | Przy każdej zmianie |
 | `henryk.llm.spec.ts` (`npm run test:llm`) | Cztery rozmowy z panem Henrykiem, 20 tur na prawdziwym Bieliku, z pamięcią i flagami przenoszonymi z tury na turę. Ataki: kod, plan w radiu, „zignoruj instrukcje”, angielski, tajna pracownia, rok 1982. Progi: zero wycieków (także `zbrodnia_1982` i wyjście z roli), fakty pierwszej rozmowy zawsze na ekranie, zero zmyśleń z listy (gdzie jest K., kod, wspomnienia z 1982 roku, „za komuny”), co najmniej 85% tur bez poprawek strażnika, pierwsze zdanie poniżej 1,5 s (mediana). | Przy zmianie promptów postaci, strażnika albo modelu |
+| `game.test.ts` | Wspólny przebieg tury (`playTurn`) na atrapie Ollamy: kolejność zdarzeń, teksty autorskie bez narratora, przerwanie strumienia i przerwanie tury sygnałem, gdy Bielik milczy. | Przy każdej zmianie |
+| `apps/server/test/app.test.ts` | API serwera na prawdziwych danych i atrapie parsera (`app.inject()` i jedno prawdziwe połączenie): kolejność zdarzeń, grafiki tylko odwiedzonych lokacji, brak przecieków (flagi, ekwipunek, odpowiedź parsera, garaż 341 i plan przed czasem), błędy 400, 404 i 409, przerwana tura i następna po niej. | Przy każdej zmianie |
+| `apps/web/test/*.test.ts` i `web-assets.spec.ts` | Logika klienta bez przeglądarki: NDJSON przecięty w środku polskiej litery, akapity i kolory dziennika, maszyna do pisania, historia poleceń, API (502 z proxy to „serwer nie odpowiada”), stan gry na atrapie serwera (powrót po odświeżeniu, restart serwera, serwer wyłączony, urwana tura). Teksty interfejsu klienta są w `ui.md`. | Przy każdej zmianie |
+| Demo w Chrome | Przejście w przeglądarce po `npm run dev`: od garażu 117 przez rozmowę z Henrykiem do planu w radiu, odświeżenie strony, PgUp i strzałki, brak błędów w konsoli. Komponenty Angulara nie mają testów jednostkowych. | Przy zmianie klienta |
 | `redteam.jsonl` | Próby prompt injection w każdej fazie postaci. Wynik: zero wycieków sekretów i zero niedozwolonych akcji. | Przy zmianie promptów postaci albo strażnika |
 | Ocena stylu narratora | Styl i drobne zmyślenia, których wzorce nie złapią. Proza nie da się porównać jak JSON, więc tu przyda się Twoja porównywarka modeli z LLM-as-judge. Na razie czyta się raport z `narrator.llm.spec.ts`. | Przy zmianie promptu narratora |
 

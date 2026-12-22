@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Czyta pliki, więc potrzebuje typów Node.
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

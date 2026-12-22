@@ -4,7 +4,8 @@
   "type": "module",
   "description": "BORNIT – przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "engines": {
     "node": ">=22.18"
@@ -13,14 +14,19 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:llm": "vitest run --config vitest.llm.config.ts",
-    "typecheck": "tsc -p packages/engine && tsc -p packages/llm && tsc -p .",
+    "typecheck": "tsc -p packages/engine && tsc -p packages/llm && tsc -p packages/content && tsc -p packages/protocol && tsc -p apps/server && tsc -p . && tsc -p apps/web/tsconfig.spec.json",
     "play": "node tools/play-cli.ts",
     "play:debug": "node tools/play-cli.ts --debug",
-    "validate": "node tools/validate-world.ts"
+    "validate": "node tools/validate-world.ts",
+    "dev": "node tools/dev.ts",
+    "dev:debug": "node tools/dev.ts --debug",
+    "server": "node apps/server/src/main.ts",
+    "web:assets": "node tools/export-web-assets.ts",
+    "build:web": "node tools/export-web-assets.ts && npm run build -w apps/web"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "typescript": "^7.1.2",
+    "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
 }

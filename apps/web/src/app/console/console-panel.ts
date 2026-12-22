@@ -1,0 +1,123 @@
+// Dolna część ekranu: nagłówek (lokacja i zegar) oraz dziennik tekstu, jak na makiecie
+// (tools/graphics/screen_mock.py). Tekst gry pisze maszyna do pisania; reszta akapitu stoi już
+// na miejscu, tylko niewidoczna, więc zawijanie wierszy nie skacze. Dziennik jedzie za tekstem,
+// chyba że gracz przewinął go w górę (kółko myszy, PgUp, PgDn).
+import {
+  afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, signal, untracked, viewChild,
+} from '@angular/core';
+import { GameStore } from '../game.store';
+import { colorOf, logEnd } from '../log';
+import { advance, reveal } from '../typewriter';
+
+/** Wysokość wiersza (px) i ile wierszy przewija PgUp/PgDn. */
+const LINE = 12;
+const PAGE = 6;
+
+@Component({
+  selector: 'app-console-panel',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header>
+      <span class="place">{{ place() }}</span>
+      <span class="clock">{{ store.view()?.clock }}</span>
+    </header>
+    <div #log class="log" role="log" (scroll)="onScroll()">
+      @for (line of lines(); track line.id) {
+        <p [class]="line.color" [class.speech]="line.speech">{{ line.shown }}@if (line.caret) {<span #caret class="caret"></span>}<span class="rest">{{ line.rest }}</span></p>
+      }
+    </div>
+  `,
+  styles: `
+    :host { position: absolute; left: 8px; top: 244px; width: 624px; height: 100px; }
+    header { display: flex; justify-content: space-between; height: 12px; white-space: nowrap; overflow: hidden; }
+    .place { color: var(--cu5); }
+    .clock { color: var(--g4); }
+    .log {
+      position: relative; margin-top: 4px; height: 84px;
+      overflow-y: auto; scrollbar-width: none; overflow-wrap: anywhere;
+    }
+    p { margin: 0; }
+    .speech { padding-left: 16px; text-indent: -16px; }
+    .rest { visibility: hidden; }
+    .caret { display: inline-block; width: 0; height: 12px; vertical-align: top; }
+    .g4 { color: var(--g4); }
+    .g5 { color: var(--g5); }
+    .white { color: var(--white); }
+    .och3 { color: var(--och3); }
+    .sky { color: var(--sky); }
+    .red3 { color: var(--red3); }
+  `,
+  host: { '(window:keydown)': 'onKey($event)' },
+})
+export class ConsolePanel {
+  protected readonly store = inject(GameStore);
+  /** Pozycja maszyny do pisania w całym dzienniku. Dziennik z sessionStorage widać od razu w całości. */
+  private readonly revealed = signal(logEnd(this.store.log().paragraphs));
+  private readonly logBox = viewChild.required<ElementRef<HTMLElement>>('log');
+  private readonly caret = viewChild<ElementRef<HTMLElement>>('caret');
+  private follow = true;
+  private frame = 0;
+
+  protected readonly place = computed(() => this.store.view()?.location.name.toLocaleUpperCase('pl-PL') ?? '');
+  protected readonly lines = computed(() => {
+    const paragraphs = this.store.log().paragraphs;
+    const at = this.revealed();
+    return paragraphs.map((p, i) => ({
+      id: p.id, color: colorOf(p), speech: p.tone === 'speech', ...reveal(p, at, i === paragraphs.length - 1),
+    }));
+  });
+
+  constructor() {
+    // Nowy tekst w dzienniku: maszyna rusza.
+    effect(() => {
+      const end = logEnd(this.store.log().paragraphs);
+      if (untracked(this.revealed) < end) this.type();
+    });
+    afterRenderEffect(() => {
+      this.lines();
+      if (this.follow) this.scrollToCaret();
+    });
+  }
+
+  /** Cały tekst od razu (Enter, Escape, nowe polecenie). */
+  revealAll(): void {
+    this.revealed.set(logEnd(this.store.log().paragraphs));
+    this.follow = true;
+  }
+
+  private type(): void {
+    if (this.frame) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return this.revealAll();
+    let last = performance.now();
+    const step = (now: number) => {
+      const paragraphs = this.store.log().paragraphs;
+      // Po powrocie do karty nie nadrabiamy kilku minut naraz.
+      const next = advance(paragraphs, this.revealed(), Math.min(100, now - last));
+      last = now;
+      this.revealed.set(next);
+      this.frame = next < logEnd(paragraphs) ? requestAnimationFrame(step) : 0;
+    };
+    this.frame = requestAnimationFrame(step);
+  }
+
+  /** Wiersz z maszyną na dole okna dziennika. */
+  private scrollToCaret(): void {
+    const box = this.logBox().nativeElement;
+    const caret = this.caret()?.nativeElement;
+    if (!caret) return;
+    box.scrollTop = Math.max(0, caret.offsetTop + caret.offsetHeight - box.clientHeight);
+  }
+
+  /** Gracz przewinął: dziennik jedzie za tekstem tylko wtedy, gdy wiersz z maszyną jest widoczny. */
+  protected onScroll(): void {
+    const box = this.logBox().nativeElement;
+    const caret = this.caret()?.nativeElement;
+    this.follow = !caret || box.scrollTop + box.clientHeight >= caret.offsetTop + caret.offsetHeight - 1;
+  }
+
+  protected onKey(e: KeyboardEvent): void {
+    if (e.key !== 'PageUp' && e.key !== 'PageDown') return;
+    e.preventDefault();
+    this.logBox().nativeElement.scrollTop += (e.key === 'PageUp' ? -1 : 1) * PAGE * LINE;
+  }
+}

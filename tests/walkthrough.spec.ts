@@ -9,7 +9,7 @@ import {
   action, createInitialState, inventory, loadWorld, runTurn, startGame,
   type Command, type GameState, type ParserPort, type TurnResult,
 } from '@bornit/engine';
-import { readContent } from '../tools/lib/read-content.ts';
+import { readContent } from '@bornit/content';
 
 const world = loadWorld(readContent());
 

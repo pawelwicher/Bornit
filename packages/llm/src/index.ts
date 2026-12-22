@@ -8,3 +8,4 @@ export * from './narrator.ts';
 export * from './ollama.ts';
 export * from './parser-llm.ts';
 export * from './sentences.ts';
+export * from './game.ts';

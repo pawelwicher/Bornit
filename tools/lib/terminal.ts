@@ -1,6 +1,6 @@
 // Gra w terminalu: nagłówek jak na ekranie z makiety (docs/grafika), zawijanie wierszy i kolory.
 // Same czyste funkcje, bez wejścia i wyjścia, więc da się je testować bez Ollamy.
-import { fillTemplate, type TextKey, type TurnText, type World } from '@bornit/engine';
+import type { TextKey, TurnText } from '@bornit/engine';
 
 /** Szerokość tekstu: tyle znaków mieści dolna część ekranu 640×360. */
 export const WIDTH = 78;
@@ -23,32 +23,14 @@ export function painter(enabled: boolean): Paint {
   };
 }
 
-/** Tekst interfejsu z content/texts/pl/ui.md z podstawionymi zmiennymi. */
-export function uiText(world: World, key: TextKey, vars: Record<string, string> = {}): string {
-  const text = world.texts[key];
-  if (text === undefined) throw new Error(`Brak tekstu ${key} w content/texts/pl/ui.md`);
-  return fillTemplate(text, vars);
-}
-
-/** Lista po przecinku z tekstu interfejsu, np. słowa kończące grę. */
-export function uiList(world: World, key: TextKey): string[] {
-  return uiText(world, key).split(',').map((s) => s.trim()).filter(Boolean);
-}
+// Teksty interfejsu i zegar żyją w silniku (wspólne z serwerem gry).
+export { formatClock, uiList, uiText } from '@bornit/engine';
 
 /** Klucze tekstów, których używa gra w terminalu. Test treści sprawdza, że wszystkie istnieją. */
 export const UI_KEYS: TextKey[] = [
   't.ui.tytul', 't.ui.wskazowka', 't.ui.budzenie', 't.ui.brak_ollamy', 't.ui.brak_modelu', 't.ui.blad_modelu',
   't.ui.parser_za_wolno', 't.ui.parser_bez_ollamy', 't.ui.koniec', 't.ui.slowa_wyjscia', 't.ui.dni_tygodnia',
 ];
-
-/** Czas gry „1987-11-28T08:15” jako „SOBOTA 28.11.1987  8:15”, jak na makiecie. */
-export function formatClock(time: string, dayNames: string[]): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(time);
-  if (!m) return time;
-  const [, y, mo, d, h, min] = m as unknown as [string, string, string, string, string, string];
-  const day = dayNames[new Date(Date.UTC(+y, +mo - 1, +d)).getUTCDay()] ?? '';
-  return `${day} ${d}.${mo}.${y}  ${Number(h)}:${min}`.trim();
-}
 
 /** Zawija tekst do szerokości. Kolejne wiersze dostają wcięcie (np. przy wypowiedzi postaci). */
 export function wrap(text: string, width = WIDTH, indent = ''): string[] {

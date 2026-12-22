@@ -1,0 +1,212 @@
+// Serwer gry na prawdziwej treści aktu I, bez Ollamy: atrapa parsera, a narrator na atrapie strumienia.
+import { afterEach, describe, expect, it } from 'vitest';
+import { readContent, readPrompt } from '@bornit/content';
+import { action, loadWorld, type Command, type ParseResult, type ParserPort } from '@bornit/engine';
+import { Narrator, OllamaClient, type GameLlm } from '@bornit/llm';
+import { MAX_INPUT, type ServerEvent } from '@bornit/protocol';
+import { fakeOllama } from '../../../packages/llm/test/fake-ollama.ts';
+import { buildApp, type AppDeps } from '../src/app.ts';
+
+const world = loadWorld(readContent());
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const SCENES = new Map([['scenes/garaz_117.png', PNG], ['scenes/aleja_przed_117.png', PNG]]);
+
+const COMMANDS: Record<string, Command> = {
+  'wyjdź': action('idz', { direction: 'wyjdz' }),
+  'rozejrzyj się': action('patrz'),
+  'porozmawiaj z henrykiem': action('zapytaj', { object: 'henryk' }),
+  'idź do garażu 341': action('idz', { direction: 'garaz_341' }),
+};
+
+/** Atrapa parsera: gotowe komendy, „wolno” to przekroczony czas, „czekaj” czeka na release(). */
+function fakeParser() {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  let entered = () => {};
+  const waiting = new Promise<void>((resolve) => { entered = resolve; });
+  const parser: ParserPort = {
+    async parse(input): Promise<ParseResult> {
+      if (input === 'wolno') return { ok: false, reason: 'timeout' };
+      if (input === 'czekaj') {
+        entered();
+        await gate;
+      }
+      const command = COMMANDS[input];
+      return command ? { ok: true, command } : { ok: true, command: { intent: 'nieznane', verb: null, object: null, tool: null, target: null, direction: null } };
+    },
+  };
+  return { parser, release, waiting };
+}
+
+const apps: { close(): Promise<unknown> }[] = [];
+afterEach(async () => { await Promise.all(apps.splice(0).map((a) => a.close())); });
+
+function app(overrides: Partial<AppDeps> = {}) {
+  const lines: string[] = [];
+  const a = buildApp({ world, llm: { parser: fakeParser().parser, narrator: null }, scenes: SCENES, log: (l) => lines.push(l), ...overrides });
+  apps.push(a);
+  return { app: a, lines };
+}
+
+type App = ReturnType<typeof buildApp>;
+const events = (body: string) => body.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l) as ServerEvent);
+
+async function newGame(a: App) {
+  const r = await a.inject({ method: 'POST', url: '/api/games' });
+  const evs = events(r.body);
+  const start = evs[0];
+  if (start?.type !== 'start') throw new Error(`brak startu: ${r.body}`);
+  return { id: start.session, events: evs, response: r };
+}
+
+async function say(a: App, id: string, input: string) {
+  const r = await a.inject({ method: 'POST', url: `/api/games/${id}/turns`, payload: { input } });
+  return { status: r.statusCode, body: r.body, events: r.statusCode === 200 ? events(r.body) : [] };
+}
+
+const texts = (evs: ServerEvent[]) => evs.flatMap((e) => (e.type === 'text' ? [e.text] : []));
+
+describe('serwer gry', () => {
+  it('nowa gra: id sesji, widok garażu 117 z zegarem i grafiką, opis lokacji i koniec tury', async () => {
+    const { app: a } = app();
+    const { id, events: evs, response } = await newGame(a);
+    expect(response.headers['content-type']).toMatch(/^application\/x-ndjson/);
+    expect(id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(evs.map((e) => e.type)).toEqual(['start', 'turn', ...texts(evs).map(() => 'text'), 'end']);
+    expect(evs[1]).toEqual({
+      type: 'turn', moved: true,
+      view: {
+        location: { id: 'garaz_117', name: 'Garaż 117' }, time: '1987-11-28T08:15', clock: 'SOBOTA 28.11.1987  8:15',
+        scene: `/api/games/${id}/scenes/garaz_117`,
+      },
+    });
+    expect(texts(evs).join(' ')).toContain('Na podłodze, przy samych drzwiach, leży złożona kartka.');
+  });
+
+  it('tura: polecenie przez parser, nowa lokacja, a grafika tylko z miejsc, w których gracz już był', async () => {
+    const { app: a } = app();
+    const { id } = await newGame(a);
+    const scene = (loc: string) => a.inject({ method: 'GET', url: `/api/games/${id}/scenes/${loc}` });
+    expect((await scene('aleja_przed_117')).statusCode).toBe(404);
+
+    const out = await say(a, id, 'wyjdź');
+    expect(out.events[0]).toMatchObject({ type: 'turn', moved: true, view: { location: { id: 'aleja_przed_117' }, clock: 'SOBOTA 28.11.1987  8:16' } });
+    const png = await scene('aleja_przed_117');
+    expect(png.statusCode).toBe(200);
+    expect(png.headers['content-type']).toBe('image/png');
+    expect(new Uint8Array(png.rawPayload)).toEqual(PNG);
+
+    for (const loc of ['garaz_341', '..%2F..%2Fsecrets.json', '__proto__', 'constructor']) {
+      expect((await scene(loc)).statusCode).toBe(404);
+    }
+    // Garaż 341 nie ma jeszcze grafiki: widok mówi to wprost (scene: null), zamiast dawać adres do 404.
+    await say(a, id, 'porozmawiaj z henrykiem');
+    const in341 = await say(a, id, 'idź do garażu 341');
+    expect(in341.events[0]).toMatchObject({ type: 'turn', view: { location: { id: 'garaz_341' }, scene: null } });
+  });
+
+  it('przeglądarka widzi tylko ekran: bez stanu gry, odpowiedzi parsera i nazw rzeczy jeszcze ukrytych', async () => {
+    const { app: a } = app();
+    const { id, response } = await newGame(a);
+    const bodies = [response.body, (await say(a, id, 'rozejrzyj się')).body, (await say(a, id, 'wyjdź')).body];
+    bodies.push((await a.inject({ method: 'GET', url: `/api/games/${id}` })).body);
+    const all = bodies.join('\n');
+    for (const word of ['flags', 'visited', 'inventory', 'raw', 'parse', 'command', 'facts', '341', 'rulon', 'plan_pracowni', 'mostek']) {
+      expect(all).not.toContain(word);
+    }
+    // Po rozmowie z Henrykiem numer garażu jest już wiedzą gracza.
+    expect(texts((await say(a, id, 'porozmawiaj z henrykiem')).events).join(' ')).toContain('341');
+  });
+
+  it('GET /api/games/:id: bieżący widok, np. po odświeżeniu strony', async () => {
+    const { app: a } = app();
+    const { id } = await newGame(a);
+    await say(a, id, 'wyjdź');
+    const r = await a.inject({ method: 'GET', url: `/api/games/${id}` });
+    expect(r.json()).toMatchObject({ session: id, view: { location: { id: 'aleja_przed_117', name: 'Aleja garaży, Katanga' } } });
+  });
+
+  it('błędy: 400 dla pustego i za długiego polecenia, 404 dla nieznanej gry, komunikaty z ui.md', async () => {
+    const { app: a } = app();
+    const { id } = await newGame(a);
+    const bad = uiError('t.ui.zle_polecenie');
+    for (const input of ['', '   ', 'a'.repeat(MAX_INPUT + 1)]) {
+      const r = await say(a, id, input);
+      expect([r.status, JSON.parse(r.body)]).toEqual([400, bad]);
+    }
+    expect((await say(a, id, 'ą'.repeat(MAX_INPUT))).status).toBe(200);
+    const missing = await say(a, '00000000-0000-4000-8000-000000000000', 'wyjdź');
+    expect([missing.status, JSON.parse(missing.body)]).toEqual([404, uiError('t.ui.brak_gry')]);
+    expect((await a.inject({ method: 'GET', url: '/api/cokolwiek' })).statusCode).toBe(404);
+  });
+
+  it('409, gdy poprzednia tura jeszcze trwa; potem gra przyjmuje polecenia jak zwykle', async () => {
+    const gate = fakeParser();
+    const { app: a } = app({ llm: { parser: gate.parser, narrator: null } });
+    const { id } = await newGame(a);
+    const first = say(a, id, 'czekaj');
+    await gate.waiting;
+    const second = await say(a, id, 'wyjdź');
+    expect([second.status, JSON.parse(second.body)]).toEqual([409, uiError('t.ui.zajety')]);
+    gate.release();
+    expect((await first).events.at(-1)).toEqual({ type: 'end' });
+    expect((await say(a, id, 'wyjdź')).status).toBe(200);
+  });
+
+  it('parser nie zdążył: komunikat pod tekstem tury', async () => {
+    const { app: a } = app();
+    const { id } = await newGame(a);
+    const out = await say(a, id, 'wolno');
+    expect(out.events.slice(-2)).toEqual([{ type: 'notice', text: world.texts['t.ui.parser_za_wolno'] }, { type: 'end' }]);
+  });
+
+  it('z narratorem: zdania Bielika płyną osobnymi wierszami, a log autora ma diagnostykę', async () => {
+    const ollama = fakeOllama(['Rozglądasz się po warsztacie. Pod drzwiami leży złożona kartka.']);
+    const llm = withNarrator(ollama.fetchFn, 3000);
+    const { app: a, lines } = app({ llm, debug: true });
+    const { events: evs } = await newGame(a);
+    expect(texts(evs)).toEqual(['Rozglądasz się po warsztacie.', 'Pod drzwiami leży złożona kartka.']);
+    expect(lines.some((l) => /\[narrator \d+ ms do pierwszego słowa/.test(l))).toBe(true);
+    expect(lines.some((l) => l.includes('> (nowa gra)'))).toBe(true);
+  });
+
+  it('gracz zamyka kartę w trakcie tury: strumień Bielika się zamyka, a gra przyjmuje następne polecenie', async () => {
+    const ollama = fakeOllama(['cisza', 'Wychodzisz do alei.']);
+    const { app: a } = app({ llm: withNarrator(ollama.fetchFn, 10_000) });
+    const base = await a.listen({ host: '127.0.0.1', port: 0 });
+    const abort = new AbortController();
+    const res = await fetch(`${base}/api/games`, { method: 'POST', signal: abort.signal });
+    const reader = res.body!.getReader();
+    let got = '';
+    while (!got.includes('"type":"turn"')) got += new TextDecoder().decode((await reader.read()).value);
+    const id = (JSON.parse(got.split('\n')[0]!) as { session: string }).session;
+    abort.abort();
+    await waitFor(() => ollama.aborted() === 1);
+    const next = await fetch(`${base}/api/games/${id}/turns`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: 'wyjdź' }),
+    });
+    expect(next.status).toBe(200);
+    // Zdanie z atrapy Bielika, a za nim fakt obowiązkowy dopisany przez strażnika (pan Henryk).
+    expect(texts(events(await next.text()))).toEqual(['Wychodzisz do alei.', expect.stringContaining('pan Henryk')]);
+  });
+});
+
+function uiError(key: string) {
+  return { error: world.texts[key] };
+}
+
+function withNarrator(fetchFn: typeof fetch, firstTokenTimeoutMs: number): GameLlm {
+  const client = new OllamaClient({ url: 'http://ollama', model: 'bielik', keepAlive: '30m', numCtx: 4096, fetch: fetchFn });
+  return {
+    parser: fakeParser().parser,
+    narrator: new Narrator(client, { promptTemplate: readPrompt('narrator'), firstTokenTimeoutMs, totalTimeoutMs: 20_000 }),
+  };
+}
+
+async function waitFor(check: () => boolean, ms = 3000) {
+  const end = Date.now() + ms;
+  while (!check()) {
+    if (Date.now() > end) throw new Error('nie doczekałem się');
+    await new Promise((r) => setTimeout(r, 20));
+  }
+}

@@ -1,0 +1,157 @@
+// Serwer gry: Fastify z silnikiem i warstwą LLM. Przeglądarka dostaje tylko to, co gracz widzi
+// na ekranie (@bornit/protocol): nigdy stan gry, dane świata, odpowiedź parsera ani decyzje strażnika.
+// Tura płynie jako NDJSON, zdanie po zdaniu, tak jak w grze w terminalu.
+import { Readable } from 'node:stream';
+import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
+import { createInitialState, formatClock, uiList, uiText, type TextKey, type TurnResult, type World } from '@bornit/engine';
+import { describeEvent, describeResult, playTurn, type GameLlm } from '@bornit/llm';
+import {
+  MAX_INPUT, type ErrorResponse, type GameSnapshot, type ServerEvent, type TurnRequest, type View,
+} from '@bornit/protocol';
+import { Sessions, type Session } from './sessions.ts';
+
+export interface AppDeps {
+  world: World;
+  llm: GameLlm;
+  /** Grafiki lokacji: ścieżka z danych świata (np. `scenes/garaz_117.png`) → PNG. Bez wpisu grafiki jeszcze nie ma. */
+  scenes: ReadonlyMap<string, Uint8Array>;
+  /** Log tur dla autora (konsola serwera). */
+  log?: (line: string) => void;
+  /** Do logu także odpowiedź parsera, decyzje strażnika, czasy i tokeny (jak play-cli --debug). */
+  debug?: boolean;
+  /** Ile gier naraz trzyma serwer. */
+  maxSessions?: number;
+}
+
+const ID = '^[0-9a-f-]{36}$';
+
+export function buildApp(deps: AppDeps): FastifyInstance {
+  const { world, llm, scenes } = deps;
+  const log = deps.log ?? (() => {});
+  const sessions = new Sessions(deps.maxSessions ?? 20);
+  const days = uiList(world, 't.ui.dni_tygodnia');
+  const app = Fastify({ logger: false });
+
+  const fail = (reply: FastifyReply, code: number, key: TextKey) =>
+    reply.code(code).send({ error: uiText(world, key) } satisfies ErrorResponse);
+
+  app.setErrorHandler((error: { validation?: unknown; statusCode?: number }, _req, reply) => {
+    if (error.validation) return fail(reply, 400, 't.ui.zle_polecenie');
+    log(`błąd: ${String(error)}`);
+    return fail(reply, error.statusCode && error.statusCode < 500 ? error.statusCode : 500, 't.ui.blad_serwera');
+  });
+  app.setNotFoundHandler((_req, reply) => fail(reply, 404, 't.ui.brak_gry'));
+
+  const view = (s: Session): View => {
+    const loc = world.locations[s.state.location];
+    return {
+      location: { id: s.state.location, name: loc?.name ?? s.state.location },
+      time: s.state.time,
+      clock: formatClock(s.state.time, days),
+      scene: loc?.scene && scenes.has(loc.scene) ? `/api/games/${s.id}/scenes/${s.state.location}` : null,
+    };
+  };
+
+  const line = (ev: ServerEvent) => `${JSON.stringify(ev)}\n`;
+
+  /** Jedna tura jako wiersze NDJSON. `signal`: gracz zamknął kartę, więc Bielik przestaje pisać. */
+  async function* turn(session: Session, input: string | null, signal: AbortSignal): AsyncGenerator<string> {
+    const t0 = performance.now();
+    const tag = `[${session.id.slice(0, 8)}]`;
+    log(`${tag} > ${input ?? '(nowa gra)'}`);
+    const it = playTurn(world, session.state, input, llm, signal);
+    let result: TurnResult | null = null;
+    try {
+      for (let next = await it.next(); ; next = await it.next()) {
+        if (next.done) {
+          session.state = next.value;
+          break;
+        }
+        const ev = next.value;
+        if (ev.type === 'result') {
+          // Silnik już zdecydował: stan zostaje, nawet gdy opowieść się urwie. Pamięć rozmowy dochodzi na końcu.
+          result = ev.result;
+          session.state = result.state;
+          if (deps.debug) for (const l of describeResult(result)) log(`${tag} ${l}`);
+          yield line({ type: 'turn', view: view(session), moved: result.moved });
+        } else if (ev.type === 'text') {
+          yield line({ type: 'text', block: ev.block, kind: ev.kind, text: ev.text, ...(ev.speaker ? { speaker: ev.speaker } : {}) });
+        } else if (deps.debug) {
+          const l = describeEvent(ev);
+          if (l) log(`${tag} ${l}`);
+        }
+      }
+      const parse = result?.parse;
+      if (parse && !parse.ok && parse.reason !== 'invalid') {
+        yield line({ type: 'notice', text: uiText(world, parse.reason === 'timeout' ? 't.ui.parser_za_wolno' : 't.ui.parser_bez_ollamy') });
+      }
+      yield line({ type: 'end' });
+      log(`${tag} ${signal.aborted ? 'tura przerwana' : 'koniec tury'} po ${Math.round(performance.now() - t0)} ms`);
+    } catch (e) {
+      log(`${tag} błąd: ${e instanceof Error ? e.stack ?? e.message : String(e)}`);
+      yield line({ type: 'error', text: uiText(world, 't.ui.blad_serwera') });
+    } finally {
+      session.busy = false;
+      await it.return(session.state);
+    }
+  }
+
+  /** Odpowiedź NDJSON. Sygnał przerywa turę, gdy gracz zamknie kartę przed jej końcem. */
+  const stream = (reply: FastifyReply, lines: (signal: AbortSignal) => AsyncIterable<string>) => {
+    const abort = new AbortController();
+    reply.raw.on('close', () => { if (!reply.raw.writableEnded) abort.abort(); });
+    return reply.type('application/x-ndjson; charset=utf-8').header('cache-control', 'no-store')
+      .send(Readable.from(lines(abort.signal)));
+  };
+
+  // Nowa gra: id sesji, potem opis pierwszej lokacji.
+  app.post('/api/games', async (_req, reply) => {
+    const session = sessions.create(createInitialState(world));
+    session.busy = true;
+    log(`[${session.id.slice(0, 8)}] nowa gra (sesji: ${sessions.size})`);
+    return stream(reply, async function* (signal) {
+      yield line({ type: 'start', session: session.id });
+      yield* turn(session, null, signal);
+    });
+  });
+
+  app.post<{ Params: { id: string }; Body: TurnRequest }>('/api/games/:id/turns', {
+    schema: {
+      params: { type: 'object', properties: { id: { type: 'string', pattern: ID } } },
+      body: {
+        type: 'object',
+        required: ['input'],
+        additionalProperties: false,
+        properties: { input: { type: 'string', minLength: 1, maxLength: MAX_INPUT } },
+      },
+    },
+  }, async (req, reply) => {
+    const session = sessions.get(req.params.id);
+    if (!session) return fail(reply, 404, 't.ui.brak_gry');
+    const input = req.body.input.trim();
+    if (!input) return fail(reply, 400, 't.ui.zle_polecenie');
+    if (session.busy) return fail(reply, 409, 't.ui.zajety');
+    session.busy = true;
+    return stream(reply, (signal) => turn(session, input, signal));
+  });
+
+  app.get<{ Params: { id: string } }>('/api/games/:id', async (req, reply) => {
+    const session = sessions.get(req.params.id);
+    if (!session) return fail(reply, 404, 't.ui.brak_gry');
+    return { session: session.id, view: view(session) } satisfies GameSnapshot;
+  });
+
+  // Grafika tylko z lokacji, w których gracz już był: adresem nie da się podejrzeć dalszej części gry.
+  app.get<{ Params: { id: string; location: string } }>('/api/games/:id/scenes/:location', async (req, reply) => {
+    const session = sessions.get(req.params.id);
+    const { location } = req.params;
+    const loc = session?.state.visited.includes(location) && Object.hasOwn(world.locations, location)
+      ? world.locations[location]
+      : undefined;
+    const png = loc?.scene ? scenes.get(loc.scene) : undefined;
+    if (!png) return fail(reply, 404, 't.ui.brak_grafiki');
+    return reply.type('image/png').header('cache-control', 'no-cache').send(Buffer.from(png));
+  });
+
+  return app;
+}

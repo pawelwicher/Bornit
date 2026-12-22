@@ -16,7 +16,7 @@ import {
   buildScope, createInitialState, loadWorld, type Command, type GameState,
 } from '@bornit/engine';
 import { LlmParser, loadConfig, OllamaClient } from '@bornit/llm';
-import { readContent, readPrompt, REPO_ROOT } from '../tools/lib/read-content.ts';
+import { readContent, readPrompt, REPO_ROOT } from '@bornit/content';
 
 type Field = keyof Command;
 interface GoldenLine {

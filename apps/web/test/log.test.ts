@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import type { ServerEvent } from '@bornit/protocol';
+import { addLine, applyEvent, colorOf, EMPTY_LOG, isGameLog, logEnd, trimLog, type GameLog } from '../src/app/log';
+
+const apply = (events: ServerEvent[], log: GameLog = EMPTY_LOG) => events.reduce(applyEvent, log);
+const turn: ServerEvent = {
+  type: 'turn', moved: false,
+  view: { location: { id: 'garaz_117', name: 'Garaż 117' }, time: '1987-11-28T08:15', clock: 'SOBOTA 28.11.1987  8:15', scene: null },
+};
+const text = (block: number, t: string, kind: 'description' | 'speech' | 'quote' = 'description'): ServerEvent => ({
+  type: 'text', block, kind, text: t,
+});
+
+describe('dziennik', () => {
+  it('zdania jednego fragmentu tury łączą się w akapit, nowy fragment to nowy akapit', () => {
+    const log = apply([turn, text(0, 'Twój warsztat.'), text(0, 'Na stole telewizor.'), text(1, '— Dzień dobry.', 'speech')]);
+    expect(log.paragraphs.map((p) => [p.tone, p.text])).toEqual([
+      ['description', 'Twój warsztat. Na stole telewizor.'],
+      ['speech', '— Dzień dobry.'],
+    ]);
+  });
+
+  it('blok 0 następnej tury nie dopisuje się do poprzedniej', () => {
+    const log = apply([turn, text(0, 'Pierwsza.'), turn, text(0, 'Druga.')]);
+    expect(log.paragraphs.map((p) => p.text)).toEqual(['Pierwsza.', 'Druga.']);
+  });
+
+  it('\\n zaczyna nowy akapit w tym samym fragmencie, następne zdanie dopisuje się do ostatniego', () => {
+    const log = apply([turn, text(0, 'Kartka.\n\n„GIEŁDA, SOBOTA.”', 'quote'), text(0, 'K.', 'quote')]);
+    expect(log.paragraphs.map((p) => p.text)).toEqual(['Kartka.', '„GIEŁDA, SOBOTA.” K.']);
+  });
+
+  it('polecenie gracza i komunikaty to osobne akapity', () => {
+    let log = apply([turn, text(0, 'Opis.')]);
+    log = addLine(log, 'echo', '> rozejrzyj się');
+    log = apply([turn, text(0, 'Opis.'), { type: 'notice', text: '(Bielik nie zdążył.)' }], log);
+    expect(log.paragraphs.map((p) => p.tone)).toEqual(['description', 'echo', 'description', 'notice']);
+  });
+
+  it('każdy akapit wie, od którego znaku dziennika się zaczyna, także po przycięciu', () => {
+    const log = apply([turn, text(0, 'Raz.'), text(1, 'Dwa.'), text(2, 'Trzy.')]);
+    expect(log.paragraphs.map((p) => p.start)).toEqual([0, 4, 8]);
+    const trimmed = trimLog(log, 2);
+    expect(trimmed.paragraphs.map((p) => p.start)).toEqual([4, 8]);
+    expect(logEnd(trimmed.paragraphs)).toBe(13);
+    expect(apply([text(2, 'Cztery.')], trimmed).paragraphs.map((p) => p.start)).toEqual([4, 8]);
+  });
+
+  it('kolory jak na makiecie: cytat w całości biały, wypowiedź niebieska, polecenie żółte', () => {
+    let log = apply([turn, text(0, 'Opis.'), text(1, '„GIEŁDA, SOBOTA.”', 'quote'), text(2, '— A, sąsiad.', 'speech')]);
+    log = addLine(log, 'echo', '> „cytat”');
+    log = addLine(log, 'error', 'Serwer gry nie odpowiada.');
+    expect(log.paragraphs.map(colorOf)).toEqual(['g5', 'white', 'sky', 'och3', 'red3']);
+  });
+
+  it('sprawdza kształt dziennika z sessionStorage', () => {
+    expect(isGameLog(apply([turn, text(0, 'Opis.')]))).toBe(true);
+    expect(isGameLog({ paragraphs: [{ id: 1, tone: 'bzdura', text: 'x', start: 0 }], turn: 1, nextId: 2 })).toBe(false);
+    expect(isGameLog(null)).toBe(false);
+  });
+});

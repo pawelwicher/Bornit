@@ -1,0 +1,13 @@
+{
+  "name": "@bornit/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Czytanie katalogu content/ z dysku (Node): świat, teksty, prompty i sceny dla silnika, narzędzi i serwera.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@bornit/engine": "0.1.0"
+  }
+}

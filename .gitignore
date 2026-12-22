@@ -7,3 +7,7 @@ coverage/
 __pycache__/
 *.pyc
 tools/graphics/out/
+
+# Pliki generowane dla klienta przez tools/export-web-assets.ts
+apps/web/public/ui.json
+apps/web/public/fonts/

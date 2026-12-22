@@ -81,24 +81,26 @@ export class Narrator {
   /**
    * Opowiada turę. Teksty bez narrate idą dosłownie, w swojej kolejności, a wypowiedzi z voice
    * mówią postacie. Zwraca stan gry po rozmowie (pamięć, akcje postaci); bez rozmowy to stan tury.
+   * `signal` przerywa turę (gracz zamknął kartę): Bielik przestaje pisać, a dalsze fragmenty przepadają.
    */
-  async *tell(world: World, turn: TurnResult, input: string): AsyncGenerator<NarrationEvent, GameState> {
-    return yield* this.tellTexts(world, turn.state, turn.texts, input, { block: 0 });
+  async *tell(world: World, turn: TurnResult, input: string, signal?: AbortSignal): AsyncGenerator<NarrationEvent, GameState> {
+    return yield* this.tellTexts(world, turn.state, turn.texts, input, { block: 0 }, signal);
   }
 
-  private async *tellTexts(world: World, start: GameState, texts: TurnText[], input: string, counter: { block: number }): AsyncGenerator<NarrationEvent, GameState> {
+  private async *tellTexts(world: World, start: GameState, texts: TurnText[], input: string, counter: { block: number }, signal?: AbortSignal): AsyncGenerator<NarrationEvent, GameState> {
     let state = start;
     for (const part of parts(texts)) {
+      if (signal?.aborted) return state;
       const block = counter.block++;
       if (part.narrate) {
-        yield* this.narrate(world, state, part.texts, input, block);
+        yield* this.narrate(world, state, part.texts, input, block, signal);
         continue;
       }
       const t = part.text;
       if (t.voice && this.opts.characters) {
-        const outcome = yield* this.opts.characters.speak(world, state, t, input, block);
+        const outcome = yield* this.opts.characters.speak(world, state, t, input, block, signal);
         const talk = applyTalk(world, state, outcome);
-        state = yield* this.tellTexts(world, talk.state, talk.texts, input, counter);
+        state = yield* this.tellTexts(world, talk.state, talk.texts, input, counter, signal);
         continue;
       }
       yield { type: 'text', block, kind: t.kind, text: t.text, source: 'autor', ...(t.speaker ? { speaker: t.speaker } : {}) };
@@ -106,7 +108,7 @@ export class Narrator {
     return state;
   }
 
-  private async *narrate(world: World, state: GameState, texts: TurnText[], input: string, block: number): AsyncGenerator<NarrationEvent> {
+  private async *narrate(world: World, state: GameState, texts: TurnText[], input: string, block: number, signal?: AbortSignal): AsyncGenerator<NarrationEvent> {
     const ctx = guardContext(world, state, texts);
     const kind: TurnTextKind = texts.some((t) => t.kind === 'narration') ? 'narration' : 'description';
     const shown: string[] = [];
@@ -141,6 +143,7 @@ export class Narrator {
           numPredict: Math.ceil(ctx.maxChars / 2) + 20,
           firstTokenTimeoutMs: this.opts.firstTokenTimeoutMs,
           totalTimeoutMs: this.opts.totalTimeoutMs,
+          ...(signal ? { signal } : {}),
         })) {
           if (ev.type === 'done') {
             yield* release(takeSentences(buffer, true).sentences);

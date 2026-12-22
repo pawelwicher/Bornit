@@ -1,0 +1,9 @@
+/* Typecheck logiki klienta i jej testów (npm run typecheck). Testy uruchamia główny Vitest (npm test). */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "../../packages/protocol/src/index.ts"]
+}

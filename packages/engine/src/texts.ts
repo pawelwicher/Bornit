@@ -4,7 +4,7 @@
 // Tekst przed pierwszym kluczem (np. tytuł `# Garaż 117`) i komentarze <!-- --> są pomijane.
 // Pojedyncze końce linii łączą się w spację, pusta linia zaczyna nowy akapit (`\n`).
 // `**…**` oznacza fakt obowiązkowy: narrator musi go zawrzeć, a gracz widzi tekst bez gwiazdek.
-import type { Condition, TextKey, TextRef } from './world.ts';
+import type { Condition, TextKey, TextRef, World } from './world.ts';
 
 const KEY_RE = /^t\.[a-z0-9_]+(\.[a-z0-9_]+)*$/;
 
@@ -96,4 +96,25 @@ export function keyFacts(text: string): string[] {
 /** Tekst do pokazania graczowi: bez gwiazdek oznaczających fakty. */
 export function stripMarks(text: string): string {
   return text.replace(MARK, '$1');
+}
+
+/** Tekst interfejsu z content/texts/pl/ui.md z podstawionymi zmiennymi. Brak tekstu to błąd danych. */
+export function uiText(world: World, key: TextKey, vars: Record<string, string> = {}): string {
+  const text = world.texts[key];
+  if (text === undefined) throw new Error(`Brak tekstu ${key} w content/texts/pl/ui.md`);
+  return fillTemplate(text, vars);
+}
+
+/** Lista po przecinku z tekstu interfejsu, np. nazwy dni tygodnia. */
+export function uiList(world: World, key: TextKey): string[] {
+  return uiText(world, key).split(',').map((s) => s.trim()).filter(Boolean);
+}
+
+/** Czas gry „1987-11-28T08:15” jako „SOBOTA 28.11.1987  8:15”, jak na makiecie ekranu. */
+export function formatClock(time: string, dayNames: string[]): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(time);
+  if (!m) return time;
+  const [, y, mo, d, h, min] = m as unknown as [string, string, string, string, string, string];
+  const day = dayNames[new Date(Date.UTC(+y, +mo - 1, +d)).getUTCDay()] ?? '';
+  return `${day} ${d}.${mo}.${y}  ${Number(h)}:${min}`.trim();
 }

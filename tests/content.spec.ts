@@ -1,7 +1,7 @@
 // Prawdziwe dane gry z content/ muszą się wczytać i przejść walidację.
 import { describe, expect, it } from 'vitest';
 import { buildScope, createInitialState, loadWorld, startGame, validateWorld } from '@bornit/engine';
-import { readContent } from '../tools/lib/read-content.ts';
+import { readContent } from '@bornit/content';
 
 const world = loadWorld(readContent());
 

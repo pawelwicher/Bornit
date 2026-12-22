@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  // Kontrakt z serwerem to źródła TypeScript w packages/protocol, więc musi być częścią kompilacji.
+  "include": ["src/**/*.ts", "../../packages/protocol/src/index.ts"]
+}

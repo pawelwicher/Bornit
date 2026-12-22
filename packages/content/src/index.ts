@@ -1,12 +1,13 @@
 // Czyta katalog content/ z dysku i oddaje go silnikowi jako ContentBundle.
-// To jedyne miejsce, które zna układ plików; silnik dostaje gotowe dane.
+// To jedyne miejsce, które zna układ plików; silnik dostaje gotowe dane. Używają go narzędzia,
+// testy i serwer gry.
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type {
   ContentBundle, GameDef, ItemDef, LocationDef, NpcDef, RuleDef, SecretDef, VerbDef, World,
 } from '@bornit/engine';
 
-export const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
+export const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
 export const CONTENT_DIR = path.join(REPO_ROOT, 'content');
 
 function readJson<T>(file: string): T {

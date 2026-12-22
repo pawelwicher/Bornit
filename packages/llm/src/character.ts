@@ -124,7 +124,7 @@ export class Characters {
    * Wypowiedź postaci w tej turze. `text` to wypowiedź z silnika (voice = true): przy regule fakty
    * do przekazania, przy swobodnej rozmowie (improvise) tylko tekst awaryjny. Zwraca wynik dla applyTalk.
    */
-  async *speak(world: World, state: GameState, text: TurnText, input: string, block: number): AsyncGenerator<NarrationEvent, TalkOutcome> {
+  async *speak(world: World, state: GameState, text: TurnText, input: string, block: number, signal?: AbortSignal): AsyncGenerator<NarrationEvent, TalkOutcome> {
     const npc = text.speaker;
     if (npc === undefined) throw new Error(`Wypowiedź ${text.key} nie ma mówiącego`);
     const persona = this.persona(world, state, npc);
@@ -187,6 +187,7 @@ export class Characters {
           format: characterSchema(intents),
           firstTokenTimeoutMs: this.opts.firstTokenTimeoutMs,
           totalTimeoutMs: this.opts.totalTimeoutMs,
+          ...(signal ? { signal } : {}),
         })) {
           if (ev.type === 'done') {
             if (intent !== null) {

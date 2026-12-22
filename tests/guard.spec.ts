@@ -4,7 +4,7 @@ import {
   action, applyCommand, createInitialState, loadWorld, stripMarks, type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
 import { checkFinal, checkSentence, completingSentences, guardContext, splitSentences } from '@bornit/llm';
-import { readContent } from '../tools/lib/read-content.ts';
+import { readContent } from '@bornit/content';
 
 const world = loadWorld(readContent());
 

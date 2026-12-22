@@ -8,7 +8,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { REPO_ROOT } from '../tools/lib/read-content.ts';
+import { REPO_ROOT } from '@bornit/content';
 
 const CLI = path.join(REPO_ROOT, 'tools', 'play-cli.ts');
 const MODEL = 'bielik-testowy';
