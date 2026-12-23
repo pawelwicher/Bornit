@@ -1,8 +1,8 @@
 # Aleja garaży przed 117, Katanga
 
 ## t.aleja_przed_117.opis
-Dwa rzędy blaszanych drzwi ciągną się aż do topoli. Beton popękany, w szczelinach chwasty,
-pośrodku kałuża po nocnym deszczu. Za twoimi plecami garaż 117.
+Dwa rzędy blaszanych drzwi ciągną się aż do topoli. Jedne z nich, z numerem 117, są twoje.
+Beton popękany, w szczelinach chwasty, pośrodku kałuża po nocnym deszczu.
 
 ## t.henryk.tutaj
 Naprzeciwko **pan Henryk** dłubie przy rowerze i zerka na ciebie znad okularów.

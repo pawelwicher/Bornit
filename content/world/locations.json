@@ -19,7 +19,7 @@
   {
     "id": "aleja_przed_117",
     "name": "Aleja garaży, Katanga",
-    "aliases": ["aleja", "na zewnątrz", "Katanga", "garaże"],
+    "aliases": ["aleja", "na zewnątrz", "Katanga", "garaże", "garaż 117", "mój garaż"],
     "scene": [
       { "when": ["time>=16:00"], "scene": "scenes/aleja_przed_117_wieczor.png" },
       { "scene": "scenes/aleja_przed_117.png" }

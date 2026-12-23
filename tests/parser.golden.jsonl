@@ -38,6 +38,9 @@
 {"at":"aleja_przed_117","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"idę do garażu K.","expect":{"verb":"idz","direction":"aleja_przed_341"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"przejdź dwa rzędy dalej pod 341","expect":{"verb":"idz","direction":"aleja_przed_341"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"wejdź do swojego garażu","expect":{"verb":"idz","direction":"wejdz"}}
+{"at":"aleja_przed_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"idz do garazu 117","expect":{"verb":"idz","direction":"aleja_przed_117"}}
+{"at":"aleja_przed_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"wracam do swojego garażu","expect":{"verb":"idz","direction":"aleja_przed_117"}}
+{"at":"aleja_przed_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"wejdź do garażu","expect":{"verb":"idz","direction":"wejdz"}}
 {"at":"garaz_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"zbadaj radio","expect":{"verb":"zbadaj","object":"stare_radio"}}
 {"at":"garaz_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"otwórz radio","expect":{"verb":"otworz","object":"stare_radio"}}
 {"at":"garaz_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"zajrzyj do radia","expect":{"verb":["przeszukaj","otworz"],"object":"stare_radio"}}
