@@ -1,10 +1,11 @@
-// Pliki dla klienta w przeglądarce: teksty interfejsu z ui.md i font.
+// Pliki dla klienta w przeglądarce: teksty interfejsu z ui.md, font i katalog dźwięków zgodny z game.json.
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { loadWorld } from '@bornit/engine';
 import { readContent } from '@bornit/content';
+import { AMBIENTS, LAYER_IDS, SOUNDS } from '../apps/web/src/app/audio/catalog.ts';
 import { WEB_UI_KEYS } from '../apps/web/src/app/ui-keys.ts';
 import { exportWebAssets } from '../tools/lib/web-assets.ts';
 
@@ -16,6 +17,14 @@ describe('pliki dla przeglądarki', () => {
   it('wszystkie teksty klienta są w content/texts/pl/ui.md i nie mają zmiennych', () => {
     expect(WEB_UI_KEYS.filter((k) => world.texts[k] === undefined)).toEqual([]);
     expect(WEB_UI_KEYS.filter((k) => /\{\w+\}/.test(world.texts[k] ?? ''))).toEqual([]);
+  });
+
+  it('każdy dźwięk z game.json ma przepis w kliencie, a klient nie ma dźwięków spoza gry', () => {
+    expect(Object.keys(AMBIENTS).sort()).toEqual([...world.game.audio.ambients].sort());
+    expect(Object.keys(SOUNDS).sort()).toEqual([...world.game.audio.sounds].sort());
+    // Każda warstwa gra w jakimś tle, poza biciem serca, które dokłada upał.
+    const used = new Set(Object.values(AMBIENTS).flatMap((mix) => Object.keys(mix)));
+    expect(LAYER_IDS.filter((l) => !used.has(l))).toEqual(['serce']);
   });
 
   it('ui.json ma tylko teksty klienta, a obok leży font z licencją', () => {

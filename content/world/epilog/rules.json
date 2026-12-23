@@ -4,28 +4,28 @@
     "verb": "idz",
     "object": "budka_o_swicie",
     "when": ["flag:zakonczenie_wolny"],
-    "effects": [{ "text": "t.rynek_swit.budka" }, { "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
+    "effects": [{ "text": "t.rynek_swit.budka" }, { "sound": "modem" }, { "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
   },
   {
     "id": "epilog_sluchawka",
     "verb": ["odbierz", "wez", "uzyj", "otworz", "zbadaj"],
     "object": "budka_o_swicie",
     "when": ["flag:zakonczenie_wolny"],
-    "effects": [{ "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
+    "effects": [{ "sound": "modem" }, { "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
   },
   {
     "id": "epilog_odbierz",
     "verb": "odbierz",
     "at": "rynek_swit",
     "when": ["flag:zakonczenie_wolny"],
-    "effects": [{ "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
+    "effects": [{ "sound": "modem" }, { "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
   },
   {
     "id": "epilog_zadzwon_wolny",
     "verb": "zadzwon",
     "at": "rynek_swit",
     "when": ["flag:zakonczenie_wolny"],
-    "effects": [{ "text": "t.rynek_swit.budka" }, { "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
+    "effects": [{ "text": "t.rynek_swit.budka" }, { "sound": "modem" }, { "text": "t.rynek_swit.modem" }, { "setFlag": "epilog_koniec" }]
   },
   {
     "id": "epilog_zadzwon",

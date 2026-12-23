@@ -38,8 +38,11 @@ function scriptedParser(steps: Step[]): ParserPort {
 /**
  * scenes: jeśli podane, zbiera nazwy grafik po każdej turze (bez powtórzeń pod rząd).
  * hints: jeśli podane, zbiera przed każdym poleceniem id bieżącej podpowiedzi („-”: żadnej), też bez powtórzeń.
+ * audio: jeśli podane, zbiera po kolei pojedyncze dźwięki tury („♪ modem”) i dźwięk tła po turze (bez powtórzeń pod rząd).
  */
-async function play(steps: Step[], start: GameState = createInitialState(world), scenes?: string[], hints?: string[]): Promise<GameState> {
+async function play(
+  steps: Step[], start: GameState = createInitialState(world), scenes?: string[], hints?: string[], audio?: string[],
+): Promise<GameState> {
   const parser = scriptedParser(steps);
   let state = start;
   for (const step of steps) {
@@ -50,6 +53,11 @@ async function play(steps: Step[], start: GameState = createInitialState(world),
     step.check?.(r);
     const scene = sceneName(r.location.scene ?? '') ?? '-';
     if (scenes && scenes.at(-1) !== scene) scenes.push(scene);
+    if (audio) {
+      audio.push(...r.sounds.map((id) => `♪ ${id}`));
+      const ambient = r.location.ambient ?? '-';
+      if (audio.findLast((a) => !a.startsWith('♪')) !== ambient) audio.push(ambient);
+    }
     state = r.state;
   }
   return state;
@@ -1379,5 +1387,40 @@ describe('podpowiedzi w przejściu', () => {
     ]);
     // Bez uwolnienia K. podpowiedź prowadzi do komory aż do wyjścia na górę.
     expect(escape).toEqual(['brama', 'winda', 'korytarz', 'droga_do_pracowni', 'drzwi_pracowni', 'k', 'warsztat', 'k', 'nadszybie']);
+  });
+});
+
+// ---------- Dźwięk: tło idzie za miejscem, porą i stanem, a pojedyncze dźwięki za tekstami ----------
+
+describe('dźwięk w przejściu', () => {
+  it('przejście główne: od garażu do telefonu w budce o świcie', async () => {
+    const audio: string[] = [];
+    const station = await play(ACT_ONE, createInitialState(world), undefined, undefined, audio);
+    const top = await play(ROUTE_FREE, station, undefined, undefined, audio);
+    await play([TO_TOWN, { say: 'odbierz', cmd: action('odbierz') }], top, undefined, undefined, audio);
+    // Telefon w budce dzwoni dopiero po wybieraniu numeru i pisku modemu; po tąpnięciu wentylacja cichnie.
+    expect(audio).toEqual([
+      'garaz', 'miasto_dzien', 'garaz', 'miasto_dzien', 'gielda', 'miasto_wieczor', 'budka', '♪ wybieranie', '♪ modem',
+      'budka_dzwoni', 'budka', 'miasto_wieczor', 'rzeka_wieczor', 'miasto_wieczor', 'garaz', 'miasto_dzien', 'biuro',
+      'miasto_dzien', 'stacja',
+      'winda', '♪ winda', 'kopalnia', '♪ wstrzas', 'kopalnia_cisza', '♪ zamek', 'pracownia_za_drzwiami', 'pracownia',
+      '♪ dzwignia', 'kopalnia_cisza', 'pracownia', '♪ bornit', 'pracownia_wolny', 'szyb', 'stacja',
+      'swit_dzwoni', '♪ modem',
+    ]);
+  });
+
+  it('zalanie gniazda i ucieczka bez K.', async () => {
+    const flood: string[] = [];
+    await play([...ROUTE_FLOOD, TO_TOWN], await atStation(), undefined, undefined, flood);
+    const escape: string[] = [];
+    await play([...ROUTE_ESCAPE, TO_TOWN], await atStation(ACT_ONE_NO_MODEM), undefined, undefined, escape);
+    expect(flood.slice(10)).toEqual([
+      'kopalnia_cisza', 'pracownia', '♪ wylacznik', 'kopalnia_cisza', '♪ woda', 'pracownia_zalana', '♪ dzwignia_iskry',
+      'pracownia_za_drzwiami', 'kopalnia_cisza', '♪ silnik', 'szyb', 'stacja', 'swit_snieg',
+    ]);
+    expect(escape.slice(6)).toEqual([
+      '♪ zamek', 'pracownia_za_drzwiami', 'pracownia', 'pracownia_za_drzwiami', 'kopalnia_cisza', '♪ silnik', 'szyb', 'stacja',
+      'swit_kolejka',
+    ]);
   });
 });

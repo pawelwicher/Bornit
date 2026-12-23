@@ -22,7 +22,7 @@ describe('dane gry', () => {
   it('gra zaczyna się w garażu 117 w sobotę o 8:15', () => {
     const s = createInitialState(world);
     const start = startGame(world, s);
-    expect(start.location).toEqual({ id: 'garaz_117', name: 'Garaż 117', scene: 'scenes/garaz_117_kartka.png', ambient: null });
+    expect(start.location).toEqual({ id: 'garaz_117', name: 'Garaż 117', scene: 'scenes/garaz_117_kartka.png', ambient: 'garaz' });
     expect(start.hud.time).toBe('1987-11-28T08:15');
     expect(start.texts[0]?.text).toMatch(/^Twój warsztat\./);
   });

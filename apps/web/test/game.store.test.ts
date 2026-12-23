@@ -45,7 +45,8 @@ class FakeServer implements GameServer {
     if (this.down) throw new ApiError(0, 'TypeError: Failed to fetch');
     if (!this.sessions.has(session)) throw new ApiError(404, 'Nie ma takiej gry.');
     if (input === 'odbierz') this.over = true;
-    yield { type: 'turn', view: { ...view('Aleja'), ended: this.over }, moved: true, sounds: [], shake: input === 'wstrząs' };
+    const sounds = input === 'zadzwoń' ? ['wybieranie', 'modem'] : input === 'wstrząs' ? ['wstrzas'] : [];
+    yield { type: 'turn', view: { ...view('Aleja'), ended: this.over }, moved: input !== 'zadzwoń', sounds, shake: input === 'wstrząs' };
     if (this.hold) await this.hold;
     if (input === 'śpij') yield { type: 'text', block: 0, kind: 'card', text: 'Piątek, 4 grudnia 1987\n\nBarbórka' };
     yield { type: 'text', block: 1, kind: 'description', text: `Po „${input}”.` };
@@ -187,6 +188,22 @@ describe('stan gry w przeglądarce', () => {
     expect(store.shakes()).toBe(0);
     await store.send('wstrząs');
     expect(store.shakes()).toBe(1);
+  });
+
+  it('dźwięki: tylko z tur, które je mają, każda tura z nowym numerem; po odświeżeniu nic nie gra', async () => {
+    const storage = memoryStorage();
+    const store = new GameStore({ server: new FakeServer(), ui: UI, storage });
+    await store.start();
+    await store.send('rozejrzyj się');
+    expect(store.cue()).toEqual({ seq: 0, sounds: [], moved: false });
+    await store.send('zadzwoń');
+    expect(store.cue()).toEqual({ seq: 1, sounds: ['wybieranie', 'modem'], moved: false });
+    await store.send('wyjdź');
+    expect(store.cue().seq).toBe(1);
+    await store.send('wstrząs');
+    expect(store.cue()).toEqual({ seq: 2, sounds: ['wstrzas'], moved: true });
+    const reloaded = new GameStore({ server: new FakeServer(), ui: UI, storage });
+    expect(reloaded.cue().seq).toBe(0);
   });
 
   it('koniec gry: plansze, wskazówka, a „nowa gra” zaczyna od początku z czystym ekranem', async () => {

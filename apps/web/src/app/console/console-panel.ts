@@ -2,25 +2,30 @@
 // (tools/graphics/screen_mock.py). Tekst gry pisze maszyna do pisania; reszta akapitu stoi już
 // na miejscu, tylko niewidoczna, więc zawijanie wierszy nie skacze. Dziennik jedzie za tekstem,
 // chyba że gracz przewinął go w górę (kółko myszy, PgUp, PgDn). Przed drugą planszą tej samej tury
-// (dedykacja po zakończeniu) maszyna czeka, aż gracz naciśnie Enter.
+// (dedykacja po zakończeniu) maszyna czeka, aż gracz naciśnie Enter. Po F2 w miejscu nazwy lokacji
+// stoi chwilę napis z poziomem dźwięku.
 import {
   afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, signal, untracked, viewChild,
   type Signal,
 } from '@angular/core';
+import { LEVEL_TEXT, SoundSettings } from '../audio/settings';
 import { GameStore } from '../game.store';
 import { cardStops, colorOf, logEnd } from '../log';
 import { advance, reveal } from '../typewriter';
+import { UI_TEXTS } from '../ui-texts';
 
 /** Wysokość wiersza (px) i ile wierszy przewija PgUp/PgDn. */
 const LINE = 12;
 const PAGE = 6;
+/** Tyle stoi w nagłówku napis po F2 (ms). */
+const FLASH_MS = 2000;
 
 @Component({
   selector: 'app-console-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header>
-      <span class="place">{{ place() }}</span>
+      <span class="place" [class.flash]="flash()">{{ flash() ?? place() }}</span>
       <span class="clock">{{ store.view()?.clock }}@if (heat(); as h) {<span class="temp" [class]="h.level">{{ h.celsius }}°C</span>}</span>
     </header>
     <div #log class="log" role="log" (scroll)="onScroll()">
@@ -33,6 +38,7 @@ const PAGE = 6;
     :host { position: absolute; left: 8px; top: 244px; width: 624px; height: 100px; }
     header { display: flex; justify-content: space-between; height: 12px; white-space: nowrap; overflow: hidden; }
     .place { color: var(--cu5); }
+    .place.flash { color: var(--och3); }
     .clock { color: var(--g4); }
     /* Dwa znaki odstępu od zegara (font 8 px). */
     .temp { margin-left: 16px; }
@@ -58,6 +64,10 @@ const PAGE = 6;
 })
 export class ConsolePanel {
   protected readonly store = inject(GameStore);
+  private readonly sound = inject(SoundSettings);
+  private readonly ui = inject(UI_TEXTS);
+  /** Napis po F2, np. „DŹWIĘK: CISZEJ”, albo null. */
+  protected readonly flash = signal<string | null>(null);
   /** Pozycja maszyny do pisania w całym dzienniku. Zapisany dziennik widać od razu w całości. */
   private readonly revealed = signal(logEnd(this.store.log().paragraphs));
   /** Do tego miejsca gracz już puścił maszynę dalej (Enter na planszy). */
@@ -96,6 +106,12 @@ export class ConsolePanel {
     afterRenderEffect(() => {
       this.lines();
       if (this.follow) this.scrollToCaret();
+    });
+    effect((onCleanup) => {
+      if (this.sound.changes() === 0) return;
+      this.flash.set(this.ui[LEVEL_TEXT[untracked(this.sound.level)]].toLocaleUpperCase('pl-PL'));
+      const timer = setTimeout(() => this.flash.set(null), FLASH_MS);
+      onCleanup(() => clearTimeout(timer));
     });
   }
 

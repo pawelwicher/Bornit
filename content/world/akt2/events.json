@@ -21,7 +21,7 @@
   {
     "id": "telefon_dzwoni",
     "when": ["since:tapniecie>=30", "!flag:glos_dzwonil", "!flag:pracownia_otwarta"],
-    "effects": [{ "setFlag": "telefon_dzwoni" }, { "text": "t.telefon.dzwoni_daleko" }]
+    "effects": [{ "setFlag": "telefon_dzwoni" }, { "sound": "telefon_daleko" }, { "text": "t.telefon.dzwoni_daleko" }]
   },
   {
     "id": "telefon_milknie",
@@ -36,7 +36,7 @@
   {
     "id": "woda_w_hali",
     "when": ["since:tapniecie>=60"],
-    "effects": [{ "setFlag": "woda_w_hali" }, { "text": "t.hala.woda_zalala" }]
+    "effects": [{ "setFlag": "woda_w_hali" }, { "sound": "bulgot" }, { "text": "t.hala.woda_zalala" }]
   },
   {
     "id": "ladowarka_pod_gruzem",
@@ -55,6 +55,7 @@
       { "setFlag": "pekniecie_otwarte" },
       { "setFlag": "droga_zasypana" },
       { "shake": true },
+      { "sound": "wstrzas" },
       { "text": "t.wstrzas_2" }
     ]
   },

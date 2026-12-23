@@ -11,6 +11,11 @@
       { "when": ["flag:k_wyprowadzony"], "scene": "scenes/rynek_swit_ucieczka_k.png" },
       { "scene": "scenes/rynek_swit_ucieczka.png" }
     ],
+    "ambient": [
+      { "when": ["flag:zakonczenie_wolny"], "ambient": "swit_dzwoni" },
+      { "when": ["flag:zakonczenie_zatopione"], "ambient": "swit_snieg" },
+      { "ambient": "swit_kolejka" }
+    ],
     "text": [
       { "when": ["flag:zakonczenie_wolny"], "text": "t.rynek_swit.opis_wolny" },
       { "when": ["flag:zakonczenie_zatopione"], "text": "t.rynek_swit.opis_zatopione" },

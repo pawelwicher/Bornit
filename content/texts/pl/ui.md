@@ -44,7 +44,7 @@ noc, rano, przed południem, po południu, wieczór
 <!-- Gra w przeglądarce. Klient dostaje te teksty z public/ui.json (tools/export-web-assets.ts), także gdy serwer nie działa.
      Listę kluczy klienta trzyma apps/web/src/app/ui-keys.ts. -->
 ## t.ui.wskazowka_ekran
-Pisz po polsku, co chcesz zrobić. Strzałki w górę i w dół przywołują poprzednie polecenia.
+Pisz po polsku, co chcesz zrobić. Strzałki w górę i w dół przywołują poprzednie polecenia. F2 przełącza dźwięk.
 
 <!-- Etykieta pola polecenia dla czytników ekranu. -->
 ## t.ui.polecenie
@@ -67,6 +67,16 @@ Koniec gry. Napisz „nowa gra”, żeby zagrać od początku.
 <!-- Polecenia, które po końcu gry zaczynają nową, po przecinku. Nie trafiają do parsera. -->
 ## t.ui.slowa_nowej_gry
 nowa gra, od nowa, jeszcze raz, zagraj jeszcze raz, zacznij od nowa
+
+<!-- Napis na chwilę w nagłówku po naciśnięciu F2 (wielkimi literami). -->
+## t.ui.dzwiek_wlaczony
+Dźwięk: włączony
+
+## t.ui.dzwiek_ciszej
+Dźwięk: ciszej
+
+## t.ui.dzwiek_wylaczony
+Dźwięk: wyłączony
 
 ## t.ui.brak_grafiki
 Grafiki tego miejsca jeszcze nie ma.

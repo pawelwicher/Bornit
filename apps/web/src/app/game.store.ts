@@ -5,6 +5,7 @@
 // (bez dekoratorów), więc da się ją testować w Vitest bez przeglądarki.
 import { computed, signal, type Signal } from '@angular/core';
 import type { ServerEvent, View } from '@bornit/protocol';
+import { NO_CUE, type SoundCue } from './audio/director';
 import { ApiError, type GameServer } from './game.api';
 import { CommandHistory } from './history';
 import { activeCard, addLine, applyEvent, EMPTY_LOG, isGameLog, trimLog, type ActiveCard, type GameLog, type Tone } from './log';
@@ -38,6 +39,7 @@ export class GameStore {
   private readonly logSignal = signal<GameLog>(EMPTY_LOG);
   private readonly busySignal = signal(false);
   private readonly shakeSignal = signal(0);
+  private readonly cueSignal = signal<SoundCue>(NO_CUE);
   private session: string | null = null;
   /** Polecenia, które po końcu gry zaczynają nową (t.ui.slowa_nowej_gry). */
   private readonly restartWords: ReadonlySet<string>;
@@ -53,6 +55,8 @@ export class GameStore {
   readonly ended: Signal<boolean> = computed(() => this.viewSignal()?.ended ?? false);
   /** Licznik wstrząsów: rośnie przy każdej turze z tąpnięciem, scena drga, gdy się zmieni. */
   readonly shakes: Signal<number> = this.shakeSignal.asReadonly();
+  /** Dźwięki ostatniej tury (np. dzwonek, wstrząs). Po odświeżeniu strony nic nie gra drugi raz. */
+  readonly cue: Signal<SoundCue> = this.cueSignal.asReadonly();
   readonly history: CommandHistory;
 
   constructor(deps: GameStoreDeps) {
@@ -141,6 +145,7 @@ export class GameStore {
       else if (ev.type === 'turn') {
         this.viewSignal.set(ev.view);
         if (ev.shake) this.shakeSignal.update((n) => n + 1);
+        if (ev.sounds.length > 0) this.cueSignal.update((c) => ({ seq: c.seq + 1, sounds: ev.sounds, moved: ev.moved }));
       } else if (ev.type === 'end' || ev.type === 'error') ended = true;
       this.logSignal.update((log) => trimLog(applyEvent(log, ev), MAX_PARAGRAPHS));
     }

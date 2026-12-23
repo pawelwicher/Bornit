@@ -1,4 +1,6 @@
 import { inject, provideBrowserGlobalErrorListeners, type ApplicationConfig } from '@angular/core';
+import { SoundSettings } from './audio/settings';
+import { WebAudioSound } from './audio/web-audio';
 import { GameApi } from './game.api';
 import { GameStore } from './game.store';
 import type { UiTexts } from './ui-keys';
@@ -15,6 +17,8 @@ export function appConfig(ui: UiTexts): ApplicationConfig {
         provide: GameStore,
         useFactory: () => new GameStore({ server: inject(GameApi), ui: inject(UI_TEXTS), storage: localStorageOrNull() }),
       },
+      { provide: SoundSettings, useFactory: () => new SoundSettings(localStorageOrNull()) },
+      { provide: WebAudioSound, useFactory: () => new WebAudioSound() },
     ],
   };
 }

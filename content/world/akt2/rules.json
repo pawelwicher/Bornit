@@ -85,7 +85,7 @@
     "verb": ["powiedz", "zapytaj"],
     "at": "winda",
     "when": ["value=850|osiemset pięćdziesiąt|poziom 850|na 850"],
-    "effects": [{"text": "t.winda.zjazd"}, {"setFlag": "zjechal"}, {"setFlag": "zna_poziom"}, {"setTime": "22:35"}, {"goto": "stacja_przy_windzie"}],
+    "effects": [{"sound": "winda"}, {"text": "t.winda.zjazd"}, {"setFlag": "zjechal"}, {"setFlag": "zna_poziom"}, {"setTime": "22:35"}, {"goto": "stacja_przy_windzie"}],
     "else": [{"say": {"npc": "operator_windy", "text": "t.operator_windy.numer"}}]
   },
   {
@@ -340,7 +340,7 @@
     "verb": ["wlacz", "uzyj"],
     "object": "ladowarka",
     "when": ["has:kluczyk", "flag:zna_instrukcje", "flag:droga_zasypana"],
-    "effects": [{"text": "t.ladowarka.odgarniasz"}, {"clearFlag": "droga_zasypana"}, {"setFlag": "rumowisko_odgarniete"}, {"moveItem": {"item": "kluczyk", "to": null}}, {"moveItem": {"item": "ladowarka", "to": "korytarz_z_rurami"}}, {"moveItem": {"item": "tabliczka_instrukcji", "to": "korytarz_z_rurami"}}, {"goto": "korytarz_z_rurami"}]
+    "effects": [{"sound": "silnik"}, {"text": "t.ladowarka.odgarniasz"}, {"clearFlag": "droga_zasypana"}, {"setFlag": "rumowisko_odgarniete"}, {"moveItem": {"item": "kluczyk", "to": null}}, {"moveItem": {"item": "ladowarka", "to": "korytarz_z_rurami"}}, {"moveItem": {"item": "tabliczka_instrukcji", "to": "korytarz_z_rurami"}}, {"goto": "korytarz_z_rurami"}]
   },
   {
     "id": "ladowarka_gasnie",
@@ -363,7 +363,7 @@
     "object": "kluczyk",
     "at": "warsztat",
     "when": ["flag:zna_instrukcje", "flag:droga_zasypana"],
-    "effects": [{"text": "t.ladowarka.odgarniasz"}, {"clearFlag": "droga_zasypana"}, {"setFlag": "rumowisko_odgarniete"}, {"moveItem": {"item": "kluczyk", "to": null}}, {"moveItem": {"item": "ladowarka", "to": "korytarz_z_rurami"}}, {"moveItem": {"item": "tabliczka_instrukcji", "to": "korytarz_z_rurami"}}, {"goto": "korytarz_z_rurami"}]
+    "effects": [{"sound": "silnik"}, {"text": "t.ladowarka.odgarniasz"}, {"clearFlag": "droga_zasypana"}, {"setFlag": "rumowisko_odgarniete"}, {"moveItem": {"item": "kluczyk", "to": null}}, {"moveItem": {"item": "ladowarka", "to": "korytarz_z_rurami"}}, {"moveItem": {"item": "tabliczka_instrukcji", "to": "korytarz_z_rurami"}}, {"goto": "korytarz_z_rurami"}]
   },
   {
     "id": "kluczyk_bez_instrukcji",
@@ -399,7 +399,7 @@
     "verb": ["wpisz", "powiedz"],
     "at": "przed_pracownia",
     "when": ["value=20031963|20 marca 1963|20 III 1963", "!flag:pracownia_otwarta"],
-    "effects": [{"setFlag": "pracownia_otwarta"}, {"text": "t.zamek_szyfrowy.otwiera"}]
+    "effects": [{"setFlag": "pracownia_otwarta"}, {"sound": "zamek"}, {"text": "t.zamek_szyfrowy.otwiera"}]
   },
   {
     "id": "kod_pracowni_otwarte",
@@ -414,7 +414,7 @@
     "verb": ["otworz", "uzyj", "wpisz"],
     "object": "zamek_szyfrowy",
     "when": ["value=20031963|20 marca 1963|20 III 1963", "!flag:pracownia_otwarta"],
-    "effects": [{"setFlag": "pracownia_otwarta"}, {"text": "t.zamek_szyfrowy.otwiera"}]
+    "effects": [{"setFlag": "pracownia_otwarta"}, {"sound": "zamek"}, {"text": "t.zamek_szyfrowy.otwiera"}]
   },
   {
     "id": "zamek_otwarty",
@@ -429,7 +429,7 @@
     "verb": ["otworz", "uzyj", "wpisz"],
     "object": "drzwi_pracowni",
     "when": ["value=20031963|20 marca 1963|20 III 1963", "!flag:pracownia_otwarta"],
-    "effects": [{"setFlag": "pracownia_otwarta"}, {"text": "t.zamek_szyfrowy.otwiera"}]
+    "effects": [{"setFlag": "pracownia_otwarta"}, {"sound": "zamek"}, {"text": "t.zamek_szyfrowy.otwiera"}]
   },
   {
     "id": "drzwi_pracowni_otwarte",
@@ -518,7 +518,7 @@
     "verb": "zapukaj",
     "at": "laboratorium",
     "when": ["!flag:k_uwolniony"],
-    "effects": [{"setFlag": "pukal"}, {"text": "t.sciana_komory.odpowiada"}],
+    "effects": [{"setFlag": "pukal"}, {"sound": "pukanie"}, {"text": "t.sciana_komory.odpowiada"}],
     "else": [{"text": "t.sciana_komory.nikt"}]
   },
   {
@@ -556,14 +556,14 @@
     "verb": ["pociagnij", "uzyj", "wlacz", "otworz"],
     "object": "dzwignia",
     "when": ["flag:pracownia_zablokowana"],
-    "effects": [{"clearFlag": "pracownia_zablokowana"}, {"setFlag": "drzwi_komory_otwarte"}, {"text": "t.dzwignia.awaryjna"}]
+    "effects": [{"clearFlag": "pracownia_zablokowana"}, {"setFlag": "drzwi_komory_otwarte"}, {"sound": "dzwignia_iskry"}, {"text": "t.dzwignia.awaryjna"}]
   },
   {
     "id": "dzwignia_komora",
     "verb": ["pociagnij", "uzyj", "wlacz", "otworz"],
     "object": "dzwignia",
     "when": ["!flag:drzwi_komory_otwarte"],
-    "effects": [{"setFlag": "drzwi_komory_otwarte"}, {"text": "t.dzwignia.komora"}],
+    "effects": [{"setFlag": "drzwi_komory_otwarte"}, {"sound": "dzwignia"}, {"text": "t.dzwignia.komora"}],
     "else": [{"text": "t.dzwignia.juz"}]
   },
   {
@@ -578,7 +578,7 @@
     "verb": ["wylacz", "pociagnij", "uzyj"],
     "object": "wylacznik_gniazda",
     "when": ["!flag:zasilanie_gniazda_odciete"],
-    "effects": [{"setFlag": "zasilanie_gniazda_odciete"}, {"text": "t.wylacznik_gniazda.wylaczasz"}],
+    "effects": [{"setFlag": "zasilanie_gniazda_odciete"}, {"sound": "wylacznik"}, {"text": "t.wylacznik_gniazda.wylaczasz"}],
     "else": [{"text": "t.wylacznik_gniazda.juz"}]
   },
   {
@@ -618,7 +618,7 @@
     "object": "plytka_modemu",
     "at": "gniazdo",
     "when": ["!flag:zasilanie_gniazda_odciete"],
-    "effects": [{"moveItem": {"item": "plytka_modemu", "to": null}}, {"setFlag": "bornit_wolny"}, {"setFlag": "maska_opadla"}, {"setFlag": "drzwi_komory_otwarte"}, {"heat": {"perTurn": -0.2}}, {"text": "t.slot_modemu.wkladasz"}, {"say": {"npc": "terminal", "text": "t.terminal.dziekuje"}}],
+    "effects": [{"moveItem": {"item": "plytka_modemu", "to": null}}, {"setFlag": "bornit_wolny"}, {"setFlag": "maska_opadla"}, {"setFlag": "drzwi_komory_otwarte"}, {"heat": {"perTurn": -0.2}}, {"sound": "bornit"}, {"text": "t.slot_modemu.wkladasz"}, {"say": {"npc": "terminal", "text": "t.terminal.dziekuje"}}],
     "else": [{"text": "t.slot_modemu.bez_zasilania"}]
   },
   {
@@ -633,7 +633,7 @@
     "verb": ["otworz", "uzyj", "wlacz"],
     "object": "zawor",
     "when": ["flag:zasilanie_gniazda_odciete"],
-    "effects": [{"setFlag": "gniazdo_zalane"}, {"setFlag": "maska_opadla"}, {"setFlag": "zna_procedure"}, {"setFlag": "pracownia_zablokowana"}, {"heat": {"perTurn": 0.4}}, {"text": "t.zawor.zalewasz"}, {"say": {"npc": "terminal", "text": "t.terminal.walczy", "verbatim": true}}, {"goto": "laboratorium"}],
+    "effects": [{"setFlag": "gniazdo_zalane"}, {"setFlag": "maska_opadla"}, {"setFlag": "zna_procedure"}, {"setFlag": "pracownia_zablokowana"}, {"heat": {"perTurn": 0.4}}, {"sound": "woda"}, {"text": "t.zawor.zalewasz"}, {"say": {"npc": "terminal", "text": "t.terminal.walczy", "verbatim": true}}, {"goto": "laboratorium"}],
     "else": [{"text": "t.zawor.opor"}, {"say": {"npc": "terminal", "text": "t.terminal.nie_rob", "verbatim": true}}]
   }
 ]

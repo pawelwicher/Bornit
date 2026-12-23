@@ -85,7 +85,7 @@ describe('serwer gry', () => {
       type: 'turn', moved: true, sounds: [], shake: false,
       view: {
         location: { id: 'garaz_117', name: 'Garaż 117' }, time: '1987-11-28T08:15', clock: 'SOBOTA 28.11.1987  8:15',
-        heat: null, scene: `/api/games/${id}/scenes/garaz_117_kartka`, ambient: null, ended: false,
+        heat: null, scene: `/api/games/${id}/scenes/garaz_117_kartka`, ambient: 'garaz', ended: false,
       },
     });
     expect(texts(evs).join(' ')).toContain('Na podłodze, przy samych drzwiach, leży złożona kartka.');

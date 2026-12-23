@@ -3,7 +3,7 @@
     "id": "wyjdz_drzwiami_117",
     "verb": "otworz",
     "object": "drzwi_117",
-    "effects": [{ "text": "t.drzwi_117.wychodzisz" }, { "goto": "aleja_przed_117" }]
+    "effects": [{ "sound": "drzwi_garazu" }, { "text": "t.drzwi_117.wychodzisz" }, { "goto": "aleja_przed_117" }]
   },
   {
     "id": "przeczytaj_kartke_od_k",
@@ -228,6 +228,8 @@
     "effects": [
       { "setFlag": "modem_pisk" },
       { "setFlag": "budka_dzwoni" },
+      { "sound": "wybieranie" },
+      { "sound": "modem" },
       { "text": "t.budka_na_rynku.pisk" }
     ]
   },
@@ -235,7 +237,7 @@
     "id": "zadzwon_znowu",
     "verb": "zadzwon",
     "at": "budka_na_rynku",
-    "effects": [{ "text": "t.budka_na_rynku.znowu_pisk" }]
+    "effects": [{ "sound": "wybieranie" }, { "sound": "modem" }, { "text": "t.budka_na_rynku.znowu_pisk" }]
   },
   {
     "id": "odbierz_w_budce",

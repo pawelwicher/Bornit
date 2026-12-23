@@ -7,6 +7,7 @@
       { "when": ["here:kartka_od_k"], "scene": "scenes/garaz_117_kartka.png" },
       { "scene": "scenes/garaz_117.png" }
     ],
+    "ambient": "garaz",
     "text": "t.garaz_117.opis",
     "exits": { "wyjdz": "aleja_przed_117" },
     "objects": [
@@ -22,6 +23,10 @@
     "scene": [
       { "when": ["time>=16:00"], "scene": "scenes/aleja_przed_117_wieczor.png" },
       { "scene": "scenes/aleja_przed_117.png" }
+    ],
+    "ambient": [
+      { "when": ["time>=16:00"], "ambient": "miasto_wieczor" },
+      { "ambient": "miasto_dzien" }
     ],
     "text": "t.aleja_przed_117.opis",
     "exits": {
@@ -40,6 +45,10 @@
       { "when": ["time>=16:00"], "scene": "scenes/aleja_przed_341_wieczor.png" },
       { "scene": "scenes/aleja_przed_341.png" }
     ],
+    "ambient": [
+      { "when": ["time>=16:00"], "ambient": "miasto_wieczor" },
+      { "ambient": "miasto_dzien" }
+    ],
     "text": "t.aleja_przed_341.opis",
     "exits": {
       "wejdz": "garaz_341",
@@ -54,6 +63,7 @@
     "name": "Garaż 341",
     "aliases": ["garaż 341", "garaż K.", "341", "garaż kolegi"],
     "scene": "scenes/garaz_341.png",
+    "ambient": "garaz",
     "text": "t.garaz_341.opis",
     "exits": { "wyjdz": "aleja_przed_341" },
     "objects": ["drzwi_341", "polki_341", "rupiecie", "stare_radio", "plan_pracowni"],
@@ -67,6 +77,10 @@
       { "when": ["here:tajniak"], "scene": "scenes/gielda_tajniak.png" },
       { "when": ["time>=16:00"], "scene": "scenes/gielda_wieczor.png" },
       { "scene": "scenes/gielda.png" }
+    ],
+    "ambient": [
+      { "when": ["time>=16:00"], "ambient": "miasto_wieczor" },
+      { "ambient": "gielda" }
     ],
     "text": [
       { "when": ["time>=16:00"], "text": "t.gielda.opis_wieczor" },
@@ -91,6 +105,12 @@
       { "when": ["time>=1987-12-04T00:00"], "scene": "scenes/rynek_barborka.png" },
       { "scene": "scenes/rynek.png" }
     ],
+    "ambient": [
+      { "when": ["flag:budka_dzwoni", "time>=16:00"], "ambient": "rynek_dzwoni_wieczor" },
+      { "when": ["flag:budka_dzwoni"], "ambient": "rynek_dzwoni" },
+      { "when": ["time>=16:00"], "ambient": "miasto_wieczor" },
+      { "ambient": "miasto_dzien" }
+    ],
     "text": [
       { "when": ["flag:budka_dzwoni"], "text": "t.rynek.opis_dzwoni" },
       { "when": ["time>=16:00"], "text": "t.rynek.opis_zmierzch" },
@@ -113,6 +133,10 @@
     "name": "Budka telefoniczna",
     "aliases": ["budka", "automat telefoniczny"],
     "scene": "scenes/budka_na_rynku.png",
+    "ambient": [
+      { "when": ["flag:budka_dzwoni"], "ambient": "budka_dzwoni" },
+      { "ambient": "budka" }
+    ],
     "text": [
       { "when": ["flag:budka_dzwoni"], "text": "t.budka_na_rynku.opis_dzwoni" },
       { "text": "t.budka_na_rynku.opis" }
@@ -128,6 +152,10 @@
     "scene": [
       { "when": ["time>=16:00"], "scene": "scenes/park_pod_murami_wieczor.png" },
       { "scene": "scenes/park_pod_murami.png" }
+    ],
+    "ambient": [
+      { "when": ["time>=16:00"], "ambient": "miasto_wieczor" },
+      { "ambient": "miasto_dzien" }
     ],
     "text": "t.park_pod_murami.opis",
     "exits": {},
@@ -150,6 +178,10 @@
       { "when": ["time>=16:00"], "scene": "scenes/park_jesionowy_wieczor.png" },
       { "scene": "scenes/park_jesionowy.png" }
     ],
+    "ambient": [
+      { "when": ["time>=16:00"], "ambient": "miasto_wieczor" },
+      { "ambient": "miasto_dzien" }
+    ],
     "text": [
       { "when": ["time>=16:00"], "text": "t.park_jesionowy.opis_wieczor" },
       { "text": "t.park_jesionowy.opis" }
@@ -167,6 +199,10 @@
       { "when": ["time>=16:00"], "scene": "scenes/droga_nad_rzeka_wieczor.png" },
       { "scene": "scenes/droga_nad_rzeka.png" }
     ],
+    "ambient": [
+      { "when": ["time>=16:00"], "ambient": "rzeka_wieczor" },
+      { "ambient": "rzeka" }
+    ],
     "text": "t.droga_nad_rzeka.opis",
     "exits": {},
     "travel": { "minutes": 30, "knownWhen": ["flag:zna_mostek"] },
@@ -181,6 +217,7 @@
       { "when": ["time>=16:00"], "scene": "scenes/wzgorze_zamkowe_wieczor.png" },
       { "scene": "scenes/wzgorze_zamkowe.png" }
     ],
+    "ambient": "wzgorze",
     "text": "t.wzgorze_zamkowe.opis",
     "exits": {},
     "travel": { "minutes": 15 },
@@ -197,6 +234,10 @@
       { "when": ["time>=16:00"], "scene": "scenes/ulica_z_notariuszem_wieczor.png" },
       { "scene": "scenes/ulica_z_notariuszem.png" }
     ],
+    "ambient": [
+      { "when": ["time>=16:00"], "ambient": "miasto_wieczor" },
+      { "ambient": "miasto_dzien" }
+    ],
     "text": "t.ulica_z_notariuszem.opis",
     "exits": {
       "wejdz": { "to": "biuro_notarialne", "when": ["time>=1987-12-04T00:00"], "else": "t.biuro_notarialne.zamkniete" }
@@ -210,6 +251,7 @@
     "name": "Biuro notarialne",
     "aliases": ["biuro", "kancelaria"],
     "scene": "scenes/biuro_notarialne.png",
+    "ambient": "biuro",
     "text": "t.biuro_notarialne.opis",
     "exits": { "wyjdz": "ulica_z_notariuszem" },
     "objects": ["biurko_notariusza"],
@@ -220,6 +262,7 @@
     "name": "Stacja Lubin Kopalnia",
     "aliases": ["stacja", "dworzec"],
     "scene": "scenes/stacja_lubin_kopalnia.png",
+    "ambient": "stacja",
     "text": "t.stacja_lubin_kopalnia.opis",
     "exits": { "brama": { "to": "brama_kopalni", "minutes": 10 } },
     "travel": {

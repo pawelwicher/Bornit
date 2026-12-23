@@ -2,5 +2,18 @@
   "start": { "location": "garaz_117", "time": "1987-11-28T08:15" },
   "minutesPerTurn": 1,
   "flags": [],
-  "money": 500
+  "money": 500,
+  "audio": {
+    "ambients": [
+      "garaz", "miasto_dzien", "gielda", "miasto_wieczor", "rzeka", "rzeka_wieczor", "wzgorze", "budka", "budka_dzwoni",
+      "rynek_dzwoni", "rynek_dzwoni_wieczor", "biuro", "stacja",
+      "winda", "kopalnia", "kopalnia_cisza", "kopalnia_telefon", "kopalnia_woda", "pracownia_za_drzwiami", "pracownia",
+      "pracownia_wolny", "pracownia_zalana", "szyb",
+      "swit_dzwoni", "swit_snieg", "swit_kolejka"
+    ],
+    "sounds": [
+      "wybieranie", "modem", "drzwi_garazu", "winda", "wstrzas", "telefon_daleko", "silnik", "zamek", "pukanie", "dzwignia",
+      "dzwignia_iskry", "wylacznik", "bornit", "woda", "bulgot"
+    ]
+  }
 }

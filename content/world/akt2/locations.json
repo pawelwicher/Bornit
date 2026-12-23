@@ -4,6 +4,7 @@
     "name": "Brama kopalni",
     "aliases": ["portiernia", "wartownia", "brama zakładu"],
     "scene": "scenes/brama_kopalni.png",
+    "ambient": "stacja",
     "text": "t.brama_kopalni.opis",
     "exits": {
       "stacja": { "to": "stacja_lubin_kopalnia", "minutes": 10 },
@@ -22,6 +23,7 @@
     "name": "Winda",
     "aliases": ["klatka windy", "zjazd na dół"],
     "scene": "scenes/winda.png",
+    "ambient": "winda",
     "text": "t.winda.opis",
     "exits": { "wyjdz": "brama_kopalni" },
     "objects": ["klatka_windy"],
@@ -34,6 +36,11 @@
     "scene": [
       { "when": ["flag:tapniecie"], "scene": "scenes/stacja_przy_windzie_ciemno.png" },
       { "scene": "scenes/stacja_przy_windzie.png" }
+    ],
+    "ambient": [
+      { "when": ["flag:telefon_dzwoni"], "ambient": "kopalnia_telefon" },
+      { "when": ["flag:tapniecie"], "ambient": "kopalnia_cisza" },
+      { "ambient": "kopalnia" }
     ],
     "text": [
       { "when": ["flag:tapniecie"], "text": "t.stacja_przy_windzie.opis_ciemno" },
@@ -55,6 +62,7 @@
       { "when": ["flag:ladowarka_zasypana"], "scene": "scenes/korytarz_z_rurami_zasypana_ladowarka.png" },
       { "scene": "scenes/korytarz_z_rurami.png" }
     ],
+    "ambient": "kopalnia_cisza",
     "text": "t.korytarz_z_rurami.opis",
     "onEnter": [
       {
@@ -67,6 +75,7 @@
           { "heat": { "set": 28, "perTurn": 0.15 } },
           { "checkpoint": "po_tapnieciu" },
           { "shake": true },
+          { "sound": "wstrzas" },
           { "text": "t.korytarz_z_rurami.tapniecie" }
         ]
       }
@@ -85,6 +94,10 @@
     "scene": [
       { "when": ["flag:woda_w_hali"], "scene": "scenes/hala_z_kolumnami_woda.png" },
       { "scene": "scenes/hala_z_kolumnami.png" }
+    ],
+    "ambient": [
+      { "when": ["flag:woda_w_hali"], "ambient": "kopalnia_woda" },
+      { "ambient": "kopalnia_cisza" }
     ],
     "text": [
       { "when": ["flag:woda_w_hali"], "text": "t.hala_z_kolumnami.opis_woda" },
@@ -105,6 +118,7 @@
     "name": "Hala, kolumna 27",
     "aliases": ["kolumna 27", "górna część hali", "pochylnia"],
     "scene": "scenes/hala_gorna.png",
+    "ambient": "kopalnia_cisza",
     "text": "t.hala_gorna.opis",
     "exits": {
       "kolumna_12": "hala_z_kolumnami",
@@ -119,6 +133,7 @@
     "name": "Hala, kolumna 40",
     "aliases": ["kolumna 40", "zawalony koniec hali"],
     "scene": "scenes/hala_slepa.png",
+    "ambient": "kopalnia_cisza",
     "text": "t.hala_slepa.opis",
     "exits": { "kolumna_27": "hala_gorna" },
     "objects": ["kolumna_40"],
@@ -132,6 +147,11 @@
       { "when": ["flag:pekniecie_otwarte"], "scene": "scenes/hala_srodek_pekniecie.png" },
       { "when": ["flag:woda_w_hali"], "scene": "scenes/hala_srodek_woda.png" },
       { "scene": "scenes/hala_srodek.png" }
+    ],
+    "ambient": [
+      { "when": ["flag:telefon_dzwoni"], "ambient": "kopalnia_telefon" },
+      { "when": ["flag:woda_w_hali"], "ambient": "kopalnia_woda" },
+      { "ambient": "kopalnia_cisza" }
     ],
     "text": [
       { "when": ["flag:telefon_dzwoni"], "text": "t.hala_srodek.opis_dzwoni" },
@@ -156,6 +176,7 @@
       { "when": ["here:ladowarka"], "scene": "scenes/warsztat.png" },
       { "scene": "scenes/warsztat_pusty.png" }
     ],
+    "ambient": "kopalnia_cisza",
     "text": [
       { "when": ["here:ladowarka"], "text": "t.warsztat.opis" },
       { "text": "t.warsztat.opis_pusty" }
@@ -169,6 +190,7 @@
     "name": "Kapliczka świętej Barbary",
     "aliases": ["kapliczka", "święta Barbara", "wnęka z obrazkiem"],
     "scene": "scenes/kapliczka.png",
+    "ambient": "kopalnia_cisza",
     "text": "t.kapliczka.opis",
     "exits": { "wyjdz": "hala_srodek" },
     "objects": ["obrazek_barbary", "kwiaty"],
@@ -181,6 +203,10 @@
     "scene": [
       { "when": ["flag:pracownia_otwarta"], "scene": "scenes/przed_pracownia_otwarte.png" },
       { "scene": "scenes/przed_pracownia.png" }
+    ],
+    "ambient": [
+      { "when": ["flag:pracownia_otwarta"], "ambient": "pracownia_za_drzwiami" },
+      { "ambient": "kopalnia_cisza" }
     ],
     "knownWhen": ["flag:zna_pracownie"],
     "text": "t.przed_pracownia.opis",
@@ -201,6 +227,11 @@
       { "when": ["flag:bornit_wolny"], "scene": "scenes/laboratorium_wolny.png" },
       { "when": ["flag:drzwi_komory_otwarte"], "scene": "scenes/laboratorium_komora.png" },
       { "scene": "scenes/laboratorium.png" }
+    ],
+    "ambient": [
+      { "when": ["flag:gniazdo_zalane"], "ambient": "pracownia_zalana" },
+      { "when": ["flag:bornit_wolny"], "ambient": "pracownia_wolny" },
+      { "ambient": "pracownia" }
     ],
     "text": [
       { "when": ["flag:gniazdo_zalane"], "text": "t.laboratorium.opis_zalane" },
@@ -228,6 +259,11 @@
       { "when": ["flag:szafa_otwarta"], "scene": "scenes/archiwum_pracowni_pusta.png" },
       { "scene": "scenes/archiwum_pracowni.png" }
     ],
+    "ambient": [
+      { "when": ["flag:gniazdo_zalane"], "ambient": "pracownia_zalana" },
+      { "when": ["flag:bornit_wolny"], "ambient": "pracownia_wolny" },
+      { "ambient": "pracownia" }
+    ],
     "text": "t.archiwum_pracowni.opis",
     "exits": { "wyjdz": "laboratorium" },
     "objects": ["szafa_z_wydrukami", "wydruki"],
@@ -245,6 +281,11 @@
       { "when": ["flag:zasilanie_gniazda_odciete"], "scene": "scenes/rozdzielnia_wylaczony.png" },
       { "scene": "scenes/rozdzielnia.png" }
     ],
+    "ambient": [
+      { "when": ["flag:gniazdo_zalane"], "ambient": "pracownia_zalana" },
+      { "when": ["flag:bornit_wolny"], "ambient": "pracownia_wolny" },
+      { "ambient": "pracownia" }
+    ],
     "text": "t.rozdzielnia.opis",
     "onEnter": [{ "effects": [{ "text": "t.rozdzielnia.maska" }] }],
     "exits": { "wyjdz": "laboratorium" },
@@ -256,6 +297,7 @@
     "name": "Zamknięta komora",
     "aliases": ["komora za ścianą"],
     "scene": "scenes/zamknieta_komora.png",
+    "ambient": "kopalnia_cisza",
     "text": "t.zamknieta_komora.opis",
     "exits": { "wyjdz": "laboratorium" },
     "objects": ["prycza"],
@@ -270,6 +312,12 @@
       { "when": ["flag:zasilanie_gniazda_odciete"], "scene": "scenes/gniazdo_bez_zasilania.png" },
       { "scene": "scenes/gniazdo.png" }
     ],
+    "ambient": [
+      { "when": ["flag:bornit_wolny"], "ambient": "pracownia_wolny" },
+      { "when": ["flag:gniazdo_zalane"], "ambient": "pracownia_zalana" },
+      { "when": ["flag:zasilanie_gniazda_odciete"], "ambient": "kopalnia_cisza" },
+      { "ambient": "pracownia" }
+    ],
     "text": [
       { "when": ["flag:bornit_wolny"], "text": "t.gniazdo.opis_wolny" },
       { "text": "t.gniazdo.opis" }
@@ -283,6 +331,7 @@
     "name": "Szyb z drabiną",
     "aliases": ["przedział drabinowy", "drabina w szybie"],
     "scene": "scenes/szyb_z_drabina.png",
+    "ambient": "szyb",
     "text": "t.szyb_z_drabina.opis",
     "exits": {
       "krata": "stacja_przy_windzie",
@@ -298,6 +347,7 @@
     "name": "Nadszybie",
     "aliases": ["wyjście na powierzchnię", "wieża szybu od środka", "w górę po drabinie"],
     "scene": "scenes/nadszybie.png",
+    "ambient": "stacja",
     "text": [
       { "when": ["flag:zakonczenie_wolny"], "text": "t.nadszybie.opis_wolny" },
       { "when": ["flag:zakonczenie_zatopione"], "text": "t.nadszybie.opis_zatopione" },
