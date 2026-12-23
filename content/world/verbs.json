@@ -9,7 +9,7 @@
   { "id": "otworz", "description": "otworzyć, odkręcić, zdjąć pokrywę", "forms": ["otwórz", "odkręć", "rozkręć"] },
   { "id": "zamknij", "description": "zamknąć", "forms": ["zamknij", "zatrzaśnij"] },
   { "id": "przeszukaj", "description": "przeszukać, zajrzeć do środka", "forms": ["przeszukaj", "zajrzyj do", "zajrzyj za", "pogrzeb w"] },
-  { "id": "zapytaj", "description": "rozmawiać z postacią, mówić coś do niej", "forms": ["zapytaj", "spytaj", "porozmawiaj z", "zagadaj do", "przywitaj się z"] },
+  { "id": "zapytaj", "description": "rozmawiać z postacią, mówić coś do niej (nie z rzeczą: pytanie o rzecz to zbadaj)", "forms": ["zapytaj", "spytaj", "porozmawiaj z", "zagadaj do", "przywitaj się z"] },
   { "id": "wlacz", "description": "włączyć albo zapalić urządzenie, żeby działało", "forms": ["włącz", "uruchom", "zapal"] },
   { "id": "wylacz", "description": "wyłączyć albo zgasić działające urządzenie", "forms": ["wyłącz", "zgaś"] },
   { "id": "uzyj", "description": "użyć przedmiotu na czymś", "forms": ["użyj", "zastosuj"] },

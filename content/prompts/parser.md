@@ -29,6 +29,7 @@ Przykłady z innego miejsca, pominięte pola to brak. Obiekty: szafa (też: pła
 „wyjmij lampkę ze skrzynki” → intent=akcja verb=wez object=lampka
 „obejrzyj tę szafę” → intent=akcja verb=zbadaj object=szafa
 „spójrz na zegarek” → intent=akcja verb=zbadaj object=zegarek
+„co to za skrzynka?” → intent=akcja verb=zbadaj object=skrzynka
 „zajrzyj do skrzynki” → intent=akcja verb=przeszukaj object=skrzynka
 „zajrzyj za szafę” → intent=akcja verb=przeszukaj object=szafa
 „rozgarnij liście rękami” → intent=akcja verb=przeszukaj object=liscie

@@ -858,6 +858,7 @@ Wszystkie role gra jeden model, [Bielik 11B v3.2](https://ollama.com/SpeakLeash/
 - Pytanie o cenę i każda oferta to `kup` z rzeczą jako obiektem, nigdy ze sprzedawcą.
 - Hasło w rozmowie, nawet jedno słowo („chalkozyn”, „abrakadabra”), to `powiedz` z wartością. Model i tak czasem daje `nieznane` z czasownikiem `powiedz` i wartością, więc `interpretParserOutput` zamienia to w trakcie rozmowy na `powiedz` do rozmówcy.
 - Miejsce o nazwie spoza wyjść to `brak`.
+- Pytanie o rzecz poza rozmową („co to za komputer?”) to `zbadaj`, nie `zapytaj` (wtedy silnik odpowiadał „Rzeczy rzadko odpowiadają.”). Pomaga dopisek w opisie czasownika `zapytaj` w `verbs.json` („nie z rzeczą: pytanie o rzecz to zbadaj”) i przykład „co to za skrzynka?”. Osobna reguła w prompcie też naprawiała pytania, ale psuła samo hasło w rozmowie („chalkozyn” dawało `zapytaj`), a dopisek w opisie `zbadaj` zamieniał „spójrz na mapę” w `patrz`. Pomiar z 23 grudnia: 98,8% w zestawie strojenia (163 polecenia), 96,9% w kontrolnym (64), mediana 1,23 s.
 
 Część pomyłek ról poprawia silnik, a nie prompt, bo prompt reaguje na zmiany w nieoczekiwanych miejscach. `normalizeRoles` w `turn.ts` działa przed regułami:
 
