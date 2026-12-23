@@ -8,7 +8,9 @@ import type { ServerEvent, View } from '@bornit/protocol';
 import { NO_CUE, type SoundCue } from './audio/director';
 import { ApiError, type GameServer } from './game.api';
 import { CommandHistory } from './history';
-import { activeCard, addLine, applyEvent, EMPTY_LOG, isGameLog, trimLog, type ActiveCard, type GameLog, type Tone } from './log';
+import {
+  activeCard, addLine, applyEvent, EMPTY_LOG, isGameLog, restartLog, trimLog, type ActiveCard, type GameLog, type Tone,
+} from './log';
 import type { UiKey, UiTexts } from './ui-keys';
 
 export const STORAGE_KEY = 'bornit.gra';
@@ -120,12 +122,14 @@ export class GameStore {
     return true;
   }
 
-  /** Po końcu gry: czysty ekran i nowa gra od garażu 117. Stara zostaje na dysku serwera. */
+  /**
+   * Po końcu gry: czysty ekran i nowa gra od garażu 117. Stara zostaje na dysku serwera. Pozycje
+   * w dzienniku liczą się dalej (`restartLog`), więc maszyna do pisania pisze nową grę od początku.
+   */
   private async restart(): Promise<void> {
     this.session = null;
     this.viewSignal.set(null);
-    this.logSignal.set(EMPTY_LOG);
-    this.line('notice', 't.ui.wskazowka_ekran');
+    this.logSignal.update((log) => restartLog(log, 'notice', this.ui['t.ui.wskazowka_ekran']));
     await this.newGame();
   }
 

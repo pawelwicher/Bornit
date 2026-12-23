@@ -63,6 +63,14 @@ export class OllamaClient {
   }
 
   private async request(path: string, init: { method: 'GET' | 'POST'; body?: object; timeoutMs: number }): Promise<unknown> {
+    // Limit czasu obejmuje też czytanie ciała odpowiedzi, więc błędy obu kroków zamieniamy tak samo.
+    const failure = (e: unknown, message: string) => {
+      const name = e instanceof Error ? e.name : '';
+      if (name === 'TimeoutError' || name === 'AbortError') {
+        return new OllamaError('timeout', `Ollama nie odpowiedziała w ${init.timeoutMs} ms`, { cause: e });
+      }
+      return new OllamaError('unavailable', message, { cause: e });
+    };
     let res: Response;
     try {
       const req: RequestInit = { method: init.method, signal: AbortSignal.timeout(init.timeoutMs) };
@@ -72,13 +80,14 @@ export class OllamaClient {
       }
       res = await this.fetchFn(`${this.url}${path}`, req);
     } catch (e) {
-      const name = (e as Error).name;
-      if (name === 'TimeoutError' || name === 'AbortError') {
-        throw new OllamaError('timeout', `Ollama nie odpowiedziała w ${init.timeoutMs} ms`, { cause: e });
-      }
-      throw new OllamaError('unavailable', `Ollama nie odpowiada pod adresem ${this.url}`, { cause: e });
+      throw failure(e, `Ollama nie odpowiada pod adresem ${this.url}`);
     }
-    const text = await res.text();
+    let text: string;
+    try {
+      text = await res.text();
+    } catch (e) {
+      throw failure(e, 'Ollama przerwała odpowiedź');
+    }
     if (!res.ok) throw new OllamaError('http', `Ollama: HTTP ${res.status} ${text.slice(0, 200)}`);
     try {
       return JSON.parse(text);
@@ -129,6 +138,12 @@ export class OllamaClient {
       : `Bielik nie skończył odpowiedzi w ${opts.totalTimeoutMs} ms`, { cause: e });
     const abortedError = (e: unknown) => new OllamaError('aborted', 'Tura przerwana, zanim Bielik skończył', { cause: e });
     const external = opts.signal;
+    /** Błąd połączenia (przy wysyłaniu albo czytaniu odpowiedzi) jako błąd Ollamy. */
+    const transportError = (e: unknown, message: string) => {
+      if (external?.aborted) return abortedError(e);
+      if (timedOut) return timeoutError(e);
+      return new OllamaError('unavailable', message, { cause: e });
+    };
     const onAbort = () => controller.abort();
     external?.addEventListener('abort', onAbort, { once: true });
     if (external?.aborted) controller.abort();
@@ -149,11 +164,17 @@ export class OllamaClient {
           signal: controller.signal,
         });
       } catch (e) {
-        if (external?.aborted) throw abortedError(e);
-        if (timedOut) throw timeoutError(e);
-        throw new OllamaError('unavailable', `Ollama nie odpowiada pod adresem ${this.url}`, { cause: e });
+        throw transportError(e, `Ollama nie odpowiada pod adresem ${this.url}`);
       }
-      if (!res.ok) throw new OllamaError('http', `Ollama: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+      if (!res.ok) {
+        let detail: string;
+        try {
+          detail = (await res.text()).slice(0, 200);
+        } catch (e) {
+          throw transportError(e, 'Ollama przerwała odpowiedź');
+        }
+        throw new OllamaError('http', `Ollama: HTTP ${res.status} ${detail}`);
+      }
       if (!res.body) throw new OllamaError('bad_response', 'Ollama nie zwróciła strumienia');
 
       // Odpowiedź to JSON wiersz po wierszu: { response, done, … }.
@@ -194,9 +215,7 @@ export class OllamaClient {
         }
       } catch (e) {
         if (e instanceof OllamaError) throw e;
-        if (external?.aborted) throw abortedError(e);
-        if (timedOut) throw timeoutError(e);
-        throw new OllamaError('unavailable', 'Ollama przerwała odpowiedź', { cause: e });
+        throw transportError(e, 'Ollama przerwała odpowiedź');
       }
       throw new OllamaError('bad_response', 'Strumień Ollamy skończył się bez done');
     } finally {

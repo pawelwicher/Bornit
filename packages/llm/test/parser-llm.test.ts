@@ -32,6 +32,13 @@ function fakeFetch(respond: (url: string, body: unknown) => Response | Promise<R
   return { fn, calls };
 }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status });
+/** Odpowiedź, której ciało urywa się podanym błędem (np. upływa czas albo Ollama zrywa połączenie). */
+const brokenBody = (error: Error, status = 200) => new Response(new ReadableStream({
+  start(controller) {
+    controller.enqueue(new TextEncoder().encode('{"response":'));
+    controller.error(error);
+  },
+}), { status });
 const answer = (cmd: object) => json({ response: JSON.stringify(cmd), done: true, prompt_eval_count: 42 });
 const action = {
   intent: 'akcja', verb: 'wez', object: 'skrzynia', tool: 'brak', target: 'brak', direction: 'brak', topic: 'brak', value: 'brak',
@@ -187,6 +194,14 @@ describe('LlmParser przez Ollamę', () => {
     expect(await new LlmParser(client(missing.fn), opts).parse('x', scope))
       .toMatchObject({ ok: false, reason: 'invalid', detail: expect.stringContaining('HTTP 404') });
   });
+
+  it('czas mija albo połączenie się zrywa w trakcie przesyłania odpowiedzi: też porażka parsera', async () => {
+    const opts = { promptTemplate: '', timeoutMs: 10 };
+    const timeout = fakeFetch(() => brokenBody(new DOMException('timeout', 'TimeoutError')));
+    const reset = fakeFetch(() => brokenBody(new TypeError('terminated')));
+    expect(await new LlmParser(client(timeout.fn), opts).parse('x', scope)).toMatchObject({ ok: false, reason: 'timeout' });
+    expect(await new LlmParser(client(reset.fn), opts).parse('x', scope)).toMatchObject({ ok: false, reason: 'unavailable' });
+  });
 });
 
 describe('ChatML', () => {
@@ -213,6 +228,22 @@ describe('OllamaClient', () => {
     await c.warmup(1000);
     expect(f.calls[1]?.url).toBe('http://ollama:11434/api/generate');
     expect(f.calls[1]?.body).toEqual({ model: 'bielik', stream: false, keep_alive: '30m', options: { num_ctx: 4096 } });
+  });
+
+  it('strumień: błąd HTTP z urwanym ciałem to błąd Ollamy, nie surowy wyjątek', async () => {
+    const read = async (error: Error, signal?: AbortSignal) => {
+      const c = client(fakeFetch(() => brokenBody(error, 500)).fn);
+      try {
+        for await (const _ of c.stream([], { firstTokenTimeoutMs: 1000, totalTimeoutMs: 1000, ...(signal ? { signal } : {}) })) { /* nic */ }
+      } catch (e) {
+        return e;
+      }
+      return null;
+    };
+    expect(await read(new TypeError('terminated'))).toMatchObject({ name: 'OllamaError', kind: 'unavailable' });
+    const abort = new AbortController();
+    abort.abort();
+    expect(await read(new DOMException('aborted', 'AbortError'), abort.signal)).toMatchObject({ name: 'OllamaError', kind: 'aborted' });
   });
 });
 

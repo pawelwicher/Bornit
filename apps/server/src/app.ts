@@ -160,26 +160,48 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       } finally {
         await record(session, trace, { aborted: signal.aborted, ...(error !== undefined ? { error } : {}) });
         await persist(session);
-        session.busy = false;
       }
     }
   }
 
-  /** Odpowiedź NDJSON. Sygnał przerywa turę, gdy gracz zamknie kartę przed jej końcem. */
-  const stream = (reply: FastifyReply, lines: (signal: AbortSignal) => AsyncIterable<string>) => {
+  /**
+   * Odpowiedź NDJSON z turą. Na czas tury gra jest zajęta (`busy`), a blokadę zakłada i zdejmuje
+   * właśnie ta funkcja. Gdy gracz zamknie kartę, zanim strumień ruszy (np. w czasie wczytywania gry
+   * z dysku), Fastify niszczy strumień, a generator tury w ogóle nie startuje, więc jego `finally`
+   * nie zdjęłoby blokady. Sygnał przerywa turę, gdy gracz zamknie kartę przed jej końcem.
+   */
+  const stream = (reply: FastifyReply, session: Session, lines: (signal: AbortSignal) => AsyncIterable<string>) => {
     const abort = new AbortController();
-    reply.raw.on('close', () => { if (!reply.raw.writableEnded) abort.abort(); });
+    let phase: 'waiting' | 'running' | 'gone' = 'waiting';
+    session.busy = true;
+    const onClose = () => {
+      if (!reply.raw.writableEnded) abort.abort();
+      if (phase !== 'waiting') return;
+      phase = 'gone';
+      session.busy = false;
+    };
+    // Połączenie mogło się zamknąć jeszcze przed odpowiedzią: wtedy zdarzenia `close` już nie będzie.
+    if (reply.raw.destroyed) onClose();
+    else reply.raw.on('close', onClose);
+    async function* guarded(): AsyncGenerator<string> {
+      if (phase === 'gone') return;
+      phase = 'running';
+      try {
+        yield* lines(abort.signal);
+      } finally {
+        session.busy = false;
+      }
+    }
     return reply.type('application/x-ndjson; charset=utf-8').header('cache-control', 'no-store')
-      .send(Readable.from(lines(abort.signal)));
+      .send(Readable.from(guarded()));
   };
 
   // Nowa gra: id sesji, potem opis pierwszej lokacji.
   app.post('/api/games', async (_req, reply) => {
     const session = sessions.create(createInitialState(world));
-    session.busy = true;
     log(`[${session.id.slice(0, 8)}] nowa gra (sesji: ${sessions.size})`);
     void saves?.prune(KEEP_SAVES).catch((e: unknown) => log(`nie udało się usunąć starych zapisów: ${String(e)}`));
-    return stream(reply, async function* (signal) {
+    return stream(reply, session, async function* (signal) {
       yield line({ type: 'start', session: session.id });
       yield* turn(session, null, signal);
     });
@@ -201,8 +223,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     const input = req.body.input.trim();
     if (!input) return fail(reply, 400, 't.ui.zle_polecenie');
     if (session.busy) return fail(reply, 409, 't.ui.zajety');
-    session.busy = true;
-    return stream(reply, (signal) => turn(session, input, signal));
+    return stream(reply, session, (signal) => turn(session, input, signal));
   });
 
   app.get<{ Params: { id: string } }>('/api/games/:id', async (req, reply) => {

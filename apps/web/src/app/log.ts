@@ -11,7 +11,10 @@ export interface Paragraph {
   readonly id: number;
   readonly tone: Tone;
   readonly text: string;
-  /** Pozycja pierwszego znaku w całym dzienniku. Maszyna do pisania liczy od niej, przycinanie dziennika jej nie zmienia. */
+  /**
+   * Pozycja pierwszego znaku w całym dzienniku. Maszyna do pisania liczy od niej, więc pozycje tylko
+   * rosną: przycinanie dziennika ich nie zmienia, a nowa gra liczy dalej (`restartLog`).
+   */
   readonly start: number;
   /** Fragment tury z serwera: kolejne zdania z tym samym blokiem tej samej tury dopisują się do akapitu. */
   readonly block?: number;
@@ -36,6 +39,17 @@ export function logEnd(paragraphs: readonly Paragraph[]): number {
 /** Wiersz samego klienta (polecenie gracza, komunikat): zawsze osobny akapit. */
 export function addLine(log: GameLog, tone: Tone, text: string): GameLog {
   return addText(log, tone, text);
+}
+
+/**
+ * Dziennik nowej gry po końcu poprzedniej: tylko podany wiersz (niepusty). Pozycje i numery akapitów
+ * liczą się dalej od starego dziennika, bo maszyna do pisania stoi na jego końcu: przy pozycjach
+ * od zera uznałaby cały tekst nowej gry za już napisany.
+ */
+export function restartLog(log: GameLog, tone: Tone, text: string): GameLog {
+  const offset = logEnd(log.paragraphs);
+  const fresh = addText({ ...EMPTY_LOG, nextId: log.nextId }, tone, text);
+  return { ...fresh, paragraphs: fresh.paragraphs.map((p) => ({ ...p, start: p.start + offset })) };
 }
 
 /** Zdarzenie z serwera w dzienniku. */

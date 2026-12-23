@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GameSnapshot, ServerEvent, View } from '@bornit/protocol';
 import { ApiError, type GameServer } from '../src/app/game.api';
 import { GameStore, STORAGE_KEY, type KeyValueStorage } from '../src/app/game.store';
+import { logEnd } from '../src/app/log';
 import { WEB_UI_KEYS, type UiTexts } from '../src/app/ui-keys';
 
 // Teksty interfejsu to tu ich klucze, żeby w dzienniku było widać, który komunikat padł.
@@ -221,9 +222,12 @@ describe('stan gry w przeglądarce', () => {
     await store.send('rozejrzyj się');
     expect(server.calls.at(-1)).toBe('s1: rozejrzyj się');
     expect(texts(store).at(-1)).toBe('t.ui.nowa_gra');
+    const end = logEnd(store.log().paragraphs);
     await store.send('Od nowa.');
     expect(store.ended()).toBe(false);
     expect(texts(store)).toEqual(['t.ui.wskazowka_ekran', 'Twój warsztat.']);
+    // Maszyna do pisania stoi na końcu starej gry: nowa liczy pozycje dalej, więc maszyna ją napisze.
+    expect(store.log().paragraphs.map((p) => p.start)).toEqual([end, end + 't.ui.wskazowka_ekran'.length]);
     expect(server.calls.at(-1)).toBe('nowa gra');
     expect(JSON.parse(storage.data.get(STORAGE_KEY) ?? '{}').session).toBe('s2');
   });

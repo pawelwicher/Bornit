@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { ServerEvent } from '@bornit/protocol';
-import { activeCard, addLine, applyEvent, cardStops, colorOf, EMPTY_LOG, isGameLog, logEnd, trimLog, type GameLog } from '../src/app/log';
+import {
+  activeCard, addLine, applyEvent, cardStops, colorOf, EMPTY_LOG, isGameLog, logEnd, restartLog, trimLog, type GameLog,
+} from '../src/app/log';
+import { advance } from '../src/app/typewriter';
 
 const apply = (events: ServerEvent[], log: GameLog = EMPTY_LOG) => events.reduce(applyEvent, log);
 const turn: ServerEvent = {
@@ -89,6 +92,18 @@ describe('dziennik', () => {
     // Jedna plansza w turze: maszyna nie czeka.
     expect(cardStops(apply([turn, card(0, 'Piątek\n\nBarbórka'), text(1, 'Budzisz się.')]))).toEqual([]);
     expect(cardStops(addLine(end, 'echo', '> rozejrzyj się'))).toEqual([]);
+  });
+
+  it('nowa gra: czysty dziennik, ale pozycje i numery akapitów liczą się dalej, więc maszyna pisze ją od początku', () => {
+    // Koniec gry: „Pisk.” (0–5), zakończenie (5–26). Maszyna stoi na końcu, w 26.
+    const old = apply([turn, text(0, 'Pisk.'), card(1, 'Wolny BORNIT\n\nTelefony.')]);
+    const fresh = restartLog(old, 'notice', 'Wskazówka.');
+    expect(fresh.paragraphs).toEqual([{ id: old.nextId, tone: 'notice', text: 'Wskazówka.', start: 26 }]);
+    const game = apply([turn, text(0, 'Twój warsztat.')], fresh);
+    expect(game.paragraphs.map((p) => p.start)).toEqual([26, 36]);
+    expect(activeCard(game)).toBeNull();
+    // Komunikat maszyna przeskakuje, a opis garażu pisze znak po znaku (400 znaków na sekundę).
+    expect(advance(game.paragraphs, 26, 10)).toBe(40);
   });
 
   it('sprawdza kształt dziennika z localStorage', () => {

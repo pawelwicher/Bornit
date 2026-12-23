@@ -9,7 +9,7 @@ import { Narrator, OllamaClient, type GameLlm } from '@bornit/llm';
 import { MAX_INPUT, type ServerEvent } from '@bornit/protocol';
 import { fakeOllama } from '../../../packages/llm/test/fake-ollama.ts';
 import { buildApp, type AppDeps } from '../src/app.ts';
-import { FileSaves, SAVE_FORMAT, type SavedGame } from '../src/saves.ts';
+import { FileSaves, SAVE_FORMAT, type SavedGame, type SaveStore } from '../src/saves.ts';
 
 const world = loadWorld(readContent());
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -268,6 +268,40 @@ describe('zapis gry na dysk', () => {
     expect(lines.some((l) => l.includes('zapis z innej wersji gry'))).toBe(true);
     await writeFile(file, '{ zepsuty');
     expect((await app({ saves }).app.inject({ method: 'GET', url: `/api/games/${id}` })).statusCode).toBe(404);
+  });
+
+  it('gracz zamyka kartę, zanim tura ruszy (gra jeszcze wczytywana z dysku): gra nie zostaje zajęta', async () => {
+    const saves = await tempSaves();
+    const { id } = await newGame(app({ saves }).app);
+    // Serwer po restarcie czyta zapis powoli, więc gracz zdąży zamknąć kartę.
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    let entered = () => {};
+    const loading = new Promise<void>((resolve) => { entered = resolve; });
+    const slow: SaveStore = {
+      load: async (game) => { entered(); await gate; return saves.load(game); },
+      store: (game) => saves.store(game),
+      prune: (keep) => saves.prune(keep),
+    };
+    const { app: a } = app({ saves: slow });
+    const base = await a.listen({ host: '127.0.0.1', port: 0 });
+    let closed = 0;
+    a.server.on('connection', (socket) => socket.once('close', () => { closed++; }));
+    const abort = new AbortController();
+    const sent = fetch(`${base}/api/games/${id}/turns`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: 'wyjdź' }), signal: abort.signal,
+    }).catch(() => null);
+    await loading;
+    abort.abort();
+    await sent;
+    await waitFor(() => closed === 1);
+    release();
+    let status = 0;
+    for (const end = Date.now() + 2000; Date.now() < end; await new Promise((r) => setTimeout(r, 20))) {
+      status = (await say(a, id, 'wyjdź')).status;
+      if (status !== 409) break;
+    }
+    expect(status).toBe(200);
   });
 
   it('id spoza formatu serwera nie dotyka dysku, a stare zapisy znikają', async () => {
