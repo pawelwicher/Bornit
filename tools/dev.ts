@@ -1,4 +1,5 @@
-// Gra w przeglądarce do pracy nad nią: npm run dev (npm run dev:debug: log serwera z diagnostyką).
+// Gra w przeglądarce do pracy nad nią: npm run dev (npm run dev:debug: log serwera z diagnostyką,
+// npm run dev:playtest: testy z ludźmi, każda tura do logs/*.jsonl na tym komputerze).
 // 1. Zapisuje teksty interfejsu i fonty dla klienta (apps/web/public).
 // 2. Uruchamia serwer gry (apps/server) i czeka, aż zacznie przyjmować połączenia.
 // 3. Uruchamia klienta (ng serve), który przekazuje /api do serwera gry (apps/web/proxy.conf.json).
@@ -12,7 +13,7 @@ import { REPO_ROOT } from '@bornit/content';
 import { exportWebAssets } from './lib/web-assets.ts';
 
 const SERVER_PORT = 3000; // ten sam co w apps/web/proxy.conf.json
-const debug = process.argv.includes('--debug');
+const flags = ['--debug', '--playtest'].filter((f) => process.argv.includes(f));
 const children: ChildProcess[] = [];
 let stopping = false;
 
@@ -44,7 +45,7 @@ async function main(): Promise<void> {
   process.on('SIGINT', () => stop(0));
   process.on('SIGTERM', () => stop(0));
 
-  start([path.join('apps', 'server', 'src', 'main.ts'), ...(debug ? ['--debug'] : [])]);
+  start([path.join('apps', 'server', 'src', 'main.ts'), ...flags]);
   while (!stopping && !(await listening(SERVER_PORT))) await new Promise((r) => setTimeout(r, 300));
   if (stopping) return;
 

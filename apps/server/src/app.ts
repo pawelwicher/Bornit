@@ -11,6 +11,7 @@ import { describeEvent, describeResult, playTurn, type GameLlm } from '@bornit/l
 import {
   MAX_INPUT, type ErrorResponse, type GameSnapshot, type ServerEvent, type TurnRequest, type View,
 } from '@bornit/protocol';
+import { TurnTrace, type PlaytestLog } from './playtest.ts';
 import { KEEP_SAVES, SAVE_FORMAT, usableSave, type SaveStore } from './saves.ts';
 import { Sessions, type Session } from './sessions.ts';
 
@@ -27,6 +28,8 @@ export interface AppDeps {
   maxSessions?: number;
   /** Zapis gier na dysk po każdej turze. Bez niego gry żyją tylko w pamięci (testy). */
   saves?: SaveStore;
+  /** Testy z ludźmi: każda tura do logu (npm run dev:playtest). Bez niego nic nie jest zapisywane. */
+  playtest?: PlaytestLog;
 }
 
 const ID = '^[0-9a-f-]{36}$';
@@ -35,6 +38,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   const { world, llm, scenes } = deps;
   const log = deps.log ?? (() => {});
   const saves = deps.saves ?? null;
+  const playtest = deps.playtest ?? null;
+  /** Stan początkowy: kontekst w logu testów to różnice względem niego. */
+  const initial = createInitialState(world);
   const sessions = new Sessions(deps.maxSessions ?? 20, saves && (async (id) => {
     const saved = await saves.load(id);
     if (saved && !usableSave(world, saved)) {
@@ -95,13 +101,25 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     }
   };
 
+  /** Wiersz logu testów z ludźmi. Błąd dysku nie przerywa gry: trafia tylko do logu serwera. */
+  const record = async (s: Session, trace: TurnTrace | null, end: { aborted: boolean; error?: string }) => {
+    if (!playtest || !trace) return;
+    try {
+      await playtest.record(trace.finish(end));
+    } catch (e) {
+      log(`[${s.id.slice(0, 8)}] nie udało się zapisać tury do logu testów: ${String(e)}`);
+    }
+  };
+
   /** Jedna tura jako wiersze NDJSON. `signal`: gracz zamknął kartę, więc Bielik przestaje pisać. */
   async function* turn(session: Session, input: string | null, signal: AbortSignal): AsyncGenerator<string> {
     const t0 = performance.now();
     const tag = `[${session.id.slice(0, 8)}]`;
     log(`${tag} > ${input ?? '(nowa gra)'}`);
+    const trace = playtest ? new TurnTrace(world, initial, session.id, input, session.state) : null;
     const it = playTurn(world, session.state, input, llm, signal);
     let result: TurnResult | null = null;
+    let error: string | undefined;
     try {
       for (let next = await it.next(); ; next = await it.next()) {
         if (next.done) {
@@ -113,13 +131,17 @@ export function buildApp(deps: AppDeps): FastifyInstance {
           // Silnik już zdecydował: stan zostaje, nawet gdy opowieść się urwie. Pamięć rozmowy dochodzi na końcu.
           result = ev.result;
           session.state = result.state;
+          trace?.onResult(result);
           if (deps.debug) for (const l of describeResult(result)) log(`${tag} ${l}`);
           yield line({ type: 'turn', view: view(session), moved: result.moved, sounds: result.sounds, shake: result.shake });
-        } else if (ev.type === 'text') {
-          yield line({ type: 'text', block: ev.block, kind: ev.kind, text: ev.text, ...(ev.speaker ? { speaker: ev.speaker } : {}) });
-        } else if (deps.debug) {
-          const l = describeEvent(ev);
-          if (l) log(`${tag} ${l}`);
+        } else {
+          trace?.onEvent(ev);
+          if (ev.type === 'text') {
+            yield line({ type: 'text', block: ev.block, kind: ev.kind, text: ev.text, ...(ev.speaker ? { speaker: ev.speaker } : {}) });
+          } else if (deps.debug) {
+            const l = describeEvent(ev);
+            if (l) log(`${tag} ${l}`);
+          }
         }
       }
       const parse = result?.parse;
@@ -129,12 +151,14 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       yield line({ type: 'end' });
       log(`${tag} ${signal.aborted ? 'tura przerwana' : 'koniec tury'} po ${Math.round(performance.now() - t0)} ms`);
     } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
       log(`${tag} błąd: ${e instanceof Error ? e.stack ?? e.message : String(e)}`);
       yield line({ type: 'error', text: uiText(world, 't.ui.blad_serwera') });
     } finally {
       try {
         await it.return(session.state);
       } finally {
+        await record(session, trace, { aborted: signal.aborted, ...(error !== undefined ? { error } : {}) });
         await persist(session);
         session.busy = false;
       }

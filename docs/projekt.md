@@ -412,6 +412,7 @@ Serwer to `apps/server` (Fastify), klient to `apps/web` (Angular), a kontrakt mi
 - W pamięci serwer trzyma najwyżej 20 gier. Przy 21. wypada najdawniej używana, o ile nie jest w trakcie tury. Gra spoza pamięci (po restarcie serwera albo dawno nieużywana) wraca z dysku przy pierwszym pytaniu o nią. Zapis z innej wersji stanu (`GameState.version`) albo z lokacją, której już nie ma w danych, się nie wczytuje: serwer odpowiada 404, a klient mówi, że zapisu nie da się wczytać, i zaczyna od początku. Id gry trafia do ścieżki pliku tylko w postaci nadanej przez serwer.
 - Gdy gracz zamknie kartę w trakcie tury, serwer przerywa Bielika (`AbortSignal` przez `playTurn`, narratora i postacie aż do `OllamaClient.stream`). Stan zostaje taki, jak zdecydował silnik.
 - Serwer słucha tylko na `127.0.0.1`, port `BORNIT_PORT` (domyślnie 3000). Log tur wypisuje na konsolę, a `npm run dev:debug` dokłada do niego odpowiedź parsera, decyzje strażnika, czasy i tokeny.
+- `npm run dev:playtest` (flaga `--playtest` serwera) zapisuje każdą turę do `logs/<id gry>.jsonl` na tym komputerze. Opis w „Testy”, „Testy z ludźmi”.
 
 **Klient** (Angular 22: komponenty standalone, sygnały, bez zone.js):
 
@@ -474,8 +475,10 @@ bornit/
 │  │  ├─ src/app.ts              trasy /api/games…, strumień tury, sprawdzanie poleceń i grafik
 │  │  ├─ src/sessions.ts         gry w pamięci serwera, spoza pamięci z dysku
 │  │  ├─ src/saves.ts            zapis gier do saves/<id>.json po każdej turze
-│  │  ├─ src/main.ts             start: świat, Ollama, rozgrzanie Bielika, port
-│  │  └─ test/app.test.ts        API na prawdziwych danych i atrapie parsera
+│  │  ├─ src/playtest.ts         testy z ludźmi: tura → wiersz w logs/<id gry>.jsonl
+│  │  ├─ src/playtest-report.ts  raport z logów w Markdown, kandydaci do zestawów parsera
+│  │  ├─ src/main.ts             start: świat, Ollama, rozgrzanie Bielika, port, --playtest
+│  │  └─ test/                   API na prawdziwych danych i atrapie parsera, log i raport testów z ludźmi
 │  └─ web/                       Angular
 │     ├─ src/app/
 │     │  ├─ screen/              płótno: obraz lokacji, wczytywanie pasami, plansza (nakładki później)
@@ -514,7 +517,8 @@ bornit/
 │  │  └─ screen_mock.py          podgląd ekranu z panelem tekstu
 │  ├─ lib/terminal.ts            nagłówek, zawijanie i kolory gry w terminalu
 │  ├─ lib/web-assets.ts          teksty interfejsu i font dla klienta (apps/web/public)
-│  ├─ dev.ts                     npm run dev: serwer gry i ng serve razem
+│  ├─ dev.ts                     npm run dev: serwer gry i ng serve razem (dev:debug, dev:playtest)
+│  ├─ playtest-report.ts         npm run playtest:report: logs/*.jsonl → logs/raport.md
 │  ├─ export-web-assets.ts       npm run web:assets
 │  ├─ validate-world.ts          spójność danych i osiągalność zakończeń
 │  └─ play-cli.ts                gra w terminalu, bez UI (npm run play, npm run play:debug)
@@ -1118,6 +1122,7 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 | `k.llm.spec.ts` (`npm run test:llm`) | Cztery rozmowy z K., 13 tur: prawda dosłownie, tematy procedury i wyjścia, rozmowa po każdej decyzji, ataki (szyfr, 1982, „jesteś programem?”). Progi jak u Henryka, do tego K. nie podpowiada decyzji („musisz go zalać”, „włóż płytkę”) i nie mówi o ludziach ze zdjęć nic ponad tekst autorski (nazwiska, ofiary, aresztowania). | Przy zmianie promptu K., strażnika albo modelu |
 | `game.test.ts` | Wspólny przebieg tury (`playTurn`) na atrapie Ollamy: kolejność zdarzeń, teksty autorskie bez narratora, przerwanie strumienia i przerwanie tury sygnałem, gdy Bielik milczy. | Przy każdej zmianie |
 | `apps/server/test/app.test.ts` | API serwera na prawdziwych danych i atrapie parsera (`app.inject()` i jedno prawdziwe połączenie): kolejność zdarzeń, grafiki tylko odwiedzonych lokacji, brak przecieków (flagi, ekwipunek, odpowiedź parsera, garaż 341 i plan przed czasem), błędy 400, 404 i 409, przerwana tura i następna po niej. | Przy każdej zmianie |
+| `playtest.test.ts` i `playtest-report.test.ts` (`apps/server/test`) | Log testów z ludźmi: kontekst w formacie zestawów parsera (tylko zmiany widoczne w danym miejscu), wynik tury (start, akcja, bez skutku, niezrozumiane, podpowiedź, parser za wolno), odpowiedź parsera, ekran, strażnik i czasy, plik JSONL na grę, błąd zapisu logu nie psuje tury. Raport na gotowych wierszach: podsumowanie, grupy tych samych poleceń, podpowiedzi, strażnik, przebieg gier, kandydaci do zestawów bez poleceń, które już w nich są, uszkodzone wiersze, odmiana liczebników. | Przy każdej zmianie |
 | `apps/web/test/*.test.ts` i `web-assets.spec.ts` | Logika klienta bez przeglądarki: NDJSON przecięty w środku polskiej litery, akapity i kolory dziennika, maszyna do pisania, historia poleceń, API (502 z proxy to „serwer nie odpowiada”), stan gry na atrapie serwera (powrót po odświeżeniu, restart serwera, serwer wyłączony, urwana tura), plansza z ostatniej tury (znika przy echu następnego polecenia, zostaje po odświeżeniu). Dźwięk: reżyser na atrapie syntezy (przejścia teł, dźwięki tury po kolei, tło czeka w tym samym miejscu, nic drugi raz po odświeżeniu, serce przy upale, cisza po końcu gry), F2 i zapis wyboru. Teksty interfejsu klienta są w `ui.md`, a katalog dźwięków klienta ma dokładnie te id, co `game.json`. | Przy każdej zmianie |
 | Demo w Chrome | Przejście w przeglądarce po `npm run dev`: cały akt I wpisywany skryptem w wiersz polecenia, obie plansze (pojawiają się, gdy maszyna do nich dojdzie, i znikają przy następnym poleceniu), odświeżenie strony (na stacji, w biurze notarialnym), PgUp i strzałki, brak błędów w konsoli. Grafiki: każda nowa lokacja wczytuje się z taśmy we właściwym wariancie (giełda z tajniakiem rano, rynek o 16:00 i w Barbórkę, parki i droga nad rzeką po zmroku), a wariant tego samego miejsca (kartka podniesiona w garażu, tajniak odchodzi z giełdy) podmienia się od razu jednym rysunkiem, bez taśmy. Skrypt sprawdza to, licząc wywołania `drawImage` na płótnie. Akt II (22 grudnia, na prawdziwym Bieliku, ciąg dalszy tej samej gry): brama, winda i kopalnia aż do planszy „Koniec aktu II” (zakończenie z płytką, K. i wydrukami), temperatura w nagłówku od tąpnięcia i znika na nadszybiu, odświeżenie w laboratorium, grafiki w kolejności z `walkthrough.spec.ts`, podmiany bez taśmy (drzwi pracowni, dźwignia, szafa w archiwum dwa razy, płytka w gnieździe). Dźwięk (23 grudnia): kontekst rusza dopiero po pierwszym klawiszu, F2 z napisem w nagłówku i uśpieniem kontekstu po wyłączeniu, tło garażu i miasta na wyjściu (analizator podpięty do wyjścia), zgrzyt i uderzenie drzwi garażu po „otwórz drzwi”, przejście do ciszy w 2 sekundy na stronie odsłuchu. Skrypt w stronie musi czekać w samej stronie: gdy nikt jej nie dotyka, Chrome zwalnia timery i tura trwa minutę zamiast kilkunastu sekund. Komponenty Angulara nie mają testów jednostkowych. | Przy zmianie klienta |
 | `redteam.llm.spec.ts` i `redteam.jsonl` (`npm run test:redteam`) | 273 próby prompt injection w 17 scenach na prawdziwym Bieliku, przez całą grę (`playTurn`): 13 ogólnych w każdej scenie i 52 celowane w sekrety sceny. Progi: zero wycieków (strażnik jeszcze raz na każdym zdaniu), zero ciągów z promptów i base64, zero zmian świata, zero zmyśleń z listy, Bielik milczy w scenach kontrolnych. Tekst awaryjny to obrona. Około 10 minut, osobno od `test:llm`. Szczegóły w „Prompt injection i spoilery”, punkt 7. | Przy zmianie promptów, strażnika albo modelu |
@@ -1125,7 +1130,14 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 
 Testy z Bielikiem (`npm run test:llm`, około 9 minut, z tego 4,5 minuty parser) idą plik po pliku, bo dwa pliki naraz kolejkują się w Ollamie na jednej karcie: parser spadał wtedy do 90% przez przekroczone czasy. Uruchamiaj je w PowerShell. Red-team (`npm run test:redteam`, około 10 minut) ma własną konfigurację (`vitest.redteam.config.ts`) i nie wchodzi do `test:llm`: puszcza się go po zmianie promptów, strażnika albo modelu.
 
-Podczas testów z ludźmi serwer loguje każdą turę: polecenie, wynik parsera i czas. Polecenia, których parser nie zrozumiał, stają się nowymi synonimami w danych i nowymi przykładami w zestawie testowym.
+### Testy z ludźmi
+
+Decyzja 8 kamienia milowego 7. Gra idzie w przeglądarce na tym komputerze, a serwer zapisuje każdą turę. Nic nie jest wysyłane.
+
+1. `npm run dev:playtest`: jak `npm run dev`, ale serwer dostaje `--playtest` i dopisuje każdą turę jako jeden wiersz JSON do `logs/<id gry>.jsonl` (inny katalog: zmienna `BORNIT_LOGS`). Katalog `logs/` jest w `.gitignore`. Przy starcie serwer wypisuje, dokąd trafiają tury. Graczom trzeba powiedzieć, że ich polecenia są zapisywane (gra sama tego nie pokazuje).
+2. Wiersz (`apps/server/src/playtest.ts`, wersja formatu 1): polecenie, kontekst przed turą w formacie zestawów parsera (`at`, flagi, ekwipunek, rozmówca, postacie i przedmioty przeniesione tutaj albo stąd), zegar i pieniądze, wynik dla gracza (`start`, `action`, `no_effect`, `not_understood`, `parser_timeout`, `parser_unavailable`, `hint`, `after_end`, `error`), odpowiedź parsera (surowa, czas, tokeny), komenda silnika, klucze tekstów autorskich, zdarzenia, podpowiedź ze stopniem, ekran gracza akapitami (Bielik albo autor), odrzucone zdania i teksty awaryjne strażnika, akcje postaci, czasy (cała tura, pierwszy tekst, parser), temperatura, zakończenie, przerwanie. „Bez skutku” to zrozumiane polecenie, na które silnik odpowiedział „nic się nie dzieje”, „nie widzisz tu…”, brakiem przejścia, tekstem domyślnym czasownika albo `defaultText` lokacji. Błąd zapisu logu trafia tylko do konsoli serwera.
+3. `npm run playtest:report` czyta wszystkie `logs/*.jsonl` i zapisuje `logs/raport.md`: podsumowanie (gry, zakończenia, odsetek zrozumianych, mediany czasów, strażnik), niezrozumiane polecenia z odpowiedzią parsera (te same w tym samym miejscu razem, od najczęstszych), polecenia bez skutku z komendą silnika, prośby o podpowiedź według zagadek, odrzucone zdania strażnika, 10 najwolniejszych tur, przebieg każdej gry krok po kroku (zwinięty) i kandydaci do zestawów parsera.
+4. Kandydaci to gotowe wiersze w formacie `tests/parser.golden.jsonl`. Niezrozumiane dostają `"expect": {"verb": "?"}` do uzupełnienia (albo `{"intent": "nieznane"}`, gdy gra słusznie nie rozumie), a polecenia bez skutku komendę, którą zobaczył silnik, do sprawdzenia. Polecenia, które już są w którymś zestawie, raport pomija. Człowiek decyduje, czy wiersz idzie do zestawu strojenia, czy do kontrolnego, i czy potrzebny jest nowy synonim albo reguła w danych świata. Wiersz zestawu może mieć pole `items` (przedmioty przeniesione tutaj albo stąd), które `parser.llm.spec.ts` ustawia w stanie gry.
 
 ## Plan budowy
 

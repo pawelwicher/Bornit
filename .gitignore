@@ -14,3 +14,5 @@ apps/web/public/fonts/
 
 # Zapisy gier z serwera (apps/server/src/saves.ts)
 saves/
+# Logi testów z ludźmi (npm run dev:playtest): zostają na tym komputerze.
+logs/

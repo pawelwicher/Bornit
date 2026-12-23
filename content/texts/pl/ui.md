@@ -96,3 +96,6 @@ Nie ma takiej gry. Odśwież stronę, żeby zacząć od nowa.
 <!-- Konsola serwera gry (apps/server). -->
 ## t.ui.serwer_dziala
 Serwer gry działa pod adresem {adres}. Grę otwiera npm run dev w przeglądarce.
+
+## t.ui.playtest
+Testy z ludźmi: każda tura trafia do katalogu {katalog} na tym komputerze. Nic nie jest wysyłane. Raport: npm run playtest:report.

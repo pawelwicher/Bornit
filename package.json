@@ -21,6 +21,8 @@
     "validate": "node tools/validate-world.ts",
     "dev": "node tools/dev.ts",
     "dev:debug": "node tools/dev.ts --debug",
+    "dev:playtest": "node tools/dev.ts --playtest",
+    "playtest:report": "node tools/playtest-report.ts",
     "server": "node apps/server/src/main.ts",
     "web:assets": "node tools/export-web-assets.ts",
     "build:web": "node tools/export-web-assets.ts && npm run build -w apps/web"

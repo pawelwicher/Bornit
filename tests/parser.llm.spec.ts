@@ -32,6 +32,8 @@ interface GoldenLine {
   talk?: string;
   /** Postacie przeniesione w inne miejsce niż na starcie (null: poza grą). */
   npcs?: Record<string, string | null>;
+  /** Przedmioty przeniesione tutaj albo stąd, poza ekwipunkiem (kandydaci z raportu testów z ludźmi). */
+  items?: Record<string, string | null>;
   say: string;
   expect: Partial<Record<Field, string | string[] | null>>;
 }
@@ -61,6 +63,7 @@ function stateFor(line: GoldenLine): GameState {
   for (const f of line.flags ?? []) s.flags[f] = true;
   for (const id of line.inventory ?? []) s.items[id] = 'inventory';
   for (const [id, at] of Object.entries(line.npcs ?? {})) s.npcs[id] = at;
+  for (const [id, at] of Object.entries(line.items ?? {})) s.items[id] = at;
   if (line.talk) s.talk.with = line.talk;
   return s;
 }
