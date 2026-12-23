@@ -141,3 +141,18 @@ describe('silnik poprawia role pomylone przez parser (przypadki z gry w terminal
     }
   });
 });
+
+describe('dedykacja', () => {
+  // Zatwierdzona przez Pawła słowo w słowo 23 grudnia 2026. Zmiana tekstu wymaga nowego zatwierdzenia,
+  // a dopiero potem zmiany tutaj.
+  it('ma dokładnie zatwierdzony tekst', () => {
+    expect(world.texts['t.plansza.dedykacja']).toBe([
+      'Pamięci ofiar zbrodni lubińskiej',
+      '31 sierpnia 1982 roku, w drugą rocznicę Porozumień Sierpniowych, ZOMO i milicja otworzyły ogień do pokojowej manifestacji w Lubinie.',
+      'Zginęli Michał Adamowicz, Andrzej Trajkowski i Mieczysław Poźniak. Kilkadziesiąt osób zostało rannych.',
+      'Tego dnia mieszkańcy układali na rynku krzyż z kwiatów.',
+      'Winnych prawomocnie skazano dopiero w 2007 roku.',
+      'Pracownia nr 7 i BORNIT są zmyślone. Ta zbrodnia wydarzyła się naprawdę.',
+    ].join('\n'));
+  });
+});

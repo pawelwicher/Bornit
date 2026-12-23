@@ -301,7 +301,7 @@ Porażka (upał albo zalanie) nie jest zakończeniem: gra wraca do ostatniego pu
 
 1. **Epilog to krótka scena z poleceniami** na rynku o świcie (`rynek_swit`), w trybie `scriptOnly`, bo dotyka prawdy o 1982 roku. Gracz ma 1–3 polecenia z regułami: przy wolnym BORNIT-cie odbiera dzwoniący telefon w budce i słyszy pisk modemu, przy zatopionym gnieździe K. chowa wydruki, przy ucieczce zostaje cisza. Kluczowa akcja albo trzecia tura kończy grę planszą zakończenia.
 2. **SB na stacji** (`tajniak_zapisal`) to jeden akapit w drodze na rynek: tajniak stoi na peronie i patrzy, ale nikogo nie zatrzymuje i niczego nie zabiera. O zakończeniu decyduje tylko wybór przy gnieździe.
-3. **Dedykacja po każdym zakończeniu**, jako ostatni ekran. Tekst z faktów z rozdziału „Wątek zbrodni lubińskiej” (data, trzy nazwiska, wyrok z 2007 roku, krzyż z kwiatów); Paweł zatwierdza go słowo w słowo. Przed publikacją konsultacja z Muzeum Historycznym w Lubinie.
+3. **Dedykacja po każdym zakończeniu**, jako ostatni ekran. Tekst z faktów z rozdziału „Wątek zbrodni lubińskiej” (data, trzy nazwiska, wyrok z 2007 roku, krzyż z kwiatów); Paweł zatwierdził go słowo w słowo 23 grudnia 2026. Przed publikacją konsultacja z Muzeum Historycznym w Lubinie.
 4. **Zapis automatyczny** po każdej turze, jedna gra na kartę, bez slotów i bez poleceń „zapisz” i „wczytaj”. Serwer trzyma sesje w `saves/<id>.json` i wczytuje je po restarcie, klient trzyma id gry w `localStorage`. Po końcu gry można zacząć nową.
 5. **Podpowiedzi:** „podpowiedź” albo pytanie o grę (`meta`) daje kolejny stopień dla bieżącej zagadki (1: kierunek, 2: konkret, 3: rozwiązanie), bez limitu i bez kary. Teksty pisze autor, wybiera silnik, Bielik ich nie widzi.
 6. **Dźwięk z syntezy w Web Audio**; nagrania z Lubina i muzyka później. Klawisz F2 przełącza dźwięk (włączony, ciszej, wyłączony), stan w `localStorage`, napis na chwilę w nagłówku.
@@ -333,7 +333,7 @@ Kluczowe polecenie ustawia `epilog_koniec`. Bez niego po trzech poleceniach (`si
 
 **Podpowiedzi.** Akt I ma 15 zagadek, akt II 12, epilog 5. Silnik bierze pierwszą pasującą, więc w każdym pliku najpierw stoją podpowiedzi zależne od miejsca (giełda z tajniakiem, mostek, warsztat, drzwi pracowni, nadszybie), a potem zagadki w kolejności gry. Podpowiedzi aktu I mają `!flag:akt_2`, a aktu II `!flag:na_powierzchni`, żeby niezamknięta zagadka z wcześniejszego aktu (np. kamień niekupiony, bo gracz poszedł inną drogą) nie zasłaniała bieżącej. Trzeci stopień podaje dokładne polecenie w cudzysłowie. `tests/walkthrough.spec.ts` sprawdza, jaka podpowiedź obowiązuje przed każdym krokiem trzech przejść, i że po końcu gry podpowiedzi już nie ma.
 
-**Dedykacja** to szkic do zatwierdzenia przez Pawła słowo w słowo, z faktów z rozdziału „Wątek zbrodni lubińskiej”.
+**Dedykacja** (`t.plansza.dedykacja`, z faktów z rozdziału „Wątek zbrodni lubińskiej”) jest zatwierdzona przez Pawła słowo w słowo 23 grudnia 2026. Test w `tests/content.spec.ts` pilnuje jej tekstu: każda zmiana wymaga nowego zatwierdzenia.
 
 ## Wątek zbrodni lubińskiej
 
