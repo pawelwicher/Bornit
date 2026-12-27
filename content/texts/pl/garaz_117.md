@@ -40,20 +40,20 @@ Magnetofon kasetowy. W środku kaseta z napisem „GRY 3”, przewinięta do po�
 Herbata w szklance z metalowym koszyczkiem. Wczorajsza, wystygła na kamień.
 
 ## t.lutownica.tutaj
-Na stojaku wisi lutownica.
+Lutownica na stojaku wciąż pachnie kalafonią.
 
 ## t.lutownica.opis
 Lutownica transformatorowa, ciężka jak żelazko. Grot czarny od kalafonii.
 
 ## t.interfejs_joysticka.tutaj
-Na brzegu stołu leży twój interfejs joysticka.
+Mydelniczka na brzegu stołu tylko udaje mydelniczkę: to twój interfejs joysticka.
 
 ## t.interfejs_joysticka.opis
 Interfejs joysticka do Spectrum, który sam polutowałeś: płytka w obudowie z mydelniczki
 i złącze krawędziowe. Na giełdzie ktoś dałby za to dobre pieniądze.
 
 ## t.latarka.tutaj
-Na półce leży latarka.
+Z półki, spomiędzy kartonów, wystaje latarka.
 
 ## t.latarka.opis
 Płaska latarka na dwie baterie. Pojemnik na baterie jest pusty.

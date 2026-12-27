@@ -42,10 +42,10 @@ Ostatnie pokrętło wskakuje na miejsce. W zamku coś szczęka i drzwi pracowni 
 centymetrów. Ze środka bije chłodne, suche powietrze i szum wentylatorów.
 
 ## t.laboratorium.opis
-Laboratorium Pracowni nr 7. Po ciemnej hali światło jarzeniówek razi w oczy. Pod ścianami stoją
-szafy z elektroniką, a grube kable biegną po podłodze w głąb, do gniazda. Na środku stoi terminal
-z zielonym ekranem. Drzwi na lewo prowadzą do archiwum, a zadymiony chodnik na prawo do rozdzielni.
-W ścianie są stalowe drzwi bez klamki, a w głębi, za szybą, ciężkie drzwi awaryjne. Zza ściany
+Laboratorium Pracowni nr 7. Po ciemnej hali światło jarzeniówek razi w oczy. Pod ścianami szumią
+szafy z elektroniką, a na środku stoi terminal. Grube kable biegną od niego po podłodze w głąb,
+do gniazda. Drzwi na lewo prowadzą do archiwum, a zadymiony chodnik na prawo do rozdzielni. Za szybą
+w głębi widać ciężkie drzwi awaryjne, a bliżej, w ścianie, stalowe drzwi bez klamki. Zza tej ściany
 dochodzi stukanie.
 
 ## t.laboratorium.opis_cisza

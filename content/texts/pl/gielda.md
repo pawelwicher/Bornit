@@ -19,7 +19,7 @@ W piątek giełdy nie ma. Plac pod blokami stoi pusty, nie ma po co tam iść.
 Każdy z karteczką z ceną. Obok karton z częściami: lampy, tranzystory, złącza.
 
 ## t.bornit.tutaj
-Na brzegu stoiska leży fioletowy kamień zawinięty w gazetę.
+Osobno, na samym brzegu stoiska, leży fioletowy kamień zawinięty w gazetę.
 
 ## t.bornit.opis_na_stoisku
 Kamień wielkości pięści, owinięty w gazetę. Tam, gdzie papier się rozchylił, mieni się fioletem,
@@ -43,17 +43,17 @@ Ołówkiem, na marginesie:
 „46-31-07”
 
 ## t.stragan.tutaj
-Obok, na kocu, ktoś rozłożył stragan z drobiazgami.
+Kawałek dalej starsza pani rozłożyła na kocu stragan z drobiazgami.
 
 ## t.stragan.opis
 Koc na ziemi, a na nim wszystko, czego brakuje w sklepach: żarówki, żyletki, baterie, żetony
 telefoniczne. Ceny wypisane flamastrem na tekturze. Starsza pani pilnuje towaru jak oka w głowie.
 
 ## t.baterie.tutaj
-Na kocu, między żarówkami, leżą płaskie baterie.
+Między żarówkami trafiły się nawet płaskie baterie.
 
 ## t.zetony.tutaj
-Obok, w pudełku po zapałkach, żetony telefoniczne.
+Żetony telefoniczne sprzedawczyni trzyma w pudełku po zapałkach.
 
 ## t.baterie.opis
 Dwie płaskie baterie. Powinny pasować do twojej latarki.

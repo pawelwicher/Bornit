@@ -1,10 +1,9 @@
 # Stacja przy windzie i telefony kopalniane, piątek 22:35 (szkic)
 
 ## t.stacja_przy_windzie.opis
-Stacja przy windzie: wysoka komora wykuta w skale, jasna od jarzeniówek. Pod ścianą stoi oszklona
-szafka z aparatami, obok wisi telefon, a na ścianie mapa i mosiężna tablica pamiątkowa.
-W rogu, za zamkniętą kratą, drabina schodzi w przedział obok szybu windy. W głąb kopalni prowadzi
-korytarz z rurami.
+Stacja przy windzie: wysoka komora wykuta w skale, jasna od jarzeniówek. Na ścianie wisi oszklona
+szafka, obok telefon, mapa i mosiężna tablica pamiątkowa. W rogu, za zamkniętą kratą, drabina schodzi
+w przedział obok szybu windy. W głąb kopalni prowadzi korytarz z rurami.
 
 ## t.stacja_przy_windzie.opis_ciemno
 Stacja przy windzie w świetle twojej lampy. Jarzeniówki zgasły, a z szybu windy ciągnie gorące powietrze.
@@ -12,7 +11,7 @@ Szafka, telefon, mapa i tablica są na swoich miejscach. Krata przedziału drabi
 na jednym zawiasie. W głąb kopalni prowadzi korytarz z rurami.
 
 ## t.aparat.tutaj
-W szafce wisi rząd aparatów do oddychania.
+Za szybą szafki wiszą rzędem aparaty do oddychania.
 
 ## t.aparat.opis
 Aparat ucieczkowy w blaszanej obudowie: maska, ustnik i pochłaniacz. Na naklejce: „Czas ochronnego
