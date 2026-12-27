@@ -1,8 +1,8 @@
 # Brama kopalni i winda, piątek po 22:10 (szkic)
 
 ## t.brama_kopalni.opis
-Brama kopalni pod jedną latarnią. Biało-czerwony **szlaban**, obok budka strażnika, a w ścianie
-cechowni oświetlone **okienko lampiarni**. Za placem stoi wieża szybu. Do windy idzie się przez bramę.
+Brama kopalni pod jedną latarnią. Biało-czerwony szlaban, obok budka strażnika, a w ścianie
+cechowni oświetlone okienko lampiarni. Za placem stoi wieża szybu. Do windy idzie się przez bramę.
 
 <!-- Wyjście do windy bez pokazanej przepustki albo bez lampy. Tekst nie mówi, czego z dwóch brakuje. -->
 ## t.brama_kopalni.stoj
@@ -16,7 +16,7 @@ Strażnik w kożuchu narzuconym na mundur. Stary, wąsaty, z gazetą na kolanach
 dopiero się zaczynała, a on już miał jej dość.
 
 ## t.straznik.tutaj
-W budce przy szlabanie siedzi **strażnik** z gazetą.
+W budce przy szlabanie siedzi strażnik z gazetą.
 
 ## t.straznik.tutaj_po
 W budce przy szlabanie strażnik wrócił do gazety.
@@ -55,7 +55,7 @@ w szarym fartuchu pije herbatę ze szklanki.
 Lampiarz wydał ci już lampę i wrócił do herbaty.
 
 ## t.lampa_gornicza.tutaj
-Na parapecie okienka stoi przygotowana **lampa górnicza**.
+Na parapecie okienka stoi przygotowana lampa górnicza.
 
 ## t.lampa_gornicza.opis
 Lampa górnicza: reflektor na pasku i ciężki akumulator przy pasie. Świeci jasno i daleko.
@@ -80,7 +80,7 @@ Bez lampy zostałbyś w zupełnej ciemności. Zostawiasz ją tam, gdzie jest: na
 Klatka windy: stalowa podłoga, siatka zamiast ścian, z góry kapie woda. Pachnie smarem i mokrą skałą.
 
 ## t.operator_windy.tutaj
-Przy sygnalizatorze stoi **operator windy** w gumowym płaszczu.
+Przy sygnalizatorze stoi operator windy w gumowym płaszczu.
 
 ## t.operator_windy.opis
 Młody operator w gumowym płaszczu i kasku. Dłoń trzyma na lince sygnałowej. Chce mieć tę noc za sobą.

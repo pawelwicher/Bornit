@@ -2,11 +2,11 @@
 
 ## t.park_pod_murami.opis
 Park pod starymi murami miejskimi. Ceglany mur ciągnie się między drzewami, a na końcu alejki stoi
-przysadzista **baszta**. Spomiędzy gałęzi widać **wieżę kościoła** z zegarem.
+przysadzista baszta. Spomiędzy gałęzi widać wieżę kościoła z zegarem.
 
 <!-- Skok zegara do 18:00 przy pierwszym wejściu w sobotę (onEnter). -->
 ## t.park_pod_murami.szosta
-Siadasz na ławce i czekasz. Robi się zimno i ciemno. W końcu zegar na wieży kościoła wybija **szóstą**.
+Siadasz na ławce i czekasz. Robi się zimno i ciemno. W końcu zegar na wieży kościoła wybija szóstą.
 
 ## t.wieza_kosciola.opis
 Ceglana wieża kościoła wystaje ponad drzewa. Tarczę zegara widać nawet po zmroku.
@@ -16,14 +16,14 @@ Stary mur z cegły i kamienia. Po ciemku widać tylko jego zarys. Bez światła 
 
 ## t.mur_miejski.w_swietle
 W świetle latarki mur wygląda na starszy niż miasto. U podstawy baszty jedna cegła wystaje krzywo,
-a za nią ciemnieje **szczelina**.
+a za nią ciemnieje szczelina.
 
 ## t.mur_miejski.pusty
 Stary mur pod basztą. W szczelinie, gdzie K. miał schowek, nic już nie ma.
 
 ## t.mur_miejski.schowek
-Wyjmujesz krzywą cegłę. W szczelinie za nią leży woreczek z folii, a w nim **przepustka K.**
-do kopalni i złożona **kartka**. Chowasz jedno i drugie do kieszeni.
+Wyjmujesz krzywą cegłę. W szczelinie za nią leży woreczek z folii, a w nim przepustka K.
+do kopalni i złożona kartka. Chowasz jedno i drugie do kieszeni.
 
 ## t.mur_miejski.szukasz_po_ciemku
 Macasz zimne cegły na oślep. Mech, pajęczyny, nic więcej. Po ciemku niczego tu nie znajdziesz.

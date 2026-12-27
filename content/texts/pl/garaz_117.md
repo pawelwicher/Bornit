@@ -5,7 +5,7 @@ Twój warsztat. Na stole telewizor, komputer i magnetofon, obok szklanka wystyg�
 Na ścianie tablica z narzędziami, pod ścianą półki z kartonami. Spod drzwi wpada smuga światła.
 
 ## t.kartka_od_k.tutaj
-Na podłodze, przy samych drzwiach, leży **złożona kartka**.
+Na podłodze, przy samych drzwiach, leży złożona kartka.
 
 ## t.kartka_od_k.opis
 Kartka z zeszytu w kratkę, złożona na czworo. Ktoś musiał wsunąć ją w nocy pod drzwiami.

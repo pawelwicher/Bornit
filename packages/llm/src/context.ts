@@ -4,7 +4,7 @@
 // poprosić, to, co widać wokół, i ostatnie wymiany. Nigdy rozwiązania, innych lokacji, ukrytych
 // przedmiotów ani przyszłych zdarzeń: wszystko pochodzi z buildScope, z wyniku tury i z danych postaci.
 import {
-  availableIntents, buildScope, fillPrices, formatClock, revealedFacts, stripMarks, uiList,
+  availableIntents, buildScope, fillPrices, formatClock, revealedFacts, uiList,
   type GameState, type Id, type World,
 } from '@bornit/engine';
 import type { ChatMessage } from './chatml.ts';
@@ -69,7 +69,7 @@ export function characterMessages(c: CharacterInput): ChatMessage[] {
   if (!npc) throw new Error(`Nieznana postać: ${c.npc}`);
   const scope = buildScope(c.world, c.state);
   // Wiedza może podawać ceny ({cena:bornit}): postać zna zawsze bieżącą cenę po targu, nigdy minimum.
-  const facts = revealedFacts(c.world, c.state, c.npc).map((f) => fillPrices(c.world, c.state, stripMarks(c.world.texts[f.text] ?? '')));
+  const facts = revealedFacts(c.world, c.state, c.npc).map((f) => fillPrices(c.world, c.state, c.world.texts[f.text] ?? ''));
   const intents = availableIntents(c.world, c.state, c.npc);
   const { system, turn } = splitCharacterTemplate(c.template);
   const values: Record<string, string> = {

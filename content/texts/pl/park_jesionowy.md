@@ -22,18 +22,18 @@ pod butami.
 Stare jesiony, wysokie i krzywe. Liście już prawie opadły.
 
 ## t.tajniak.tutaj_park
-Na ławce siedzi **mężczyzna w skórzanej kurtce** i nie spuszcza cię z oka.
+Na ławce siedzi mężczyzna w skórzanej kurtce i nie spuszcza cię z oka.
 
 ## t.tajniak.tutaj_z_notesem
-Na ławce siedzi **mężczyzna w skórzanej kurtce**. Chowa notes do kieszeni i nie spuszcza cię z oka.
+Na ławce siedzi mężczyzna w skórzanej kurtce. Chowa notes do kieszeni i nie spuszcza cię z oka.
 
 ## t.tajniak.dokumenty
 — Dobry wieczór. Dowód osobisty proszę. Co pan tu robi o tej porze?
 
 ## t.tajniak.znajduje
 Mężczyzna w skórzanej kurtce przegląda twój dowód, potem klepie cię po kieszeniach. Wyjmuje
-**przepustkę K.**, ogląda ją pod latarnią i długo patrzy na zdjęcie. Oddaje ją bez słowa, ale twoje
-nazwisko **zapisuje w notesie**.
+przepustkę K., ogląda ją pod latarnią i długo patrzy na zdjęcie. Oddaje ją bez słowa, ale twoje
+nazwisko zapisuje w notesie.
 
 ## t.tajniak.przeszukuje
 Mężczyzna w skórzanej kurtce przegląda twój dowód, potem klepie cię po kieszeniach. Niczego

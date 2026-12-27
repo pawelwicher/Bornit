@@ -2,17 +2,17 @@
 
 ## t.stacja_przy_windzie.opis
 Stacja przy windzie: wysoka komora wykuta w skale, jasna od jarzeniówek. Pod ścianą stoi oszklona
-**szafka z aparatami**, obok wisi **telefon**, a na ścianie **mapa** i mosiężna **tablica pamiątkowa**.
-W rogu, za zamkniętą **kratą**, drabina schodzi w przedział obok szybu windy. W głąb kopalni prowadzi
+szafka z aparatami, obok wisi telefon, a na ścianie mapa i mosiężna tablica pamiątkowa.
+W rogu, za zamkniętą kratą, drabina schodzi w przedział obok szybu windy. W głąb kopalni prowadzi
 korytarz z rurami.
 
 ## t.stacja_przy_windzie.opis_ciemno
 Stacja przy windzie w świetle twojej lampy. Jarzeniówki zgasły, a z szybu windy ciągnie gorące powietrze.
-Szafka, telefon, mapa i tablica są na swoich miejscach. **Krata** przedziału drabinowego zwisa wygięta
+Szafka, telefon, mapa i tablica są na swoich miejscach. Krata przedziału drabinowego zwisa wygięta
 na jednym zawiasie. W głąb kopalni prowadzi korytarz z rurami.
 
 ## t.aparat.tutaj
-W szafce wisi rząd **aparatów do oddychania**.
+W szafce wisi rząd aparatów do oddychania.
 
 ## t.aparat.opis
 Aparat ucieczkowy w blaszanej obudowie: maska, ustnik i pochłaniacz. Na naklejce: „Czas ochronnego
@@ -115,7 +115,7 @@ z reguł, numer przepustki i odłożenie słuchawki należą do silnika.
 Głos w słuchawce. Rzeczowy, zmęczony, w tle szum i stukot dalekopisu.
 
 ## t.dyspozytor.numer_przepustki
-— Dyspozytor. **Numer przepustki**?
+— Dyspozytor. Numer przepustki?
 
 <!-- Tekst awaryjny swobodnej rozmowy (fallbackText). -->
 ## t.dyspozytor.numer
@@ -139,20 +139,20 @@ Od tygodnia nikt jej nie używał. Zostań przy windzie. Zaraz kogoś przyślę.
 Głos w słuchawce. Spokojny, równy, bez szumów i bez stukotu w tle.
 
 ## t.glos_dyspozytora.pracownia
-— Dyspozytor. Słuchaj uważnie. Winda stoi, ratownicy zejdą najwcześniej rano. Idź do **Pracowni nr 7**,
-przy **kolumnie 44**, za halą z kolumnami. Tam jest bezpiecznie, pracownia ma własną wentylację. Szyfr
-do drzwi to **data z tablicy** przy windzie.
+— Dyspozytor. Słuchaj uważnie. Winda stoi, ratownicy zejdą najwcześniej rano. Idź do Pracowni nr 7,
+przy kolumnie 44, za halą z kolumnami. Tam jest bezpiecznie, pracownia ma własną wentylację. Szyfr
+do drzwi to data z tablicy przy windzie.
 
 <!-- Także tekst awaryjny swobodnej rozmowy (fallbackText), dopóki BORNIT nie jest wolny. -->
 ## t.glos_dyspozytora.znowu
-— **Pracownia nr 7**, przy **kolumnie 44**. Tam jest bezpiecznie. Szyfr to **data z tablicy** przy windzie.
+— Pracownia nr 7, przy kolumnie 44. Tam jest bezpiecznie. Szyfr to data z tablicy przy windzie.
 
 ## t.glos_dyspozytora.nie_trzeba
-— **Nie trzeba numeru**. Wiem, kto mówi.
+— Nie trzeba numeru. Wiem, kto mówi.
 
 <!-- Po decyzji: wolny BORNIT odbiera każdy telefon, zalany już nie. -->
 ## t.glos_dyspozytora.wolny
-— Idź już. **Drabina** jest wolna. Do zobaczenia na górze, przy każdym telefonie.
+— Idź już. Drabina jest wolna. Do zobaczenia na górze, przy każdym telefonie.
 
 <!-- Wiedza głosu do promptu. Prompt nie mówi, kim jest głos (secrets.json, glos_w_telefonie). -->
 ## t.glos_dyspozytora.wie.pracownia

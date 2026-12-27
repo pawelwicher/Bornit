@@ -5,7 +5,7 @@ Dwa rzędy blaszanych drzwi ciągną się aż do topoli. Jedne z nich, z numerem
 Beton popękany, w szczelinach chwasty, pośrodku kałuża po nocnym deszczu.
 
 ## t.henryk.tutaj
-Naprzeciwko **pan Henryk** dłubie przy rowerze i zerka na ciebie znad okularów.
+Naprzeciwko pan Henryk dłubie przy rowerze i zerka na ciebie znad okularów.
 
 ## t.henryk.opis
 Emerytowany górnik w kaszkiecie i waciaku. Udaje, że naprawia rower, ale bardziej interesuje
@@ -14,8 +14,8 @@ go, kto chodzi po alei.
 <!-- Pierwsza rozmowa (reguła henryk_o_k), zawsze dosłownie: stąd gracz zna garaż 341 i mostek. -->
 ## t.henryk.o_k
 — A, sąsiad. Ty, a ten twój kolega, K., co to do ciebie zaglądał? Od tygodnia go nie widziałem.
-A wczoraj kręcili się tu jacyś w **skórzanych kurtkach**, w każdą szparę zaglądali. Jego garaż to **341**,
-dwa rzędy dalej. I na **ryby** chodził, nad rzekę, pod ten mały **mostek** na polnej drodze.
+A wczoraj kręcili się tu jacyś w skórzanych kurtkach, w każdą szparę zaglądali. Jego garaż to 341,
+dwa rzędy dalej. I na ryby chodził, nad rzekę, pod ten mały mostek na polnej drodze.
 
 <!-- Co Henryk wie (fakty postaci w npcs.json). Trafiają do jego promptu, gracz ich nie widzi wprost. -->
 ## t.henryk.wie.kolega

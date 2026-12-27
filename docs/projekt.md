@@ -811,11 +811,9 @@ Sekrety aktu II są w tabeli w „Akt II i Bielik”. Nazw przedmiotów i lokacj
 
 **Teksty autorskie** (`texts/pl/*.md`), klucz w nagłówku. Tekst idzie na ekran dosłownie, więc pisz gotową prozę, nie notatkę z faktami. Kilka tekstów pada zwykle razem (opis lokacji i to, co w niej jest), więc czytaj je też jako całość. Kwestia postaci zaczyna się od `— `, a czynność w środku stoi między myślnikami („— Woda. — K. kiwa głową. — Dobrze.”): do pamięci rozmowy trafiają same słowa (`spokenWords`).
 
-- `**…**` to dawne oznaczenie faktu obowiązkowego. Nic już nie znaczy: gra zdejmuje gwiazdki przed pokazaniem tekstu.
-
 ```markdown
 ## t.kartka_od_k.tutaj
-Na podłodze, przy samych drzwiach, leży **złożona kartka**.
+Na podłodze, przy samych drzwiach, leży złożona kartka.
 ```
 
 Teksty postaci, także jej wiedza (`t.henryk.wie.*`), są kluczami do `texts/pl`, a nie tekstem w JSON-ie. Wiedzę pisze się do postaci w drugiej osobie („Od tygodnia go nie widziałeś”), bo trafia do jej promptu, a nie na ekran.

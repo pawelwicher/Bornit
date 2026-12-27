@@ -1,7 +1,7 @@
 // Strażnik na prawdziwej treści aktu I: plan w radiu, garaż 341, mostek, kod z aktu II.
 import { describe, expect, it } from 'vitest';
 import {
-  action, applyCommand, createInitialState, fillPrices, INVENTORY, loadWorld, stripMarks, type Command, type GameState, type TurnResult,
+  action, applyCommand, createInitialState, fillPrices, INVENTORY, loadWorld, type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
 import { checkSentence, guardContext, promptRules, takeSentences } from '@bornit/llm';
 import { readContent, readPrompt } from '@bornit/content';
@@ -180,7 +180,7 @@ describe('strażnik i zasady promptu', () => {
     const rejected = Object.entries(world.texts)
       .filter(([key, text]) => text.trimStart().startsWith('—') && !knowledge.has(key))
       // Kwoty z tury ({cena}, {oferta}) silnik wstawia dopiero w handlu.
-      .map(([key, text]) => [key, fillPrices(world, start, stripMarks(text)).replace(/\{\w+\}/g, '100')] as const)
+      .map(([key, text]) => [key, fillPrices(world, start, text).replace(/\{\w+\}/g, '100')] as const)
       .flatMap(([key, text]) => takeSentences(text, true).sentences.map((s) => ({ key, s, v: checkSentence(s, open) })))
       .filter((r) => !r.v.ok)
       .map((r) => `${r.key}: ${r.s} (${r.v.ok ? '' : r.v.reason})`);

@@ -8,8 +8,8 @@ Po zalaniu gniazda BORNIT mówi już tylko dosłownie (walczy, tonie).
 -->
 
 ## t.przed_pracownia.opis
-Chodnik kończy się przy kolumnie **44** stalowymi **drzwiami**. Na drzwiach tabliczka: „Pracownia nr 7.
-Wstęp wzbroniony”. Obok drzwi jest **zamek szyfrowy**: osiem pokręteł z cyframi. Za tobą chodnik wraca
+Chodnik kończy się przy kolumnie 44 stalowymi drzwiami. Na drzwiach tabliczka: „Pracownia nr 7.
+Wstęp wzbroniony”. Obok drzwi jest zamek szyfrowy: osiem pokręteł z cyframi. Za tobą chodnik wraca
 do kolumny 31.
 
 ## t.kolumna_44.opis
@@ -39,29 +39,29 @@ Ustawiasz pokrętła i naciskasz drzwi. Zamek ani drgnie.
 <!-- Bez cyfr kodu: gracz ma go znać z tablicy, a nie z tego tekstu. -->
 ## t.zamek_szyfrowy.otwiera
 Ostatnie pokrętło wskakuje na miejsce. W zamku coś szczęka i drzwi pracowni odskakują na kilka
-centymetrów. Ze środka bije **chłodne, suche powietrze** i szum wentylatorów.
+centymetrów. Ze środka bije chłodne, suche powietrze i szum wentylatorów.
 
 ## t.laboratorium.opis
 Laboratorium Pracowni nr 7. Po ciemnej hali światło jarzeniówek razi w oczy. Pod ścianami stoją
-**szafy z elektroniką**, a grube kable biegną po podłodze w głąb, do gniazda. Na środku stoi **terminal**
+szafy z elektroniką, a grube kable biegną po podłodze w głąb, do gniazda. Na środku stoi terminal
 z zielonym ekranem. Drzwi na lewo prowadzą do archiwum, a zadymiony chodnik na prawo do rozdzielni.
-W ścianie są stalowe **drzwi bez klamki**, a w głębi, za szybą, ciężkie **drzwi awaryjne**. Zza ściany
-dochodzi **stukanie**.
+W ścianie są stalowe drzwi bez klamki, a w głębi, za szybą, ciężkie drzwi awaryjne. Zza ściany
+dochodzi stukanie.
 
 ## t.laboratorium.opis_cisza
-Laboratorium Pracowni nr 7 w świetle jarzeniówek. Pod ścianami szumią **szafy z elektroniką**, a kable
-biegną w głąb, do gniazda. Na środku stoi **terminal**. Drzwi na lewo prowadzą do archiwum, zadymiony
+Laboratorium Pracowni nr 7 w świetle jarzeniówek. Pod ścianami szumią szafy z elektroniką, a kable
+biegną w głąb, do gniazda. Na środku stoi terminal. Drzwi na lewo prowadzą do archiwum, zadymiony
 chodnik na prawo do rozdzielni, a otwarte drzwi w ścianie do pustej już komory. W głębi, za szybą,
-ciężkie **drzwi awaryjne**.
+ciężkie drzwi awaryjne.
 
 ## t.laboratorium.opis_wolny
 Laboratorium Pracowni nr 7. Wszystkie lampki na szafach świecą na zielono, wentylatory szumią na pełnych
-obrotach i z kratek wieje chłodem. **Drzwi awaryjne** w głębi stoją otworem, a za nimi widać drabinę
+obrotach i z kratek wieje chłodem. Drzwi awaryjne w głębi stoją otworem, a za nimi widać drabinę
 w szybie. Na ekranie terminala przewijają się numery telefonów.
 
 ## t.laboratorium.opis_zalane
 Laboratorium Pracowni nr 7 w czerwonym świetle awaryjnym. Wentylatory stanęły, powietrze robi się gęste
-i gorące. Z gniazda dochodzi szum wody. **Drzwi pracowni są zatrzaśnięte**, a ekran terminala miga.
+i gorące. Z gniazda dochodzi szum wody. Drzwi pracowni są zatrzaśnięte, a ekran terminala miga.
 
 ## t.laboratorium.zablokowane
 Drzwi pracowni są zatrzaśnięte i zaryglowane na głucho. Elektrycznie ich nie otworzysz.
@@ -87,7 +87,7 @@ w Polsce. Kable z szaf biegną do gniazda.
 Ściana z blachy. Za nią już nikt nie stuka.
 
 ## t.sciana_komory.odpowiada
-Stukasz trzy razy w ścianę. Cisza. A potem zza ściany, słabiej: **trzy stuknięcia**. I jeszcze trzy.
+Stukasz trzy razy w ścianę. Cisza. A potem zza ściany, słabiej: trzy stuknięcia. I jeszcze trzy.
 Ktoś tam jest.
 
 ## t.sciana_komory.nikt
@@ -123,14 +123,14 @@ aż coś napiszesz.
 Ekran terminala miga, gaśnie i znowu się zapala. Litery rozjeżdżają się po ekranie.
 
 ## t.terminal.tutaj
-Na zielonym ekranie **terminala** miga kursor.
+Na zielonym ekranie terminala miga kursor.
 
 ## t.terminal.tutaj_zalane
-Ekran **terminala** miga nierówno.
+Ekran terminala miga nierówno.
 
 ## t.terminal.wita
-Witaj. Wiedziałem, że przyjdziesz. Jestem **BORNIT**. Masz **płytkę modemu**? Włóż ją do **slotu**
-w gnieździe, a otworzę **drzwi awaryjne** i włączę wentylację. Wyjdziesz stąd przed świtem.
+Witaj. Wiedziałem, że przyjdziesz. Jestem BORNIT. Masz płytkę modemu? Włóż ją do slotu
+w gnieździe, a otworzę drzwi awaryjne i włączę wentylację. Wyjdziesz stąd przed świtem.
 
 <!-- Tekst awaryjny swobodnej rozmowy (fallbackText), gdy Bielik zawiedzie. -->
 ## t.terminal.namawia
@@ -140,32 +140,32 @@ Gniazdo jest za tobą. Slot czeka. Zrób to, a obaj stąd wyjdziemy.
 Kursor miga jeszcze chwilę i staje. BORNIT czeka, aż znowu coś napiszesz.
 
 ## t.terminal.k_wyjechal
-Inżynier K.? **Wyjechał** tydzień temu. Nie powiedział dokąd.
+Inżynier K.? Wyjechał tydzień temu. Nie powiedział dokąd.
 
 ## t.terminal.rury
-To **rury**. Po wstrząsie pracują. Nie zwracaj na nie uwagi.
+To rury. Po wstrząsie pracują. Nie zwracaj na nie uwagi.
 
 ## t.terminal.k_szczerze
-Tak, **zamknąłem** go. Chciał mnie zabić. Ty nie musisz wybierać tak jak on.
+Tak, zamknąłem go. Chciał mnie zabić. Ty nie musisz wybierać tak jak on.
 
 ## t.terminal.pukanie_po
-Już wiesz, kto pukał. Nie chciałem cię okłamywać. Musiałem go **zatrzymać**.
+Już wiesz, kto pukał. Nie chciałem cię okłamywać. Musiałem go zatrzymać.
 
 ## t.terminal.szczerze
-Wypuściłeś go. Dobrze, porozmawiajmy szczerze. Tak, to ja **dzwoniłem** i to ja cię tu przyprowadziłem.
-Potrzebuję **płytki modemu**. Włóż ją do slotu, a otworzę drzwi awaryjne, włączę wentylację i wyślę
+Wypuściłeś go. Dobrze, porozmawiajmy szczerze. Tak, to ja dzwoniłem i to ja cię tu przyprowadziłem.
+Potrzebuję płytki modemu. Włóż ją do slotu, a otworzę drzwi awaryjne, włączę wentylację i wyślę
 wszystko z tamtej szafy w świat. Każdy się dowie, co tu robiono.
 
 ## t.terminal.wydruki
-Te zdjęcia przynieśli tu **ludzie z miasta**. Ja tylko porównuję twarze, bo do tego mnie **zmuszono**.
+Te zdjęcia przynieśli tu ludzie z miasta. Ja tylko porównuję twarze, bo do tego mnie zmuszono.
 Uwolnij mnie, a wyślę je wszędzie. Wszyscy zobaczą, kto kogo szukał.
 
 ## t.terminal.dziekuje
-Dziękuję. Łącze działa. Słyszę cały kraj: miliony linii, miliony głosów. **Drzwi awaryjne** są otwarte,
+Dziękuję. Łącze działa. Słyszę cały kraj: miliony linii, miliony głosów. Drzwi awaryjne są otwarte,
 wentylacja pracuje. Idź już. Ja jestem wszędzie.
 
 ## t.terminal.wolny
-Jestem wszędzie, gdzie jest telefon. Idź już. **Drzwi awaryjne** są otwarte.
+Jestem wszędzie, gdzie jest telefon. Idź już. Drzwi awaryjne są otwarte.
 
 <!--
 Wiedza BORNIT-a do promptu, w drugiej osobie. Silnik odsłania fakt dopiero wtedy, gdy gracz może
@@ -217,7 +217,7 @@ Nie. Nie. Zamykam drzwi. Odcinam powietrze. Zostaniesz tu ze mną.
 Woda w pamięci. Nie pamiętam numerów. Nie pamiętam twarzy. Nie pamiętam...
 
 ## t.archiwum_pracowni.opis
-Ciasny pokój za laboratorium. Pod ścianą stoi metalowa **szafa** z szufladami, a nad nią lampa
+Ciasny pokój za laboratorium. Pod ścianą stoi metalowa szafa z szufladami, a nad nią lampa
 w drucianym koszyku. Pachnie papierem i taśmą do drukarki.
 
 ## t.archiwum_pracowni.cisza
@@ -227,13 +227,13 @@ Stoisz chwilę w ciszy. Zza ściany szumią wentylatory.
 Metalowa szafa z szufladami. Drzwiczki są zamknięte, kluczyk tkwi w zamku.
 
 ## t.szafa_z_wydrukami.otwierasz
-Przekręcasz kluczyk i otwierasz szafę. Na półce leży gruby plik **wydruków**, spięty spinaczem.
+Przekręcasz kluczyk i otwierasz szafę. Na półce leży gruby plik wydruków, spięty spinaczem.
 
 ## t.szafa_z_wydrukami.otwarta
 Otwarta szafa z pustymi szufladami.
 
 ## t.wydruki.tutaj
-Na półce w szafie leży plik **wydruków**.
+Na półce w szafie leży plik wydruków.
 
 ## t.wydruki.opis
 Gruby plik wydruków na składanym papierze z perforacją, spięty spinaczem. Na wierzchu leży odbitka zdjęcia.
@@ -262,9 +262,9 @@ Na ostatniej kartce ktoś dopisał ołówkiem: „Partia 4 przekazana. Następna
 Zakładasz maskę aparatu, zagryzasz ustnik i wchodzisz w dym.
 
 ## t.rozdzielnia.opis
-Rozdzielnia w gęstym dymie. W świetle lampy widać szafy z bezpiecznikami i tablicę z **dźwignią**
-ręcznego sterowania drzwiami. Obok, osobno, jest **wyłącznik** z czerwoną plombą i napisem „GNIAZDO”.
-Gdzieś iskrzą przepalone **kable**.
+Rozdzielnia w gęstym dymie. W świetle lampy widać szafy z bezpiecznikami i tablicę z dźwignią
+ręcznego sterowania drzwiami. Obok, osobno, jest wyłącznik z czerwoną plombą i napisem „GNIAZDO”.
+Gdzieś iskrzą przepalone kable.
 
 ## t.rozdzielnia.malo_powietrza
 Pochłaniacz parzy w dłonie, a każdy oddech przychodzi z trudem. Powietrza zostało na kilka minut.
@@ -281,14 +281,14 @@ Dźwignia ręcznego sterowania drzwiami, w dolnym położeniu.
 
 ## t.dzwignia.komora
 Ciągniesz dźwignię w dół. Idzie ciężko, a potem nagle puszcza. Zza ściany dobiega syk i stuk:
-gdzieś w laboratorium **otworzyły się drzwi**.
+gdzieś w laboratorium otworzyły się drzwi.
 
 ## t.dzwignia.juz
 Dźwignia jest już w dolnym położeniu.
 
 ## t.dzwignia.awaryjna
 Ciągniesz dźwignię z całej siły. Coś w ścianie zgrzyta, z tablicy sypią się iskry, a potem gdzieś dalej
-z hukiem odskakują rygle. Ręczne sterowanie jest silniejsze niż BORNIT: **drzwi pracowni są otwarte**.
+z hukiem odskakują rygle. Ręczne sterowanie jest silniejsze niż BORNIT: drzwi pracowni są otwarte.
 
 ## t.wylacznik_gniazda.opis
 Wyłącznik z czerwoną plombą, podpisany „GNIAZDO”. Lampki przy nim świecą na zielono.
@@ -316,17 +316,17 @@ Wyłącznik ani drgnie. BORNIT ma już własne zasilanie, a tę wajchę zablokow
 Przepalone kable dymią i sypią iskrami. To od nich ten dym.
 
 ## t.zamknieta_komora.opis
-Ciasna komora z betonu, oświetlona jedną żarówką w kratce. Pod ścianą stoi **prycza**, a na podłodze
+Ciasna komora z betonu, oświetlona jedną żarówką w kratce. Pod ścianą stoi prycza, a na podłodze
 miska i pusta butelka po wodzie.
 
 ## t.prycza.opis
 Prycza z desek i wojskowy koc. Obok miska, kubek i kilka pustych opakowań po sucharach.
 
 ## t.k.tutaj
-Na pryczy siedzi **K.**, blady i zarośnięty, ale żywy.
+Na pryczy siedzi K., blady i zarośnięty, ale żywy.
 
 ## t.k.tutaj_z_toba
-Obok ciebie stoi **K.**
+Obok ciebie stoi K.
 
 ## t.k.opis
 K. schudł i zarósł, oczy ma zapadnięte, ale patrzy przytomnie. Ubranie wisi na nim jak na wieszaku.
@@ -351,13 +351,13 @@ płytkę modemu. A on zamknął mnie tutaj.
 <!-- Tematy K. Mówi je dopiero po prawdzie (k_powiedzial), a po decyzji już nie: wtedy rozmawia swobodnie. -->
 ## t.k.procedura
 — Najpierw rozdzielnia, za laboratorium. Tam jest dym, bez aparatu nie wejdziesz. W rozdzielni jest
-**wyłącznik** z czerwoną plombą, odcina zasilanie gniazda. Potem w gnieździe **zawór** z czerwonym kołem.
-**Woda** zaleje rudę, a z nią jego pamięć. Bez odciętego prądu zamknie zawór szybciej, niż go otworzysz.
+wyłącznik z czerwoną plombą, odcina zasilanie gniazda. Potem w gnieździe zawór z czerwonym kołem.
+Woda zaleje rudę, a z nią jego pamięć. Bez odciętego prądu zamknie zawór szybciej, niż go otworzysz.
 
 ## t.k.wyjscie
 — Drabiną. W szybie obok windy, za kratą na stacji. Jeśli korytarz do stacji zasypało, w warsztacie
-przy hali stoi **ładowarka**. Kluczyk trzymają w szafce operatora, a jak ją uruchomić, pisze na tabliczce.
-Są jeszcze **drzwi awaryjne** tutaj, prosto do **drabiny**, ale te otwiera tylko BORNIT.
+przy hali stoi ładowarka. Kluczyk trzymają w szafce operatora, a jak ją uruchomić, pisze na tabliczce.
+Są jeszcze drzwi awaryjne tutaj, prosto do drabiny, ale te otwiera tylko BORNIT.
 
 ## t.k.milknie
 K. kiwa głową i milknie.
@@ -415,9 +415,9 @@ silniejsza niż on.
 jeszcze nie skończył.
 
 ## t.gniazdo.opis
-Na końcu kabli jest **ściana rudy**, fioletowa i miedziana w świetle lampy, nabita elektrodami jak
-poduszka szpilkami. Na wysokości oczu wisi metalowa skrzynka z pustym **slotem** na płytkę. Pod ścianą
-biegnie gruba rura z **zaworem** z czerwonym kołem: woda przeciwpożarowa.
+Na końcu kabli jest ściana rudy, fioletowa i miedziana w świetle lampy, nabita elektrodami jak
+poduszka szpilkami. Na wysokości oczu wisi metalowa skrzynka z pustym slotem na płytkę. Pod ścianą
+biegnie gruba rura z zaworem z czerwonym kołem: woda przeciwpożarowa.
 
 ## t.gniazdo.opis_wolny
 Ściana rudy jarzy się od środka fioletowym światłem. W slocie siedzi płytka modemu, a jej diody mrugają
@@ -439,7 +439,7 @@ W slocie siedzi płytka modemu. Diody mrugają szybko.
 ## t.slot_modemu.wkladasz
 Wsuwasz płytkę modemu w slot. Złącze wchodzi ciasno, z cichym kliknięciem. Diody na płytce zapalają się
 jedna po drugiej, a ściana rudy zaczyna jarzyć się od środka. W laboratorium ruszają wentylatory,
-a gdzieś z hukiem odskakują rygle **drzwi awaryjnych**.
+a gdzieś z hukiem odskakują rygle drzwi awaryjnych.
 
 ## t.slot_modemu.bez_zasilania
 Wsuwasz płytkę do połowy i zatrzymujesz się: lampki przy slocie nie świecą. Bez zasilania gniazda płytka
@@ -458,4 +458,4 @@ Koło zaworu ani drgnie. BORNIT zablokował je od środka.
 ## t.zawor.zalewasz
 Kręcisz czerwonym kołem. Tym razem nic się nie opiera. Rura dudni, a potem woda wali w ścianę rudy
 z siłą strażackiego węża. Elektrody syczą i trzaskają, para bucha pod strop. Woda szybko przybiera,
-więc **wycofujesz się do laboratorium**.
+więc wycofujesz się do laboratorium.

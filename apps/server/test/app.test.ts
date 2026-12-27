@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readContent, readNpcPrompts, readPrompt } from '@bornit/content';
-import { action, loadWorld, stripMarks, type Command, type ParseResult, type ParserPort } from '@bornit/engine';
+import { action, loadWorld, type Command, type ParseResult, type ParserPort } from '@bornit/engine';
 import { Characters, OllamaClient, type GameLlm } from '@bornit/llm';
 import { MAX_INPUT, type ServerEvent } from '@bornit/protocol';
 import { fakeOllama } from '../../../packages/llm/test/fake-ollama.ts';
@@ -194,7 +194,7 @@ describe('serwer gry', () => {
     const { id } = await newGame(a);
     await say(a, id, 'wyjdź');
     const { events: first } = await say(a, id, 'porozmawiaj z henrykiem');
-    expect(texts(first)).toEqual([stripMarks(world.texts['t.henryk.o_k']!)]);
+    expect(texts(first)).toEqual([world.texts['t.henryk.o_k']]);
     expect(ollama.prompts).toEqual([]); // opisy i kwestia z reguły idą bez Bielika
     const { events: evs } = await say(a, id, 'porozmawiaj z henrykiem');
     expect(texts(evs)).toEqual(['— Obcy jacyś, sąsiad.', 'Lepiej na nich uważaj.']);

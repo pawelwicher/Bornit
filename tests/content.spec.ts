@@ -19,6 +19,10 @@ describe('dane gry', () => {
     expect(warnings).toEqual([]);
   });
 
+  it('teksty nie mają znaczników, bo idą na ekran dosłownie', () => {
+    expect(Object.entries(world.texts).filter(([, text]) => /[*_`]{2}|<!--|-->/.test(text)).map(([key]) => key)).toEqual([]);
+  });
+
   it('gra zaczyna się w garażu 117 w sobotę o 8:15', () => {
     const s = createInitialState(world);
     const start = startGame(world, s);

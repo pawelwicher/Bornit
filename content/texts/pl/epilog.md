@@ -20,19 +20,19 @@ i patrzy na ciebie. Nie woła, nie rusza się z miejsca. Kiedy oglądasz się po
 
 ## t.rynek_swit.opis_wolny
 Rynek o świcie, szary i pusty. Latarnie jeszcze się palą, a nad dachami kamienic jaśnieje niebo. Przy rogu stoi
-pomarańczowa **budka** telefoniczna. Pali się w niej światło, a telefon dzwoni. Nikogo w pobliżu. Telefon dzwoni
+pomarańczowa budka telefoniczna. Pali się w niej światło, a telefon dzwoni. Nikogo w pobliżu. Telefon dzwoni
 i dzwoni.
 
 ## t.rynek_swit.opis_zatopione
 Rynek o świcie, cichy i pusty. Pada śnieg, gęsty i powolny. Przykrywa płytę rynku i dachy kamienic. Na szybach
-pomarańczowej **budki** przy rogu szron rysuje kwiaty. Telefon milczy.
+pomarańczowej budki przy rogu szron rysuje kwiaty. Telefon milczy.
 
 ## t.rynek_swit.opis_ucieczka
-Rynek o świcie, szary i zimny. Ratusz, pomarańczowa **budka** przy rogu, zgaszone witryny. Pod mięsnym stoją już
+Rynek o świcie, szary i zimny. Ratusz, pomarańczowa budka przy rogu, zgaszone witryny. Pod mięsnym stoją już
 pierwsi w kolejce. Wszystko wygląda tak samo jak wczoraj.
 
 ## t.rynek_swit.k
-Obok ciebie stoi **K.** Mruży oczy w szarym świetle, jakby od dawna nie widział dnia.
+Obok ciebie stoi K. Mruży oczy w szarym świetle, jakby od dawna nie widział dnia.
 
 ## t.rynek_swit.cisza
 Stoisz chwilę bez ruchu. Miasto jeszcze śpi.

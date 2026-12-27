@@ -19,7 +19,7 @@ Mdlejesz. Ratownicy znajdą cię dopiero nad ranem.
 Spróbuj jeszcze raz.
 
 ## t.szyb_z_drabina.opis
-Przedział drabinowy: wąski szyb obok szybu windy, a w nim stalowe **drabiny**, pomost za pomostem, w górę
+Przedział drabinowy: wąski szyb obok szybu windy, a w nim stalowe drabiny, pomost za pomostem, w górę
 i w dół, w ciemność. Z góry ciągnie zimne powietrze. Do powierzchni jest stąd osiemset pięćdziesiąt metrów.
 
 ## t.drabina.opis
@@ -51,7 +51,7 @@ Do świtu jeszcze daleko. Trzeba wracać do miasta.
 
 <!-- K. na nadszybiu: zamiast „Obok ciebie stoi K.” (wariant hereText postaci). -->
 ## t.nadszybie.k
-Za tobą z przedziału wychodzi **K.** Siada na betonie, zadziera głowę i długo patrzy w nocne niebo.
+Za tobą z przedziału wychodzi K. Siada na betonie, zadziera głowę i długo patrzy w nocne niebo.
 
 ## t.k.na_nadszybiu
 — Udało się. — K. nie odrywa wzroku od nieba. — Daj mi chwilę. Potem pójdziemy do miasta.

@@ -163,7 +163,7 @@ Otwarta skrzynia.
 W kącie stoi skrzynia.
 
 ## t.skrzynia.otwierasz
-Podważasz wieko. W środku błyszczy **klucz**.
+Podważasz wieko. W środku błyszczy klucz.
 
 ## t.skrzynia.juz_otwarta
 Skrzynia jest już otwarta.
@@ -226,7 +226,7 @@ Listonosz z wypchaną torbą.
 Pod latarnią stoi listonosz.
 
 ## t.listonosz.paczka
-— Na piwnicę jest **paczka**, ale wydam ją tylko lokatorowi.
+— Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.
 
 ## t.listonosz.fakt.rejon
 Listonosz roznosi pocztę na tej ulicy od dwudziestu lat.

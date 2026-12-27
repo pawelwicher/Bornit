@@ -2,7 +2,7 @@
 
 ## t.ulica_z_notariuszem.opis
 Spokojna ulica za rynkiem: stare kamienice, nagie lipy, chodnik z płyt. Przy jednych z drzwi wisi
-**tablica** „Państwowe Biuro Notarialne”.
+tablica „Państwowe Biuro Notarialne”.
 
 ## t.kamienice.opis
 Kamienice z odpadającym tynkiem, w oknach firanki i doniczki. Lipy przycięte na krótko.
@@ -28,7 +28,7 @@ Ciasny pokój pachnący kurzem i tuszem do pieczątek. Pod ścianą szafy z segr
 Biurko zawalone papierami. Pieczątki stoją w rzędzie na drewnianym stojaku.
 
 ## t.notariusz.tutaj
-Za biurkiem siedzi **notariusz**.
+Za biurkiem siedzi notariusz.
 
 ## t.notariusz.opis
 Starszy pan w szarym garniturze, okulary na łańcuszku. Patrzy na ciebie, jakbyś przyszedł

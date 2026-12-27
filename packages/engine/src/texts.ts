@@ -3,7 +3,6 @@
 // Format: nagłówek `## t.klucz`, pod nim treść aż do następnego nagłówka `## `.
 // Tekst przed pierwszym kluczem (np. tytuł `# Garaż 117`) i komentarze <!-- --> są pomijane.
 // Pojedyncze końce linii łączą się w spację, pusta linia zaczyna nowy akapit (`\n`).
-// `**…**` oznacza fakt obowiązkowy: postać musi go powiedzieć, a gracz widzi tekst bez gwiazdek.
 import type { Condition, TextKey, TextRef, World } from './world.ts';
 
 const KEY_RE = /^t\.[a-z0-9_]+(\.[a-z0-9_]+)*$/;
@@ -22,9 +21,6 @@ export function parseTexts(markdown: string, source = 'tekst'): Record<TextKey, 
     if (key === null) return;
     const text = joinParagraphs(body);
     if (text === '') throw new TextsError(`${source}: pusty tekst ${key}`);
-    if ((text.match(/\*\*/g)?.length ?? 0) % 2 !== 0) {
-      throw new TextsError(`${source}: niedomknięte ** w tekście ${key}`);
-    }
     out[key] = text;
   };
 
@@ -84,18 +80,6 @@ export function fillTemplate(text: string, vars: Record<string, string>): string
     if (v === undefined) return m;
     return v.endsWith('.') ? v : v + dot;
   });
-}
-
-const MARK = /\*\*(.+?)\*\*/g;
-
-/** Fakty obowiązkowe, czyli fragmenty oznaczone `**…**`, np. „leży **złożona kartka**”. */
-export function keyFacts(text: string): string[] {
-  return [...text.matchAll(MARK)].map((m) => (m[1] ?? '').trim()).filter(Boolean);
-}
-
-/** Tekst do pokazania graczowi: bez gwiazdek oznaczających fakty. */
-export function stripMarks(text: string): string {
-  return text.replace(MARK, '$1');
 }
 
 /** Tekst interfejsu z content/texts/pl/ui.md z podstawionymi zmiennymi. Brak tekstu to błąd danych. */

@@ -5,11 +5,11 @@
 ## t.gielda.opis
 Plac pod blokami zastawiony łóżkami polowymi i kocami rozłożonymi na ziemi. Sprzedają tu wszystko:
 części do maluchów, kasety, dżinsy z Turcji, kamienie. Między straganami tłum, z czyjegoś magnetofonu
-leci zachodnia muzyka. Na skraju placu jest **stoisko z kryształkami**.
+leci zachodnia muzyka. Na skraju placu jest stoisko z kryształkami.
 
 ## t.gielda.opis_wieczor
 Giełda się zwija. Ludzie pakują towar do toreb i bagażników, na placu zostają papiery i pety.
-Przy **stoisku z kryształkami** jeszcze ktoś stoi.
+Przy stoisku z kryształkami jeszcze ktoś stoi.
 
 ## t.gielda.piatek
 W piątek giełdy nie ma. Plac pod blokami stoi pusty, nie ma po co tam iść.
@@ -19,7 +19,7 @@ W piątek giełdy nie ma. Plac pod blokami stoi pusty, nie ma po co tam iść.
 Każdy z karteczką z ceną. Obok karton z częściami: lampy, tranzystory, złącza.
 
 ## t.bornit.tutaj
-Na brzegu stoiska leży **fioletowy kamień** zawinięty w gazetę.
+Na brzegu stoiska leży fioletowy kamień zawinięty w gazetę.
 
 ## t.bornit.opis_na_stoisku
 Kamień wielkości pięści, owinięty w gazetę. Tam, gdzie papier się rozchylił, mieni się fioletem,
@@ -31,11 +31,11 @@ Pod światło mieni się jak pawie pióro.
 
 <!-- Po zakupie kamienia (onBuy). Numer jest sekretem, dopóki gracz nie przeczyta gazety. -->
 ## t.gazeta_z_numerem.dostajesz
-Kamień jest zawinięty w starą gazetę. Na marginesie ktoś zapisał ołówkiem **numer telefonu**.
+Kamień jest zawinięty w starą gazetę. Na marginesie ktoś zapisał ołówkiem numer telefonu.
 
 ## t.gazeta_z_numerem.opis
 Pognieciona gazeta sprzed tygodnia. Na marginesie pierwszej strony ktoś zapisał ołówkiem
-**numer telefonu**.
+numer telefonu.
 
 ## t.gazeta_z_numerem.numer
 Ołówkiem, na marginesie:
@@ -43,17 +43,17 @@ Ołówkiem, na marginesie:
 „46-31-07”
 
 ## t.stragan.tutaj
-Obok, na kocu, ktoś rozłożył **stragan z drobiazgami**.
+Obok, na kocu, ktoś rozłożył stragan z drobiazgami.
 
 ## t.stragan.opis
 Koc na ziemi, a na nim wszystko, czego brakuje w sklepach: żarówki, żyletki, baterie, żetony
 telefoniczne. Ceny wypisane flamastrem na tekturze. Starsza pani pilnuje towaru jak oka w głowie.
 
 ## t.baterie.tutaj
-Na kocu, między żarówkami, leżą płaskie **baterie**.
+Na kocu, między żarówkami, leżą płaskie baterie.
 
 ## t.zetony.tutaj
-Obok, w pudełku po zapałkach, **żetony telefoniczne**.
+Obok, w pudełku po zapałkach, żetony telefoniczne.
 
 ## t.baterie.opis
 Dwie płaskie baterie. Powinny pasować do twojej latarki.
@@ -71,7 +71,7 @@ w drugiej osobie. Cenę zna zawsze bieżącą ({cena:bornit} po targu), minimum 
 a strażnik odrzuca każde jego zdanie z kwotą niższą niż ta cena.
 -->
 ## t.zenek.tutaj
-Za stoiskiem przytupuje z zimna **Zenek**, handlarz kamieniami.
+Za stoiskiem przytupuje z zimna Zenek, handlarz kamieniami.
 
 ## t.zenek.opis
 Chudy facet w kożuchu i czapce z nausznikami. Palce ma żółte od papierosów, a oczy szybkie,
@@ -122,35 +122,35 @@ a o ludziach nic: nikogo nie znasz.
 Zenek zerka na mężczyznę w skórzanej kurtce i odwraca się do ciebie plecami.
 
 ## t.zenek.o_k
-— K.? Był tu w zeszłą sobotę. Zostawił mi ten **fioletowy kamień** w gazecie i powiedział, że przyjdzie
+— K.? Był tu w zeszłą sobotę. Zostawił mi ten fioletowy kamień w gazecie i powiedział, że przyjdzie
 po niego kolega. Ale zapłacić nie zapłacił, a ja tu nie prowadzę przechowalni. Chcesz kamień, płać
 jak wszyscy.
 
 <!-- Handel z Zenkiem: warianty tekstów t.sys.kup.* i t.sys.sprzedaj.* mówi on sam. -->
 ## t.sys.kup.cena.zenek
-— Ten? **{cena}** złotych. Prawdziwy bornit, pawie oczko. Taniej w całym Zagłębiu nie znajdziesz.
+— Ten? {cena} złotych. Prawdziwy bornit, pawie oczko. Taniej w całym Zagłębiu nie znajdziesz.
 
 ## t.sys.kup.schodzi.zenek
-— No dobra, dla ciebie **{cena}**. Ale to już po kosztach.
+— No dobra, dla ciebie {cena}. Ale to już po kosztach.
 
 ## t.sys.kup.nie_zejdzie.zenek
-— **{cena}** i ani grosza mniej. Ja tu nie rozdaję.
+— {cena} i ani grosza mniej. Ja tu nie rozdaję.
 
 ## t.sys.kup.obraza.zenek
-— {oferta}? Za tyle to mogę ci sprzedać samą gazetę. **{cena}**, kolego.
+— {oferta}? Za tyle to mogę ci sprzedać samą gazetę. {cena}, kolego.
 
 ## t.sys.kup.ok.zenek
-— **{cena}**, liczone. Interes zrobiony. Bierz, zawinięty, jak był.
+— {cena}, liczone. Interes zrobiony. Bierz, zawinięty, jak był.
 
 ## t.sys.kup.nie_stac.zenek
-— Najpierw pieniądze, kolego. Z **{kwota}** złotymi to możesz sobie popatrzeć.
+— Najpierw pieniądze, kolego. Z {kwota} złotymi to możesz sobie popatrzeć.
 
 ## t.sys.sprzedaj.ok.zenek
-— Interfejs do Spectrum? Pokaż no. Porządna robota. Dam **{cena}**, więcej nikt ci tu nie da.
+— Interfejs do Spectrum? Pokaż no. Porządna robota. Dam {cena}, więcej nikt ci tu nie da.
 
 <!-- Tajniak na giełdzie: stoi przy Zenku, odchodzi po sprzedaży interfejsu albo zakupie baterii. -->
 ## t.tajniak.tutaj_gielda
-Obok Zenka stoi **mężczyzna w skórzanej kurtce**. Niczego nie ogląda, tylko patrzy na ludzi.
+Obok Zenka stoi mężczyzna w skórzanej kurtce. Niczego nie ogląda, tylko patrzy na ludzi.
 
 ## t.tajniak.opis
 Mężczyzna w skórzanej kurtce, krótko ostrzyżony. Niczego nie kupuje i niczego nie sprzedaje,

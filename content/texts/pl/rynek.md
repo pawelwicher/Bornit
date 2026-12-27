@@ -2,23 +2,23 @@
 
 ## t.rynek.opis
 Rynek w sobotę przed południem. Wokół ratusza kamienice, pod jedną z nich kolejka do mięsnego.
-Przy rogu stoi pomarańczowa **budka telefoniczna**.
+Przy rogu stoi pomarańczowa budka telefoniczna.
 
 ## t.rynek.opis_zmierzch
 Zmierzcha się. Latarnie zapalają się jedna po drugiej, ludzie spieszą do domów z siatkami.
-Przy rogu stoi pomarańczowa **budka telefoniczna**.
+Przy rogu stoi pomarańczowa budka telefoniczna.
 
 ## t.rynek.opis_piatek
 Rynek w Barbórkę. Na ratuszu i na kamienicach wiszą biało-czerwone flagi. Przy rogu stoi
-pomarańczowa **budka telefoniczna**.
+pomarańczowa budka telefoniczna.
 
 ## t.rynek.opis_dzwoni
-W **budce telefonicznej** przy rogu dzwoni telefon. Przechodnie oglądają się, ale nikt nie odbiera.
+W budce telefonicznej przy rogu dzwoni telefon. Przechodnie oglądają się, ale nikt nie odbiera.
 
 <!-- Skok zegara do 16:00 przy wejściu z gazetą (onEnter). -->
 ## t.rynek.kolejka
 Pod jedyną działającą budką na rynku stoi kolejka. Zanim przychodzi twoja kolej, zegar na ratuszu
-wybija **czwartą**, a niebo robi się szare.
+wybija czwartą, a niebo robi się szare.
 
 ## t.rynek.wbiegasz
 Wbiegasz do budki i podnosisz słuchawkę.
@@ -53,9 +53,9 @@ Podnosisz słuchawkę i słuchasz sygnału. Tylko pod jaki numer miałbyś zadzw
 
 <!-- Gracz dzwoni pod numer z gazety: to linia modemu w pracowni. -->
 ## t.budka_na_rynku.pisk
-Wrzucasz żeton i wykręcasz **numer z gazety**. Kilka sygnałów, trzask, a potem przenikliwy **pisk**,
+Wrzucasz żeton i wykręcasz numer z gazety. Kilka sygnałów, trzask, a potem przenikliwy pisk,
 jak z magnetofonu przy wczytywaniu gry. Odkładasz słuchawkę. Nie zdążysz otworzyć drzwi budki,
-a **telefon dzwoni**.
+a telefon dzwoni.
 
 ## t.budka_na_rynku.znowu_pisk
 Wykręcasz numer jeszcze raz. Znowu tylko ten przenikliwy pisk.

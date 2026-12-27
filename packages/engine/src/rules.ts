@@ -6,7 +6,7 @@ import { checkAll, isVisibleHere } from './conditions.ts';
 import { restoreCheckpoint, takeCheckpoint } from './save.ts';
 import { npcsHere, visibleItemsHere } from './scope.ts';
 import { addMinutes, laterTime, type GameState } from './state.ts';
-import { fillTemplate, resolveTextRef, stripMarks } from './texts.ts';
+import { fillTemplate, resolveTextRef } from './texts.ts';
 import { advanceHeat, changeCounter, setHeat, setMark } from './timeline.ts';
 import {
   INVENTORY, type Effect, type Id, type Rule, type TextKey, type TextRef, type World,
@@ -70,11 +70,10 @@ export class TurnOutput {
     if (raw === undefined) throw new Error(`Brak tekstu: ${key}`);
     // Szablon może zacząć zdanie od nazwy pisanej małą literą („{name} wzrusza ramionami”).
     const filled = fillPrices(this.world, this.state, fillTemplate(raw, vars));
-    const plain = stripMarks(filled);
     const t: TurnText = {
       kind,
       key,
-      text: plain.charAt(0).toUpperCase() + plain.slice(1),
+      text: filled.charAt(0).toUpperCase() + filled.slice(1),
       voice: false,
     };
     if (speaker !== undefined) t.speaker = speaker;

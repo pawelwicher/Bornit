@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   action, applyCommand, buildScope, checkCondition, createInitialState, hiddenThings, loadWorld,
-  matchingRules, startGame, stripMarks, type Command, type GameState, type TurnResult,
+  matchingRules, startGame, type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
 import { fixtureBundle } from './fixtures/world.ts';
 
@@ -220,13 +220,6 @@ describe('rodzaje tekstów', () => {
     expect(kinds(play(action('wlacz', { object: 'skrzynia' })))).toEqual(['narration']);
     expect(kinds(play(action('wez', { object: 'inne' })))).toEqual(['narration']);
     expect(kinds(play(action('czekaj')))).toEqual(['narration']);
-  });
-
-  it('gracz widzi tekst bez gwiazdek', () => {
-    expect(play(action('otworz', { object: 'skrzynia' })).texts[0]).toMatchObject({
-      text: 'Podważasz wieko. W środku błyszczy klucz.',
-    });
-    expect(stripMarks('leży **złożona kartka**')).toBe('leży złożona kartka');
   });
 
   it('w lokacji scriptOnly akcje bez reguły dostają stały tekst lokacji', () => {

@@ -22,34 +22,34 @@ Przekopujesz się przez bałagan: śrubki, kondensatory, rachunki za prąd. Jeś
 ci w skórzanych kurtkach już to mają.
 
 ## t.stare_radio.tutaj
-W kącie, jako jedyne nietknięte, stoi **stare radio**.
+W kącie, jako jedyne nietknięte, stoi stare radio.
 
 ## t.stare_radio.tutaj_otwarte
-W kącie stoi **stare radio** ze zdjętą tylną ścianką.
+W kącie stoi stare radio ze zdjętą tylną ścianką.
 
 <!-- Wskazówka: śrubki na tylnej ściance ktoś niedawno odkręcał. -->
 ## t.stare_radio.opis
 Ciężkie radio lampowe w drewnianej obudowie, pod grubą warstwą kurzu. Wszystko tu przewrócono,
 a jego nikt nie ruszył. Tylna ścianka trzyma się na dwóch śrubkach z błyszczącymi łebkami,
-jakby ktoś je **niedawno odkręcał**.
+jakby ktoś je niedawno odkręcał.
 
 ## t.stare_radio.otwarte_z_planem
-Radio lampowe ze zdjętą tylną ścianką. Między lampami tkwi zwinięty **rulon kalki**.
+Radio lampowe ze zdjętą tylną ścianką. Między lampami tkwi zwinięty rulon kalki.
 
 ## t.stare_radio.otwarte
 Radio lampowe ze zdjętą tylną ścianką. W środku lampy, kurz i pajęczyny.
 
 ## t.stare_radio.otwierasz
-Śrubki dają się odkręcić palcami. Zdejmujesz tylną ściankę. Między lampami tkwi zwinięty **rulon kalki**.
+Śrubki dają się odkręcić palcami. Zdejmujesz tylną ściankę. Między lampami tkwi zwinięty rulon kalki.
 
 ## t.stare_radio.juz_otwarte
-Ścianka jest już zdjęta. Między lampami wciąż tkwi **rulon kalki**.
+Ścianka jest już zdjęta. Między lampami wciąż tkwi rulon kalki.
 
 ## t.stare_radio.puste
 W środku zostały tylko lampy, kurz i pajęczyny.
 
 ## t.plan_pracowni.tutaj
-Między lampami radia tkwi zwinięty **rulon kalki**.
+Między lampami radia tkwi zwinięty rulon kalki.
 
 ## t.plan_pracowni.opis
 Rulon kalki technicznej. Precyzyjny rysunek tuszem: korytarze, szyb, hala pełna ponumerowanych
@@ -67,5 +67,5 @@ też do 31. Przy 31 jest mały krzyżyk, a dalej, przy 44, kółko z literami �
 „poz. 850”.
 
 ## t.plan_pracowni.bierzesz
-Ostrożnie wyciągasz rulon i rozwijasz go na kolanie. **Korytarze, szyb**, hala z kolumnami: to nie jest
+Ostrożnie wyciągasz rulon i rozwijasz go na kolanie. Korytarze, szyb, hala z kolumnami: to nie jest
 plan żadnego budynku na powierzchni. K. schował go tam, gdzie nikt nie szukał.

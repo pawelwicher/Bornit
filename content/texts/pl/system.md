@@ -179,25 +179,25 @@ Tego nikt tu nie sprzedaje.
 Nie ma tu nikogo, kto by ci to sprzedał.
 
 ## t.sys.kup.cena
-Cena: **{cena}** zł.
+Cena: {cena} zł.
 
 ## t.sys.kup.ok
-Płacisz **{cena}** zł i bierzesz {acc}.
+Płacisz {cena} zł i bierzesz {acc}.
 
 ## t.sys.kup.za_malo
-Cena jest stała: **{cena}** zł.
+Cena jest stała: {cena} zł.
 
 ## t.sys.kup.schodzi
-Cena spada do **{cena}** zł.
+Cena spada do {cena} zł.
 
 ## t.sys.kup.nie_zejdzie
-Taniej nie będzie: **{cena}** zł.
+Taniej nie będzie: {cena} zł.
 
 ## t.sys.kup.obraza
-Za {oferta} zł? Nie ma mowy. Cena zostaje: **{cena}** zł.
+Za {oferta} zł? Nie ma mowy. Cena zostaje: {cena} zł.
 
 ## t.sys.kup.nie_stac
-Masz przy sobie tylko **{kwota}** zł.
+Masz przy sobie tylko {kwota} zł.
 
 ## t.sys.wez.na_sprzedaz
 Tego nie bierze się za darmo. Trzeba kupić.
@@ -206,4 +206,4 @@ Tego nie bierze się za darmo. Trzeba kupić.
 Nikt tu tego od ciebie nie kupi.
 
 ## t.sys.sprzedaj.ok
-Sprzedajesz {acc} za **{cena}** zł.
+Sprzedajesz {acc} za {cena} zł.

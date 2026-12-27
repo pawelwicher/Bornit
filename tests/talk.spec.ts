@@ -34,7 +34,7 @@ describe('kwestie z reguł', () => {
   it('pan Henryk: pierwsza rozmowa to tekst autorski bez Bielika, a następna tura zna ją z pamięci', async () => {
     const first = await play(alley(false)(), ask('henryk'), 'co wiesz o K.?');
     expect(first.prompts).toEqual([]);
-    expect(first.speech).toEqual([world.texts['t.henryk.o_k']!.replace(/\*\*/g, '')]);
+    expect(first.speech).toEqual([world.texts['t.henryk.o_k']]);
     for (const clue of ['341', 'skórzanych kurtkach', 'ryby', 'mostek']) expect(first.speech[0]).toContain(clue);
 
     const next = await play(first.state, ask('henryk'), 'a kim byli ci w kurtkach?');

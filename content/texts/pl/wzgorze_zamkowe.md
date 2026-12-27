@@ -8,7 +8,7 @@ i dlaczego zapalił znicz. Teksty celowo krótkie.
 -->
 
 ## t.wzgorze_zamkowe.opis
-Wzgórze nad miastem. Resztki starych murów, kaplica, nagie drzewa. Pod murem kaplicy pali się **znicz**.
+Wzgórze nad miastem. Resztki starych murów, kaplica, nagie drzewa. Pod murem kaplicy pali się znicz.
 
 ## t.wzgorze_zamkowe.cisza
 Stoisz chwilę w milczeniu.
