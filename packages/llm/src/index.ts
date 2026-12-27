@@ -1,6 +1,7 @@
 // Publiczne API warstwy LLM BORNIT-a.
 export * from './character.ts';
 export * from './chatml.ts';
+export * from './classify.ts';
 export * from './config.ts';
 export * from './context.ts';
 export * from './guard.ts';

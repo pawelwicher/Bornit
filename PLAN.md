@@ -128,17 +128,13 @@ Sprawdzone w danych: **jedyną akcją wszystkich 7 postaci z głosem jest `konie
 
 - [ ] Usuń sekret tylko wtedy, gdy żadna mówiąca postać nie ma go w prompcie i model nie może go znać z treningu.
 
-## Etap 6. `classify` i podpowiedzi na temat
+## Etap 6. `classify` i podpowiedzi na temat (pominięty)
 
-- [ ] Wydziel `classify` z `LlmParser`. Parser ma z niego korzystać bez zmiany wyników.
-- [ ] Dodaj w `hints.json` pole `about`: krótki opis problemu **bez rozwiązania**, np. „stare radio w garażu 341”.
-- [ ] Silnik podaje listę zagadek, do których gracz doszedł i których nie rozwiązał (dziś `currentHint` bierze pierwszą).
-- [ ] Dodaj port wyboru podpowiedzi: polecenie + lista → id zagadki albo `null`.
-- [ ] Przy `null` albo jednej zagadce działa dzisiejsza kolejność. Przy jednej zagadce nie wołaj modelu.
-- [ ] Zbuduj zestawy: ok. 40 pytań do strojenia i 20 kontrolnych, w tym ogólne „co mam robić?” → `null`.
-- [ ] Zmierz też, czy dodatkowy prompt nie spowalnia następnego polecenia (pamięć podręczna promptu w Ollamie).
+**Decyzja Pawła, 27 grudnia 2026:** wybór podpowiedzi przez Bielika odpada, zostaje dzisiejsza kolejność z `hints.json`. Na przejściu gry w 130 ze 164 tur otwarta jest jedna zagadka, a wybór zmieniałby coś w około 22. Bielik w próbie wybierał dobrze przy pytaniach o konkretną rzecz, ale przy ogólnych („podpowiedź”, „utknąłem”) wskazywał zagadkę zamiast `null`.
 
-**Gotowe, gdy:** wybór jest trafniejszy niż „pierwsza nierozwiązana” i ma co najmniej 90% na zestawie kontrolnym.
+`classify` powstaje na początku etapu 7:
+
+- [x] Wydziel `classify` z `LlmParser`. Parser ma z niego korzystać bez zmiany wyników. Zwraca też powód porażki, bo korzystają z niego parser i logi.
 
 ## Etap 7. Demaskowanie BORNIT-a
 

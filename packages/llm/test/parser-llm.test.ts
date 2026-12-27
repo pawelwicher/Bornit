@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TurnScope } from '@bornit/engine';
 import {
-  buildParserPrompt, interpretParserOutput, LlmParser, loadConfig, neutralizeControlTags, OllamaClient, parserSchema,
+  buildParserPrompt, classify, LlmParser, loadConfig, neutralizeControlTags, OllamaClient, parserSchema, readCommand,
   renderChatMl,
 } from '@bornit/llm';
 
@@ -67,7 +67,7 @@ describe('schemat parsera', () => {
     expect(s.required).toEqual(['intent', 'verb', 'object', 'tool', 'target', 'direction', 'value']);
     expect(s.properties['topic']).toBeUndefined();
     const { topic: _, ...noTopic } = action;
-    expect(interpretParserOutput(JSON.stringify(noTopic), quiet)).toMatchObject({ ok: true, command: { topic: null } });
+    expect(readCommand(noTopic, quiet)).toMatchObject({ value: { topic: null } });
   });
 
   it('prompt dostaje listy z tej tury, z aliasami i oznaczeniem postaci', () => {
@@ -102,20 +102,19 @@ describe('schemat parsera', () => {
 
 describe('odpowiedź modelu', () => {
   it('„brak” zamienia na null', () => {
-    expect(interpretParserOutput(JSON.stringify(action), scope)).toMatchObject({
-      ok: true,
-      command: { intent: 'akcja', verb: 'wez', object: 'skrzynia', tool: null, target: null, direction: null },
+    expect(readCommand(action, scope)).toMatchObject({
+      value: { intent: 'akcja', verb: 'wez', object: 'skrzynia', tool: null, target: null, direction: null },
     });
   });
 
   it('wartość z polecenia i temat rozmowy: wolny tekst przycięty, temat z listy', () => {
-    const r = interpretParserOutput(JSON.stringify({ ...action, verb: 'idz', object: 'dozorca', topic: 'skarb', value: '  tysiąc  ' }), scope);
-    expect(r).toMatchObject({ ok: true, command: { value: 'tysiąc', topic: 'skarb' } });
-    const long = interpretParserOutput(JSON.stringify({ ...action, value: 'x'.repeat(100) }), scope);
-    expect(long.ok && long.command.value?.length).toBe(60);
-    expect(interpretParserOutput(JSON.stringify({ ...action, value: '' }), scope)).toMatchObject({ ok: true, command: { value: null } });
-    expect(interpretParserOutput(JSON.stringify({ ...action, topic: 'kod' }), scope)).toMatchObject({ ok: false, detail: 'pole topic: wartość spoza listy (kod)' });
-    expect(interpretParserOutput(JSON.stringify({ ...action, value: 5 }), scope)).toMatchObject({ ok: false, detail: 'pole value: to nie jest tekst' });
+    const r = readCommand({ ...action, verb: 'idz', object: 'dozorca', topic: 'skarb', value: '  tysiąc  ' }, scope);
+    expect(r).toMatchObject({ value: { value: 'tysiąc', topic: 'skarb' } });
+    const long = readCommand({ ...action, value: 'x'.repeat(100) }, scope);
+    expect('value' in long && long.value.value?.length).toBe(60);
+    expect(readCommand({ ...action, value: '' }, scope)).toMatchObject({ value: { value: null } });
+    expect(readCommand({ ...action, topic: 'kod' }, scope)).toMatchObject({ error: 'pole topic: wartość spoza listy (kod)' });
+    expect(readCommand({ ...action, value: 5 }, scope)).toMatchObject({ error: 'pole value: to nie jest tekst' });
   });
 
   it('samo hasło w rozmowie, oznaczone jako nieznane, to powiedz do rozmówcy', () => {
@@ -124,14 +123,14 @@ describe('odpowiedź modelu', () => {
       verbs: [...scope.verbs, { id: 'powiedz', description: 'powiedzieć', forms: ['powiedz'] }],
       talkingTo: { id: 'dozorca', name: 'Dozorca', acc: 'dozorcę', aliases: [], kind: 'npc' as const },
     };
-    const password = JSON.stringify({ ...action, intent: 'nieznane', verb: 'powiedz', object: 'brak', value: 'chalkozyn' });
-    expect(interpretParserOutput(password, talking)).toMatchObject({
-      ok: true, command: { intent: 'akcja', verb: 'powiedz', object: 'dozorca', value: 'chalkozyn' },
+    const password = { ...action, intent: 'nieznane', verb: 'powiedz', object: 'brak', value: 'chalkozyn' };
+    expect(readCommand(password, talking)).toMatchObject({
+      value: { intent: 'akcja', verb: 'powiedz', object: 'dozorca', value: 'chalkozyn' },
     });
     // Bez rozmowy to dalej nieznane, a bez wartości też.
-    expect(interpretParserOutput(password, { ...talking, talkingTo: null })).toMatchObject({ ok: true, command: { intent: 'nieznane', verb: null, value: null } });
-    const silent = JSON.stringify({ ...action, intent: 'nieznane', verb: 'powiedz', value: 'brak' });
-    expect(interpretParserOutput(silent, talking)).toMatchObject({ ok: true, command: { intent: 'nieznane' } });
+    expect(readCommand(password, { ...talking, talkingTo: null })).toMatchObject({ value: { intent: 'nieznane', verb: null, value: null } });
+    const silent = { ...action, intent: 'nieznane', verb: 'powiedz', value: 'brak' };
+    expect(readCommand(silent, talking)).toMatchObject({ value: { intent: 'nieznane' } });
   });
 
   it('meta z pytaniem do rozmówcy to rozmowa (z tematem), a pytanie bez rozmówcy albo do nikogo zostaje meta', () => {
@@ -140,28 +139,28 @@ describe('odpowiedź modelu', () => {
       verbs: [...scope.verbs, { id: 'zapytaj', description: 'zapytać', forms: ['zapytaj'] }],
       talkingTo: { id: 'dozorca', name: 'Dozorca', acc: 'dozorcę', aliases: [], kind: 'npc' as const },
     };
-    const question = JSON.stringify({ ...action, intent: 'meta', verb: 'zapytaj', object: 'dozorca', topic: 'skarb' });
-    expect(interpretParserOutput(question, talking)).toMatchObject({
-      ok: true, command: { intent: 'akcja', verb: 'zapytaj', object: 'dozorca', topic: 'skarb', value: null },
+    const question = { ...action, intent: 'meta', verb: 'zapytaj', object: 'dozorca', topic: 'skarb' };
+    expect(readCommand(question, talking)).toMatchObject({
+      value: { intent: 'akcja', verb: 'zapytaj', object: 'dozorca', topic: 'skarb', value: null },
     });
-    expect(interpretParserOutput(question, { ...talking, talkingTo: null })).toMatchObject({ ok: true, command: { intent: 'meta', verb: null, object: null } });
-    const hint = JSON.stringify({ ...action, intent: 'meta', verb: 'zapytaj', object: 'brak' });
-    expect(interpretParserOutput(hint, talking)).toMatchObject({ ok: true, command: { intent: 'meta', verb: null } });
+    expect(readCommand(question, { ...talking, talkingTo: null })).toMatchObject({ value: { intent: 'meta', verb: null, object: null } });
+    const hint = { ...action, intent: 'meta', verb: 'zapytaj', object: 'brak' };
+    expect(readCommand(hint, talking)).toMatchObject({ value: { intent: 'meta', verb: null } });
   });
 
   it('przy meta i nieznane pomija przypadkowe pola', () => {
-    const r = interpretParserOutput(JSON.stringify({ ...action, intent: 'meta', direction: 'wyjdz' }), scope);
+    const r = readCommand({ ...action, intent: 'meta', direction: 'wyjdz' }, scope);
     expect(r).toMatchObject({
-      ok: true, command: { intent: 'meta', verb: null, object: null, tool: null, target: null, direction: null },
+      value: { intent: 'meta', verb: null, object: null, tool: null, target: null, direction: null },
     });
   });
 
-  it('odrzuca zły JSON, brak pola i wartość spoza listy', () => {
-    expect(interpretParserOutput('{"intent":', scope)).toMatchObject({ ok: false, reason: 'invalid' });
+  it('odrzuca zły kształt, brak pola i wartość spoza listy', () => {
+    expect(readCommand('tekst', scope)).toEqual({ error: 'odpowiedź nie jest obiektem' });
     const { direction: _, ...noDirection } = action;
-    expect(interpretParserOutput(JSON.stringify(noDirection), scope)).toMatchObject({ ok: false, detail: expect.stringContaining('direction') });
-    expect(interpretParserOutput(JSON.stringify({ ...action, object: 'plan_pracowni' }), scope))
-      .toMatchObject({ ok: false, detail: 'pole object: wartość spoza listy (plan_pracowni)' });
+    expect(readCommand(noDirection, scope)).toMatchObject({ error: expect.stringContaining('direction') });
+    expect(readCommand({ ...action, object: 'plan_pracowni' }, scope))
+      .toMatchObject({ error: 'pole object: wartość spoza listy (plan_pracowni)' });
   });
 });
 
@@ -210,6 +209,19 @@ describe('LlmParser przez Ollamę', () => {
     const reset = fakeFetch(() => brokenBody(new TypeError('terminated')));
     expect(await new LlmParser(client(timeout.fn), opts).parse('x', scope)).toMatchObject({ ok: false, reason: 'timeout' });
     expect(await new LlmParser(client(reset.fn), opts).parse('x', scope)).toMatchObject({ ok: false, reason: 'unavailable' });
+  });
+});
+
+describe('classify', () => {
+  const ask = (response: string) => classify(client(fakeFetch(() => json({ response, prompt_eval_count: 7 })).fn), {
+    prompt: 'P', input: 'x', schema: {}, numPredict: 10, timeoutMs: 1000,
+    read: (data) => (data === 'tak' ? { value: true } : { error: 'spoza listy' }),
+  });
+
+  it('oddaje sprawdzoną wartość, a złą odpowiedź jako porażkę z surowym tekstem', async () => {
+    expect(await ask('"tak"')).toMatchObject({ ok: true, value: true, raw: '"tak"', promptTokens: 7 });
+    expect(await ask('"może"')).toMatchObject({ ok: false, reason: 'invalid', detail: 'spoza listy', raw: '"może"' });
+    expect(await ask('{"a":')).toMatchObject({ ok: false, reason: 'invalid', detail: 'odpowiedź nie jest JSON-em' });
   });
 });
 

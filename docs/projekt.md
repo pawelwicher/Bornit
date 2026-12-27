@@ -463,6 +463,7 @@ bornit/
 │  │  ├─ src/chatml.ts           prompt w ChatML bez szablonu Ollamy, ochrona znaczników
 │  │  ├─ src/context.ts          składanie kontekstu tylko z wiedzy gracza
 │  │  ├─ src/parser-fast.ts      proste polecenia bez modelu, przed parserem LLM
+│  │  ├─ src/classify.ts         tekst gracza → wartość z listy (jedno wywołanie Bielika ze schematem)
 │  │  ├─ src/parser-llm.ts       dynamiczny JSON Schema + przykłady
 │  │  ├─ src/sentences.ts        dzielenie strumienia tekstu na zdania
 │  │  ├─ src/character.ts        głos postaci: zwykły tekst strumieniem, zdanie po zdaniu przez strażnika

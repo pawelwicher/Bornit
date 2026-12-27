@@ -4,7 +4,8 @@
 // fizycznie nie może wskazać przedmiotu z innej lokacji ani nieznanego wyjścia. Prompt bierze się
 // z content/prompts/parser.md; wejście gracza idzie osobną wiadomością `user`, nigdy do promptu.
 import { OTHER, type Command, type Intent, type ParseResult, type ParserPort, type TurnScope } from '@bornit/engine';
-import { OllamaError, type OllamaClient } from './ollama.ts';
+import { classify, type Read } from './classify.ts';
+import type { OllamaClient } from './ollama.ts';
 
 /** Wartość „nic” w enumach schematu. Silnik dostaje zamiast niej null. */
 export const NONE = 'brak';
@@ -84,30 +85,20 @@ export function buildParserPrompt(template: string, scope: TurnScope): string {
 }
 
 /** Sprawdza odpowiedź modelu i zamienia ją na komendę. Silnik i tak sprawdzi ją jeszcze raz. */
-export function interpretParserOutput(content: string, scope: TurnScope): ParseResult {
-  let data: unknown;
-  try {
-    data = JSON.parse(content);
-  } catch {
-    return { ok: false, reason: 'invalid', detail: 'odpowiedź nie jest JSON-em', raw: content };
-  }
-  if (typeof data !== 'object' || data === null) {
-    return { ok: false, reason: 'invalid', detail: 'odpowiedź nie jest obiektem', raw: content };
-  }
+export function readCommand(data: unknown, scope: TurnScope): Read<Command> {
+  if (typeof data !== 'object' || data === null) return { error: 'odpowiedź nie jest obiektem' };
   const enums = parserEnums(scope);
   const values = {} as Record<EnumField, string>;
   const fields = parserFields(scope);
   for (const f of ENUM_FIELDS) {
     const v = fields.includes(f) ? (data as Record<string, unknown>)[f] : NONE;
     if (typeof v !== 'string' || !enums[f].includes(v)) {
-      return { ok: false, reason: 'invalid', detail: `pole ${f}: wartość spoza listy (${String(v)})`, raw: content };
+      return { error: `pole ${f}: wartość spoza listy (${String(v)})` };
     }
     values[f] = v;
   }
   const rawValue = (data as Record<string, unknown>)['value'];
-  if (typeof rawValue !== 'string') {
-    return { ok: false, reason: 'invalid', detail: 'pole value: to nie jest tekst', raw: content };
-  }
+  if (typeof rawValue !== 'string') return { error: 'pole value: to nie jest tekst' };
   const orNull = (v: string) => (v === NONE ? null : v);
   const value = rawValue.trim().slice(0, MAX_VALUE_CHARS);
   const said = value === '' || value === NONE ? null : value;
@@ -119,8 +110,7 @@ export function interpretParserOutput(content: string, scope: TurnScope): ParseR
   const toPartner = values.intent === 'meta' && (values.verb === 'zapytaj' || values.verb === 'powiedz') && values.object === partner;
   if (partner !== undefined && (password || toPartner)) {
     return {
-      ok: true, raw: content,
-      command: { intent: 'akcja', verb: values.verb, object: partner, tool: null, target: null, direction: null, value: said, topic: toPartner ? orNull(values.topic) : null },
+      value: { intent: 'akcja', verb: values.verb, object: partner, tool: null, target: null, direction: null, value: said, topic: toPartner ? orNull(values.topic) : null },
     };
   }
   const intent = values.intent as Intent;
@@ -137,7 +127,7 @@ export function interpretParserOutput(content: string, scope: TurnScope): ParseR
       topic: orNull(values.topic),
     }
     : { intent, verb: null, object: null, tool: null, target: null, direction: null, value: null, topic: null };
-  return { ok: true, command, raw: content };
+  return { value: command };
 }
 
 export interface LlmParserOptions {
@@ -156,22 +146,16 @@ export class LlmParser implements ParserPort {
   }
 
   async parse(input: string, scope: TurnScope): Promise<ParseResult> {
-    const t0 = performance.now();
-    try {
-      const { content, ms, promptTokens } = await this.client.chat(
-        [
-          { role: 'system', content: buildParserPrompt(this.opts.promptTemplate, scope) },
-          { role: 'user', content: input },
-        ],
-        { format: parserSchema(scope), temperature: 0, numPredict: 160, timeoutMs: this.opts.timeoutMs },
-      );
-      const r = interpretParserOutput(content, scope);
-      return r.ok ? { ...r, ms, promptTokens } : { ...r, ms };
-    } catch (e) {
-      const ms = Math.round(performance.now() - t0);
-      if (!(e instanceof OllamaError)) throw e;
-      const reason = e.kind === 'timeout' ? 'timeout' : e.kind === 'unavailable' ? 'unavailable' : 'invalid';
-      return { ok: false, reason, detail: e.message, ms };
-    }
+    const r = await classify(this.client, {
+      prompt: buildParserPrompt(this.opts.promptTemplate, scope),
+      input,
+      schema: parserSchema(scope),
+      read: (data) => readCommand(data, scope),
+      numPredict: 160,
+      timeoutMs: this.opts.timeoutMs,
+    });
+    if (!r.ok) return r;
+    const { value: command, raw, ms, promptTokens } = r;
+    return { ok: true, command, raw, ms, promptTokens };
   }
 }
