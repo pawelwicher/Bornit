@@ -42,16 +42,18 @@ export interface NarratorOptions {
   temperature?: number;
   /** Postacie z głosem Bielika. Bez nich wypowiedzi postaci idą dosłownie. */
   characters?: Characters;
+  /** Tryb porównania (etap 0 z PLAN.md): opisy i wyniki akcji tekstem autorskim, a postacie dalej mówią. */
+  charactersOnly?: boolean;
 }
 
 /** Fragment tury: ciąg tekstów do opowiedzenia albo jeden tekst dosłowny. */
 type Part = { narrate: true; texts: TurnText[] } | { narrate: false; text: TurnText };
 
-function parts(texts: TurnText[]): Part[] {
+function parts(texts: TurnText[], narrate = true): Part[] {
   const out: Part[] = [];
   for (const t of texts) {
     const last = out[out.length - 1];
-    if (!t.narrate) out.push({ narrate: false, text: t });
+    if (!t.narrate || !narrate) out.push({ narrate: false, text: t });
     else if (last?.narrate) last.texts.push(t);
     else out.push({ narrate: true, texts: [t] });
   }
@@ -101,9 +103,14 @@ export class Narrator {
 
   private async *tellTexts(world: World, start: GameState, texts: TurnText[], input: string, counter: TellCounter, signal?: AbortSignal): AsyncGenerator<NarrationEvent, GameState> {
     let state = start;
-    for (const part of parts(texts)) {
+    let last: TurnTextKind | null = null;
+    for (const part of parts(texts, !this.opts.charactersOnly)) {
       if (signal?.aborted) return state;
-      const block = counter.block++;
+      // W trybie porównania kolejne opisy to jeden akapit, tak jak w authoredEvents.
+      const kind = part.narrate ? null : part.text.kind;
+      const sameBlock = this.opts.charactersOnly && kind === 'description' && last === 'description';
+      const block = sameBlock ? counter.block - 1 : counter.block++;
+      last = kind;
       if (part.narrate) {
         yield* this.narrate(world, state, part.texts, input, block, counter.moved, signal);
         continue;

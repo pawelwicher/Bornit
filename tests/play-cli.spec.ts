@@ -152,6 +152,17 @@ describe('npm run play', () => {
     expect(ollama.narratorPrompts.length).toBe(before);
   });
 
+  it('--characters-only: narrator nie jest wywoływany, a Henryk mówi głosem Bielika', async () => {
+    const before = [ollama.narratorPrompts.length, ollama.characterPrompts.length];
+    const r = await play(ollama.url, 'wyjdź\nporozmawiaj z henrykiem\n', ['--characters-only', '--debug']);
+    expect(r.stderr).toBe('');
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain('Twój warsztat.');
+    expect(r.stdout).toMatch(/\[henryk \d+ ms do pierwszego słowa/);
+    expect(ollama.narratorPrompts.length).toBe(before[0]);
+    expect(ollama.characterPrompts.length).toBe((before[1] ?? 0) + 1);
+  });
+
   it('brak modelu w Ollamie: czytelny komunikat z poleceniem ollama pull i kod 1', async () => {
     const other = await fakeOllama(['qwen3:8b']);
     try {

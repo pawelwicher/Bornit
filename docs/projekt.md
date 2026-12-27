@@ -896,6 +896,7 @@ export function parserEnums(scope: TurnScope) {
 - W lokacjach z flagą `scriptOnly` narrator nie jest wywoływany wcale, a gra pokazuje tylko teksty autorskie.
 - Na pytanie o coś, czego nie ma w faktach („co jest schowane pod mostkiem?”, „jaki numer jest na gazecie?”), Bielik chętnie odpowiadał, że niczego tam nie ma. To wprowadza gracza w błąd akurat tam, gdzie leży zagadka. Nie pomogła ani zasada w prompcie, ani drugi przykład z innej gry („co jest w szufladzie?”), więc takie zdania odrzuca strażnik (powód `zaprzeczenie`).
 - `node tools/play-cli.ts --no-narrator` gra bez narratora, na samych tekstach autorskich.
+- `--characters-only` (terminal, serwer i `tools/dev.ts`) to tryb porównania: opisy i wyniki akcji tekstem autorskim, a postacie dalej mówią głosem Bielika i pamiętają rozmowę. Służy decyzji z etapu 0 w `PLAN.md`, pomiary są w `docs/uproszczenie.md`.
 - Plansze gra w terminalu wypisuje na środku, między dwiema kreskami, bez czekania na Enter (`formatCard` w `tools/lib/terminal.ts`).
 
 **Głos postaci** trzeba opisać w prompcie precyzyjnie. W Lubinie 1987 mieszkali ludzie z całej Polski, więc żadnej gwary, najwyżej trochę potocznej mowy. W próbie polecenie „mów gwarą górnika” dało pseudośląski i zgubiło numer garażu.

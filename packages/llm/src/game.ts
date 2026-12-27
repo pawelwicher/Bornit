@@ -25,8 +25,11 @@ export interface GameLlm {
   narrator: Narrator | null;
 }
 
-/** Parser, narrator i postacie z ustawieniami z config.ts. */
-export function createGameLlm(client: OllamaClient, config: LlmConfig, prompts: GamePrompts, opts: { narrator?: boolean } = {}): GameLlm {
+/**
+ * Parser, narrator i postacie z ustawieniami z config.ts. `charactersOnly` to tryb porównania:
+ * bez narratora, ale z postaciami. `narrator: false` wyłącza oba.
+ */
+export function createGameLlm(client: OllamaClient, config: LlmConfig, prompts: GamePrompts, opts: { narrator?: boolean; charactersOnly?: boolean } = {}): GameLlm {
   const timeouts = { firstTokenTimeoutMs: config.narratorFirstTokenTimeoutMs, totalTimeoutMs: config.narratorTotalTimeoutMs };
   return {
     parser: new LlmParser(client, { promptTemplate: prompts.parser, timeoutMs: config.parserTimeoutMs }),
@@ -35,6 +38,7 @@ export function createGameLlm(client: OllamaClient, config: LlmConfig, prompts: 
       : new Narrator(client, {
         promptTemplate: prompts.narrator,
         ...timeouts,
+        ...(opts.charactersOnly ? { charactersOnly: true } : {}),
         characters: new Characters(client, { promptTemplate: prompts.character, personas: prompts.personas, ...timeouts }),
       }),
   };

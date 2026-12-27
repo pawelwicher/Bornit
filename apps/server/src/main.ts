@@ -1,7 +1,8 @@
-// Serwer gry: npm run dev (razem z klientem) albo node apps/server/src/main.ts [--debug] [--playtest].
+// Serwer gry: npm run dev (razem z klientem) albo node apps/server/src/main.ts [--debug] [--playtest] [--characters-only].
 // --debug dopisuje do logu odpowiedź parsera, decyzje strażnika, czasy i tokeny (jak play-cli --debug).
 // --playtest zapisuje każdą turę do logs/<id gry>.jsonl (albo do katalogu ze zmiennej BORNIT_LOGS),
 // tylko na tym komputerze. Raport z logów: npm run playtest:report.
+// --characters-only: tryb porównania bez narratora, ale z postaciami (etap 0 z PLAN.md).
 // Port: zmienna BORNIT_PORT (domyślnie 3000). Serwer słucha tylko na 127.0.0.1: gra jest lokalna.
 // Zapisy gier: katalog saves/ w repozytorium albo zmienna BORNIT_SAVES.
 //
@@ -17,6 +18,7 @@ import { FileSaves, KEEP_SAVES } from './saves.ts';
 
 const debug = process.argv.includes('--debug');
 const playtestMode = process.argv.includes('--playtest');
+const charactersOnly = process.argv.includes('--characters-only');
 const port = Number(process.env['BORNIT_PORT'] ?? 3000);
 const say = (text: string) => process.stdout.write(`${text}\n`);
 const fail = (text: string) => process.stderr.write(`${text}\n`);
@@ -69,7 +71,7 @@ async function main(): Promise<number> {
     narrator: readPrompt('narrator'),
     character: readPrompt('postac'),
     personas: readNpcPrompts(world),
-  });
+  }, { charactersOnly });
   const saves = new FileSaves(process.env['BORNIT_SAVES'] ?? path.join(REPO_ROOT, 'saves'));
   await saves.prune(KEEP_SAVES);
   const playtest = playtestMode ? new FileLog(process.env['BORNIT_LOGS'] ?? path.join(REPO_ROOT, 'logs')) : undefined;

@@ -1,7 +1,7 @@
 // BORNIT w terminalu: npm run play
 // npm run play:debug (albo node tools/play-cli.ts --debug) pokazuje odpowiedź parsera, zdarzenia silnika,
 // decyzje strażnika, czasy i tokeny. node tools/play-cli.ts --no-narrator pokazuje same teksty autorskie
-// (jak przed kamieniem milowym 2). Uwaga: Windows PowerShell 5.1 zjada „--” w „npm run play -- --debug”.
+// (jak przed kamieniem milowym 2), a --characters-only teksty autorskie i postacie z głosem Bielika. Uwaga: Windows PowerShell 5.1 zjada „--” w „npm run play -- --debug”.
 //
 // Wymaga Ollamy z Bielikiem (adres i model: packages/llm/src/config.ts, zmienne BORNIT_*).
 // Bez Ollamy kończy się czytelnym komunikatem i kodem 1.
@@ -19,6 +19,7 @@ import {
 
 const debug = process.argv.includes('--debug');
 const useNarrator = !process.argv.includes('--no-narrator');
+const charactersOnly = process.argv.includes('--characters-only');
 const paint = painter(Boolean(process.stdout.isTTY) && !process.env['NO_COLOR']);
 const print = (...lines: string[]) => { for (const l of lines) process.stdout.write(`${l}\n`); };
 const fail = (...lines: string[]) => { for (const l of lines) process.stderr.write(`${paint('red3', l)}\n`); };
@@ -116,7 +117,7 @@ async function main(): Promise<number> {
     narrator: readPrompt('narrator'),
     character: readPrompt('postac'),
     personas: readNpcPrompts(world),
-  }, { narrator: useNarrator });
+  }, { narrator: useNarrator, charactersOnly });
   const exitWords = new Set(uiList(world, 't.ui.slowa_wyjscia').map((w) => w.toLocaleLowerCase('pl-PL')));
   let state = await show(world, createInitialState(world), null, llm);
 

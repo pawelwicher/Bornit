@@ -1,5 +1,6 @@
 // Gra w przeglądarce do pracy nad nią: npm run dev (npm run dev:debug: log serwera z diagnostyką,
 // npm run dev:playtest: testy z ludźmi, każda tura do logs/*.jsonl na tym komputerze).
+// node tools/dev.ts --characters-only: tryb porównania bez narratora, ale z postaciami.
 // 1. Zapisuje teksty interfejsu i fonty dla klienta (apps/web/public).
 // 2. Uruchamia serwer gry (apps/server) i czeka, aż zacznie przyjmować połączenia.
 // 3. Uruchamia klienta (ng serve), który przekazuje /api do serwera gry (apps/web/proxy.conf.json).
@@ -13,7 +14,7 @@ import { REPO_ROOT } from '@bornit/content';
 import { exportWebAssets } from './lib/web-assets.ts';
 
 const SERVER_PORT = 3000; // ten sam co w apps/web/proxy.conf.json
-const flags = ['--debug', '--playtest'].filter((f) => process.argv.includes(f));
+const flags = ['--debug', '--playtest', '--characters-only'].filter((f) => process.argv.includes(f));
 const children: ChildProcess[] = [];
 let stopping = false;
 

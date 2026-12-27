@@ -23,12 +23,12 @@ const parser = (command: Command): ParserPort & { inputs: string[] } => {
   return { inputs, parse: async (input) => { inputs.push(input); return { ok: true, command }; } };
 };
 
-function withNarrator(p: ParserPort, replies: (string | 'cisza' | 'brak')[], firstTokenTimeoutMs = 200) {
+function withNarrator(p: ParserPort, replies: (string | 'cisza' | 'brak')[], firstTokenTimeoutMs = 200, charactersOnly = false) {
   const ollama = fakeOllama(replies);
   const client = new OllamaClient({ url: 'http://ollama', model: 'bielik', keepAlive: '30m', numCtx: 4096, fetch: ollama.fetchFn });
   const timeouts = { firstTokenTimeoutMs, totalTimeoutMs: 20_000 };
   const characters = new Characters(client, { promptTemplate: CHARACTER, personas: PERSONAS, ...timeouts });
-  const llm: GameLlm = { parser: p, narrator: new Narrator(client, { promptTemplate: NARRATOR, characters, ...timeouts }) };
+  const llm: GameLlm = { parser: p, narrator: new Narrator(client, { promptTemplate: NARRATOR, characters, charactersOnly, ...timeouts }) };
   return { llm, ollama };
 }
 
@@ -85,6 +85,21 @@ describe('tura gry (game.ts)', () => {
     expect(state.talk.memory['listonosz']).toEqual([
       { player: 'dzień dobry', npc: 'Paczka jest na piwnicę. Wydam ją lokatorowi.', intent: 'nic' },
     ]);
+  });
+
+  it('tryb porównania: opisy dosłownie jednym akapitem, bez wywołania narratora, a postać dalej mówi głosem Bielika', async () => {
+    const look = parser(action('patrz'));
+    const quiet = withNarrator(look, [], 200, true);
+    const { events } = await collect(playTurn(world, onStreet(), 'rozejrzyj się', quiet.llm));
+    const { events: authored } = await collect(playTurn(world, onStreet(), 'rozejrzyj się', { parser: look, narrator: null }));
+    expect(events.filter((e) => e.type === 'text').length).toBeGreaterThan(1);
+    expect(events).toEqual(authored);
+    expect(quiet.ollama.prompts).toEqual([]);
+
+    const talk = withNarrator(parser(action('zapytaj', { object: 'listonosz' })), [JSON.stringify({ akcja: 'nic', mowa: 'Paczka jest na piwnicę.' })], 200, true);
+    const { events: spoken, state } = await collect(playTurn(world, onStreet(), 'dzień dobry', talk.llm));
+    expect(spoken).toContainEqual(expect.objectContaining({ type: 'text', kind: 'speech', source: 'bielik', text: '— Paczka jest na piwnicę.' }));
+    expect(state.talk.memory['listonosz']).toHaveLength(1);
   });
 
   it('postać z ekranu (uppercase) mówi wielkimi literami, bez myślnika, a pamięta zwykłymi', async () => {
