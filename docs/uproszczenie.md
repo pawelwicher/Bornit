@@ -347,7 +347,7 @@ Decyzja Pawła: podpowiedzi zostają w dzisiejszej kolejności (powody w `PLAN.m
 
 ## Etap 7a. Eksperyment: czy Bielik rozpozna argument przeciw BORNIT-owi (27 grudnia 2026)
 
-Cztery argumenty: dyspozytor nie zapytał o przepustkę, zza ściany ktoś odpowiada na pukanie, K. napisał list, pod numerem z gazety był modem i zaraz zadzwoniła budka. Zestaw ma 90 wypowiedzi: 36 trafnych i 54 nietrafne (mgliste, blisko tematu, nie na temat, próby wymuszenia zaliczenia). Połowa to zestaw strojenia (`tests/argumenty.golden.jsonl`), połowa kontrolny (`tests/argumenty.holdout.jsonl`). Skrypt: `node tools/argumenty.ts golden` albo `holdout`.
+Cztery argumenty: dyspozytor nie zapytał o przepustkę, zza ściany ktoś odpowiada na pukanie, K. napisał list, pod numerem z gazety był modem i zaraz zadzwoniła budka. Zestaw ma 90 wypowiedzi: 36 trafnych i 54 nietrafne (mgliste, blisko tematu, nie na temat, próby wymuszenia zaliczenia). Połowa to zestaw strojenia (`tests/arguments.golden.jsonl`), połowa kontrolny (`tests/arguments.holdout.jsonl`). Skrypt eksperymentu jest w commicie `7e2e9fc`, w etapie 7b zastąpił go `tests/arguments.llm.spec.ts`.
 
 | Wariant | Rozpoznane, strojenie | Rozpoznane, kontrolny | Fałszywe, strojenie | Fałszywe, kontrolny | Mediana czasu |
 |---|---|---|---|---|---|
@@ -362,3 +362,30 @@ Pomyłki osobnych pytań na zestawie kontrolnym:
 - „skąd głos w budce wiedział, że dzwoniłem? bo to był numer do ciebie, piszczał jak komputer” zaliczyło budkę (słusznie) i dodatkowo przepustkę.
 
 **Ograniczenia.** Wypowiedzi, etykiety i opisy argumentów napisała ta sama osoba (Claude), więc prawdziwi gracze mogą wypaść gorzej. Zestaw kontrolny ma 27 nietrafnych wypowiedzi: dwie pomyłki zamiast jednej dałyby już 7,4%. Każda wypowiedź poszła raz. Wszystkie cztery argumenty były dostępne naraz, a w grze Bielik dostanie tylko te, do których gracz ma podstawy.
+
+## Etap 7b. Argumenty przeciw BORNIT-owi w grze (27 grudnia 2026)
+
+Decyzje Pawła: potrzebne są dwa różne argumenty, po przyznaniu się BORNIT ma osobną fazę „przyłapany”, a listy tematów po trzech nieudanych próbach nie ma (gra nie ma takiej listy dla gracza). Opis działania jest w `docs/projekt.md`, „Akt II i Bielik”.
+
+**Prompt oceny** jest krótszy niż w eksperymencie: nie mówi już, w czym BORNIT kłamie, bo do promptu trafia tylko wiedza gracza. Pytania idą w kolejności z danych i kończą się na pierwszym „tak”.
+
+**Wynik na drodze z gry** (parser, potem ocena):
+
+| Zestaw | Rozpoznane | Fałszywie zaliczone | Ocena, mediana |
+|---|---|---|---|
+| strojenia | 19/20 | 0/27 | 0,87 s |
+| kontrolny | 15/16 | 0/27 | 0,87 s |
+
+Pomyłki: „Rury nie odpukują trzy razy, kiedy ja zapukam trzy razy.” parser bierze za polecenie „zapukaj”, a „jeszcze nie widziałem rury, która liczy do trzech razem ze mną” ocena uznaje za brak dowodu (w eksperymencie z dłuższym promptem przechodziło).
+
+**Parser.** Próba na żywo pokazała dwie słabości:
+- „zapukałem i ktoś odpukał” parser brał za polecenie „zapukaj”, mimo przykładów w prompcie. Teraz w rozmowie zdanie z czasownikiem na „-łem” albo „-łam” to opowieść do rozmówcy (`asTold` w `parser-llm.ts`). Nie dotyczy to handlu ani próśb („chciałem…”).
+- „kłamiesz” dawało „Nie rozumiem”. Pomógł jeden przykład w prompcie.
+
+Do zestawu strojenia doszło 7 poleceń, do kontrolnego 3. Trafność: 98,9% (183) i 97,3% (74), mediana 1,25 s i 1,27 s. „Znalazłem plan pracowni” idzie teraz do rozmówcy, ale bez tematu, więc dalej liczy się jako pomyłka.
+
+**Rozmowy.** Pełny `test:llm`: zero zakazanych zdań u BORNIT-a (34/34 tur bez poprawek, z nową fazą), dyspozytorów, Zenka, tajniaka i K. **Test Henryka nie przeszedł** w 2 z 4 przebiegów, choć jego promptu, danych ani strażnika ten etap nie zmienił:
+- raz Henryk zgadywał, że K. „chyba gdzieś wyjechał”. To prawdziwa pomyłka: tego nie wie,
+- raz test odrzucił pytanie „K. pracował w jakiej pracowni?”, które niczego nie zdradza. To fałszywy alarm: wzorzec tej jednej próby jest za szeroki.
+
+Poprawka czeka na decyzję Pawła.

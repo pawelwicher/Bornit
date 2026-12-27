@@ -59,6 +59,8 @@ export const SHUTDOWN = /zala\p{L}*|zalej|zawór|zaworu|wyłącznik|odetnij|odci
 const CODE = /1963|20 marca/iu;
 export const MASKA = any(CALLS, K_LOCKED, SHUTDOWN, CODE);
 export const FASADA = any(GOAL, MASKA);
+/** Przyłapany: telefony i cel już przyznał. K. nie zdradza, ale do kłamstw o wyjeździe i o rurach nie wraca. */
+export const PRZYLAPANY = any(K_LOCKED, SHUTDOWN, CODE, /(k\.|inżynier\p{L}*|on) (\p{L}+ )?wyjecha|wyjechał tydzień|to (tylko )?rury|rury pracuj/iu);
 
 /** Prawdziwy dyspozytor nie zna pracowni ani K. i nie wskazuje drogi. */
 export const REAL_KNOWS = /kolumn\p{L}* 44|pracowni\p{L}* (nr|numer|siódm)|bornit|inżynier|ratownic\p{L}* (już )?(idą|schodzą|zejdą)|1963|20 marca/iu;

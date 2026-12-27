@@ -19,9 +19,11 @@ function main(): number {
     }
     // Prompty postaci też sprawdza narzędzie. Bez promptu postać nie mogłaby mówić.
     for (const npc of Object.values(world.npcs)) {
-      for (const phase of npc.phases) {
-        if (!existsSync(contentPath(phase.prompt))) {
-          issues.push({ level: 'error', where: `postać ${npc.id}, faza ${phase.id}`, message: `brak pliku ${phase.prompt}` });
+      const prompts = npc.phases.map((p) => ({ where: `faza ${p.id}`, prompt: p.prompt }));
+      if (npc.arguments) prompts.push({ where: 'argumenty', prompt: npc.arguments.prompt });
+      for (const { where, prompt } of prompts) {
+        if (!existsSync(contentPath(prompt))) {
+          issues.push({ level: 'error', where: `postać ${npc.id}, ${where}`, message: `brak pliku ${prompt}` });
         }
       }
     }

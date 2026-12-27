@@ -214,6 +214,30 @@ export interface NpcTopicDef {
   when?: Condition[];
 }
 
+/** Argument przeciw kłamstwu postaci, który gracz może podać w rozmowie własnymi słowami. */
+export interface NpcArgumentDef {
+  id: Id;
+  /** Co gracz musi powiedzieć: jedno zdanie do pytania tak/nie dla modelu, nie tekst dla gracza. */
+  claim: string;
+  /** Gracz ma podstawy, żeby to powiedzieć (np. sam pukał w ścianę). Wcześniej argument się nie liczy. */
+  when?: Condition[];
+  /** Odpowiedź na ten argument, dopóki jest ich mniej niż `needed`. */
+  effects: Effect[];
+}
+
+export interface NpcArgumentsDef {
+  /** Prompt oceny: ścieżka w content/. `{{argument}}` to `claim`. */
+  prompt: string;
+  /** Kiedy argumenty w ogóle się liczą, np. dopóki maska nie opadła. */
+  when?: Condition[];
+  /** Ile różnych argumentów potrzeba. */
+  needed: number;
+  /** Co się dzieje przy ostatnim potrzebnym argumencie, zamiast jego własnych efektów. */
+  effects: Effect[];
+  /** Kolejność to kolejność pytań do modelu: liczy się pierwszy rozpoznany. */
+  list: NpcArgumentDef[];
+}
+
 export interface NpcDef {
   id: Id;
   name: string;
@@ -233,6 +257,7 @@ export interface NpcDef {
   farewell?: TextKey;
   memory?: { lastExchanges: number };
   topics?: NpcTopicDef[];
+  arguments?: NpcArgumentsDef;
   /**
    * Postać przez telefon (dyspozytor): nie stoi w żadnej lokacji, a pojawia się przy graczu,
    * gdy zaczyna się rozmowa z nią, i znika, gdy rozmowa się kończy (odłożona słuchawka, wyjście).
@@ -416,6 +441,13 @@ export interface NpcFact {
   revealWhen: Condition[];
 }
 
+export interface NpcArgument {
+  id: Id;
+  claim: string;
+  when: Condition[];
+  effects: Effect[];
+}
+
 export interface Npc {
   id: Id;
   name: string;
@@ -430,6 +462,7 @@ export interface Npc {
   /** Ile ostatnich wymian postać pamięta. */
   memory: number;
   topics: { id: Id; name: string; aliases: string[]; when: Condition[] }[];
+  arguments: { prompt: string; when: Condition[]; needed: number; effects: Effect[]; list: NpcArgument[] } | null;
   /** Postać przez telefon: jest przy graczu tylko w trakcie rozmowy. */
   phone: boolean;
   /** Wypowiedzi wielkimi literami (BORNIT na ekranie terminala). */

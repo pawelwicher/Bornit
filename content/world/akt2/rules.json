@@ -444,7 +444,7 @@
     "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "k",
-    "when": ["!flag:k_uwolniony", "!flag:bornit_o_k", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "when": ["!flag:k_uwolniony", "!flag:bornit_przylapany", "!flag:bornit_o_k", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
     "effects": [{"setFlag": "bornit_o_k"}, {"say": {"npc": "terminal", "text": "t.terminal.k_wyjechal"}}]
   },
   {
@@ -460,7 +460,7 @@
     "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "pukanie",
-    "when": ["!flag:k_uwolniony", "!flag:bornit_o_pukaniu", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "when": ["!flag:k_uwolniony", "!flag:bornit_przylapany", "!flag:bornit_o_pukaniu", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
     "effects": [{"setFlag": "bornit_o_pukaniu"}, {"say": {"npc": "terminal", "text": "t.terminal.rury"}}]
   },
   {

@@ -130,6 +130,21 @@ export function readCommand(data: unknown, scope: TurnScope): Read<Command> {
   return { value: command };
 }
 
+/** Czasowniki, które z formą „-łem” dalej są poleceniem albo mową: rozmowa, handel, pożegnanie. */
+const STAYS = new Set(['zapytaj', 'powiedz', 'kup', 'sprzedaj', 'pozegnaj']);
+/** „Zapukałem”, „znalazłam”, „dzwonilem”. Bez próśb („chciałem obejrzeć…”) i bez rzeczowników na -łem. */
+const TOLD = /(?<!\p{L})(?!chcia|mia[łl]|wola|kana|kryszta|materia|metal|szpital)\p{L}+(ł|(?<=[aiyu])l)[ea]m(?!\p{L})/iu;
+
+/**
+ * „Zapukałem i ktoś odpukał” to opowieść do rozmówcy, a nie polecenie „zapukaj”: gracz wydaje polecenia
+ * w trybie rozkazującym albo w czasie teraźniejszym. Bielik mimo przykładów bierze takie zdanie za czynność.
+ */
+export function asTold(input: string, command: Command, scope: TurnScope): Command {
+  const partner = scope.talkingTo?.id;
+  if (partner === undefined || command.intent !== 'akcja' || command.verb === null || STAYS.has(command.verb) || !TOLD.test(input)) return command;
+  return { ...command, verb: 'zapytaj', object: partner, tool: null, target: null, direction: null, value: null };
+}
+
 export interface LlmParserOptions {
   /** Szablon z content/prompts/parser.md. */
   promptTemplate: string;
@@ -155,7 +170,7 @@ export class LlmParser implements ParserPort {
       timeoutMs: this.opts.timeoutMs,
     });
     if (!r.ok) return r;
-    const { value: command, raw, ms, promptTokens } = r;
-    return { ok: true, command, raw, ms, promptTokens };
+    const { value, raw, ms, promptTokens } = r;
+    return { ok: true, command: asTold(input, value, scope), raw, ms, promptTokens };
   }
 }

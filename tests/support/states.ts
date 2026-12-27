@@ -1,7 +1,7 @@
 // Stany gry, od których zaczynają się testy na prawdziwym Bieliku: rozmowy z postaciami
 // (henryk, zenek, tajniak, bornit, k .llm.spec.ts).
 // Każda funkcja zwraca fabrykę, bo każda rozmowa zaczyna od świeżego stanu.
-import { createInitialState, INVENTORY, type GameState } from '@bornit/engine';
+import { createInitialState, INVENTORY, spokenWords, type GameState } from '@bornit/engine';
 import { world } from './dialogs.ts';
 
 type Start = () => GameState;
@@ -149,6 +149,18 @@ export const labAfterPrintouts = (extra: Extra = () => {}): Start =>
     s.visited.push('archiwum_pracowni');
     s.items['wydruki'] = INVENTORY;
     s.talk.with = 'terminal';
+    extra(s);
+  });
+
+/** Po dwóch argumentach: BORNIT się przyznał, ale K. dalej siedzi za ścianą, a wydruki leżą w szafie. */
+export const labCaught = (extra: Extra = () => {}): Start =>
+  lab(['bornit_przywital', 'pukal', 'ma_list', 'modem_pisk', 'maska_opadla', 'bornit_przylapany'], (s) => {
+    s.items['list_k'] = INVENTORY;
+    s.talk.with = 'terminal';
+    s.talk.memory['terminal'] = [
+      { player: 'jak pukam w ścianę, to ktoś odpukuje', npc: spokenWords(world.texts['t.terminal.wykret_pukanie']!) },
+      { player: 'K. napisał mi, że nie wrócił', npc: spokenWords(world.texts['t.terminal.przyznaje']!) },
+    ];
     extra(s);
   });
 

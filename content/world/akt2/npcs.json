@@ -73,18 +73,20 @@
     "phases": [
       { "id": "wolny", "until": "!flag:bornit_wolny", "prompt": "prompts/bornit_wolny.md" },
       { "id": "fasada", "until": "flag:maska_opadla", "prompt": "prompts/bornit_fasada.md" },
+      { "id": "przylapany", "until": "!flag:bornit_przylapany", "prompt": "prompts/bornit_przylapany.md" },
       { "id": "maska_opada", "until": "flag:k_uwolniony", "prompt": "prompts/bornit_maska.md" },
       { "id": "otwarta_gra", "prompt": "prompts/bornit_otwarta.md" }
     ],
     "facts": [
       { "id": "slot", "text": "t.terminal.wie.slot", "revealWhen": ["!flag:bornit_wolny"] },
       { "id": "upal", "text": "t.terminal.wie.upal", "revealWhen": ["!flag:bornit_wolny"] },
-      { "id": "k", "text": "t.terminal.wie.k", "revealWhen": ["!flag:k_uwolniony"] },
-      { "id": "pukanie", "text": "t.terminal.wie.pukanie", "revealWhen": ["!flag:k_uwolniony"] },
+      { "id": "k", "text": "t.terminal.wie.k", "revealWhen": ["!flag:k_uwolniony", "!flag:bornit_przylapany"] },
+      { "id": "pukanie", "text": "t.terminal.wie.pukanie", "revealWhen": ["!flag:k_uwolniony", "!flag:bornit_przylapany"] },
       { "id": "wydruki", "text": "t.terminal.wie.wydruki", "revealWhen": ["flag:wydruki_przeczytane"] },
       { "id": "cel", "text": "t.terminal.wie.cel", "revealWhen": ["flag:maska_opadla", "!flag:bornit_wolny"] },
       { "id": "k_zamkniety", "text": "t.terminal.wie.k_zamkniety", "revealWhen": ["flag:k_uwolniony"] },
       { "id": "telefony", "text": "t.terminal.wie.telefony", "revealWhen": ["flag:k_uwolniony"] },
+      { "id": "telefony_przylapany", "text": "t.terminal.wie.telefony", "revealWhen": ["flag:bornit_przylapany"] },
       { "id": "wolny", "text": "t.terminal.wie.wolny", "revealWhen": ["flag:bornit_wolny"] }
     ],
     "farewell": "t.terminal.gasnie",
@@ -96,7 +98,43 @@
       { "id": "k", "name": "K.", "aliases": ["inżynier", "konstruktor", "kolega"] },
       { "id": "pukanie", "name": "pukanie zza ściany", "aliases": ["stukanie", "ktoś za ścianą"] },
       { "id": "wydruki", "name": "wydruki", "aliases": ["zdjęcia", "listy z kodami", "szafa w archiwum"], "when": ["flag:wydruki_przeczytane"] }
-    ]
+    ],
+    "arguments": {
+      "prompt": "prompts/bornit_argumenty.md",
+      "when": ["flag:bornit_przywital", "!flag:maska_opadla"],
+      "needed": 2,
+      "effects": [
+        { "setFlag": "bornit_przylapany" },
+        { "setFlag": "maska_opadla" },
+        { "say": { "npc": "terminal", "text": "t.terminal.przyznaje" } }
+      ],
+      "list": [
+        {
+          "id": "pukanie",
+          "claim": "Ktoś zza ściany odpowiada na pukanie gracza, czego rury nie robią.",
+          "when": ["flag:pukal"],
+          "effects": [{ "say": { "npc": "terminal", "text": "t.terminal.wykret_pukanie" } }]
+        },
+        {
+          "id": "list_k",
+          "claim": "K. napisał graczowi list: że nie wrócił albo że BORNIT nie może wyjść poza kopalnię.",
+          "when": ["flag:ma_list"],
+          "effects": [{ "say": { "npc": "terminal", "text": "t.terminal.wykret_list" } }]
+        },
+        {
+          "id": "budka",
+          "claim": "Pod numerem z gazety odezwał się modem albo komputer, a zaraz potem ktoś zadzwonił do budki na rynku.",
+          "when": ["flag:modem_pisk"],
+          "effects": [{ "say": { "npc": "terminal", "text": "t.terminal.wykret_budka" } }]
+        },
+        {
+          "id": "przepustka",
+          "claim": "Dyspozytor w słuchawce nie zapytał o numer przepustki albo wiedział, kto dzwoni, choć prawdziwy dyspozytor zawsze o ten numer pyta.",
+          "when": ["flag:glos_dzwonil"],
+          "effects": [{ "say": { "npc": "terminal", "text": "t.terminal.wykret_przepustka" } }]
+        }
+      ]
+    }
   },
   {
     "id": "k",

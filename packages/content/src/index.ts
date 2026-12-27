@@ -54,13 +54,12 @@ export function readContent(contentDir = CONTENT_DIR, lang = 'pl'): ContentBundl
   };
 }
 
-/** Prompty faz postaci: ścieżka z npcs.json (np. `prompts/henryk.md`) → treść pliku. */
+/** Prompty faz postaci i oceny argumentów: ścieżka z npcs.json (np. `prompts/henryk.md`) → treść pliku. */
 export function readNpcPrompts(world: World, contentDir = CONTENT_DIR): Record<string, string> {
   const out: Record<string, string> = {};
   for (const npc of Object.values(world.npcs)) {
-    for (const phase of npc.phases) {
-      out[phase.prompt] = readFileSync(contentPath(phase.prompt, contentDir), 'utf8').replace(/\r\n?/g, '\n');
-    }
+    const prompts = [...npc.phases, ...(npc.arguments ? [npc.arguments] : [])].map((p) => p.prompt);
+    for (const prompt of prompts) out[prompt] = readFileSync(contentPath(prompt, contentDir), 'utf8').replace(/\r\n?/g, '\n');
   }
   return out;
 }

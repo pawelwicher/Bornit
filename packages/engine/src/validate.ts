@@ -274,6 +274,22 @@ export function validateWorld(world: World): Issue[] {
       checkConditions(`${where}, temat ${t.id}`, t.when);
     }
     unique('temat', npc.topics.map((t) => t.id));
+    if (npc.arguments !== null) {
+      const args = npc.arguments;
+      if (!args.prompt.trim()) error(`${where}, argumenty`, 'brak promptu');
+      if (!Number.isInteger(args.needed) || args.needed < 1 || args.needed > args.list.length) {
+        error(`${where}, argumenty`, `needed musi być liczbą od 1 do ${args.list.length} (tyle jest argumentów)`);
+      }
+      checkConditions(`${where}, argumenty`, args.when);
+      for (const e of args.effects) checkEffect(`${where}, argumenty`, e);
+      for (const a of args.list) {
+        checkId(`${where}, argument ${a.id}`, a.id);
+        if (!a.claim.trim()) error(`${where}, argument ${a.id}`, 'brak zdania dla modelu (claim)');
+        checkConditions(`${where}, argument ${a.id}`, a.when);
+        for (const e of a.effects) checkEffect(`${where}, argument ${a.id}`, e);
+      }
+      unique('argument', args.list.map((a) => a.id));
+    }
   }
 
   // Reguły

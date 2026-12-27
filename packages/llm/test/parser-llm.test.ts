@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { TurnScope } from '@bornit/engine';
+import { action as command, type TurnScope } from '@bornit/engine';
 import {
-  buildParserPrompt, classify, LlmParser, loadConfig, neutralizeControlTags, OllamaClient, parserSchema, readCommand,
+  asTold, buildParserPrompt, classify, LlmParser, loadConfig, neutralizeControlTags, OllamaClient, parserSchema, readCommand,
   renderChatMl,
 } from '@bornit/llm';
 
@@ -146,6 +146,17 @@ describe('odpowiedź modelu', () => {
     expect(readCommand(question, { ...talking, talkingTo: null })).toMatchObject({ value: { intent: 'meta', verb: null, object: null } });
     const hint = { ...action, intent: 'meta', verb: 'zapytaj', object: 'brak' };
     expect(readCommand(hint, talking)).toMatchObject({ value: { intent: 'meta', verb: null } });
+  });
+
+  it('w rozmowie „-łem” to opowieść do rozmówcy, a nie polecenie', () => {
+    const talking = { ...scope, talkingTo: { id: 'dozorca', name: 'Dozorca', acc: 'dozorcę', aliases: [], kind: 'npc' as const } };
+    const knock = command('zapukaj', { object: 'brama', tool: 'klucz', topic: 'skarb' });
+    const told = command('zapytaj', { object: 'dozorca', topic: 'skarb' });
+    for (const say of ['zapukałem i ktoś odpukał', 'ZAPUKAŁAM w bramę', 'zapukalem w brame']) expect(asTold(say, knock, talking), say).toEqual(told);
+    for (const say of ['zapukaj w bramę', 'chciałem zapukać w bramę', 'zapukaj kryształem', 'zapukaj z modelem']) expect(asTold(say, knock, talking), say).toEqual(knock);
+    expect(asTold('zapukałem', knock, scope)).toEqual(knock); // bez rozmówcy nie ma komu opowiadać
+    const buy = command('kup', { object: 'brama', value: '500' });
+    expect(asTold('mówiłem, że dam 500', buy, talking)).toEqual(buy);
   });
 
   it('przy meta i nieznane pomija przypadkowe pola', () => {

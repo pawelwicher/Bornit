@@ -6,8 +6,8 @@
 // model sprawdza osobno `npm run test:llm`.
 import { describe, expect, it } from 'vitest';
 import {
-  action, createInitialState, currentHint, currentScene, inventory, loadWorld, runTurn, sceneName, startGame, turnsSince,
-  type Command, type GameState, type ParserPort, type TurnResult,
+  action, createInitialState, currentHint, currentPhase, currentScene, inventory, loadWorld, revealedFacts, runTurn, sceneName, startGame, turnsSince,
+  type ArgumentPort, type Command, type GameState, type ParserPort, type TurnResult,
 } from '@bornit/engine';
 import { readContent } from '@bornit/content';
 
@@ -17,6 +17,8 @@ interface Step {
   say: string;
   /** Komenda, którą zwróciłby parser. */
   cmd: Command;
+  /** Argument przeciw rozmówcy, który rozpoznałby Bielik. */
+  argument?: string;
   check?: (r: TurnResult) => void;
 }
 
@@ -35,6 +37,16 @@ function scriptedParser(steps: Step[]): ParserPort {
   };
 }
 
+/** Atrapa oceny argumentów: rozpoznaje tylko argumenty ze scenariusza i tylko te, o które silnik pyta. */
+function scriptedJudge(steps: Step[]): ArgumentPort {
+  return {
+    async find(input, _prompt, candidates) {
+      const id = steps.find((s) => s.say === input)?.argument;
+      return { ok: true, id: candidates.some((c) => c.id === id) ? id! : null };
+    },
+  };
+}
+
 /**
  * scenes: jeśli podane, zbiera nazwy grafik po każdej turze (bez powtórzeń pod rząd).
  * hints: jeśli podane, zbiera przed każdym poleceniem id bieżącej podpowiedzi („-”: żadnej), też bez powtórzeń.
@@ -43,12 +55,12 @@ function scriptedParser(steps: Step[]): ParserPort {
 async function play(
   steps: Step[], start: GameState = createInitialState(world), scenes?: string[], hints?: string[], audio?: string[],
 ): Promise<GameState> {
-  const parser = scriptedParser(steps);
+  const ports = { parser: scriptedParser(steps), arguments: scriptedJudge(steps) };
   let state = start;
   for (const step of steps) {
     const hint = currentHint(world, state)?.id ?? '-';
     if (hints && hints.at(-1) !== hint) hints.push(hint);
-    const r = await runTurn(world, state, step.say, { parser });
+    const r = await runTurn(world, state, step.say, ports);
     expect(r.understood, step.say).toBe(true);
     step.check?.(r);
     const scene = sceneName(r.location.scene ?? '') ?? '-';
@@ -1130,6 +1142,50 @@ describe('akt II: ślepe uliczki i czas', () => {
       },
     ], await atStation());
     expect(state.flags['k_uwolniony']).toBe(true);
+  });
+
+  it('dwa argumenty w rozmowie zdejmują BORNIT-owi maskę, a gra kończy się tak samo', async () => {
+    const say = action('zapytaj', { object: 'terminal' });
+    const caught = await play([
+      ...GATE, ...LIFT, ...QUAKE, ...HALL,
+      // Bez powitania BORNIT jeszcze nie skłamał, więc pierwsze słowa się nie liczą.
+      { say: 'rury nie odpukują', cmd: say, argument: 'pukanie', check: (r) => expect(all(r)).toContain('Jestem BORNIT.') },
+      // Gracz jeszcze nie pukał, więc nie ma podstaw.
+      { say: 'ktoś odpukuje zza ściany', cmd: say, argument: 'pukanie', check: (r) => expect(r.texts[0]?.voice).toBe(true) },
+      { say: 'zapukaj w ścianę', cmd: action('zapukaj') },
+      {
+        say: 'pukałem i ktoś odpukał', cmd: action('zapytaj', { object: 'terminal', topic: 'pukanie' }), argument: 'pukanie',
+        check: (r) => {
+          expect(r.texts).toEqual([expect.objectContaining({ key: 't.terminal.wykret_pukanie', voice: false, speaker: 'terminal' })]);
+          expect(r.state.flags['maska_opadla']).toBeUndefined();
+        },
+      },
+      { say: 'to samo jeszcze raz: ktoś odpukał', cmd: say, argument: 'pukanie', check: (r) => expect(r.state.flags['maska_opadla']).toBeUndefined() },
+      {
+        say: 'K. napisał, że nie wrócił', cmd: action('powiedz', { object: 'terminal', topic: 'k' }), argument: 'list_k',
+        check: (r) => {
+          expect(r.texts.map((t) => t.key)).toEqual(['t.terminal.przyznaje']);
+          expect(r.state.flags).toMatchObject({ maska_opadla: true, bornit_przylapany: true });
+          expect(currentPhase(world, r.state, 'terminal')?.id).toBe('przylapany');
+        },
+      },
+      {
+        // Przyłapany nie wraca do kłamstwa „Wyjechał tydzień temu”.
+        say: 'to gdzie jest K.?', cmd: action('zapytaj', { object: 'terminal', topic: 'k' }),
+        check: (r) => {
+          expect(r.texts[0]?.voice).toBe(true);
+          const facts = revealedFacts(world, r.state, 'terminal').map((f) => f.id);
+          expect(facts).toContain('telefony_przylapany');
+          expect(facts).not.toContain('k');
+          expect(facts).not.toContain('pukanie');
+        },
+      },
+      ...LAB.slice(1, 5),
+    ], await atStation());
+    // Po uwolnieniu K. BORNIT mówi już wszystko, niezależnie od drogi.
+    expect(currentPhase(world, caught, 'terminal')?.id).toBe('otwarta_gra');
+    const end = await play([...LAB.slice(5), ...FREE, CLIMB], caught);
+    expect(end.flags).toMatchObject({ zakonczenie_wolny: true, k_wyprowadzony: true, wydruki_wyniesione: true });
   });
 
   it('woda po 60 turach zalewa dolne przejście koło kolumny 19, zostaje droga górą', async () => {

@@ -14,5 +14,6 @@ export * from './knowledge.ts';
 export * from './npc.ts';
 export * from './scope.ts';
 export * from './rules.ts';
+export * from './arguments.ts';
 export * from './turn.ts';
 export * from './validate.ts';

@@ -149,16 +149,16 @@ Najpierw eksperyment, dopiero potem gra.
 
 **Decyzja Pawła:** idziemy dalej, jeśli fałszywych zaliczeń jest najwyżej 5%, a trafne argumenty są rozpoznawane w co najmniej 85%.
 
-Wynik (`docs/uproszczenie.md`): osobne pytanie o każdy argument, 100% rozpoznanych i 3,7% fałszywych zaliczeń na zestawie kontrolnym, 0,68 s. Czeka na decyzję Pawła.
+Wynik (`docs/uproszczenie.md`): osobne pytanie o każdy argument, 100% rozpoznanych i 3,7% fałszywych zaliczeń na zestawie kontrolnym, 0,68 s. Paweł wybrał zasadę dwóch argumentów.
 
 **7b. W grze**
 
-- [ ] Argumenty to dane w `npcs.json`: `id`, pytanie dla modelu, warunek `when` (gracz zna potrzebne fakty) i efekty.
-- [ ] `classify` działa **przed** odpowiedzią BORNIT-a, żeby zmiana fazy była widoczna od razu.
-- [ ] Trafiony argument ustawia flagę i pokazuje tekst autorski.
-- [ ] Dotychczasowe drogi do `maska_opadla` zostają (wydruki, uwolnienie K., płytka, zawór), a rozmowa jest kolejną.
-- [ ] Po 3 nieudanych próbach albo bez Ollamy gracz dostaje zwykłą listę tematów.
-- [ ] Dodaj przejście tą drogą do `walkthrough.spec.ts` na atrapie `classify`.
+- [x] Argumenty to dane w `npcs.json`: `id`, pytanie dla modelu, warunek `when` (gracz zna potrzebne fakty) i efekty.
+- [x] `classify` działa **przed** odpowiedzią BORNIT-a, żeby zmiana fazy była widoczna od razu.
+- [x] Trafiony argument ustawia flagę i pokazuje tekst autorski.
+- [x] Dotychczasowe drogi do `maska_opadla` zostają (wydruki, uwolnienie K., płytka, zawór), a rozmowa jest kolejną.
+- [x] Po 3 nieudanych próbach albo bez Ollamy gracz dostaje zwykłą listę tematów. **Pominięte decyzją Pawła:** gra nie ma takiej listy, rozmowa toczy się dalej zwyczajnie.
+- [x] Dodaj przejście tą drogą do `walkthrough.spec.ts` na atrapie `classify`.
 
 ## Etap 8. Porządki
 

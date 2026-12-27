@@ -1,5 +1,6 @@
 // Pętla tury: jedyne miejsce, gdzie składa się tura. Polecenie gracza rozumie parser
 // (port, w grze szybki parser, a po nim Bielik), a silnik sprawdza jego odpowiedź, zanim cokolwiek zmieni.
+import { countArgument, openArguments, type ArgumentPort, type ArgumentVerdict } from './arguments.ts';
 import { currentAmbient } from './audio.ts';
 import { checkAll, normalizeValue } from './conditions.ts';
 import { takeHint } from './hints.ts';
@@ -56,6 +57,8 @@ export interface ParserPort {
 
 export interface TurnPorts {
   parser: ParserPort;
+  /** Bez niego argumenty przeciw postaciom się nie liczą, a rozmowa toczy się zwyczajnie. */
+  arguments?: ArgumentPort | null;
 }
 
 export interface TurnResult {
@@ -64,6 +67,8 @@ export interface TurnResult {
   understood: boolean;
   command: Command | null;
   parse: ParseResult | null;
+  /** Ocena argumentów, gdy silnik o nią pytał, do diagnostyki. */
+  verdict?: ArgumentVerdict;
   texts: TurnText[];
   location: { id: Id; name: string; scene: string | null; ambient: Id | null };
   /** Czy gracz zmienił lokację w tej turze. */
@@ -218,12 +223,29 @@ function namesItem(world: World, id: Id, value: string | null): boolean {
   return item !== undefined && [item.name, item.acc, ...item.aliases].some((n) => normalizeValue(n) === v);
 }
 
-/** Wykonuje zrozumianą komendę. Synchronicznie i deterministycznie, bez LLM. */
-export function applyCommand(world: World, before: GameState, raw: Command, parse: ParseResult | null = null): TurnResult {
+/** Komenda z parsera sprawdzona względem zasięgu, z poprawionymi rolami. */
+function readyCommand(world: World, state: GameState, raw: Command): Command {
+  return exitVia(world, state, normalizeRoles(world, sanitizeCommand(world, buildScope(world, state), raw)));
+}
+
+/** Do kogo gracz mówi: postać z polecenia albo bieżący rozmówca. Null, gdy polecenie to nie rozmowa. */
+function addressee(world: World, state: GameState, cmd: Command): Id | null {
+  if (cmd.intent !== 'akcja' || !TALK_VERBS.includes(cmd.verb ?? '')) return null;
+  const object = cmd.object ?? talkPartner(world, state);
+  return object !== null && object in world.npcs ? object : null;
+}
+
+/**
+ * Wykonuje zrozumianą komendę. Synchronicznie i deterministycznie, bez LLM.
+ * `argument`: argument przeciw rozmówcy rozpoznany w słowach gracza (`TurnPorts.arguments`).
+ */
+export function applyCommand(
+  world: World, before: GameState, raw: Command, parse: ParseResult | null = null, argument: Id | null = null,
+): TurnResult {
   const state = cloneState(before);
   const out = new TurnOutput(world, state);
   if (before.ended !== null) return afterEnd(world, before, out, parse);
-  const cmd = exitVia(world, before, normalizeRoles(world, sanitizeCommand(world, buildScope(world, before), raw)));
+  const cmd = readyCommand(world, before, raw);
   const done = (understood: boolean) => result(world, before, state, out, { understood, command: cmd, parse });
 
   if (cmd.intent === 'meta') {
@@ -267,11 +289,14 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
     out.reply(SYS.notHere);
   } else {
     // „Zapytaj” i „powiedz” bez obiektu w trakcie rozmowy to wypowiedź do rozmówcy.
-    const talking = TALK_VERBS.includes(cmd.verb ?? '');
-    const object = talking && cmd.object === null ? talkPartner(world, state) : cmd.object;
+    const listener = addressee(world, state, cmd);
+    const object = listener ?? cmd.object;
     const match = { verb: cmd.verb ?? '', object, tool: cmd.tool, target: cmd.target, value: cmd.value, topic: cmd.topic };
-    if (talking && object !== null && object in world.npcs) startTalk(world, state, object, out);
-    if (!runRules(world, state, match, out)) defaultAction(world, state, match, out);
+    // Argument przeciw rozmówcy ma pierwszeństwo przed regułami tematów („To rury”).
+    const said = listener !== null ? openArguments(world, before, listener).find((a) => a.id === argument) : undefined;
+    if (listener !== null) startTalk(world, state, listener, out);
+    if (listener !== null && said) countArgument(world, state, listener, said, out);
+    else if (!runRules(world, state, match, out)) defaultAction(world, state, match, out);
   }
 
   // Po powrocie do punktu zapisu stan jest już stanem po tamtej turze: czas i zdarzenia nie idą dalej.
@@ -283,7 +308,7 @@ export function applyCommand(world: World, before: GameState, raw: Command, pars
   return done(true);
 }
 
-/** Pełna tura: polecenie gracza → parser (port) → silnik. */
+/** Pełna tura: polecenie gracza → parser (port) → ocena argumentów (port, tylko gdy jest co oceniać) → silnik. */
 export async function runTurn(world: World, state: GameState, input: string, ports: TurnPorts): Promise<TurnResult> {
   const text = input.trim();
   const out = new TurnOutput(world, state);
@@ -301,7 +326,12 @@ export async function runTurn(world: World, state: GameState, input: string, por
     out.sys(SYS.notUnderstood);
     return result(world, state, state, out, { understood: false, command: null, parse });
   }
-  return applyCommand(world, state, parse.command, parse);
+  const listener = ports.arguments ? addressee(world, state, readyCommand(world, state, parse.command)) : null;
+  const candidates = listener !== null ? openArguments(world, state, listener) : [];
+  const prompt = listener !== null ? world.npcs[listener]?.arguments?.prompt : undefined;
+  if (!ports.arguments || prompt === undefined || candidates.length === 0) return applyCommand(world, state, parse.command, parse);
+  const verdict = await ports.arguments.find(text, prompt, candidates);
+  return { ...applyCommand(world, state, parse.command, parse, verdict.ok ? verdict.id : null), verdict };
 }
 
 /** Pomocnik dla testów i atrap: komenda akcji z samymi potrzebnymi polami. */

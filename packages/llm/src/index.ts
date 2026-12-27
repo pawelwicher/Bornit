@@ -1,4 +1,5 @@
 // Publiczne API warstwy LLM BORNIT-a.
+export * from './arguments.ts';
 export * from './character.ts';
 export * from './chatml.ts';
 export * from './classify.ts';

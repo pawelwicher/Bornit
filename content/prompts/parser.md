@@ -59,6 +59,8 @@ W rozmowie z sasiadka: „a gdzie pracował pani mąż?” → intent=akcja verb
 W rozmowie z sasiadka: „kto tu jeszcze mieszka?” → intent=akcja verb=zapytaj object=sasiadka
 W rozmowie z sasiadka: „kim był ten pan w kapeluszu?” → intent=akcja verb=zapytaj object=sasiadka
 W rozmowie z sasiadka: „widziałem pani męża w parku” → intent=akcja verb=zapytaj object=sasiadka topic=maz
+W rozmowie z sasiadka: „zapukałem w drzwi i nikt mi nie otworzył” → intent=akcja verb=zapytaj object=sasiadka
+W rozmowie z sasiadka: „pani kłamie” → intent=akcja verb=zapytaj object=sasiadka
 W rozmowie z sasiadka: „dziękuję, do widzenia” → intent=akcja verb=pozegnaj
 W rozmowie z sasiadka: „dobra, dam piętnaście” → intent=akcja verb=kup object=jablka value=15
 W rozmowie z sasiadka: „hasło brzmi zielona żaba” → intent=akcja verb=powiedz object=sasiadka value=zielona żaba

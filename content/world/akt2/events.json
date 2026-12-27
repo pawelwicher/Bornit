@@ -67,7 +67,7 @@
   {
     "id": "k_uwolniony",
     "when": ["at:zamknieta_komora", "!flag:k_uwolniony"],
-    "effects": [{ "setFlag": "k_uwolniony" }, { "setFlag": "maska_opadla" }, { "follow": "k" }, { "say": { "npc": "k", "text": "t.k.wita" } }]
+    "effects": [{ "setFlag": "k_uwolniony" }, { "setFlag": "maska_opadla" }, { "clearFlag": "bornit_przylapany" }, { "follow": "k" }, { "say": { "npc": "k", "text": "t.k.wita" } }]
   },
   {
     "id": "zapis_k",

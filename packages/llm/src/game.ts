@@ -2,8 +2,9 @@
 // Wszystko poza wolną rozmową (voice) idzie na ekran dosłownie, także kwestie postaci z reguł.
 // Wspólne dla gry w terminalu (tools/play-cli.ts) i serwera gry (apps/server).
 import {
-  isVoiced, rememberTalk, runTurn, spokenWords, startGame, type GameState, type ParserPort, type TurnResult, type TurnText, type TurnTextKind, type World,
+  isVoiced, rememberTalk, runTurn, spokenWords, startGame, type ArgumentPort, type GameState, type ParserPort, type TurnResult, type TurnText, type TurnTextKind, type World,
 } from '@bornit/engine';
+import { LlmArguments } from './arguments.ts';
 import { Characters, type ScreenEvent } from './character.ts';
 import type { LlmConfig } from './config.ts';
 import type { OllamaClient } from './ollama.ts';
@@ -15,7 +16,7 @@ export interface GamePrompts {
   parser: string;
   /** Wspólny szablon postaci (postac.md). */
   character: string;
-  /** Opisy faz postaci: ścieżka z npcs.json (np. `prompts/henryk.md`) → treść. */
+  /** Opisy faz postaci i ocena argumentów: ścieżka z npcs.json (np. `prompts/henryk.md`) → treść. */
   personas: Record<string, string>;
 }
 
@@ -23,6 +24,8 @@ export interface GameLlm {
   parser: ParserPort;
   /** Bez postaci gra pokazuje same teksty autorskie, także w wolnej rozmowie. */
   characters: Characters | null;
+  /** Bez oceny argumentów rozmowa toczy się zwyczajnie. */
+  arguments?: ArgumentPort;
 }
 
 /** Parser i postacie z ustawieniami z config.ts. */
@@ -35,6 +38,7 @@ export function createGameLlm(client: OllamaClient, config: LlmConfig, prompts: 
       firstTokenTimeoutMs: config.speechFirstTokenTimeoutMs,
       totalTimeoutMs: config.speechTotalTimeoutMs,
     }),
+    arguments: new LlmArguments(client, { prompts: prompts.personas, timeoutMs: config.parserTimeoutMs }),
   };
 }
 
@@ -49,7 +53,7 @@ export type TurnEvent = { type: 'result'; result: TurnResult } | ScreenEvent;
  * Postać, która pisze na ekranie (`uppercase`), mówi tu wielkimi literami; jej pamięć zostaje zwykła.
  */
 export async function* playTurn(world: World, state: GameState, input: string | null, llm: GameLlm, signal?: AbortSignal): AsyncGenerator<TurnEvent, GameState> {
-  const result = input === null ? startGame(world, state) : await runTurn(world, state, input, { parser: llm.parser });
+  const result = input === null ? startGame(world, state) : await runTurn(world, state, input, { parser: llm.parser, arguments: llm.arguments ?? null });
   yield { type: 'result', result };
   const story = tellTurn(world, result, input ?? '', llm.characters, signal);
   try {
@@ -112,6 +116,10 @@ export function describeResult(r: TurnResult): string[] {
     const cost = [p.ms !== undefined ? `${p.ms} ms` : null, p.ok && p.promptTokens ? `${p.promptTokens} tok.` : null]
       .filter(Boolean).join(', ');
     lines.push(`[parser ${cost}] ${p.ok ? (p.raw ?? '') : `${p.reason}: ${p.detail ?? ''}`}`);
+  }
+  if (r.verdict) {
+    const v = r.verdict;
+    lines.push(`[argumenty ${v.ms ?? '–'} ms] ${v.ok ? (v.id ?? 'brak') : `${v.reason}: ${v.detail ?? ''}`}`);
   }
   if (r.command) {
     const c = r.command;

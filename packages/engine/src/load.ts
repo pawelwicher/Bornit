@@ -85,6 +85,9 @@ export function loadWorld(bundle: ContentBundle): World {
     farewell: d.farewell ?? null,
     memory: d.memory?.lastExchanges ?? DEFAULT_MEMORY,
     topics: (d.topics ?? []).map((t) => ({ id: t.id, name: t.name, aliases: t.aliases ?? [], when: t.when ?? [] })),
+    arguments: d.arguments
+      ? { ...d.arguments, when: d.arguments.when ?? [], list: d.arguments.list.map((a) => ({ ...a, when: a.when ?? [] })) }
+      : null,
     phone: d.phone ?? false,
     uppercase: d.uppercase ?? false,
   })));
