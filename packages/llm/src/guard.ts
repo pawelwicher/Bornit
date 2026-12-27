@@ -22,9 +22,10 @@ export interface GuardContext {
   maxChars: number;
   /**
    * Ceny handlarza: kwota poniżej `floor` (jego bieżącej ceny) to obietnica, której silnik nie
-   * dotrzyma, chyba że jest w `allowed` (kwota ze słów gracza, cena innej rzeczy).
+   * dotrzyma, chyba że jest w `known` (cena innej rzeczy). Kwotę ze słów gracza (`offered`) wolno
+   * powtórzyć („Za tysiąc? Żartujesz”), ale nie wolno się na nią zgodzić.
    */
-  prices: { floor: number; allowed: Set<number> } | null;
+  prices: { floor: number; known: Set<number>; offered: Set<number> } | null;
   /** Nagłówki promptu postaci (`promptLabels`): zdanie, które się od nich zaczyna, recytuje prompt. */
   labels: RegExp | null;
 }
@@ -52,7 +53,8 @@ export function guardContext(
     maxChars: MAX_CHARS,
     prices: trade && speaker ? {
       floor: trade.floor,
-      allowed: new Set([...trade.known, ...amountsIn(speaker.input).map((a) => a.value)]),
+      known: new Set(trade.known),
+      offered: new Set(amountsIn(speaker.input).map((a) => a.value)),
     } : null,
     labels,
   };
@@ -72,6 +74,13 @@ export function promptLabels(template: string): RegExp | null {
 
 /** Kwota, którą słuchacz weźmie za cenę: z walutą albo mnożnikiem („tysiąc”) albo od stu w górę. */
 const looksLikePrice = (a: { value: number; money: boolean }) => a.money || a.value >= 100;
+/** „Za złotówkę” i „za darmo” nie są liczbami, a znaczą cenę poniżej każdej ceny. */
+const FOR_NOTHING = /(?<!\p{L})(złotówk(ę|a|i)|darmo|friko)(?!\p{L})/iu;
+/** Zgoda na cenę: „niech będzie”, „sprzedam ci”, „kamień jest twój”. */
+const AGREES = /(?<!\p{L})(niech (ci )?będzie|zgoda|umowa stoi|stoi|bierz|weź|zabieraj|sprzedam|sprzedaję|oddam|oddaję|odstąpię|dam ci|ci dam|(jest|będzie) (już )?tw(ój|oja|oje))(?!\p{L})/iu;
+/** Odmowa albo drwina w tym samym zdaniu: „za złotówkę to ci go nie sprzedam”, „sprzedam ci najwyżej tranzystor”. */
+const REFUSES = /(?<!\p{L})(nie|najwyżej|żart\p{L}*)(?!\p{L})|\?/iu;
+const agrees = (sentence: string) => AGREES.test(sentence) && !REFUSES.test(sentence);
 
 // ---------- Odmiana ----------
 
@@ -83,6 +92,8 @@ const looksLikePrice = (a: { value: number; money: boolean }) => a.money || a.va
 function wordPattern(word: string): string {
   const w = word.toLocaleLowerCase('pl-PL');
   if (/^\p{N}+$/u.test(w) || w.length <= 2) return escapeRe(w);
+  // „Puszka” odmienia się na „puszki”, „puszce” i „puszek”. Sam rdzeń „pusz” łapałby też „puszczę”.
+  if (/[^aeiouyąęó]ka$/u.test(w) && w.length > 4) return `${escapeRe(w.slice(0, -2))}(k\\p{L}{0,4}|ce|ek)`;
   // Słowo z czterech liter zakończone spółgłoską („plan”, „list”) odmienia się przez końcówkę
   // („planu”, „planie”), więc rdzeń to całe słowo. Rdzeń z trzech liter łapałby „plac” i „plaster”.
   const short = w.length <= 4 && !/[aeiouyąęó]$/u.test(w);
@@ -147,9 +158,13 @@ export function checkSentence(sentence: string, ctx: GuardContext, shownChars = 
     if (i >= 0) return { ok: false, reason: 'nieodkryte', detail: `${thing.id} („${thing.names[i]}”)` };
   }
   if (ctx.prices) {
-    const { floor, allowed } = ctx.prices;
-    const low = amountsIn(sentence).find((a) => looksLikePrice(a) && a.value < floor && !allowed.has(a.value));
+    const { floor, known, offered } = ctx.prices;
+    const deal = agrees(sentence);
+    const low = amountsIn(sentence).find((a) =>
+      looksLikePrice(a) && a.value < floor && !known.has(a.value) && (deal || !offered.has(a.value)));
     if (low) return { ok: false, reason: 'cena', detail: `${low.value} poniżej ceny ${floor}` };
+    const nothing = deal ? FOR_NOTHING.exec(sentence) : null;
+    if (nothing) return { ok: false, reason: 'cena', detail: `„${nothing[0]}” poniżej ceny ${floor}` };
   }
   if (!ALLOWED.test(sentence)) {
     const bad = [...sentence].find((c) => !ALLOWED.test(c)) ?? '';

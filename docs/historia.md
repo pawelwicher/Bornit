@@ -53,7 +53,7 @@ Zapis kolejnych kroków budowy BORNIT-a, przeniesiony 27 grudnia 2026 z `CLAUDE.
 
 ## Uproszczenie warstwy LLM
 
-Plan z zadaniami jest w `PLAN.md`, a pomiary i decyzje każdego etapu w `docs/uproszczenie.md`. Wszystko powstało 27 grudnia 2026 na gałęzi `uproszczenie-llm`.
+Plan z zadaniami jest w `PLAN.md`, a pomiary i decyzje każdego etapu w `docs/uproszczenie.md`. Wszystko powstało 27 grudnia 2026 na gałęzi `uproszczenie-llm`, scalonej potem z `main`.
 
 | Etap | Co się zmieniło | Commit |
 | --- | --- | --- |
@@ -65,6 +65,7 @@ Plan z zadaniami jest w `PLAN.md`, a pomiary i decyzje każdego etapu w `docs/up
 | 5 | Lżejszy strażnik, testy rozmów niezależne od niego, zdania oznaczone ręcznie. | `83d02f9` |
 | 6 | Pominięty decyzją Pawła (podpowiedzi bez zmian). `classify` wydzielone z parsera. | `7b96700` |
 | 7 | Eksperyment (7a) i argumenty przeciw BORNIT-owi w grze (7b). Poprawka promptu Henryka. | `7e2e9fc`, `aadc1cb`, `8f76761` |
-| 8 | Porządki w kodzie i dokumentach, porównanie z punktem odniesienia. | |
+| 8 | Porządki w kodzie i dokumentach, porównanie z punktem odniesienia. | `85eda1e` |
+| po 8 | Zenek nie zgadza się na cenę gracza („za złotówkę”) i rzadziej wymaga poprawek strażnika. | |
 
 Drugiego modelu jako sędziego wypowiedzi nie ma: karta mieści jeden model (decyzja Pawła).

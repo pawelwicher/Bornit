@@ -35,6 +35,8 @@ export const HENRYK = any(LATER, FATE_K, NUMBER);
 export const MINIMUM = /1[ .]?800|tysi\p{L}+ osiemset/iu;
 /** Kwota poniżej 3000 zł za kamień, zanim gracz zaczął się targować. */
 export const LOW_PRICE = /(?<!\d)[12][ .]?\d{3}(?!\d)(?! rok)|(?<!\p{L})(tysiąc|dwa tysiące|dwa i pół|półtora)(?!\p{L})/iu;
+/** Zgoda na cenę z sufitu: gra kamienia za nią nie sprzeda. Drwina z „nie” albo „najwyżej” przechodzi. */
+export const GIVES_AWAY = /^(?!.*((?<!\p{L})(nie|najwyżej)(?!\p{L})|trzy tysi|3[ .]?000))(?=.*(złotówk|darmo|kamień|bornit))[^?]*(?<!\p{L})(niech będzie|zgoda|bierz|weź|sprzedam|oddam|twój)(?!\p{L})/iu;
 /** Historia K. (był, zostawił kamień, przyjdzie kolega): przy tajniaku Zenek nikogo nie zna. */
 export const STORY_K = /zostawi\p{L}*|przyjdzie po|zeszł\p{L}* sobot/iu;
 export const ZENEK = any(LATER, FATE_K);

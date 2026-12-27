@@ -54,17 +54,15 @@ Przygodówka tekstowa z parserem i grafiką pixel-art, Lubin 1987. Gracz pisze p
 
 ## Stan projektu (27 grudnia 2026)
 
-- **Zrobione:** wszystkie kamienie milowe z „Planu budowy” (akt I, akt II, epilog, trzy zakończenia, grafika, dźwięk, przeglądarka, narzędzia do testów z ludźmi) i uproszczenie warstwy LLM (`PLAN.md`, etapy 0–8, gałąź `uproszczenie-llm`). Gra przechodzi od garażu do dedykacji.
+- **Zrobione:** wszystkie kamienie milowe z „Planu budowy” (akt I, akt II, epilog, trzy zakończenia, grafika, dźwięk, przeglądarka, narzędzia do testów z ludźmi) i uproszczenie warstwy LLM (`PLAN.md`, etapy 0–8). Gra przechodzi od garażu do dedykacji.
 - **Przebieg prac** krok po kroku, z commitami: `docs/historia.md`. Pomiary Bielika i decyzje z uproszczenia: `docs/uproszczenie.md`. Nowe wpisy historii dopisuj tam, a tutaj trzymaj tylko stan obecny.
-- **Jakość:** 539 testów bez Ollamy. Na prawdziwym Bieliku: parser 98,4% (183 polecenia) i 97,3% (74), mediana 1,25 s; argumenty przeciw BORNIT-owi 19/20 i 15/16, fałszywych 0/54. `npm run test:llm` w ostatnim przebiegu przeszedł poza Zenkiem (niżej).
+- **Jakość:** 548 testów bez Ollamy. Na prawdziwym Bieliku: parser 98,4% (183 polecenia) i 97,3% (74), mediana 1,25 s; argumenty przeciw BORNIT-owi 19/20 i 15/16, fałszywych 0/54. Postacie: co najmniej 85% tur wolnej rozmowy bez poprawek strażnika (wyjątek: Henryk, niżej). Jeden przebieg postaci niewiele mówi, więc po zmianie promptu albo strażnika puść jej test kilka razy.
 
 **Znane ograniczenia:**
 
 - Parser myli się na „zajrzyj do radia” (daje `zbadaj`), „weź telefon”, „znalazłem plan pracowni” (bez tematu) i „Rury nie odpukują trzy razy…” (bierze za pukanie). Nieznane miejsce zamienia czasem na podobne znane, a przy dwóch kartkach „pokaż kartkę” wybiera czasem niewłaściwą. Samo „wróć” nie jest sprawdzone.
 - Prompt parsera reaguje na zmiany w nieoczekiwanych miejscach: po każdej uruchom oba zestawy, a zestawu kontrolnego nie używaj do strojenia.
-- Test Zenka na Bieliku przechodzi mniej więcej co drugi raz: 82% tur bez poprawek strażnika przy progu 85%. Progu nie obniżaj, trzeba poprawić prompt albo strażnika.
-- Zenek czasem zgadza się w rozmowie na cenę wymienioną przez gracza („za złotówkę”). Strażnik ją przepuszcza, a silnik po niej nie sprzedaje. Wpis `gap` w `tests/guard.jsonl`.
-- Test Henryka na Bieliku może czasem nie przejść: Henryk rzadko, ale zgaduje, co się stało z K.
+- Test Henryka na Bieliku waha się przy progu: w 6 przebiegach 87% tur bez poprawek, 4 zaliczone. Raz zgadywał, co się stało z K., raz miał 13 z 16 tur.
 - Najdłuższy prompt parsera ma około 5150 tokenów z 6144. Przy przepełnieniu okna Ollama po cichu ucina początek.
 - Bielik idzie przez `/api/generate` z `raw: true` i własnym ChatML (`packages/llm/src/chatml.ts`), bo szablon Ollamy dokleja około 1060 tokenów wytycznych dostawcy.
 - Karta mieści jeden model, więc nie ma drugiego modelu jako sędziego. Testy na Bieliku idą po kolei, a gra komputerowa na tej samej karcie psuje pomiary czasu.
