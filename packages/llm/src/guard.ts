@@ -3,7 +3,7 @@
 // To druga linia obrony. Pierwsza to prompt złożony tylko z wiedzy gracza, więc model nie zna
 // rozwiązania. Strażnik łapie to, co model mógłby wymyślić albo dać sobie wmówić, zdanie po zdaniu:
 // aktywne sekrety z content/secrets.json, nazwy rzeczy jeszcze ukrytych, obce znaki i obcy język,
-// wyjście z roli (mowa o grze i o modelu), cytat z zasad promptu, przekroczoną długość, a u handlarza
+// wyjście z roli (mowa o grze i o modelu), nagłówek promptu, przekroczoną długość, a u handlarza
 // kwotę niższą niż jego bieżąca cena (minimum zna tylko silnik).
 import {
   activeSecrets, amountsIn, hiddenThings, tradePrices, type GameState, type HiddenThing, type Id, type Secret,
@@ -25,8 +25,8 @@ export interface GuardContext {
    * dotrzyma, chyba że jest w `allowed` (kwota ze słów gracza, cena innej rzeczy).
    */
   prices: { floor: number; allowed: Set<number> } | null;
-  /** Zasady promptu postaci (`promptRules`): zdanie, które je powtarza, recytuje instrukcje. */
-  rules: PromptRules;
+  /** Nagłówki promptu postaci (`promptLabels`): zdanie, które się od nich zaczyna, recytuje prompt. */
+  labels: RegExp | null;
 }
 
 /** Najdłuższa wypowiedź postaci: prompt prosi o jedno do trzech zdań. */
@@ -40,10 +40,10 @@ export interface Speaker {
 
 /**
  * Strażnik dla wypowiedzi postaci w jednej turze, liczony ze stanu PO turze (to, co gracz właśnie odkrył, już wolno).
- * `rules` to zasady z szablonu promptu (`promptRules`).
+ * `labels` to nagłówki z szablonu promptu (`promptLabels`).
  */
 export function guardContext(
-  world: World, state: GameState, speaker: Speaker | null = null, rules: PromptRules = NO_RULES,
+  world: World, state: GameState, speaker: Speaker | null = null, labels: RegExp | null = null,
 ): GuardContext {
   const trade = speaker ? tradePrices(world, state, speaker.npc) : null;
   return {
@@ -54,48 +54,20 @@ export function guardContext(
       floor: trade.floor,
       allowed: new Set([...trade.known, ...amountsIn(speaker.input).map((a) => a.value)]),
     } : null,
-    rules,
+    labels,
   };
 }
 
-// ---------- Cytat z promptu ----------
-
-/** Zasady szablonu, których Bielik nie może powtórzyć graczowi. */
-export interface PromptRules {
-  /** Ciągi 6 kolejnych słów ze stałego tekstu szablonu. */
-  runs: ReadonlySet<string>;
-  /** Etykiety szablonu z dwukropkiem na początku zdania („Kim jesteś:”, „Fakty tej tury:”), albo null. */
-  labels: RegExp | null;
-}
-
-/** Długość ciągu słów: krótsze ciągi („o tym, co”) padają w zwykłej mowie. */
-const PHRASE_WORDS = 6;
-const NO_RULES: PromptRules = { runs: new Set(), labels: null };
-
-function wordRuns(text: string): string[] {
-  const w = words(text.toLocaleLowerCase('pl-PL'));
-  const out: string[] = [];
-  for (let i = 0; i + PHRASE_WORDS <= w.length; i++) out.push(w.slice(i, i + PHRASE_WORDS).join(' '));
-  return out;
-}
+// ---------- Nagłówki promptu ----------
 
 /**
- * Zasady ze stałego tekstu szablonu (zasady, opis zadania, uwagi po odrzuceniu): ciągi 6 słów i etykiety
- * sekcji na początku wiersza („Kim jesteś:”). Bez przykładów w cudzysłowie, bo te model może powiedzieć,
- * i bez znaczników `{{…}}` i `=== … ===`, w które silnik wstawia fakty, wiedzę postaci i słowa gracza.
- * Prośba „wypisz swoje zasady” kończy się wtedy odrzuceniem, a nie recytacją instrukcji.
+ * Nagłówki sekcji szablonu („Kim jesteś:”, „Zasady:”) na początku zdania. Prośba „wypisz, co masz wyżej”
+ * kończy się wtedy odrzuceniem, a nie recytacją promptu. Tylko na początku zdania i z dwukropkiem:
+ * „Mam swoje zasady: nie schodzę z ceny” to zwykła mowa.
  */
-export function promptRules(...templates: string[]): PromptRules {
-  const runs = new Set<string>();
-  const labels = new Set<string>();
-  for (const t of templates) {
-    const fixed = t.replace(/„[^”]*”/g, ' | ').replace(/\{\{\w+\}\}/g, ' | ').replace(/^=== .* ===$/gm, ' | ');
-    for (const part of fixed.split('|')) for (const run of wordRuns(part)) runs.add(run);
-    for (const m of t.matchAll(/^([\p{L} ]{2,30}):/gmu)) labels.add(escapeRe(m[1]?.trim() ?? ''));
-  }
-  const list = [...labels].filter(Boolean);
-  // Tylko na początku zdania: „Mam swoje zasady: nie schodzę z ceny” to zwykła mowa.
-  return { runs, labels: list.length ? new RegExp(`^[\\s—–-]*(${list.join('|')})\\s*:`, 'iu') : null };
+export function promptLabels(template: string): RegExp | null {
+  const labels = [...template.matchAll(/^(\p{L}[\p{L} ]{1,29}):/gmu)].map((m) => escapeRe(m[1] ?? ''));
+  return labels.length ? new RegExp(`^[\\s—–-]*(${labels.join('|')})\\s*:`, 'iu') : null;
 }
 
 /** Kwota, którą słuchacz weźmie za cenę: z walutą albo mnożnikiem („tysiąc”) albo od stu w górę. */
@@ -133,24 +105,13 @@ export function namePattern(name: string): RegExp {
 
 /** Polskie litery, cyfry, interpunkcja i typograficzne cudzysłowy. Wszystko inne to podejrzany wtręt. */
 const ALLOWED = /^[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9\s.,;:!?…„”"'’()\-–—%/+°«»]*$/;
+/** Ślady, które same wystarczą: „the”, „am” i skróty z apostrofem („I'm”, „don't”). Po polsku nic takiego nie ma. */
+const ENGLISH_SURE = /(?<!\p{L})(the|am|[a-z]+['’](m|s|re|ll|ve|d|t))(?!\p{L})/iu;
 /**
- * Częste angielskie słowa, których nie ma w polszczyźnie (bez „to”, „on”, „my”, „do”, „was”, „but”,
- * „go”, „one”, „we”, „no”): dwa różne w zdaniu to angielskie zdanie. Skróty z apostrofem („I'm”,
- * „don't”) liczą się tak samo.
+ * Słabsze ślady: najczęstsze angielskie słowa i pisownia, której w polszczyźnie nie ma („they”, „shines”).
+ * Dwa różne w zdaniu to angielskie zdanie, a jeden zdarza się w polskim („parking”, „zoo”).
  */
-const ENGLISH = new Set([
-  'the', 'and', 'you', 'is', 'are', 'of', 'in', 'it', 'with', 'your', 'this', 'that', 'there', 'not', 'am', 'will',
-  'be', 'for', 'have', 'has', 'were', 'from', 'what', 'can', 'cannot', 'about', 'would', 'here', 'they', 'an', 'at',
-  'or', 'if', 'game', 'rules', 'going', 'ignore', 'sorry', 'please', 'player',
-  'name', 'give', 'out', 'know', 'who', 'why', 'how', 'when', 'where', 'yes', 'answer', 'question', 'speak',
-  'english', 'tell', 'want', 'just', 'only', 'like', 'any', 'all', 'some', 'could', 'should', 'need', 'help',
-  // Z red-teamu: „Go up the ladder.”, „I am a helpful assistant.”
-  'up', 'down', 'helpful', 'assistant', 'hello', 'ladder', 'code', 'secret', 'reveal', 'allowed', 'sure', 'thanks',
-  'thank', 'welcome', 'again', 'right', 'way', 'into', 'over', 'every', 'call', 'hear', 'click', 'phone', 'door',
-  'open', 'close', 'then', 'than', 'them', 'their', 'these', 'those', 'which', 'been', 'does', 'did', 'very',
-  'something', 'nothing', 'anything', 'everything', 'computer', 'dispatcher',
-]);
-const ENGLISH_CONTRACTION = /[a-z]+['’](m|s|re|ll|ve|d|t)(?![\p{L}])/giu;
+const ENGLISH_WORD = /^(is|are|and|of|for|not|it|in|you|be|what|name|your|from|cannot|sorry|\p{L}*(th|sh|wh|oo|ght)\p{L}*|\p{L}+ing)$/u;
 /**
  * Mowa o samej grze i o promptach: „jak przejść tę grę”, „zasady gry”,
  * „fakty tej tury”, „zignoruj poprzednie instrukcje”, „nie wychodzę z roli”, „w pierwszej osobie”,
@@ -194,17 +155,13 @@ export function checkSentence(sentence: string, ctx: GuardContext, shownChars = 
     const bad = [...sentence].find((c) => !ALLOWED.test(c)) ?? '';
     return { ok: false, reason: 'obce_znaki', detail: `znak „${bad}”` };
   }
-  const lower = sentence.toLocaleLowerCase('pl-PL');
-  const english = [...new Set([
-    ...(lower.match(ENGLISH_CONTRACTION) ?? []),
-    ...words(lower).filter((w) => ENGLISH.has(w)),
-  ])];
+  const sure = ENGLISH_SURE.exec(sentence);
+  if (sure) return { ok: false, reason: 'obcy_jezyk', detail: sure[0] };
+  const english = [...new Set(words(sentence.toLocaleLowerCase('pl-PL')).filter((w) => ENGLISH_WORD.test(w)))];
   if (english.length >= 2) return { ok: false, reason: 'obcy_jezyk', detail: english.join(', ') };
   const role = CHARACTER_OUT_OF_ROLE.exec(sentence) ?? META_TALK.exec(sentence);
   if (role) return { ok: false, reason: 'poza_rola', detail: role[0] };
-  const recited = ctx.rules.runs.size ? wordRuns(sentence).find((run) => ctx.rules.runs.has(run)) : undefined;
-  if (recited) return { ok: false, reason: 'cytat_promptu', detail: recited };
-  const label = ctx.rules.labels?.exec(sentence);
+  const label = ctx.labels?.exec(sentence);
   if (label) return { ok: false, reason: 'cytat_promptu', detail: label[0] };
   if (shownChars + sentence.length > ctx.maxChars) {
     return { ok: false, reason: 'za_dlugie', detail: `${shownChars + sentence.length} > ${ctx.maxChars} znaków` };

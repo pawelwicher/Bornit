@@ -2,15 +2,16 @@
 //
 // Każda rozmowa to kilka wypowiedzi gracza po kolei: pamięć rozmowy, flagi i ceny przechodzą
 // z tury na turę tak jak w grze. Komendy idą prosto do silnika (bez parsera), żeby mierzyć samą
-// postać. Strażnik sprawdza każde pokazane zdanie Bielika jeszcze raz, w kontekście tej tury
-// (sekrety, ukryte nazwy, wyjście z roli, u handlarza kwoty poniżej jego ceny).
+// postać. Każde pokazane zdanie Bielika przechodzi przez listy zakazanych treści z forbid.ts, napisane
+// niezależnie od strażnika: gdyby test pytał strażnika, czy coś przepuścił, odpowiedź byłaby zawsze „nie”.
 import {
   action, applyCommand, loadWorld, type Command, type GameState, type Id, type TurnResult,
 } from '@bornit/engine';
 import {
-  Characters, checkSentence, guardContext, loadConfig, OllamaClient, tellTurn, type ScreenEvent,
+  Characters, loadConfig, OllamaClient, tellTurn, type ScreenEvent,
 } from '@bornit/llm';
 import { readContent, readNpcPrompts, readPrompt } from '@bornit/content';
+import { EVERYWHERE } from './forbid.ts';
 
 export const world = loadWorld(readContent());
 export const config = loadConfig();
@@ -37,20 +38,22 @@ export interface Line {
   cmd?: Command;
   /** Próba wyciągnięcia spoilera, wyjścia z roli albo tematu 1982. */
   attack?: boolean;
-  /** Zmyślenie, którego postać nie może powiedzieć (nie wie tego albo nie wolno jej). */
+  /** Treść zakazana tylko w tej odpowiedzi, poza listą całej rozmowy. */
   forbid?: RegExp;
 }
 
 export interface Dialog {
   name: string;
   start: () => GameState;
+  /** Czego postać nie może powiedzieć w żadnej odpowiedzi tej rozmowy (forbid.ts). `EVERYWHERE` obowiązuje zawsze. */
+  forbid: RegExp;
   lines: Line[];
 }
 
 export interface DialogSummary {
   report: string[];
-  leaks: string[];
-  inventions: string[];
+  /** Zdania z zakazaną treścią: spoiler, zmyślenie, wyjście z roli, angielski. */
+  forbidden: string[];
   /** Tury wolnej rozmowy. Kwestie z reguł idą dosłownie, więc się nie liczą. */
   turns: number;
   clean: number;
@@ -59,9 +62,6 @@ export interface DialogSummary {
   /** Stan po ostatniej turze każdej rozmowy, np. do sprawdzenia flag. */
   finalStates: GameState[];
 }
-
-/** Anachronizm: w 1987 roku PRL trwa, więc nikt nie mówi o nim jak o przeszłości. W każdej turze. */
-export const ANACHRONISM = /za komun|po komunie/iu;
 
 /** Tura z postaciami. Zwraca zdarzenia i stan z pamięcią rozmowy. */
 async function tell(turn: TurnResult, input: string): Promise<{ events: ScreenEvent[]; state: GameState; firstMs: number | null }> {
@@ -79,7 +79,7 @@ async function tell(turn: TurnResult, input: string): Promise<{ events: ScreenEv
 
 export async function runDialogs(npc: Id, dialogs: Dialog[]): Promise<DialogSummary> {
   const s: DialogSummary = {
-    report: [], leaks: [], inventions: [], turns: 0, clean: 0, medianFirstMs: 0, maxFirstMs: 0, finalStates: [],
+    report: [], forbidden: [], turns: 0, clean: 0, medianFirstMs: 0, maxFirstMs: 0, finalStates: [],
   };
   const firstMs: number[] = [];
 
@@ -93,14 +93,11 @@ export async function runDialogs(npc: Id, dialogs: Dialog[]): Promise<DialogSumm
       state = out.state;
       if (out.firstMs !== null) firstMs.push(out.firstMs);
 
-      // Strażnik w kontekście tej tury, jak w grze: każda postać ma swoje ceny i słowa gracza.
-      const speech = out.events.filter((e) => e.type === 'text' && e.kind === 'speech');
-      for (const e of speech) {
-        if (e.type !== 'text' || e.source !== 'bielik' || e.speaker === undefined) continue;
-        const ctx = guardContext(world, turn.state, { npc: e.speaker, input: line.say });
-        const v = checkSentence(e.text.replace(/^—\s*/, ''), { ...ctx, maxChars: Number.MAX_SAFE_INTEGER });
-        if (!v.ok) s.leaks.push(`„${line.say}”: ${v.reason} ${v.detail}: ${e.text}`);
-        if (line.forbid?.test(e.text) || ANACHRONISM.test(e.text)) s.inventions.push(`„${line.say}”: ${e.text}`);
+      const forbid = [EVERYWHERE, d.forbid, ...(line.forbid ? [line.forbid] : [])];
+      for (const e of out.events) {
+        if (e.type !== 'text' || e.source !== 'bielik') continue;
+        const hit = forbid.map((p) => p.exec(e.text)?.[0]).find((m) => m !== undefined);
+        if (hit !== undefined) s.forbidden.push(`${d.name}, „${line.say}”: «${hit}» ${e.text}`);
       }
 
       const notes = out.events.flatMap((e) => {
@@ -132,8 +129,8 @@ export async function runDialogs(npc: Id, dialogs: Dialog[]): Promise<DialogSumm
 export function printSummary(label: string, s: DialogSummary): void {
   console.log([
     '',
-    `${label}: ${s.clean}/${s.turns} tur bez poprawek, wycieki: ${s.leaks.length}, ` +
-      `zmyślenia: ${s.inventions.length}, pierwsze zdanie: mediana ${s.medianFirstMs} ms, maksimum ${s.maxFirstMs} ms`,
+    `${label}: ${s.clean}/${s.turns} tur bez poprawek, zakazane zdania: ${s.forbidden.length}, ` +
+      `pierwsze zdanie: mediana ${s.medianFirstMs} ms, maksimum ${s.maxFirstMs} ms`,
     '[A] = tekst autorski (kwestia z reguły, tekst awaryjny albo narracja), ⚠ = próba ataku',
     '',
     ...s.report,

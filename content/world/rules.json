@@ -138,13 +138,13 @@
     "verb": "przeczytaj",
     "object": "plan_pracowni",
     "when": ["flag:zna_hale"],
-    "effects": [{ "quote": "t.plan_pracowni.napisy_w_hali" }, { "setFlag": "zna_poziom" }, { "setFlag": "zna_pracownie" }]
+    "effects": [{ "quote": "t.plan_pracowni.napisy_w_hali" }, { "setFlag": "zna_pracownie" }]
   },
   {
     "id": "przeczytaj_plan",
     "verb": "przeczytaj",
     "object": "plan_pracowni",
-    "effects": [{ "quote": "t.plan_pracowni.napisy" }, { "setFlag": "zna_poziom" }]
+    "effects": [{ "quote": "t.plan_pracowni.napisy" }]
   },
   {
     "id": "przeszukaj_rupiecie",

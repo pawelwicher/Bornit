@@ -85,7 +85,7 @@
     "verb": ["powiedz", "zapytaj"],
     "at": "winda",
     "when": ["value=850|osiemset pięćdziesiąt|poziom 850|na 850"],
-    "effects": [{"sound": "winda"}, {"text": "t.winda.zjazd"}, {"setFlag": "zjechal"}, {"setFlag": "zna_poziom"}, {"setTime": "22:35"}, {"goto": "stacja_przy_windzie"}],
+    "effects": [{"sound": "winda"}, {"text": "t.winda.zjazd"}, {"setFlag": "zjechal"}, {"setTime": "22:35"}, {"goto": "stacja_przy_windzie"}],
     "else": [{"say": {"npc": "operator_windy", "text": "t.operator_windy.numer"}}]
   },
   {

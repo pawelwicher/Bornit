@@ -135,7 +135,7 @@ export function lab(flags: string[] = [], extra: Extra = () => {}): Start {
     s.heatRate = 0.15;
     s.visited = [...MINE, 'korytarz_z_rurami', 'hala_z_kolumnami', 'hala_srodek', 'przed_pracownia', 'laboratorium'];
     for (const f of ['przepustka_pokazana', 'zjechal', 'tapniecie', 'glos_dzwonil', 'zna_pracownie', 'zna_hale',
-      'zna_poziom', 'pracownia_otwarta', ...flags]) s.flags[f] = true;
+      'pracownia_otwarta', ...flags]) s.flags[f] = true;
     giveKit(s);
     s.fired.push('zapis_pracownia', 'telefon_dzwoni');
     extra(s);
@@ -193,7 +193,7 @@ export function kFreed(flags: string[] = [], extra: Extra = () => {}): Start {
     s.visited = [...MINE, 'korytarz_z_rurami', 'hala_z_kolumnami', 'hala_srodek', 'przed_pracownia', 'laboratorium',
       'rozdzielnia', 'zamknieta_komora'];
     for (const f of ['przepustka_pokazana', 'zjechal', 'tapniecie', 'droga_zasypana', 'glos_dzwonil', 'zna_pracownie', 'zna_hale',
-      'zna_poziom', 'pracownia_otwarta', 'bornit_przywital', 'drzwi_komory_otwarte', 'k_uwolniony', 'maska_opadla', ...flags]) {
+      'pracownia_otwarta', 'bornit_przywital', 'drzwi_komory_otwarte', 'k_uwolniony', 'maska_opadla', ...flags]) {
       s.flags[f] = true;
     }
     giveKit(s);

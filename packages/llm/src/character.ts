@@ -15,7 +15,7 @@ import {
   currentPhase, spokenWords, type GameState, type Id, type TalkOutcome, type TurnText, type TurnTextKind, type World,
 } from '@bornit/engine';
 import { characterMessages, splitCharacterTemplate } from './context.ts';
-import { checkSentence, guardContext, promptRules, type GuardReason, type PromptRules } from './guard.ts';
+import { checkSentence, guardContext, promptLabels, type GuardReason } from './guard.ts';
 import { OllamaError, type OllamaClient } from './ollama.ts';
 import { takeSentences } from './sentences.ts';
 
@@ -68,14 +68,14 @@ function stripSpeaker(sentence: string, names: string[]): string {
 export class Characters {
   private readonly client: OllamaClient;
   private readonly opts: CharacterOptions;
-  /** Wspólne zasady postaci (postac.md), których nie wolno recytować. Opis postaci wolno. */
-  private readonly rules: PromptRules;
+  /** Nagłówki wspólnego szablonu (postac.md): wypowiedź, która się od nich zaczyna, recytuje prompt. */
+  private readonly labels: RegExp | null;
 
   constructor(client: OllamaClient, opts: CharacterOptions) {
     splitCharacterTemplate(opts.promptTemplate); // zły szablon wychodzi przy starcie, nie w rozmowie
     this.client = client;
     this.opts = opts;
-    this.rules = promptRules(opts.promptTemplate, ...Object.values(WARNINGS));
+    this.labels = promptLabels(opts.promptTemplate);
   }
 
   /** Prompt bieżącej fazy postaci. Brak pliku to błąd konfiguracji, nie Bielika. */
@@ -96,7 +96,7 @@ export class Characters {
     const persona = this.persona(world, state, npc);
     const def = world.npcs[npc];
     const names = def ? [def.name, ...def.aliases].map((n) => n.toLocaleLowerCase('pl-PL')) : [];
-    const ctx = guardContext(world, state, { npc, input }, this.rules);
+    const ctx = guardContext(world, state, { npc, input }, this.labels);
     const shown: string[] = [];
     const line = (sentence: string): ScreenEvent => ({
       type: 'text', block, kind: 'speech', speaker: npc, source: 'bielik',
