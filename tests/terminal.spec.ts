@@ -7,9 +7,9 @@ import {
 } from '../tools/lib/terminal.ts';
 
 const plain = painter(false);
-/** Tekst tury do testów formatowania: pola dla postaci (voice, facts) nie mają tu znaczenia. */
+/** Tekst tury do testów formatowania: pole voice nie ma tu znaczenia. */
 const tt = (kind: TurnText['kind'], text: string, speaker?: string): TurnText => ({
-  kind, key: 't.x', text, facts: [], voice: false, ...(speaker ? { speaker } : {}),
+  kind, key: 't.x', text, voice: false, ...(speaker ? { speaker } : {}),
 });
 const world = loadWorld(readContent());
 const days = uiList(world, 't.ui.dni_tygodnia');

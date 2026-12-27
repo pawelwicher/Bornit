@@ -108,8 +108,8 @@ Daleki telefon milknie.
 <!--
 Prawdziwy dyspozytor (przed tąpnięciem) zawsze pyta o numer przepustki.
 BORNIT, który się pod niego podszywa (po tąpnięciu), nigdy o niego nie pyta.
-Obaj mówią głosem Bielika (prompts/dyspozytor.md, prompts/glos_dyspozytora.md), ale numer przepustki
-i odłożenie słuchawki zostają w regułach.
+W wolnej rozmowie za obu mówi Bielik (prompts/dyspozytor.md, prompts/glos_dyspozytora.md), a kwestie
+z reguł, numer przepustki i odłożenie słuchawki należą do silnika.
 -->
 ## t.dyspozytor.opis
 Głos w słuchawce. Rzeczowy, zmęczony, w tle szum i stukot dalekopisu.

@@ -1,8 +1,8 @@
 // Jedna tura gry od polecenia do ostatniego zdania: parser, silnik, teksty autorskie i postacie.
-// Wszystko poza wypowiedziami postaci z głosem Bielika (voice) idzie na ekran dosłownie.
+// Wszystko poza wolną rozmową (voice) idzie na ekran dosłownie, także kwestie postaci z reguł.
 // Wspólne dla gry w terminalu (tools/play-cli.ts) i serwera gry (apps/server).
 import {
-  applyTalk, runTurn, startGame, type GameState, type ParserPort, type TurnResult, type TurnText, type TurnTextKind, type World,
+  applyTalk, isVoiced, NPC_IDLE, runTurn, spokenWords, startGame, type GameState, type ParserPort, type TurnResult, type TurnText, type TurnTextKind, type World,
 } from '@bornit/engine';
 import { Characters, type ScreenEvent } from './character.ts';
 import type { LlmConfig } from './config.ts';
@@ -20,7 +20,7 @@ export interface GamePrompts {
 
 export interface GameLlm {
   parser: ParserPort;
-  /** Bez postaci gra pokazuje same teksty autorskie, a rozmowy nie zostają w pamięci. */
+  /** Bez postaci gra pokazuje same teksty autorskie, także w wolnej rozmowie. */
   characters: Characters | null;
 }
 
@@ -78,12 +78,15 @@ interface Paragraph {
 }
 
 /**
- * Teksty tury na ekran: autorskie dosłownie i po kolei, a wypowiedzi z `voice` mówią postacie.
- * Bez postaci (`null`) także one idą dosłownie. Zwraca stan po rozmowie (pamięć, akcje postaci).
+ * Teksty tury na ekran: autorskie dosłownie i po kolei, a w wolnej rozmowie (`voice`) mówią postacie.
+ * Bez postaci (`null`) także ona idzie dosłownie. Zwraca stan po rozmowie (pamięć, akcje postaci).
+ * Kwestie z reguł też trafiają do pamięci, żeby postać wiedziała w następnej turze, co już powiedziała.
  * Po przerwaniu (`signal`) dalsze teksty przepadają.
  */
-export function tellTurn(world: World, turn: TurnResult, input: string, characters: Characters | null, signal?: AbortSignal): AsyncGenerator<ScreenEvent, GameState> {
-  return tellTexts(world, turn.state, turn.texts, input, characters, { block: -1, last: null }, signal);
+export async function* tellTurn(world: World, turn: TurnResult, input: string, characters: Characters | null, signal?: AbortSignal): AsyncGenerator<ScreenEvent, GameState> {
+  const state = yield* tellTexts(world, turn.state, turn.texts, input, characters, { block: -1, last: null }, signal);
+  // Gra wróciła do punktu zapisu, więc rozmowy z tej tury nie było.
+  return turn.restored ? { ...state, talk: { ...state.talk, memory: turn.state.talk.memory } } : state;
 }
 
 async function* tellTexts(world: World, start: GameState, texts: TurnText[], input: string, characters: Characters | null, paragraph: Paragraph, signal?: AbortSignal): AsyncGenerator<ScreenEvent, GameState> {
@@ -94,6 +97,9 @@ async function* tellTexts(world: World, start: GameState, texts: TurnText[], inp
     paragraph.last = t.kind;
     if (!t.voice || !characters) {
       yield { type: 'text', block: paragraph.block, kind: t.kind, text: t.text, source: 'autor', ...(t.speaker ? { speaker: t.speaker } : {}) };
+      if (t.speaker && isVoiced(world.npcs[t.speaker])) {
+        state = applyTalk(world, state, { npc: t.speaker, intent: NPC_IDLE, player: input, said: spokenWords(t.text) }).state;
+      }
       continue;
     }
     const talk = applyTalk(world, state, yield* characters.speak(world, state, t, input, paragraph.block, signal));
@@ -129,7 +135,6 @@ export function describeEvent(ev: ScreenEvent): string | null {
   switch (ev.type) {
     case 'rejected': return `[strażnik] odrzucone (próba ${ev.attempt}, ${ev.reason}: ${ev.detail}): ${ev.sentence}`;
     case 'fallback': return `[${ev.speaker}] tekst autorski: ${ev.why}`;
-    case 'completed': return `[strażnik] dopisane z tekstu autorskiego: ${[...ev.facts, ...ev.quotes.map((q) => `„${q}”`)].join('; ')}`;
     case 'intent': return `[${ev.npc}] akcja ${ev.intent}${ev.allowed ? '' : ': silnik odmówił'}`;
     case 'stats': return `[${ev.speaker} ${ev.firstTokenMs ?? '–'} ms do pierwszego słowa, ${ev.ms} ms całość, ${ev.promptTokens}+${ev.outputTokens} tok.]`;
     default: return null;

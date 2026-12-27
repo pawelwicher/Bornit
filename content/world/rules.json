@@ -176,8 +176,7 @@
     "object": "zenek",
     "topic": "k",
     "when": ["!flag:zenek_mowil_o_k"],
-    "effects": [{ "say": { "npc": "zenek", "text": "t.zenek.o_k" } }, { "setFlag": "zenek_mowil_o_k" }],
-    "else": [{ "say": { "npc": "zenek", "text": "t.zenek.o_k_znowu" } }]
+    "effects": [{ "say": { "npc": "zenek", "text": "t.zenek.o_k" } }, { "setFlag": "zenek_mowil_o_k" }, { "setFlag": "zenek_zagadany" }]
   },
   {
     "id": "zapytaj_zenka",
@@ -324,7 +323,9 @@
     "object": "tajniak",
     "topic": "przepustka",
     "at": "park_jesionowy",
+    "when": ["!flag:tajniak_o_przepustce"],
     "effects": [
+      { "setFlag": "tajniak_o_przepustce" },
       { "setFlag": "tajniak_zapisal" },
       { "say": { "npc": "tajniak", "text": "t.tajniak.przepustka" } },
       { "text": "t.tajniak.notuje" }
@@ -336,7 +337,9 @@
     "object": "tajniak",
     "topic": "pracownia",
     "at": "park_jesionowy",
+    "when": ["!flag:tajniak_o_pracowni"],
     "effects": [
+      { "setFlag": "tajniak_o_pracowni" },
       { "setFlag": "tajniak_zapisal" },
       { "say": { "npc": "tajniak", "text": "t.tajniak.pracownia" } },
       { "text": "t.tajniak.notuje" }

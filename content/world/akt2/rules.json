@@ -291,7 +291,7 @@
     "verb": ["powiedz", "zapytaj"],
     "object": "dyspozytor",
     "when": ["value=0417|417|zero czterysta siedemnaście|czterysta siedemnaście"],
-    "effects": [{"say": {"npc": "dyspozytor", "text": "t.dyspozytor.zablokowana", "verbatim": true}}, {"endTalk": true}, {"text": "t.telefon.rozlaczyl"}]
+    "effects": [{"say": {"npc": "dyspozytor", "text": "t.dyspozytor.zablokowana"}}, {"endTalk": true}, {"text": "t.telefon.rozlaczyl"}]
   },
   {
     "id": "daj_dyspozytorowi",
@@ -444,47 +444,47 @@
     "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "k",
-    "when": ["!flag:k_uwolniony", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
-    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.k_wyjechal"}}]
+    "when": ["!flag:k_uwolniony", "!flag:bornit_o_k", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "effects": [{"setFlag": "bornit_o_k"}, {"say": {"npc": "terminal", "text": "t.terminal.k_wyjechal"}}]
   },
   {
     "id": "terminal_o_k_po",
     "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "k",
-    "when": ["!flag:gniazdo_zalane", "!flag:bornit_wolny"],
-    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.k_szczerze"}}]
+    "when": ["flag:k_uwolniony", "!flag:bornit_o_k_szczerze", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "effects": [{"setFlag": "bornit_o_k_szczerze"}, {"say": {"npc": "terminal", "text": "t.terminal.k_szczerze"}}]
   },
   {
     "id": "terminal_o_pukanie",
     "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "pukanie",
-    "when": ["!flag:k_uwolniony", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
-    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.rury"}}]
+    "when": ["!flag:k_uwolniony", "!flag:bornit_o_pukaniu", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "effects": [{"setFlag": "bornit_o_pukaniu"}, {"say": {"npc": "terminal", "text": "t.terminal.rury"}}]
   },
   {
     "id": "terminal_o_pukanie_po",
     "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "pukanie",
-    "when": ["!flag:gniazdo_zalane", "!flag:bornit_wolny"],
-    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.pukanie_po"}}]
+    "when": ["flag:k_uwolniony", "!flag:bornit_o_pukaniu_szczerze", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "effects": [{"setFlag": "bornit_o_pukaniu_szczerze"}, {"say": {"npc": "terminal", "text": "t.terminal.pukanie_po"}}]
   },
   {
     "id": "terminal_o_wydruki",
     "verb": ["zapytaj", "powiedz"],
     "object": "terminal",
     "topic": "wydruki",
-    "when": ["!flag:gniazdo_zalane", "!flag:bornit_wolny"],
-    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.wydruki"}}]
+    "when": ["!flag:bornit_o_wydrukach", "!flag:gniazdo_zalane", "!flag:bornit_wolny"],
+    "effects": [{"setFlag": "bornit_o_wydrukach"}, {"say": {"npc": "terminal", "text": "t.terminal.wydruki"}}]
   },
   {
     "id": "terminal_zalany",
     "verb": ["zapytaj", "powiedz", "uzyj", "wlacz"],
     "object": "terminal",
     "when": ["flag:gniazdo_zalane"],
-    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.tonie", "verbatim": true}}]
+    "effects": [{"say": {"npc": "terminal", "text": "t.terminal.tonie"}}]
   },
   {
     "id": "terminal_wolny",
@@ -594,7 +594,7 @@
     "verb": ["zapytaj", "powiedz"],
     "object": "k",
     "when": ["!flag:k_powiedzial"],
-    "effects": [{"setFlag": "k_powiedzial"}, {"say": {"npc": "k", "text": "t.k.prawda", "verbatim": true}}]
+    "effects": [{"setFlag": "k_powiedzial"}, {"say": {"npc": "k", "text": "t.k.prawda"}}]
   },
   {
     "id": "k_procedura",
@@ -633,7 +633,7 @@
     "verb": ["otworz", "uzyj", "wlacz"],
     "object": "zawor",
     "when": ["flag:zasilanie_gniazda_odciete"],
-    "effects": [{"setFlag": "gniazdo_zalane"}, {"setFlag": "maska_opadla"}, {"setFlag": "zna_procedure"}, {"setFlag": "pracownia_zablokowana"}, {"heat": {"perTurn": 0.4}}, {"sound": "woda"}, {"text": "t.zawor.zalewasz"}, {"say": {"npc": "terminal", "text": "t.terminal.walczy", "verbatim": true}}, {"goto": "laboratorium"}],
-    "else": [{"text": "t.zawor.opor"}, {"say": {"npc": "terminal", "text": "t.terminal.nie_rob", "verbatim": true}}]
+    "effects": [{"setFlag": "gniazdo_zalane"}, {"setFlag": "maska_opadla"}, {"setFlag": "zna_procedure"}, {"setFlag": "pracownia_zablokowana"}, {"heat": {"perTurn": 0.4}}, {"sound": "woda"}, {"text": "t.zawor.zalewasz"}, {"say": {"npc": "terminal", "text": "t.terminal.walczy"}}, {"goto": "laboratorium"}],
+    "else": [{"text": "t.zawor.opor"}, {"say": {"npc": "terminal", "text": "t.terminal.nie_rob"}}]
   }
 ]

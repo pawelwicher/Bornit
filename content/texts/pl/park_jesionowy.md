@@ -4,7 +4,7 @@
 Tajniak przychodzi tu w sobotę po 16:00 (events.json). Legitymuje gracza i przeszukuje kieszenie:
 przepustka, która nie jest schowana w latarce, kończy się zapisaniem nazwiska (flaga tajniak_zapisal,
 bez konfiskaty). To samo, gdy gracz sam wspomni o przepustce albo pracowni. Rozmowę prowadzi
-Bielik (prompts/tajniak.md), a teksty z reguł mówi po swojemu. Wiedza tajniaka: t.tajniak.wie.*.
+Bielik (prompts/tajniak.md), a kwestie z reguł padają dosłownie. Wiedza tajniaka: t.tajniak.wie.*.
 -->
 
 ## t.park_jesionowy.opis
@@ -47,8 +47,8 @@ ciekawego nie znajduje i oddaje ci dowód.
 dobrze zastanowi.
 
 <!--
-Teksty, które tajniak mówi głosem Bielika, to sama mowa. Czynność idzie osobno (t.tajniak.notuje),
-bo narracja w środku wypowiedzi uczy Bielika dopisywać do mowy własne czynności.
+Kwestie z reguł, dosłownie przy pierwszym pytaniu. Potem o przepustkę i pracownię wypytuje już Bielik.
+Czynność idzie osobno (t.tajniak.notuje).
 -->
 ## t.tajniak.przepustka
 — Przepustka, mówi pan? Do kopalni? Ciekawe. Nazwisko już mam.

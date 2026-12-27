@@ -141,7 +141,6 @@ describe('ślad tury', () => {
     trace.onEvent({ type: 'text', block: 0, kind: 'speech', text: 'Drugie zdanie.', source: 'bielik', speaker: 'henryk' });
     trace.onEvent({ type: 'fallback', block: 1, why: 'za wolno', speaker: 'henryk' });
     trace.onEvent({ type: 'text', block: 1, kind: 'speech', text: 'Dzień dobry.', source: 'autor', speaker: 'henryk' });
-    trace.onEvent({ type: 'completed', block: 0, facts: ['fakt'], quotes: [] });
     trace.onEvent({ type: 'intent', block: 1, npc: 'henryk', intent: 'koniec_rozmowy', allowed: true });
     trace.onEvent({ type: 'stats', block: 0, attempt: 1, firstTokenMs: 300, ms: 900, promptTokens: 100, outputTokens: 20, speaker: 'henryk' });
     const e = trace.finish({ aborted: true });
@@ -152,7 +151,6 @@ describe('ślad tury', () => {
     expect(e.guard).toEqual({
       rejected: [{ reason: 'sekret', sentence: 'Zdanie z sekretem.', detail: 'kopalnia' }],
       fallbacks: [{ why: 'za wolno', speaker: 'henryk' }],
-      completed: 1,
     });
     expect(e.intents).toEqual([{ npc: 'henryk', intent: 'koniec_rozmowy', allowed: true }]);
     expect(e.aborted).toBe(true);

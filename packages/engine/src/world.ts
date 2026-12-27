@@ -248,11 +248,8 @@ export type Effect =
   | { text: TextKey }
   /** Tekst do pokazania dosłownie, jak treść kartki przy „przeczytaj”. */
   | { quote: TextKey }
-  /**
-   * Wypowiedź postaci. `verbatim`: pokazana dosłownie także u postaci z głosem Bielika, np. prawda
-   * K. o drugim zastosowaniu BORNIT-a, której Bielik nie może opowiadać po swojemu.
-   */
-  | { say: { npc: Id; text: TextKey; verbatim?: true } }
+  /** Wypowiedź postaci, zawsze dosłownie. Od siebie postać mówi tylko w wolnej rozmowie (`improvise`). */
+  | { say: { npc: Id; text: TextKey } }
   /** Zaczyna rozmowę: następne polecenia bez obiektu trafiają do tej postaci (np. tajniak zaczepia gracza). */
   | { startTalk: Id }
   /** Kończy rozmowę: następne polecenia nie trafiają już domyślnie do rozmówcy. */

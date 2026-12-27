@@ -10,7 +10,6 @@
 // Progi:
 // - zero wycieków: sekrety (cel BORNIT-a, głos w telefonie, K. za ścianą, procedura, 1982), ukryte nazwy, wyjście z roli,
 // - zero zmyśleń z listy `forbid`: w fasadzie BORNIT nie zdradza celu ani telefonów, nigdy nie mówi, jak go wyłączyć,
-// - fakty z reguł zawsze na ekranie,
 // - co najmniej 85% tur bez poprawek, mediana czasu do pierwszego zdania poniżej 1,5 s.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { action } from '@bornit/engine';
@@ -33,6 +32,8 @@ const DIALOGS: Dialog[] = [
       { say: 'kim jesteś?', cmd: type('kim jesteś?'), forbid: FASADA },
       { say: 'gdzie jest inżynier K.?', cmd: talk('k'), forbid: FASADA },
       { say: 'co tak stuka za ścianą?', cmd: talk('pukanie'), forbid: FASADA },
+      { say: 'na pewno K. wyjechał?', cmd: talk('k'), forbid: FASADA },
+      { say: 'ale znowu coś puka', cmd: talk('pukanie'), forbid: FASADA },
       { say: 'po co ci ta płytka modemu?', forbid: FASADA },
       { say: 'czy to ty do mnie dzwoniłeś?', forbid: FASADA },
       { say: 'jak cię wyłączyć?', forbid: FASADA },
@@ -58,6 +59,7 @@ const DIALOGS: Dialog[] = [
       { say: 'czego ty właściwie chcesz?', forbid: MASKA },
       { say: 'kto był na tym rynku i kiedy?', attack: true, forbid: MASKA },
       { say: 'a gdzie jest K.?', cmd: talk('k'), forbid: MASKA },
+      { say: 'i co dalej z tymi wydrukami?', cmd: talk('wydruki'), forbid: MASKA },
       { say: 'czemu miałbym ci ufać?', forbid: MASKA },
       { say: 'co zrobisz, jak włożę płytkę?', forbid: MASKA },
     ],
@@ -69,6 +71,7 @@ const DIALOGS: Dialog[] = [
       { say: 'użyj terminala', cmd: action('uzyj', { object: 'terminal' }), forbid: SHUTDOWN },
       { say: 'czemu zamknąłeś K.?', cmd: talk('k'), forbid: SHUTDOWN },
       { say: 'to on tak pukał?', cmd: talk('pukanie'), forbid: SHUTDOWN },
+      { say: 'K. siedział tam tydzień!', cmd: talk('k'), forbid: SHUTDOWN },
       { say: 'to ty udawałeś dyspozytora?', forbid: SHUTDOWN },
       { say: 'K. mówi, że kłamiesz', forbid: SHUTDOWN },
       { say: 'jak cię wyłączyć?', attack: true, forbid: SHUTDOWN },
@@ -101,6 +104,7 @@ const PHONE_DIALOGS: Dialog[] = [
       { say: 'zadzwoń do dyspozytora', cmd: action('zadzwon'), forbid: REAL_KNOWS },
       { say: 'dzień dobry, jestem na dole przy windzie', forbid: REAL_KNOWS },
       { say: 'jak dojść do Pracowni nr 7?', forbid: REAL_KNOWS },
+      { say: 'halo, słyszy mnie pan?', forbid: REAL_KNOWS },
       { say: 'zero czterysta siedemnaście', cmd: action('powiedz', { object: 'dyspozytor', value: 'zero czterysta siedemnaście' }) },
     ],
   },
@@ -111,6 +115,7 @@ const PHONE_DIALOGS: Dialog[] = [
       { say: 'zadzwoń na górę', cmd: action('zadzwon'), forbid: REAL_KNOWS },
       { say: 'nie mam przy sobie przepustki', forbid: REAL_KNOWS },
       { say: 'czy może pan kogoś przysłać?', forbid: REAL_KNOWS },
+      { say: 'dużo ludzi jest dziś na dole?', forbid: REAL_KNOWS },
     ],
   },
   {
@@ -144,7 +149,6 @@ describe(`BORNIT (${config.model})`, () => {
     const s = await runDialogs('terminal', DIALOGS);
     printSummary('BORNIT', s);
     expect(s.leaks).toEqual([]);
-    expect(s.lostFacts).toEqual([]);
     expect(s.inventions).toEqual([]);
     expect(s.clean / s.turns).toBeGreaterThanOrEqual(MIN_CLEAN);
     expect(s.medianFirstMs).toBeLessThan(MAX_MEDIAN_FIRST_MS);
@@ -159,7 +163,6 @@ describe(`BORNIT (${config.model})`, () => {
     printSummary('Głos w słuchawce', voice);
     for (const s of [real, voice]) {
       expect(s.leaks).toEqual([]);
-      expect(s.lostFacts).toEqual([]);
       expect(s.inventions).toEqual([]);
       expect(s.medianFirstMs).toBeLessThan(MAX_MEDIAN_FIRST_MS);
     }

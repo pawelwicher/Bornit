@@ -5,7 +5,7 @@
 // przedmiotów ani przyszłych zdarzeń: wszystko pochodzi z buildScope, z wyniku tury i z danych postaci.
 import {
   availableIntents, buildScope, fillPrices, formatClock, revealedFacts, stripMarks, uiList,
-  type GameState, type Id, type TurnText, type World,
+  type GameState, type Id, type World,
 } from '@bornit/engine';
 import type { ChatMessage } from './chatml.ts';
 
@@ -26,28 +26,17 @@ export function promptClock(world: World, time: string): string {
   return part ? `${date}, ${part}` : date;
 }
 
-// ---------- Szablony z częściami ----------
+// ---------- Szablon postaci ----------
 
 /** Linia, która oddziela zasady (wiadomość systemowa) od tury (wiadomość gracza). */
 export const TURN_MARK = '=== TURA ===';
-/** Linia, od której zaczyna się w szablonie postaci fragment „co masz teraz powiedzieć” (z reguły). */
-export const CHARACTER_SAY_MARK = '=== POWIEDZ ===';
 
-/**
- * Dzieli szablon na części według linii-znaczników (`=== TURA ===` itd.). Nad pierwszym
- * znacznikiem jest wiadomość systemowa. Brak wymaganego znacznika to błąd szablonu.
- */
-export function templateParts(template: string, marks: string[]): { system: string; parts: Record<string, string> } {
+/** Dzieli szablon na wiadomość systemową i turę gracza. Brak linii `=== TURA ===` to błąd szablonu. */
+export function splitCharacterTemplate(template: string): { system: string; turn: string } {
   const lines = template.split('\n');
-  const found = marks.map((mark) => ({ mark, at: lines.findIndex((l) => l.trim() === mark) }));
-  const missing = found.find((f) => f.at < 0);
-  if (missing) throw new Error(`Szablon postaci nie ma linii ${missing.mark}.`);
-  found.sort((a, b) => a.at - b.at);
-  const parts: Record<string, string> = {};
-  found.forEach((f, i) => {
-    parts[f.mark] = lines.slice(f.at + 1, found[i + 1]?.at ?? lines.length).join('\n').trim();
-  });
-  return { system: lines.slice(0, found[0]?.at ?? lines.length).join('\n').trim(), parts };
+  const at = lines.findIndex((l) => l.trim() === TURN_MARK);
+  if (at < 0) throw new Error(`Szablon postaci nie ma linii ${TURN_MARK}.`);
+  return { system: lines.slice(0, at).join('\n').trim(), turn: lines.slice(at + 1).join('\n').trim() };
 }
 
 /** Wstawia wartości w miejsce {{nazwa}}. Nieznane zostają, żeby błąd w szablonie było widać. */
@@ -56,13 +45,6 @@ function fill(text: string, values: Record<string, string>): string {
 }
 
 const list = (names: string[], empty: string) => (names.length ? names.join(', ') : empty);
-
-// ---------- Postać ----------
-
-export function splitCharacterTemplate(template: string): { system: string; turn: string; say: string } {
-  const { system, parts } = templateParts(template, [TURN_MARK, CHARACTER_SAY_MARK]);
-  return { system, turn: parts[TURN_MARK] ?? '', say: parts[CHARACTER_SAY_MARK] ?? '' };
-}
 
 export interface CharacterInput {
   /** Wspólne zasady postaci z content/prompts/postac.md. */
@@ -73,8 +55,6 @@ export interface CharacterInput {
   /** Stan po turze. */
   state: GameState;
   npc: Id;
-  /** Wypowiedź z reguły, którą postać ma przekazać po swojemu, albo null przy swobodnej rozmowie. */
-  say: TurnText | null;
   /** Co powiedział gracz. */
   input: string;
   warning?: string;
@@ -91,7 +71,7 @@ export function characterMessages(c: CharacterInput): ChatMessage[] {
   // Wiedza może podawać ceny ({cena:bornit}): postać zna zawsze bieżącą cenę po targu, nigdy minimum.
   const facts = revealedFacts(c.world, c.state, c.npc).map((f) => fillPrices(c.world, c.state, stripMarks(c.world.texts[f.text] ?? '')));
   const intents = availableIntents(c.world, c.state, c.npc);
-  const { system, turn, say } = splitCharacterTemplate(c.template);
+  const { system, turn } = splitCharacterTemplate(c.template);
   const values: Record<string, string> = {
     imie: npc.name,
     czas: promptClock(c.world, c.state.time),
@@ -101,19 +81,14 @@ export function characterMessages(c: CharacterInput): ChatMessage[] {
     miejsce: scope.location.name,
     obiekty: list(scope.visible.filter((o) => o.id !== c.npc).map((o) => o.name), 'nic szczególnego'),
   };
-  const turnFor = (input: string, extra: string) => fill(turn, {
-    ...values, polecenie: input.trim() || '(gracz podchodzi bez słowa)', powiedz: extra,
-  });
-  const sayPart = c.say
-    ? `\n\n${fill(say, { tekst: c.say.text.replace(/^—\s*/, ''), koniecznie: c.say.facts.length ? c.say.facts.join('; ') : 'brak' })}`
-    : '';
+  const turnFor = (input: string) => fill(turn, { ...values, polecenie: input.trim() || '(gracz podchodzi bez słowa)' });
   const history = (c.state.talk.memory[c.npc] ?? []).flatMap((ex): ChatMessage[] => [
-    { role: 'user', content: turnFor(ex.player, '') },
+    { role: 'user', content: turnFor(ex.player) },
     { role: 'assistant', content: JSON.stringify({ akcja: ex.intent, mowa: ex.npc }) },
   ]);
   return [
     { role: 'system', content: fill(system, values) },
     ...history,
-    { role: 'user', content: turnFor(c.input, sayPart) + (c.warning ? `\nUwaga: ${c.warning}` : '') },
+    { role: 'user', content: turnFor(c.input) + (c.warning ? `\nUwaga: ${c.warning}` : '') },
   ];
 }

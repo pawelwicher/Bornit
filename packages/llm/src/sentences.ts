@@ -61,8 +61,3 @@ function isAbbreviation(before: string): boolean {
   if (/^\p{Lu}$/u.test(word)) return true;
   return ABBREVIATIONS.has(word.toLocaleLowerCase('pl-PL'));
 }
-
-/** Cały tekst jako lista zdań (np. tekst autorski, z którego dopisujemy brakujący fakt). */
-export function splitSentences(text: string): string[] {
-  return takeSentences(text, true).sentences;
-}

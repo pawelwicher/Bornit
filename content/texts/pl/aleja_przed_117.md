@@ -11,7 +11,7 @@ Naprzeciwko **pan Henryk** dłubie przy rowerze i zerka na ciebie znad okularów
 Emerytowany górnik w kaszkiecie i waciaku. Udaje, że naprawia rower, ale bardziej interesuje
 go, kto chodzi po alei.
 
-<!-- Pierwsza rozmowa (reguła henryk_o_k). Bielik mówi to głosem Henryka, fakty z ** muszą paść. -->
+<!-- Pierwsza rozmowa (reguła henryk_o_k), zawsze dosłownie: stąd gracz zna garaż 341 i mostek. -->
 ## t.henryk.o_k
 — A, sąsiad. Ty, a ten twój kolega, K., co to do ciebie zaglądał? Od tygodnia go nie widziałem.
 A wczoraj kręcili się tu jacyś w **skórzanych kurtkach**, w każdą szparę zaglądali. Jego garaż to **341**,

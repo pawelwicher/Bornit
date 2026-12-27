@@ -6,7 +6,7 @@ import { checkAll, isVisibleHere } from './conditions.ts';
 import { restoreCheckpoint, takeCheckpoint } from './save.ts';
 import { npcsHere, visibleItemsHere } from './scope.ts';
 import { addMinutes, laterTime, type GameState } from './state.ts';
-import { fillTemplate, keyFacts, resolveTextRef, stripMarks } from './texts.ts';
+import { fillTemplate, resolveTextRef, stripMarks } from './texts.ts';
 import { advanceHeat, changeCounter, setHeat, setMark } from './timeline.ts';
 import {
   INVENTORY, type Effect, type Id, type Rule, type TextKey, type TextRef, type World,
@@ -31,18 +31,11 @@ export interface TurnText {
   key: TextKey;
   /** Tekst autorski do pokazania, bez oznaczeń `**`. */
   text: string;
-  /** Fakty obowiązkowe (`**…**` w tekście autorskim). Postać musi je powiedzieć. */
-  facts: string[];
   /**
-   * Czy za postać mówi Bielik (`speech` postaci z fazami, poza `scriptOnly`). Tekst autorski to wtedy
-   * fakty, które postać ma powiedzieć po swojemu, i wypowiedź awaryjna.
+   * Wolna rozmowa: żadna reguła nie wskazała, co postać ma powiedzieć, więc Bielik mówi od siebie,
+   * a tekst autorski to tylko wypowiedź awaryjna. Każdy inny tekst idzie na ekran dosłownie.
    */
   voice: boolean;
-  /**
-   * Swobodna rozmowa: żadna reguła nie wskazała, co postać ma powiedzieć, więc mówi od siebie,
-   * a tekst autorski to tylko wypowiedź awaryjna (nie fakty do przekazania).
-   */
-  improvise?: true;
   /** Kto mówi (dla `speech`). */
   speaker?: Id;
 }
@@ -63,7 +56,7 @@ export class TurnOutput {
   /** Gra wróciła do punktu zapisu: reszta efektów i zdarzeń tej tury przepada. */
   restored = false;
   private readonly world: World;
-  /** Stan tej tury. Lokacja może się zmienić w trakcie (efekt `goto`), a `voice` zależy od bieżącej. */
+  /** Stan tej tury. Lokacja może się zmienić w trakcie (efekt `goto`), a wolna rozmowa zależy od bieżącej. */
   private readonly state: GameState;
 
   constructor(world: World, state: GameState) {
@@ -71,32 +64,31 @@ export class TurnOutput {
     this.state = state;
   }
 
-  /** `verbatim`: wypowiedź pokazywana dosłownie, także u postaci z głosem Bielika. */
-  text(kind: TurnTextKind, key: TextKey, vars: Record<string, string> = {}, speaker?: Id, verbatim = false): void {
+  /** Tekst autorski do pokazania dosłownie. */
+  text(kind: TurnTextKind, key: TextKey, vars: Record<string, string> = {}, speaker?: Id): void {
     const raw = this.world.texts[key];
     if (raw === undefined) throw new Error(`Brak tekstu: ${key}`);
     // Szablon może zacząć zdanie od nazwy pisanej małą literą („{name} wzrusza ramionami”).
     const filled = fillPrices(this.world, this.state, fillTemplate(raw, vars));
     const plain = stripMarks(filled);
-    const scriptOnly = this.world.locations[this.state.location]?.scriptOnly ?? false;
-    // Ten sam warunek co isVoiced w npc.ts (tu bez importu, bo npc.ts sam korzysta z rules.ts).
-    const voiced = speaker !== undefined && (this.world.npcs[speaker]?.phases.length ?? 0) > 0;
     const t: TurnText = {
       kind,
       key,
       text: plain.charAt(0).toUpperCase() + plain.slice(1),
-      facts: keyFacts(filled),
-      voice: kind === 'speech' && voiced && !scriptOnly && !verbatim,
+      voice: false,
     };
     if (speaker !== undefined) t.speaker = speaker;
     this.texts.push(t);
   }
 
-  /** Swobodna wypowiedź postaci: Bielik mówi od siebie, a tekst autorski jest awaryjny. */
+  /**
+   * Wolna wypowiedź postaci z fazami: Bielik mówi od siebie, a tekst autorski jest awaryjny.
+   * W lokacji `scriptOnly` Bielik milczy, więc pada tekst autorski.
+   */
   improvise(npc: Id, key: TextKey): void {
     this.text('speech', key, {}, npc);
     const t = this.texts[this.texts.length - 1];
-    if (t?.voice) t.improvise = true;
+    if (t) t.voice = !(this.world.locations[this.state.location]?.scriptOnly ?? false);
   }
 
   /** Komunikat interfejsu z opcjonalnym wariantem dla czasownika, np. `t.sys.brak_obiektu.wez`. */
@@ -318,7 +310,7 @@ export function applyEffects(world: World, state: GameState, effects: Effect[], 
     if (out.restored) return;
     if ('text' in e) out.text('narration', e.text);
     else if ('quote' in e) out.text('quote', e.quote);
-    else if ('say' in e) out.text('speech', e.say.text, {}, e.say.npc, e.say.verbatim === true);
+    else if ('say' in e) out.text('speech', e.say.text, {}, e.say.npc);
     else if ('startTalk' in e) startTalk(world, state, e.startTalk, out);
     else if ('endTalk' in e) endTalk(world, state, out);
     else if ('setFlag' in e) { state.flags[e.setFlag] = true; out.event(`flaga:${e.setFlag}`); }

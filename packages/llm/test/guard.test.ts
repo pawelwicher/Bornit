@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { hasFact, namePattern, splitSentences, takeSentences } from '@bornit/llm';
+import { namePattern, takeSentences } from '@bornit/llm';
+
+const splitSentences = (text: string) => takeSentences(text, true).sentences;
 
 describe('zdania w strumieniu', () => {
   it('oddaje tylko zdania zakończone, resztę zostawia na następny kawałek', () => {
@@ -45,22 +47,5 @@ describe('odmiana nazw', () => {
     ['garaż K.', 'To garaż kolegi.', false],
   ])('„%s” w zdaniu „%s” → %s', (name, sentence, expected) => {
     expect(namePattern(name).test(sentence)).toBe(expected);
-  });
-});
-
-describe('fakty obowiązkowe', () => {
-  it('padł fakt: wszystkie słowa, w dowolnej formie i kolejności', () => {
-    expect(hasFact('Na podłodze widzisz złożoną kartkę.', 'złożona kartka')).toBe(true);
-    expect(hasFact('Kartka, złożona na czworo.', 'złożona kartka')).toBe(true);
-    expect(hasFact('Na podłodze leży kartka.', 'złożona kartka')).toBe(false);
-    expect(hasFact('Rozmawiasz z panem Henrykiem.', 'pan Henryk')).toBe(true);
-    expect(hasFact('Garaż ma numer 341.', '341')).toBe(true);
-    expect(hasFact('Garaż ma numer 314.', '341')).toBe(false);
-    // Kwota z faktu może paść słowami.
-    expect(hasFact('Trzy tysiące złotych, kolego!', '3000')).toBe(true);
-    expect(hasFact('Dwa tysiące, szefie?', '2000')).toBe(true);
-    expect(hasFact('Dwa tysiące, szefie?', '1800')).toBe(false);
-    expect(hasFact('Za tysiąc osiemset oddam.', '1800')).toBe(true);
-    expect(hasFact('Garaż trzysta czterdzieści jeden.', 'garaż 341')).toBe(true);
   });
 });

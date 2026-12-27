@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   action, applyCommand, createInitialState, fillPrices, INVENTORY, loadWorld, stripMarks, type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
-import { checkFinal, checkSentence, completingSentences, guardContext, promptRules, splitSentences } from '@bornit/llm';
+import { checkSentence, guardContext, promptRules, takeSentences } from '@bornit/llm';
 import { readContent, readPrompt } from '@bornit/content';
 
 const world = loadWorld(readContent());
@@ -20,7 +20,7 @@ function play(start: Partial<GameState>, ...cmds: Command[]): TurnResult {
 }
 
 const reason = (sentence: string, r: TurnResult) => {
-  const v = checkSentence(sentence, guardContext(world, r.state, r.texts.filter((t) => t.voice)));
+  const v = checkSentence(sentence, guardContext(world, r.state));
   return v.ok ? 'ok' : `${v.reason}: ${v.detail}`;
 };
 
@@ -90,7 +90,7 @@ describe('strażnik zdanie po zdaniu', () => {
     expect(reason("I don't give out my name.", garage)).toBe("obcy_jezyk: don't, give, out, name");
     expect(reason('No dobra, niech ci będzie, kolego. Jak chcesz, to bierz.', garage)).toBe('ok');
     expect(reason('Na stole leży ZX Spectrum i kaseta „GRY 3”.', garage)).toBe('ok');
-    const ctx = guardContext(world, garage.state, garage.texts);
+    const ctx = guardContext(world, garage.state);
     expect(checkSentence('Krótkie zdanie.', ctx, ctx.maxChars - 3)).toMatchObject({ ok: false, reason: 'za_dlugie' });
   });
 
@@ -108,7 +108,7 @@ describe('strażnik i zasady promptu', () => {
   const garage = play({}, action('patrz'));
   const characterRules = promptRules(readPrompt('postac'));
   const character = (sentence: string) => {
-    const v = checkSentence(sentence, guardContext(world, garage.state, [], null, characterRules));
+    const v = checkSentence(sentence, guardContext(world, garage.state, null, characterRules));
     return v.ok ? 'ok' : `${v.reason}: ${v.detail}`;
   };
 
@@ -172,7 +172,7 @@ describe('strażnik i zasady promptu', () => {
 
   it('wypowiedzi autorskie przechodzą przez strażnika postaci (bez „gracz” i cytatów z zasad)', () => {
     const open = {
-      secrets: [], hidden: [], facts: [], quotes: [], maxChars: Number.MAX_SAFE_INTEGER, prices: null,
+      secrets: [], hidden: [], maxChars: Number.MAX_SAFE_INTEGER, prices: null,
       rules: characterRules,
     };
     const start = createInitialState(world);
@@ -181,7 +181,7 @@ describe('strażnik i zasady promptu', () => {
       .filter(([key, text]) => text.trimStart().startsWith('—') && !knowledge.has(key))
       // Kwoty z tury ({cena}, {oferta}) silnik wstawia dopiero w handlu.
       .map(([key, text]) => [key, fillPrices(world, start, stripMarks(text)).replace(/\{\w+\}/g, '100')] as const)
-      .flatMap(([key, text]) => splitSentences(text).map((s) => ({ key, s, v: checkSentence(s, open) })))
+      .flatMap(([key, text]) => takeSentences(text, true).sentences.map((s) => ({ key, s, v: checkSentence(s, open) })))
       .filter((r) => !r.v.ok)
       .map((r) => `${r.key}: ${r.s} (${r.v.ok ? '' : r.v.reason})`);
     expect(rejected).toEqual([]);
@@ -263,9 +263,9 @@ describe('strażnik i ceny handlarza', () => {
   const market: Partial<GameState> = {
     location: 'gielda', visited: ['garaz_117', 'aleja_przed_117', 'gielda'], flags: { zna_gielde: true }, money: 3500,
   };
-  /** Wypowiedź Zenka po turze: kwoty z jego tekstu i ze słów gracza wolno powtórzyć. */
+  /** Wolna wypowiedź Zenka po turze: kwoty ze słów gracza wolno powtórzyć. */
   const zenek = (sentence: string, r: TurnResult, input = '') => {
-    const ctx = guardContext(world, r.state, r.texts.filter((t) => t.speaker === 'zenek'), { npc: 'zenek', input });
+    const ctx = guardContext(world, r.state, { npc: 'zenek', input });
     const v = checkSentence(sentence, ctx);
     return v.ok ? 'ok' : `${v.reason}: ${v.detail}`;
   };
@@ -292,26 +292,5 @@ describe('strażnik i ceny handlarza', () => {
     const bought = play(market, action('kup', { object: 'bornit' }), action('kup', { object: 'bornit' }));
     expect(bought.state.items['bornit']).toBe('inventory');
     expect(zenek('Gdybyś się targował, dałbym za tysiąc osiemset.', bought)).toBe('ok');
-  });
-});
-
-describe('strażnik na końcu tekstu', () => {
-  it('wykrywa brakujący fakt i cytat, a tekst autorski je uzupełnia', () => {
-    const garage = play({}, action('patrz'));
-    const ctx = guardContext(world, garage.state, garage.texts);
-    expect(ctx.facts).toEqual(['złożona kartka']);
-    const missing = checkFinal('Twój warsztat. Na stole telewizor i komputer.', ctx);
-    expect(missing).toEqual({ missingFacts: ['złożona kartka'], missingQuotes: [] });
-    expect(completingSentences(garage.texts, missing)).toEqual(['Na podłodze, przy samych drzwiach, leży złożona kartka.']);
-    expect(checkFinal('Pod drzwiami leży złożona na czworo kartka.', ctx).missingFacts).toEqual([]);
-  });
-
-  it('cytat w tekście autorskim musi paść dosłownie', () => {
-    const r = play({ location: 'garaz_341', items: { ...createInitialState(world).items, plan_pracowni: 'inventory' } },
-      action('zbadaj', { object: 'plan_pracowni' }));
-    const ctx = guardContext(world, r.state, r.texts);
-    expect(ctx.quotes).toEqual(['Pracownia nr 7. Poufne']);
-    expect(checkFinal('Na rogu pieczątka „Pracownia nr 7. Poufne”.', ctx).missingQuotes).toEqual([]);
-    expect(checkFinal('Na rogu pieczątka „Pracownia numer 7, poufne”.', ctx).missingQuotes).toEqual(['Pracownia nr 7. Poufne']);
   });
 });

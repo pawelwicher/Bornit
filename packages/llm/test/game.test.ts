@@ -11,7 +11,7 @@ import { fakeOllama } from './fake-ollama.ts';
 
 const world = loadWorld(fixtureBundle());
 const CHARACTER = 'Jesteś {{imie}}. {{postac}}\nWiesz:\n{{wiedza}}\nAkcje:\n{{akcje}}\nMiejsce: {{miejsce}}. Widać: {{obiekty}}.\n'
-  + '=== TURA ===\nGracz: {{polecenie}}{{powiedz}}\n=== POWIEDZ ===\nPowiedz: {{tekst}}\nKoniecznie: {{koniecznie}}';
+  + '=== TURA ===\nGracz: {{polecenie}}';
 const PERSONAS = {
   'prompts/listonosz.sluzbowy.md': 'Listonosz w pracy.',
   'prompts/listonosz.po_sluzbie.md': 'Listonosz po pracy.',
@@ -39,16 +39,18 @@ async function collect<E extends TurnEvent>(it: AsyncGenerator<E, GameState>) {
   }
 }
 
+/** Gracz na ulicy, przy listonoszu, który powiedział już o paczce: dalej rozmowa jest wolna. */
 function onStreet(): GameState {
   const s = createInitialState(world);
   s.location = 'ulica';
   s.visited.push('podworze', 'ulica');
   s.flags['brama_otwarta'] = true;
+  s.flags['zna_paczke'] = true;
   return s;
 }
 
 const tt = (kind: TurnText['kind'], text: string, speaker?: string): TurnText => ({
-  kind, key: 't.x', text, facts: [], voice: false, ...(speaker ? { speaker } : {}),
+  kind, key: 't.x', text, voice: false, ...(speaker ? { speaker } : {}),
 });
 
 describe('tura gry (game.ts)', () => {
@@ -83,7 +85,6 @@ describe('tura gry (game.ts)', () => {
     expect(events.filter((e) => e.type === 'text').map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
       '— Paczka jest na piwnicę.', 'Wydam ją lokatorowi.',
     ]);
-    expect(state.flags['zna_paczke']).toBe(true);
     expect(state.talk.memory['listonosz']).toEqual([
       { player: 'dzień dobry', npc: 'Paczka jest na piwnicę. Wydam ją lokatorowi.', intent: 'nic' },
     ]);
@@ -104,9 +105,18 @@ describe('tura gry (game.ts)', () => {
     }
   });
 
+  it('powrót do punktu zapisu: rozmowa z tej tury nie zostaje w pamięci', async () => {
+    const start = await collect(playTurn(world, onStreet(), 'rozejrzyj się', { parser: parser(action('patrz')), characters: null }));
+    const turn = start.events[0]?.type === 'result' ? start.events[0].result : null;
+    if (!turn) throw new Error('tura bez wyniku silnika');
+    const texts = [tt('speech', '— Dzień dobry.', 'listonosz')];
+    const memory = async (restored: boolean) => (await collect<ScreenEvent>(tellTurn(world, { ...turn, texts, restored }, 'cześć', null))).state.talk.memory['listonosz'];
+    expect(await memory(false)).toEqual([{ player: 'cześć', npc: 'Dzień dobry.', intent: 'nic' }]);
+    expect(await memory(true)).toBeUndefined();
+  });
+
   it('bez Ollamy gra toczy się dalej: opisy bez zmian, a w rozmowie tekst awaryjny postaci', async () => {
     const s = onStreet();
-    s.flags['zna_paczke'] = true;
     const { llm } = withCharacters(parser(action('zapytaj', { object: 'listonosz' })), ['brak']);
     const { events } = await collect(playTurn(world, s, 'co słychać?', llm));
     expect(events.filter((e) => e.type === 'text')).toEqual([

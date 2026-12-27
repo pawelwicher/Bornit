@@ -11,7 +11,7 @@ import { fakeOllama } from './fake-ollama.ts';
 
 const world = loadWorld(fixtureBundle());
 const CHARACTER = 'Jesteś {{imie}}. {{postac}}\nWiesz:\n{{wiedza}}\nAkcje:\n{{akcje}}\nMiejsce: {{miejsce}}. Widać: {{obiekty}}.\n'
-  + '=== TURA ===\nGracz: {{polecenie}}{{powiedz}}\n=== POWIEDZ ===\nPowiedz: {{tekst}}\nKoniecznie: {{koniecznie}}';
+  + '=== TURA ===\nGracz: {{polecenie}}';
 const PERSONAS = {
   'prompts/listonosz.sluzbowy.md': 'Listonosz w pracy.',
   'prompts/listonosz.po_sluzbie.md': 'Listonosz po pracy.',
@@ -46,17 +46,16 @@ async function talk(turn: TurnResult, replies: (string | 'cisza' | 'brak')[], in
 }
 
 describe('postać', () => {
-  it('reguła: postać mówi fakty po swojemu, zdanie po zdaniu, a wymiana trafia do pamięci', async () => {
-    const r = await talk(ask(onStreet()), [reply('nic', 'Paczka jest na piwnicę. Wydam ją lokatorowi.')]);
+  it('wolna rozmowa: postać mówi z tego, co wie, zdanie po zdaniu, a wymiana trafia do pamięci', async () => {
+    const r = await talk(ask(onStreet('zna_paczke')), [reply('nic', 'Paczka jest na piwnicę. Wydam ją lokatorowi.')]);
     expect(r.shown).toEqual(['bielik: — Paczka jest na piwnicę.', 'bielik: Wydam ją lokatorowi.']);
     expect(r.state.talk.memory['listonosz']).toEqual([
       { player: 'dzień dobry', npc: 'Paczka jest na piwnicę. Wydam ją lokatorowi.', intent: 'nic' },
     ]);
     const prompt = r.prompts[0] ?? '';
     expect(prompt).toContain('Jesteś listonosz. Listonosz w pracy.');
-    // Reguła odsłoniła fakt o paczce w tej samej turze, więc postać już go zna.
     expect(prompt).toContain('Wiesz:\n- Listonosz roznosi pocztę na tej ulicy od dwudziestu lat.\n- Listonosz ma paczkę dla lokatora piwnicy.');
-    expect(prompt).toContain('Gracz: dzień dobry\n\nPowiedz: Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.\nKoniecznie: paczka');
+    expect(prompt).toContain('<|im_start|>user\nGracz: dzień dobry<|im_end|>');
     expect(prompt).toContain('Widać: nic szczególnego.');
     expect(r.bodies[0]?.format).toEqual({
       type: 'object',
@@ -75,16 +74,19 @@ describe('postać', () => {
     expect(other.shown).toEqual(['bielik: — Słuchaj: roznoszę tu pocztę od lat.']);
   });
 
-  it('brakujący fakt obowiązkowy dopisuje zdanie autorskie', async () => {
-    const r = await talk(ask(onStreet()), [reply('nic', 'Dzień dobry, sąsiedzie.')]);
-    expect(r.shown).toEqual([
-      'bielik: — Dzień dobry, sąsiedzie.',
-      'autor: Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.',
+  it('kwestia z reguły: dosłownie, bez Bielika, a w następnej turze postać wie, co już powiedziała', async () => {
+    const first = await talk(ask(onStreet()), []);
+    expect(first.shown).toEqual(['autor: — Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.']);
+    expect(first.prompts).toEqual([]);
+    expect(first.state.talk.memory['listonosz']).toEqual([
+      { player: 'dzień dobry', npc: 'Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.', intent: 'nic' },
     ]);
-    expect(r.events).toContainEqual({ type: 'completed', block: 0, facts: ['paczka'], quotes: [] });
+    const next = await talk(ask(first.state), [reply('nic', 'Mówiłem już, tylko lokatorowi.')], 'a mnie pan da?');
+    expect(next.prompts[0]).toContain('Gracz: dzień dobry<|im_end|>\n<|im_start|>assistant\n{"akcja":"nic","mowa":"Na piwnicę jest paczka, ale wydam ją tylko lokatorowi."}');
+    expect(next.state.talk.memory['listonosz']).toHaveLength(2);
   });
 
-  it('swobodna rozmowa: nic do przekazania, a poprzednie wymiany idą jako wcześniejsze tury', async () => {
+  it('poprzednie wymiany idą jako wcześniejsze tury', async () => {
     const s = onStreet('zna_paczke');
     s.talk = { with: 'listonosz', memory: { listonosz: [{ player: 'skąd pan jest?', npc: 'Stąd.', intent: 'nic' }] } };
     const r = await talk(ask(s), [reply('nic', 'Roznoszę tu pocztę od lat.')], 'długo pan tu chodzi?');
@@ -92,7 +94,6 @@ describe('postać', () => {
     const prompt = r.prompts[0] ?? '';
     expect(prompt).toContain('<|im_start|>user\nGracz: skąd pan jest?<|im_end|>\n<|im_start|>assistant\n{"akcja":"nic","mowa":"Stąd."}<|im_end|>');
     expect(prompt).toContain('<|im_start|>user\nGracz: długo pan tu chodzi?<|im_end|>');
-    expect(prompt).not.toContain('Powiedz:');
     expect(r.state.talk.memory['listonosz']).toHaveLength(2);
   });
 
@@ -125,11 +126,10 @@ describe('postać', () => {
   });
 
   it('bez Ollamy postać mówi tekstem awaryjnym, a gra toczy się dalej', async () => {
-    const r = await talk(ask(onStreet()), ['brak']);
-    expect(r.shown).toEqual(['autor: — Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.']);
+    const r = await talk(ask(onStreet('zna_paczke')), ['brak']);
+    expect(r.shown).toEqual(['autor: — Nie mam czasu, poczta czeka.']);
     expect(r.events[0]).toMatchObject({ type: 'fallback' });
-    expect(r.state.flags['zna_paczke']).toBe(true);
-    expect(r.state.talk.memory['listonosz']?.[0]?.npc).toBe('Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.');
+    expect(r.state.talk.memory['listonosz']?.[0]?.npc).toBe('Nie mam czasu, poczta czeka.');
   });
 
   it('postać bez faz mówi dosłownie, bez Bielika', async () => {

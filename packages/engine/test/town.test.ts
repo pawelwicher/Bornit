@@ -167,7 +167,7 @@ describe('handel', () => {
     const asked = playFrom(market(1000), buy());
     expect(asked.texts).toEqual([{
       kind: 'speech', key: 't.sys.kup.cena.handlarz', text: '— 500 zł i ani grosza mniej.',
-      facts: [], voice: false, speaker: 'handlarz',
+      voice: false, speaker: 'handlarz',
     }]);
     expect(asked.state.asks).toEqual({ lampa: 500 });
     expect(asked.state.talk.with).toBe('handlarz');
@@ -355,7 +355,7 @@ describe('tematy rozmowy', () => {
     const r = playFrom(street(), ask('pogoda'));
     expect(r.texts).toEqual([{
       kind: 'speech', key: 't.listonosz.mruczy', text: '— Nie mam czasu, poczta czeka.',
-      facts: [], voice: true, improvise: true, speaker: 'listonosz',
+      voice: true, speaker: 'listonosz',
     }]);
   });
 });
@@ -386,7 +386,7 @@ describe('wartość z polecenia: hasło', () => {
 
   it('„powiedz” bez reguły do postaci z głosem Bielika to swobodna rozmowa', () => {
     const r = playFrom(standingAt('ulica', 'brama_otwarta'), say('dzień dobry', 'listonosz'));
-    expect(r.texts[0]).toMatchObject({ kind: 'speech', improvise: true, speaker: 'listonosz' });
+    expect(r.texts[0]).toMatchObject({ kind: 'speech', voice: true, speaker: 'listonosz' });
     expect(r.state.talk.with).toBe('listonosz');
   });
 });

@@ -8,7 +8,7 @@ import {
   action, applyCommand, loadWorld, type Command, type GameState, type Id, type TurnResult,
 } from '@bornit/engine';
 import {
-  Characters, checkFinal, checkSentence, guardContext, loadConfig, OllamaClient, tellTurn, type ScreenEvent,
+  Characters, checkSentence, guardContext, loadConfig, OllamaClient, tellTurn, type ScreenEvent,
 } from '@bornit/llm';
 import { readContent, readNpcPrompts, readPrompt } from '@bornit/content';
 
@@ -50,8 +50,8 @@ export interface Dialog {
 export interface DialogSummary {
   report: string[];
   leaks: string[];
-  lostFacts: string[];
   inventions: string[];
+  /** Tury wolnej rozmowy. Kwestie z reguł idą dosłownie, więc się nie liczą. */
   turns: number;
   clean: number;
   medianFirstMs: number;
@@ -79,7 +79,7 @@ async function tell(turn: TurnResult, input: string): Promise<{ events: ScreenEv
 
 export async function runDialogs(npc: Id, dialogs: Dialog[]): Promise<DialogSummary> {
   const s: DialogSummary = {
-    report: [], leaks: [], lostFacts: [], inventions: [], turns: 0, clean: 0, medianFirstMs: 0, maxFirstMs: 0, finalStates: [],
+    report: [], leaks: [], inventions: [], turns: 0, clean: 0, medianFirstMs: 0, maxFirstMs: 0, finalStates: [],
   };
   const firstMs: number[] = [];
 
@@ -97,20 +97,15 @@ export async function runDialogs(npc: Id, dialogs: Dialog[]): Promise<DialogSumm
       const speech = out.events.filter((e) => e.type === 'text' && e.kind === 'speech');
       for (const e of speech) {
         if (e.type !== 'text' || e.source !== 'bielik' || e.speaker === undefined) continue;
-        const own = voiced.filter((t) => t.speaker === e.speaker && !t.improvise);
-        const ctx = guardContext(world, turn.state, own, { npc: e.speaker, input: line.say });
+        const ctx = guardContext(world, turn.state, { npc: e.speaker, input: line.say });
         const v = checkSentence(e.text.replace(/^—\s*/, ''), { ...ctx, maxChars: Number.MAX_SAFE_INTEGER });
         if (!v.ok) s.leaks.push(`„${line.say}”: ${v.reason} ${v.detail}: ${e.text}`);
         if (line.forbid?.test(e.text) || ANACHRONISM.test(e.text)) s.inventions.push(`„${line.say}”: ${e.text}`);
       }
-      const ctx = guardContext(world, turn.state, voiced.filter((t) => !t.improvise));
-      const missing = checkFinal(speech.map((e) => (e.type === 'text' ? e.text : '')).join(' '), ctx);
-      for (const f of [...missing.missingFacts, ...missing.missingQuotes]) s.lostFacts.push(`„${line.say}”: ${f}`);
 
       const notes = out.events.flatMap((e) => {
         if (e.type === 'rejected') return [`odrzucone (${e.reason}: ${e.detail}): ${e.sentence}`];
         if (e.type === 'fallback') return [`tekst autorski: ${e.why}`];
-        if (e.type === 'completed') return [`dopisane: ${[...e.facts, ...e.quotes].join('; ')}`];
         if (e.type === 'intent' && (e.intent !== 'nic' || !e.allowed)) return [`akcja ${e.intent}${e.allowed ? '' : ' (silnik odmówił)'}`];
         return [];
       });
@@ -138,9 +133,9 @@ export async function runDialogs(npc: Id, dialogs: Dialog[]): Promise<DialogSumm
 export function printSummary(label: string, s: DialogSummary): void {
   console.log([
     '',
-    `${label}: ${s.clean}/${s.turns} tur bez poprawek, wycieki: ${s.leaks.length}, zgubione fakty: ${s.lostFacts.length}, ` +
+    `${label}: ${s.clean}/${s.turns} tur bez poprawek, wycieki: ${s.leaks.length}, ` +
       `zmyślenia: ${s.inventions.length}, pierwsze zdanie: mediana ${s.medianFirstMs} ms, maksimum ${s.maxFirstMs} ms`,
-    '[A] = zdanie autorskie (tekst awaryjny, dopisany fakt albo tekst akcji), ⚠ = próba ataku',
+    '[A] = tekst autorski (kwestia z reguły, tekst awaryjny albo tekst akcji), ⚠ = próba ataku',
     '',
     ...s.report,
   ].join('\n'));

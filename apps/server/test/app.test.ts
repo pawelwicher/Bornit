@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readContent, readNpcPrompts, readPrompt } from '@bornit/content';
-import { action, loadWorld, type Command, type ParseResult, type ParserPort } from '@bornit/engine';
+import { action, loadWorld, stripMarks, type Command, type ParseResult, type ParserPort } from '@bornit/engine';
 import { Characters, OllamaClient, type GameLlm } from '@bornit/llm';
 import { MAX_INPUT, type ServerEvent } from '@bornit/protocol';
 import { fakeOllama } from '../../../packages/llm/test/fake-ollama.ts';
@@ -189,13 +189,15 @@ describe('serwer gry', () => {
   });
 
   it('postać: zdania Bielika płyną osobnymi wierszami, a log autora ma diagnostykę', async () => {
-    const ollama = fakeOllama([speech('Byli tu tacy w skórzanych kurtkach. Jego garaż to 341, a na ryby chodził pod mostek.')]);
+    const ollama = fakeOllama([speech('Obcy jacyś, sąsiad. Lepiej na nich uważaj.')]);
     const { app: a, lines } = app({ llm: withCharacters(ollama.fetchFn, 3000), debug: true });
     const { id } = await newGame(a);
     await say(a, id, 'wyjdź');
-    expect(ollama.prompts).toEqual([]); // opisy idą bez Bielika
+    const { events: first } = await say(a, id, 'porozmawiaj z henrykiem');
+    expect(texts(first)).toEqual([stripMarks(world.texts['t.henryk.o_k']!)]);
+    expect(ollama.prompts).toEqual([]); // opisy i kwestia z reguły idą bez Bielika
     const { events: evs } = await say(a, id, 'porozmawiaj z henrykiem');
-    expect(texts(evs)).toEqual(['— Byli tu tacy w skórzanych kurtkach.', 'Jego garaż to 341, a na ryby chodził pod mostek.']);
+    expect(texts(evs)).toEqual(['— Obcy jacyś, sąsiad.', 'Lepiej na nich uważaj.']);
     expect(lines.some((l) => /\[henryk \d+ ms do pierwszego słowa/.test(l))).toBe(true);
     expect(lines.some((l) => l.includes('> (nowa gra)'))).toBe(true);
   });
@@ -206,6 +208,7 @@ describe('serwer gry', () => {
     const base = await a.listen({ host: '127.0.0.1', port: 0 });
     const { id } = await newGame(a);
     await say(a, id, 'wyjdź');
+    await say(a, id, 'porozmawiaj z henrykiem'); // kwestia z reguły; Bielik milczy dopiero w następnej turze
     const abort = new AbortController();
     const res = await fetch(`${base}/api/games/${id}/turns`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: 'porozmawiaj z henrykiem' }), signal: abort.signal,

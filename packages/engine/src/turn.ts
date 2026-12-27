@@ -70,6 +70,8 @@ export interface TurnResult {
   /** Wstrząs w tej turze: obraz w przeglądarce drga. */
   shake: boolean;
   overlays: { scene: string; layer: string }[];
+  /** Gra wróciła w tej turze do punktu zapisu: tego, co się w niej stało, nie było. */
+  restored: boolean;
   /** Zakończenie, gdy gra się skończyła (w tej albo wcześniejszej turze), inaczej null. */
   ended: Id | null;
 }
@@ -90,6 +92,7 @@ function result(world: World, before: GameState, state: GameState, out: TurnOutp
     sounds: out.sounds,
     shake: out.shake,
     overlays: out.overlays,
+    restored: out.restored,
     ended: state.ended,
   };
 }

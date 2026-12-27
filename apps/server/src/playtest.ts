@@ -46,8 +46,6 @@ export interface GuardTrace {
   rejected: { reason: GuardReason; sentence: string; detail: string }[];
   /** Fragmenty pokazane jako tekst autorski, bo Bielik zawiódł. */
   fallbacks: { why: string; speaker?: Id }[];
-  /** Ile zdań autorskich dopisano z brakującymi faktami albo cytatami. */
-  completed: number;
 }
 
 export interface PlaytestEntry {
@@ -180,7 +178,7 @@ export class TurnTrace {
   private result: TurnResult | null = null;
   private first: number | null = null;
   private readonly screen: ScreenBlock[] = [];
-  private readonly guard: GuardTrace = { rejected: [], fallbacks: [], completed: 0 };
+  private readonly guard: GuardTrace = { rejected: [], fallbacks: [] };
   private readonly intents: { npc: Id; intent: Id; allowed: boolean }[] = [];
   private readonly world: World;
   private readonly game: string;
@@ -219,9 +217,6 @@ export class TurnTrace {
       case 'fallback':
         this.guard.fallbacks.push({ why: ev.why, ...(ev.speaker ? { speaker: ev.speaker } : {}) });
         break;
-      case 'completed':
-        this.guard.completed += ev.facts.length + ev.quotes.length;
-        break;
       case 'intent':
         this.intents.push({ npc: ev.npc, intent: ev.intent, allowed: ev.allowed });
         break;
@@ -233,7 +228,7 @@ export class TurnTrace {
   finish(end: { aborted: boolean; error?: string }): PlaytestEntry {
     const r = this.result;
     const p = r?.parse ?? null;
-    const guarded = this.guard.rejected.length > 0 || this.guard.fallbacks.length > 0 || this.guard.completed > 0;
+    const guarded = this.guard.rejected.length > 0 || this.guard.fallbacks.length > 0;
     const hint = r ? hintOf(r.events) : undefined;
     const outcome = r ? classify(this.world, this.before, this.input, r) : 'error';
     const quiet = r && outcome === 'no_effect' ? noEffectKey(this.world, this.before, r) : null;

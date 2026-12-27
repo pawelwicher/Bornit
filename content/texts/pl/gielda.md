@@ -66,7 +66,7 @@ baterii.
 Trzy żetony telefoniczne z rowkiem pośrodku.
 
 <!--
-Zenek mówi głosem Bielika (prompts/zenek.md). Jego wiedza (t.zenek.wie.*) trafia do promptu
+W wolnej rozmowie za Zenka mówi Bielik (prompts/zenek.md), a historia K. i cały targ padają dosłownie. Jego wiedza (t.zenek.wie.*) trafia do promptu
 w drugiej osobie. Cenę zna zawsze bieżącą ({cena:bornit} po targu), minimum zna tylko silnik,
 a strażnik odrzuca każde jego zdanie z kwotą niższą niż ta cena.
 -->
@@ -125,9 +125,6 @@ Zenek zerka na mężczyznę w skórzanej kurtce i odwraca się do ciebie plecami
 — K.? Był tu w zeszłą sobotę. Zostawił mi ten **fioletowy kamień** w gazecie i powiedział, że przyjdzie
 po niego kolega. Ale zapłacić nie zapłacił, a ja tu nie prowadzę przechowalni. Chcesz kamień, płać
 jak wszyscy.
-
-## t.zenek.o_k_znowu
-— Mówiłem ci: K. zostawił kamień. Chcesz go, to płać.
 
 <!-- Handel z Zenkiem: warianty tekstów t.sys.kup.* i t.sys.sprzedaj.* mówi on sam. -->
 ## t.sys.kup.cena.zenek

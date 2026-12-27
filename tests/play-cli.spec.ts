@@ -42,11 +42,9 @@ const ANSWERS: Record<string, object> = {
   'do widzenia': cmd({ verb: 'zapytaj', object: 'henryk' }),
 };
 
-/** Odpowiedź atrapy postaci: tekst z reguły, jeśli jest, a na pożegnanie akcja koniec_rozmowy. */
+/** Odpowiedź atrapy postaci w wolnej rozmowie, a na pożegnanie akcja koniec_rozmowy. */
 function characterReply(prompt: string): { akcja: string; mowa: string } {
   const last = [...prompt.matchAll(/<\|im_start\|>user\n([\s\S]*?)<\|im_end\|>/g)].at(-1)?.[1] ?? '';
-  const say = /Powiedz mu w tej odpowiedzi po swojemu: ([\s\S]*?)\nKoniecznie:/.exec(last)?.[1];
-  if (say) return { akcja: 'nic', mowa: say };
   if (last.includes('Gracz mówi: do widzenia')) return { akcja: 'koniec_rozmowy', mowa: 'No, bywaj, sąsiad.' };
   return { akcja: 'nic', mowa: 'Pod mostkiem siedział, synku, ale co łowił, nie wiem.' };
 }
@@ -112,11 +110,11 @@ describe('npm run play', () => {
     expect(r.stdout).toContain('[silnik] akcja przeczytaj object=kartka_od_k');
   });
 
-  it('rozmowa z panem Henrykiem: fakty z reguły, wolna rozmowa z pamięcią i pożegnanie', async () => {
+  it('rozmowa z panem Henrykiem: kwestia z reguły, wolna rozmowa z pamięcią i pożegnanie', async () => {
     const r = await play(ollama.url, 'wyjdź\nporozmawiaj z henrykiem\na gdzie łowił ryby?\ndo widzenia\nkoniec\n', ['--debug']);
     expect(r.stderr).toBe('');
     expect(r.code).toBe(0);
-    // Pierwsza rozmowa: Henryk mówi tekst z reguły swoim głosem, z myślnikiem i wcięciem mowy.
+    // Pierwsza rozmowa: kwestia z reguły pada dosłownie, bez Bielika, z myślnikiem i wcięciem mowy.
     expect(r.stdout).toMatch(/^— A, sąsiad\. Ty, a ten twój kolega, K\./m);
     expect(r.stdout).toContain('341');
     expect(r.stdout).toMatch(/\[henryk \d+ ms do pierwszego słowa, \d+ ms całość, 555\+44 tok\.\]/);
@@ -129,7 +127,7 @@ describe('npm run play', () => {
     // Pożegnanie: akcja postaci sprawdzona przez silnik, a jej skutek pada tekstem autorskim.
     expect(r.stdout).toContain('[henryk] akcja koniec_rozmowy');
     expect(r.stdout).toContain('Pan Henryk macha ręką i wraca do swojego roweru.');
-    expect(ollama.characterPrompts).toHaveLength(3);
+    expect(ollama.characterPrompts).toHaveLength(2);
   });
 
   it('brak modelu w Ollamie: czytelny komunikat z poleceniem ollama pull i kod 1', async () => {

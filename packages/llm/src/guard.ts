@@ -1,17 +1,14 @@
 // Strażnik: sprawdza każdy tekst wygenerowany przez Bielika, zanim zobaczy go gracz.
 //
 // To druga linia obrony. Pierwsza to prompt złożony tylko z wiedzy gracza, więc model nie zna
-// rozwiązania. Strażnik łapie to, co model mógłby wymyślić albo dać sobie wmówić:
-// - zdanie po zdaniu: aktywne sekrety z content/secrets.json, nazwy rzeczy jeszcze ukrytych,
-//   obce znaki i obcy język, wyjście z roli (mowa o grze i o modelu), cytat z zasad promptu,
-//   przekroczoną długość, a u handlarza kwotę niższą niż jego bieżąca cena (minimum zna tylko
-//   silnik),
-// - na końcu: czy padły fakty obowiązkowe (**…** w tekście autorskim) i cytaty („…”) dosłownie.
+// rozwiązania. Strażnik łapie to, co model mógłby wymyślić albo dać sobie wmówić, zdanie po zdaniu:
+// aktywne sekrety z content/secrets.json, nazwy rzeczy jeszcze ukrytych, obce znaki i obcy język,
+// wyjście z roli (mowa o grze i o modelu), cytat z zasad promptu, przekroczoną długość, a u handlarza
+// kwotę niższą niż jego bieżąca cena (minimum zna tylko silnik).
 import {
   activeSecrets, amountsIn, hiddenThings, tradePrices, type GameState, type HiddenThing, type Id, type Secret,
-  type TurnText, type World,
+  type World,
 } from '@bornit/engine';
-import { splitSentences } from './sentences.ts';
 
 export type GuardReason =
   | 'sekret' | 'nieodkryte' | 'obce_znaki' | 'obcy_jezyk' | 'poza_rola' | 'cytat_promptu' | 'za_dlugie' | 'cena';
@@ -21,20 +18,19 @@ export type Verdict = { ok: true } | { ok: false; reason: GuardReason; detail: s
 export interface GuardContext {
   secrets: Secret[];
   hidden: { thing: HiddenThing; patterns: RegExp[] }[];
-  /** Fakty obowiązkowe wypowiedzi z reguły. */
-  facts: string[];
-  /** Cytaty („…”) z wypowiedzi z reguły, które muszą paść dosłownie. */
-  quotes: string[];
   /** Najdłuższa dopuszczalna wypowiedź w znakach. */
   maxChars: number;
   /**
    * Ceny handlarza: kwota poniżej `floor` (jego bieżącej ceny) to obietnica, której silnik nie
-   * dotrzyma, chyba że jest w `allowed` (kwota z tekstu reguły, ze słów gracza, cena innej rzeczy).
+   * dotrzyma, chyba że jest w `allowed` (kwota ze słów gracza, cena innej rzeczy).
    */
   prices: { floor: number; allowed: Set<number> } | null;
   /** Zasady promptu postaci (`promptRules`): zdanie, które je powtarza, recytuje instrukcje. */
   rules: PromptRules;
 }
+
+/** Najdłuższa wypowiedź postaci: prompt prosi o jedno do trzech zdań. */
+const MAX_CHARS = 240;
 
 /** Kto mówi i do czego się odnosi: postać i słowa gracza w tej turze. */
 export interface Speaker {
@@ -47,21 +43,16 @@ export interface Speaker {
  * `rules` to zasady z szablonu promptu (`promptRules`).
  */
 export function guardContext(
-  world: World, state: GameState, texts: TurnText[], speaker: Speaker | null = null,
-  rules: PromptRules = NO_RULES,
+  world: World, state: GameState, speaker: Speaker | null = null, rules: PromptRules = NO_RULES,
 ): GuardContext {
-  const source = texts.map((t) => t.text).join(' ');
   const trade = speaker ? tradePrices(world, state, speaker.npc) : null;
   return {
     secrets: activeSecrets(world, state),
     hidden: hiddenThings(world, state).map((thing) => ({ thing, patterns: thing.names.map(namePattern) })),
-    facts: texts.flatMap((t) => t.facts),
-    quotes: [...source.matchAll(/„([^”]+)”/g)].map((m) => m[1] ?? ''),
-    // Postać mówi własnymi słowami, więc bywa trochę dłuższa od tekstu autorskiego, ale nie dużo.
-    maxChars: Math.max(240, Math.round(source.length * 1.6)),
+    maxChars: MAX_CHARS,
     prices: trade && speaker ? {
       floor: trade.floor,
-      allowed: new Set([...trade.known, ...[source, speaker.input].flatMap((t) => amountsIn(t).map((a) => a.value))]),
+      allowed: new Set([...trade.known, ...amountsIn(speaker.input).map((a) => a.value)]),
     } : null,
     rules,
   };
@@ -136,20 +127,6 @@ const EDGE_R = '(?![\\p{L}\\p{N}])';
 export function namePattern(name: string): RegExp {
   const parts = words(name).map(wordPattern);
   return new RegExp(`${EDGE_L}${parts.join('[^\\p{L}\\p{N}]+')}${EDGE_R}`, 'iu');
-}
-
-/**
- * Czy fakt obowiązkowy padł w tekście: wszystkie jego słowa, w dowolnej formie i kolejności.
- * Liczba może paść też słowami („3000” to „trzy tysiące”, „341” to „trzysta czterdzieści jeden”).
- */
-export function hasFact(text: string, fact: string): boolean {
-  let amounts: number[] | null = null;
-  return words(fact).every((w) => {
-    if (new RegExp(`${EDGE_L}${wordPattern(w)}${EDGE_R}`, 'iu').test(text)) return true;
-    if (!/^\p{N}+$/u.test(w)) return false;
-    amounts ??= amountsIn(text).map((a) => a.value);
-    return amounts.includes(Number(w));
-  });
 }
 
 // ---------- Zdanie po zdaniu ----------
@@ -233,35 +210,4 @@ export function checkSentence(sentence: string, ctx: GuardContext, shownChars = 
     return { ok: false, reason: 'za_dlugie', detail: `${shownChars + sentence.length} > ${ctx.maxChars} znaków` };
   }
   return { ok: true };
-}
-
-// ---------- Na końcu ----------
-
-export interface FinalCheck {
-  /** Fakty obowiązkowe, których w tekście zabrakło. */
-  missingFacts: string[];
-  /** Cytaty, które nie padły dosłownie. */
-  missingQuotes: string[];
-}
-
-export function checkFinal(text: string, ctx: GuardContext): FinalCheck {
-  const flat = text.replace(/\s+/g, ' ');
-  return {
-    missingFacts: ctx.facts.filter((f) => !hasFact(text, f)),
-    missingQuotes: ctx.quotes.filter((q) => !flat.includes(q.replace(/\s+/g, ' '))),
-  };
-}
-
-/**
- * Zdania autorskie, które uzupełniają brakujące fakty i cytaty. Gracz nie może przegapić
- * niczego, czego potrzebuje do zagadki, nawet gdy postać to pominęła.
- */
-export function completingSentences(texts: TurnText[], missing: FinalCheck): string[] {
-  const out: string[] = [];
-  for (const sentence of texts.flatMap((t) => splitSentences(t.text))) {
-    const needed = missing.missingFacts.some((f) => hasFact(sentence, f))
-      || missing.missingQuotes.some((q) => sentence.includes(q));
-    if (needed && !out.includes(sentence)) out.push(sentence);
-  }
-  return out;
 }

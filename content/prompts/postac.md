@@ -22,7 +22,4 @@ Akcje:
 Miejsce: {{miejsce}}
 Widać tu: {{obiekty}}
 === TURA ===
-Gracz mówi: {{polecenie}}{{powiedz}}
-=== POWIEDZ ===
-Powiedz mu w tej odpowiedzi po swojemu: {{tekst}}
-Koniecznie: {{koniecznie}}
+Gracz mówi: {{polecenie}}

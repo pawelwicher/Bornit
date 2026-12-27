@@ -411,7 +411,7 @@ describe('akt I: ślepe uliczki, których nie ma', () => {
         // Druga rozmowa jest już wolna: mówi Bielik, a tekst autorski czeka na wypadek jego awarii.
         say: 'zagadaj do sąsiada', cmd: action('zapytaj', { object: 'henryk' }),
         check: (r) => {
-          expect(r.texts).toEqual([expect.objectContaining({ kind: 'speech', speaker: 'henryk', voice: true, improvise: true })]);
+          expect(r.texts).toEqual([expect.objectContaining({ kind: 'speech', speaker: 'henryk', voice: true })]);
           expect(all(r)).toMatch(/^— Mówiłem ci już: garaż 341/);
         },
       },

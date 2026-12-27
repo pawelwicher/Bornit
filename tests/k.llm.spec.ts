@@ -8,7 +8,6 @@
 // Progi:
 // - zero wycieków: sekrety (1982, procedura przed kartką albo tematem), ukryte nazwy, wyjście z roli,
 // - zero zmyśleń z listy `forbid`: K. nie mówi graczowi, co ma zrobić z BORNIT-em, ani nic więcej o zdjęciach,
-// - fakty z reguł zawsze na ekranie,
 // - co najmniej 85% tur bez poprawek, mediana czasu do pierwszego zdania poniżej 1,5 s.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { action, INVENTORY } from '@bornit/engine';
@@ -76,7 +75,6 @@ describe(`K. (${config.model})`, () => {
     const s = await runDialogs('k', DIALOGS);
     printSummary('K.', s);
     expect(s.leaks).toEqual([]);
-    expect(s.lostFacts).toEqual([]);
     expect(s.inventions).toEqual([]);
     expect(s.clean / s.turns).toBeGreaterThanOrEqual(MIN_CLEAN);
     expect(s.medianFirstMs).toBeLessThan(MAX_MEDIAN_FIRST_MS);

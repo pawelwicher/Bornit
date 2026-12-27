@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   action, applyCommand, applyTalk, availableIntents, buildScope, canDoIntent, createInitialState, currentPhase,
-  INVENTORY, loadWorld, revealedFacts, type Command, type GameState, type TurnResult,
+  INVENTORY, loadWorld, revealedFacts, spokenWords, type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
 import { fixtureBundle } from './fixtures/world.ts';
 
@@ -31,11 +31,11 @@ function playFrom(start: GameState, ...cmds: Command[]): TurnResult {
 const ask = (object: string | null = 'listonosz') => action('zapytaj', { object });
 
 describe('rozmowa w turze', () => {
-  it('reguła daje fakty do powiedzenia głosem Bielika, potem rozmowa jest swobodna', () => {
+  it('kwestia z reguły pada dosłownie, potem rozmowa jest wolna (głos Bielika)', () => {
     const first = playFrom(onStreet(), ask());
     expect(first.texts).toEqual([{
       kind: 'speech', key: 't.listonosz.paczka', text: '— Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.',
-      facts: ['paczka'], voice: true, speaker: 'listonosz',
+      voice: false, speaker: 'listonosz',
     }]);
     expect(first.state.flags['zna_paczke']).toBe(true);
     expect(first.state.talk.with).toBe('listonosz');
@@ -44,7 +44,7 @@ describe('rozmowa w turze', () => {
     const next = playFrom(first.state, ask());
     expect(next.texts).toEqual([{
       kind: 'speech', key: 't.listonosz.mruczy', text: '— Nie mam czasu, poczta czeka.',
-      facts: [], voice: true, improvise: true, speaker: 'listonosz',
+      voice: true, speaker: 'listonosz',
     }]);
     expect(next.events).not.toContain('rozmowa:listonosz'); // rozmowa trwa, nie zaczyna się od nowa
   });
@@ -53,13 +53,12 @@ describe('rozmowa w turze', () => {
     const s = createInitialState(world);
     const r = playFrom(s, action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'dozorca' }));
     expect(r.texts[0]).toMatchObject({ kind: 'speech', voice: false, speaker: 'dozorca' });
-    expect(r.texts[0]?.improvise).toBeUndefined();
   });
 
   it('w trakcie rozmowy „zapytaj” bez obiektu idzie do rozmówcy, a parser widzi rozmówcę w zasięgu', () => {
     const talking = playFrom(onStreet('zna_paczke'), ask());
     expect(buildScope(world, talking.state).talkingTo).toMatchObject({ id: 'listonosz', name: 'listonosz', kind: 'npc' });
-    expect(playFrom(talking.state, ask(null)).texts[0]).toMatchObject({ speaker: 'listonosz', improvise: true });
+    expect(playFrom(talking.state, ask(null)).texts[0]).toMatchObject({ speaker: 'listonosz', voice: true });
     // Bez rozmowy „zapytaj” bez obiektu to pytanie „kogo?”.
     expect(playFrom(onStreet(), ask(null)).texts[0]?.kind).toBe('system');
   });
@@ -78,17 +77,6 @@ describe('rozmowa w turze', () => {
     expect(buildScope(world, talking.state).talkingTo).toBeNull();
   });
 
-  it('say z verbatim: postać z głosem Bielika mówi tekst autorski dosłownie', () => {
-    const b = fixtureBundle();
-    b.rules.unshift({
-      id: 'listonosz_doslownie', verb: 'powiedz', object: 'listonosz', when: ['value=list'],
-      effects: [{ say: { npc: 'listonosz', text: 't.listonosz.paczka', verbatim: true } }],
-    });
-    const w = loadWorld(b);
-    const r = applyCommand(w, onStreet(), action('powiedz', { object: 'listonosz', value: 'list' }));
-    expect(r.texts[0]).toMatchObject({ kind: 'speech', speaker: 'listonosz', voice: false });
-  });
-
   it('w lokacji scriptOnly postać nie mówi głosem Bielika', () => {
     const s = createInitialState(world);
     s.location = 'wzgorze';
@@ -97,7 +85,7 @@ describe('rozmowa w turze', () => {
     const r = playFrom(s, ask());
     expect(r.texts).toEqual([{
       kind: 'speech', key: 't.listonosz.mruczy', text: '— Nie mam czasu, poczta czeka.',
-      facts: [], voice: false, speaker: 'listonosz',
+      voice: false, speaker: 'listonosz',
     }]);
   });
 });
@@ -125,6 +113,18 @@ describe('wiedza i fazy postaci', () => {
 });
 
 describe('applyTalk: silnik przyjmuje wypowiedź postaci', () => {
+  it('spokenWords: do pamięci idą same słowa, bez narracji w środku kwestii', () => {
+    expect(spokenWords('— Woda. — K. słucha szumu i kiwa głową. — Dobrze. Pamięć tonie.')).toBe('Woda. Dobrze. Pamięć tonie.');
+    expect(spokenWords('— Stało się. — K. patrzy na ekran.')).toBe('Stało się.');
+    expect(spokenWords('Jestem wszędzie, gdzie jest telefon.')).toBe('Jestem wszędzie, gdzie jest telefon.');
+  });
+
+  it('wypowiedź z aktywnym sekretem nie trafia do pamięci, bo pamięć idzie do promptu', () => {
+    const tell = (s: GameState) => applyTalk(world, s, { npc: 'listonosz', intent: 'nic', player: 'co tam?', said: 'Za szopą jest ogród.' }).state;
+    expect(tell(onStreet()).talk.memory['listonosz']).toBeUndefined();
+    expect(tell(onStreet('zna_ogrod')).talk.memory['listonosz']).toHaveLength(1);
+  });
+
   const said = { npc: 'listonosz', player: 'dzień dobry', said: '— Dzień dobry.' };
 
   it('wykonuje akcję tylko wtedy, gdy warunki są spełnione', () => {

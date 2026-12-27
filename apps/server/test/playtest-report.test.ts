@@ -42,7 +42,7 @@ const ENTRIES: PlaytestEntry[] = [
   missed(B, 'pogłaszcz kota', 'aleja_przed_117'),
   entry(B, 'porozmawiaj z henrykiem', {
     context: { at: 'aleja_przed_117' }, command: action('zapytaj', { object: 'henryk' }),
-    guard: { rejected: [{ reason: 'sekret', sentence: 'W kopalni coś jest.', detail: 'kopalnia' }], fallbacks: [{ why: 'za wolno', speaker: 'henryk' }], completed: 0 },
+    guard: { rejected: [{ reason: 'sekret', sentence: 'W kopalni coś jest.', detail: 'kopalnia' }], fallbacks: [{ why: 'za wolno', speaker: 'henryk' }] },
   }),
   entry(B, 'wolno', { outcome: 'parser_timeout', parse: { ok: false, reason: 'timeout', ms: 4000 } }),
 ];

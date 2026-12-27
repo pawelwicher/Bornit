@@ -1,7 +1,8 @@
 # Pracownia nr 7: drzwi, laboratorium, rozdzielnia, komora i gniazdo (szkic)
 
 <!--
-BORNIT mówi głosem Bielika w czterech fazach (fasada, maska opada, otwarta gra, wolny), a gra pokazuje
+W wolnej rozmowie za BORNIT-a mówi Bielik, w czterech fazach (fasada, maska opada, otwarta gra, wolny),
+a kwestie z reguł padają dosłownie. Gra pokazuje
 jego wypowiedzi wielkimi literami (pole `uppercase` w npcs.json). Teksty piszemy zwyczajnie.
 Po zalaniu gniazda BORNIT mówi już tylko dosłownie (walczy, tonie).
 -->
@@ -336,8 +337,8 @@ K. schudł i zarósł, oczy ma zapadnięte, ale patrzy przytomnie. Ubranie wisi 
 potrzebne.
 
 <!--
-Prawda K. o drugim zastosowaniu BORNIT-a. Zawsze dosłownie (say z verbatim), także gdy K. dostanie głos
-Bielika. Zdjęcia operacyjne z rynku są faktem historycznym, porównywanie twarzy przez komputer to fikcja gry.
+Prawda K. o drugim zastosowaniu BORNIT-a. Pada dosłownie i nie trafia do pamięci rozmowy
+(sekret zbrodnia_1982). Zdjęcia operacyjne z rynku są faktem historycznym, porównywanie twarzy przez komputer to fikcja gry.
 -->
 ## t.k.prawda
 — Oficjalnie BORNIT miał szukać miedzi. Liczyć złoża, przewidywać tąpnięcia. — K. mówi cicho,

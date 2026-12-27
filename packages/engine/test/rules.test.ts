@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  action, applyCommand, buildScope, checkCondition, createInitialState, hiddenThings, keyFacts, loadWorld,
+  action, applyCommand, buildScope, checkCondition, createInitialState, hiddenThings, loadWorld,
   matchingRules, startGame, stripMarks, type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
 import { fixtureBundle } from './fixtures/world.ts';
@@ -109,7 +109,7 @@ describe('reguły', () => {
     const r = play(action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'dozorca' }));
     expect(r.texts).toEqual([{
       kind: 'speech', key: 't.dozorca.ogrod', text: '— Za szopą jest ogród, ale cicho sza.', speaker: 'dozorca',
-      facts: [], voice: false,
+      voice: false,
     }]);
     expect(buildScope(world, r.state).exits.map((e) => e.id)).toContain('ogrod');
   });
@@ -151,7 +151,7 @@ describe('zachowania domyślne', () => {
   it('przeczytaj daje cytat albo tekst systemowy', () => {
     const r = play(action('przeczytaj', { object: 'list' }));
     expect(r.texts).toEqual([
-      { kind: 'quote', key: 't.list.tresc', text: '„Spotkajmy się o północy.”', facts: [], voice: false },
+      { kind: 'quote', key: 't.list.tresc', text: '„Spotkajmy się o północy.”', voice: false },
     ]);
     expect(texts(play(action('przeczytaj', { object: 'skrzynia' })))).toEqual(['Nie ma tu nic do czytania.']);
   });
@@ -222,11 +222,10 @@ describe('rodzaje tekstów', () => {
     expect(kinds(play(action('czekaj')))).toEqual(['narration']);
   });
 
-  it('fakt obowiązkowy: gracz widzi tekst bez gwiazdek, postać dostaje listę faktów', () => {
+  it('gracz widzi tekst bez gwiazdek', () => {
     expect(play(action('otworz', { object: 'skrzynia' })).texts[0]).toMatchObject({
-      text: 'Podważasz wieko. W środku błyszczy klucz.', facts: ['klucz'],
+      text: 'Podważasz wieko. W środku błyszczy klucz.',
     });
-    expect(keyFacts('Na podłodze leży **złożona kartka**, obok **341**.')).toEqual(['złożona kartka', '341']);
     expect(stripMarks('leży **złożona kartka**')).toBe('leży złożona kartka');
   });
 

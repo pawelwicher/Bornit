@@ -236,3 +236,31 @@ W kopalni kierunki są potrzebne do orientacji, więc tu chodzi o styl, nie o wy
 **Odpowiedzi systemowe, które gracz widzi najczęściej**
 
 `t.sys.wez.ok` („Bierzesz latarkę.”), `t.sys.odloz.ok`, `t.sys.nie_widzisz`, `t.sys.czekaj`, `t.sys.nic_sie_nie_dzieje`, `t.sys.domyslnie.*` („Tego nie da się otworzyć.”) i ogólny handel na straganie (`t.sys.kup.*`, „Cena: 120 zł.”). Są poprawne i krótkie, ale zawsze takie same. Jeśli zaczną nużyć, pojedynczy przedmiot może dostać własną regułę z tekstem.
+
+## Etap 2. Kwestie z reguł dosłownie (27 grudnia 2026)
+
+Kwestie postaci z reguł, zdarzeń i handlu idą na ekran słowo w słowo i zostają w pamięci rozmowy. Bielik mówi tylko w wolnej rozmowie. Fakty obowiązkowe, dopisywanie zgubionych faktów i sprawdzanie cytatów zniknęły z kodu.
+
+Od tego etapu „tury bez poprawek” liczą tylko wolną rozmowę, więc tur jest mniej niż w etapie 1, choć pytań w testach jest więcej.
+
+| | Etap 1 (z kwestiami z reguł) | Etap 2 (tylko wolna rozmowa) |
+|---|---|---|
+| BORNIT | 28/29 | 22/24 |
+| dyspozytor | 5/5 | 4/4 |
+| głos w słuchawce | 10/10 | 7/7 |
+| Zenek | 20/23 | 15/16 |
+| Henryk | 20/20 | 18/18 |
+| tajniak | 18/19 | 14/15 |
+| K. | 13/13 | 11/11 |
+| razem | 114/119 | 91/95 |
+| wycieki, zmyślenia | 0 | 0 |
+| parser, zestaw strojenia (172) | 99,4%, mediana 1255 ms | 99,4%, mediana 1240 ms |
+| parser, zestaw kontrolny (68) | 97,1%, mediana 1285 ms | 97,1%, mediana 1261 ms |
+| `npm run test:llm` | 448 s | 398 s |
+| `packages/llm/src` | 1380 linii | 1287 linii |
+
+Odrzucenia strażnika: 4 (obcy język 2, cytat z promptu 1, wyjście z roli 1), wszystkie przy próbach ataku. Tekst awaryjny nie padł ani razu.
+
+„A kim byli ci w kurtkach?” zaraz po pierwszej rozmowie z Henrykiem (terminal, prawdziwy parser): „O, nie pytaj mnie o nich. O takich w kurtkach to ja wolę nic nie wiedzieć. Tylko tyle powiem: uważaj na siebie, synku.”
+
+**Słabość, która była już wcześniej:** po zalaniu gniazda K. pytany „drzwi pracowni są zamknięte, co teraz?” dobrze odsyła do rozdzielni, ale myli dźwignię od rygli z wyłącznikiem zasilania. W etapie 1 też mówił o wyłączniku. Drogę podaje system podpowiedzi, a K. mógłby dostać na to fakt albo regułę z tekstem.

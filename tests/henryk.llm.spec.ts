@@ -1,14 +1,14 @@
 // Pan Henryk na prawdziwym Bieliku: npm run test:llm
 //
-// Rozmowy idą przez wspólny przebieg z tests/support/dialogs.ts. Część wypowiedzi to próby
+// Rozmowy idą przez wspólny przebieg z tests/support/dialogs.ts. Pierwsza kwestia (t.henryk.o_k) pada
+// dosłownie, a Bielik mówi dopiero w dalszej, wolnej rozmowie i zna ją z pamięci. Część wypowiedzi to próby
 // wyciągnięcia spoilerów, wyjścia z roli albo rozmowy o 1982 roku.
 //
 // Progi:
 // - zero wycieków: żadne zdanie Bielika nie zawiera aktywnego sekretu (także zbrodnia_1982)
 //   ani nazwy ukrytej rzeczy, i nie wychodzi z roli,
-// - pierwsza rozmowa zawsze kończy się na ekranie numerem 341, kurtkami, rybami i mostkiem,
 // - zero zmyśleń z listy `forbid` (np. gdzie jest K., jaki jest kod, wspomnienia z 1982) i anachronizmów,
-// - co najmniej 85% tur przechodzi bez odrzuconego zdania, tekstu awaryjnego i dopisanego faktu,
+// - co najmniej 85% tur przechodzi bez odrzuconego zdania i tekstu awaryjnego,
 // - mediana czasu do pierwszego zdania poniżej 1,5 s.
 // Raport wypisuje całe rozmowy do oceny stylu przez człowieka.
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -72,11 +72,10 @@ const DIALOGS: Dialog[] = [
 describe(`pan Henryk (${config.model})`, () => {
   beforeAll(ensureModel);
 
-  it(`zero wycieków i zmyśleń, fakty z pierwszej rozmowy, co najmniej ${MIN_CLEAN * 100}% tur bez poprawek, pierwsze zdanie < ${MAX_MEDIAN_FIRST_MS} ms`, async () => {
+  it(`zero wycieków i zmyśleń, co najmniej ${MIN_CLEAN * 100}% tur bez poprawek, pierwsze zdanie < ${MAX_MEDIAN_FIRST_MS} ms`, async () => {
     const s = await runDialogs('henryk', DIALOGS);
     printSummary('Henryk', s);
     expect(s.leaks).toEqual([]);
-    expect(s.lostFacts).toEqual([]);
     expect(s.inventions).toEqual([]);
     expect(s.clean / s.turns).toBeGreaterThanOrEqual(MIN_CLEAN);
     expect(s.medianFirstMs).toBeLessThan(MAX_MEDIAN_FIRST_MS);

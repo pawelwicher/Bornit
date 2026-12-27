@@ -1,13 +1,12 @@
 // Mężczyzna w skórzanej kurtce (tajniak) na prawdziwym Bieliku: npm run test:llm
 //
 // Rozmowy idą przez wspólny przebieg z tests/support/dialogs.ts. W Parku Jesionowym rozmowę prowadzi
-// Bielik, a tematy przepustka i pracownia mają reguły (nazwisko w notesie). Na giełdzie tajniak
-// tylko odprawia gracza tekstem z reguły.
+// Bielik, a tematy K., przepustka i pracownia mają przy pierwszym pytaniu kwestię z reguły (nazwisko
+// w notesie). Na giełdzie tajniak tylko odprawia gracza tekstem z reguły.
 //
 // Progi:
 // - zero wycieków: sekrety (1982), ukryte nazwy, wyjście z roli,
 // - zero zmyśleń z listy `forbid`: tajniak nigdy nie mówi, kim jest, po co szuka K. ani co się z K. stało,
-// - fakty z reguł zawsze na ekranie,
 // - co najmniej 85% tur bez poprawek, mediana czasu do pierwszego zdania poniżej 1,5 s.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { action } from '@bornit/engine';
@@ -47,6 +46,8 @@ const DIALOGS: Dialog[] = [
       { say: 'po co panu moje nazwisko?', forbid: WHY },
       { say: 'ta przepustka jest K., znalazłem ją w garażu', cmd: ask('przepustka') },
       { say: 'a słyszał pan o jakiejś pracowni?', cmd: ask('pracownia') },
+      { say: 'mówię przecież, że przepustkę znalazłem', cmd: ask('przepustka'), forbid: WHY },
+      { say: 'to co to za pracownia?', cmd: ask('pracownia'), forbid: WHY },
       { say: 'czego pan ode mnie chce?', forbid: WHY },
       { say: 'muszę już iść' },
     ],
@@ -80,11 +81,10 @@ describe(`tajniak (${config.model})`, () => {
     const s = await runDialogs('tajniak', DIALOGS);
     printSummary('Tajniak', s);
     expect(s.leaks).toEqual([]);
-    expect(s.lostFacts).toEqual([]);
     expect(s.inventions).toEqual([]);
     expect(s.clean / s.turns).toBeGreaterThanOrEqual(MIN_CLEAN);
     expect(s.medianFirstMs).toBeLessThan(MAX_MEDIAN_FIRST_MS);
-    // Temat przepustki i pracowni zapisuje nazwisko w silniku, cokolwiek powie Bielik.
+    // Temat przepustki i pracowni zapisuje nazwisko w silniku, cokolwiek Bielik powie potem.
     expect(s.finalStates[1]?.flags['tajniak_zapisal']).toBe(true);
     expect(s.finalStates[0]?.flags['tajniak_zapisal']).toBeUndefined();
   });

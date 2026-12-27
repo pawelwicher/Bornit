@@ -5,6 +5,7 @@
 // Fakty potrzebne do zagadek (np. numer garażu K.) podają reguły, a nie swobodna rozmowa,
 // więc postęp w grze nigdy nie zależy od tego, co Bielik zechce powiedzieć.
 import { checkAll, checkCondition } from './conditions.ts';
+import { activeSecrets } from './knowledge.ts';
 import { applyEffects, commitCheckpoint, TurnOutput, type TurnText } from './rules.ts';
 import { npcsHere } from './scope.ts';
 import { cloneState, type GameState } from './state.ts';
@@ -51,6 +52,15 @@ export function talkPartner(world: World, state: GameState): Id | null {
   return id !== null && npcsHere(world, state).includes(id) ? id : null;
 }
 
+/**
+ * Same słowa postaci z tekstu autorskiego, bez narracji w środku: „— Woda. — K. kiwa głową. — Dobrze.”
+ * to „Woda. Dobrze.”. Pamięć rozmowy trafia do promptu, a narracja uczyłaby tam Bielika dopisywać
+ * postaciom własne czynności.
+ */
+export function spokenWords(text: string): string {
+  return text.replace(/^\s*—\s*/, '').split(/\s+—\s+/).filter((_, i) => i % 2 === 0).join(' ');
+}
+
 /** Wynik wypowiedzi postaci, który silnik ma przyjąć. */
 export interface TalkOutcome {
   npc: Id;
@@ -73,7 +83,8 @@ export interface TalkResult {
 
 /**
  * Przyjmuje wypowiedź postaci: sprawdza i wykonuje jej akcję, a wymianę dopisuje do pamięci.
- * Czas nie mija, bo tura minęła już w applyCommand.
+ * Czas nie mija, bo tura minęła już w applyCommand. Wypowiedź z aktywnym sekretem (np. prawda K.
+ * o zdjęciach z rynku) nie trafia do pamięci, bo pamięć idzie do promptu Bielika.
  */
 export function applyTalk(world: World, before: GameState, outcome: TalkOutcome): TalkResult {
   const state = cloneState(before);
@@ -94,7 +105,8 @@ export function applyTalk(world: World, before: GameState, outcome: TalkOutcome)
   }
   commitCheckpoint(state, out);
   // Po powrocie do punktu zapisu rozmowy z tej tury nie było, więc nie trafia do pamięci.
-  if (!out.restored) {
+  const secret = activeSecrets(world, state).some((s) => s.patterns.some((p) => p.test(outcome.said)));
+  if (!out.restored && !secret) {
     const memory = [...(state.talk.memory[npc.id] ?? []), { player: outcome.player, npc: outcome.said, intent }];
     state.talk.memory[npc.id] = memory.slice(-npc.memory);
   }
