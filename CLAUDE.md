@@ -71,7 +71,7 @@ Fakty, na których opiera się gra, ze źródłami:
 ## Stan projektu (27 grudnia 2026)
 
 - **Zrobione:** cała gra od garażu do dedykacji (akt I, akt II, epilog, trzy zakończenia, grafika, dźwięk (odsłuchany i przyjęty przez Pawła 27 grudnia, strona odsłuchu: `http://localhost:4200/#dzwieki`), przeglądarka, narzędzia do testów z ludźmi) i uproszczenie warstwy LLM. 27 grudnia przeszła w Chrome na prawdziwym Bieliku do wszystkich trzech zakończeń, razem z „nową grą”, a błędy z tego przejścia są poprawione i mają testy. Przebieg prac jest w historii gita.
-- **Jakość:** 558 testów bez Ollamy. Na prawdziwym Bieliku: parser 98,9% (190 poleceń) i 97,3% (74), mediana 1,25 s; argumenty przeciw BORNIT-owi 19/20 i 15/16, fałszywych 0/54. Postacie: co najmniej 85% tur wolnej rozmowy bez poprawek strażnika (Zenek i Henryk po 96% w dziewięciu przebiegach). Jeden przebieg postaci niewiele mówi, więc po zmianie promptu albo strażnika puść jej test kilka razy.
+- **Jakość:** 558 testów bez Ollamy. Na prawdziwym Bieliku: parser 98,9% (190 poleceń) i 97,3% (74), mediana 1,25 s; argumenty przeciw BORNIT-owi 19/20 i 15/16, fałszywych 0/54. Postacie: co najmniej 85% tur wolnej rozmowy bez poprawek strażnika (Zenek i Henryk po 96% w dziewięciu przebiegach). Jeden przebieg postaci niewiele mówi, więc po zmianie promptu albo strażnika puść jej test kilka razy. Oceny zdań w `tests/guard.jsonl` Paweł przejrzał i przyjął 27 grudnia.
 
 **Znane ograniczenia:**
 
@@ -87,6 +87,5 @@ Fakty, na których opiera się gra, ze źródłami:
 
 **Do zrobienia przed publikacją:**
 
-- Przejrzenie `tests/guard.jsonl` przez Pawła.
 - Testy z ludźmi (`npm run dev:playtest`), ceny do sprawdzenia, konsultacja dedykacji z Muzeum Historycznym w Lubinie.
 - Pomysły odłożone: blef przed tajniakiem, dedukcja własnymi słowami, podanie o przepustkę, reakcje na nietypowe działania.
