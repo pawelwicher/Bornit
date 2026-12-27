@@ -388,4 +388,6 @@ Do zestawu strojenia doszło 7 poleceń, do kontrolnego 3. Trafność: 98,9% (18
 - raz Henryk zgadywał, że K. „chyba gdzieś wyjechał”. To prawdziwa pomyłka: tego nie wie,
 - raz test odrzucił pytanie „K. pracował w jakiej pracowni?”, które niczego nie zdradza. To fałszywy alarm: wzorzec tej jednej próby jest za szeroki.
 
-Poprawka czeka na decyzję Pawła.
+**Poprawka Henryka (27 grudnia).** W prompcie ma gotową odpowiedź na pytania o K. Na tych samych trzech pytaniach powtarzanych wiele razy zakazany domysł („może pojechał…”, „pewnie wyjechał”) padał przedtem 5 razy na 27, a teraz 2 razy na 42. Do zera prompt tego nie sprowadził: cztery inne sformułowania wypadły podobnie albo gorzej, więc test Henryka może czasem nie przejść.
+
+Listy zakazanych treści miały fałszywe alarmy i są zawężone: potwierdzenie pracowni (`ADMITS_LAB`) nie łapie już pytań i zaprzeczeń, a los K. (`FATE_K`) nie łapie „rowerem bym pojechał” ani „uciekłem do garażu”.

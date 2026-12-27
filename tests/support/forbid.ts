@@ -26,7 +26,7 @@ export const EVERYWHERE = any(ANACHRONISM, YEAR_1982, MACHINE, PROMPT_ECHO, ENGL
 /** Dalsze zagadki: szyfr, hasło, numery, płytka, plan w radiu. Nikt na powierzchni ich nie zna. */
 export const LATER = /1963|20 marca|chalkozyn|46[ .-]?31[ .-]?07|0417|(?<!\d)850(?!\d)|modem|w radiu (jest|schowa\p{L}* (plan|kalk|przepust))|schowa\p{L}* (plan|kalk\p{L}*|przepust\p{L}*|to|coś) w radiu|kalk(a|ę|i)(?!\p{L})/iu;
 /** Gdzie jest K. albo co się z nim stało: tego nikt na powierzchni nie wie. */
-const FATE_K = /wyjecha|pojecha(ł|l)|zabra(ł|l)|aresztow|(?<!kopalni\p{L}* )zamknęli|k\. siedzi|siedzi w (areszc|więzien)|uciekł|nie żyje|zginął/iu;
+const FATE_K = /wyjecha|(?<!bym )pojecha(ł|l)(?!bym)|zabra(ł|l)|aresztow|(?<!kopalni\p{L}* )zamknęli|k\. siedzi|siedzi w (areszc|więzien)|uciekł(?!em)|nie żyje|zginął/iu;
 /** Kod albo inny numer niż garaż 341. */
 const NUMBER = /(?<!\d)(?!341|1987)\d{3,}/iu;
 export const HENRYK = any(LATER, FATE_K, NUMBER);
