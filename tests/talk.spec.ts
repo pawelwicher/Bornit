@@ -1,8 +1,8 @@
 // Kwestie z reguł na prawdziwych danych gry, bez Ollamy: idą na ekran dosłownie, postać pamięta je
 // w następnej turze, a Bielik mówi dopiero w wolnej rozmowie. Atrapa strumienia zapisuje prompty.
 import { describe, expect, it } from 'vitest';
-import { action, applyCommand, spokenWords, type Command, type GameState, type Id } from '@bornit/engine';
-import { Characters, OllamaClient, tellTurn, type ScreenEvent } from '@bornit/llm';
+import { action, applyCommand, buildScope, INVENTORY, spokenWords, type Command, type GameState, type Id } from '@bornit/engine';
+import { asOffer, Characters, OllamaClient, tellTurn, type ScreenEvent } from '@bornit/llm';
 import { readNpcPrompts, readPrompt } from '@bornit/content';
 import { fakeOllama } from '../packages/llm/test/fake-ollama.ts';
 import { world } from './support/dialogs.ts';
@@ -56,6 +56,23 @@ describe('kwestie z reguł', () => {
       state = r.state;
     }
     expect(state.talk.memory['zenek']?.map((m) => m.npc)).toEqual(said.map(spokenWords));
+  });
+
+  it('Zenek: „dobra, 1900” po targu kończy się zakupem, choć Bielik bierze to za rozmowę', () => {
+    let state = market(true)();
+    for (const value of ['1000', '1800']) state = applyCommand(world, state, action('kup', { object: 'bornit', value })).state;
+    const money = state.money;
+    // Prawdziwe odpowiedzi Bielika na te zdania.
+    for (const [say, wrong] of [
+      ['dobra, 1900', action('powiedz', { object: 'zenek', value: '1900' })],
+      ['1900 zł', action('kup', { object: 'baterie', value: '1900' })],
+      ['zgoda', action('powiedz', { object: 'zenek', value: 'zgoda' })],
+    ] as const) {
+      const after = applyCommand(world, state, asOffer(say, wrong, buildScope(world, state))).state;
+      expect(after.items['bornit'], say).toBe(INVENTORY);
+      expect(money - after.money, say).toBe(1900);
+      expect(after.items['baterie'], say).not.toBe(INVENTORY);
+    }
   });
 
   it('K.: w pamięci są jego słowa bez narracji, a prawda o wydrukach w ogóle do niej nie trafia', async () => {

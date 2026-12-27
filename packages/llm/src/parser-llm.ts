@@ -4,10 +4,11 @@
 // fizycznie nie może wskazać przedmiotu z innej lokacji ani nieznanego wyjścia. Prompt bierze się
 // z content/prompts/parser.md; wejście gracza idzie osobną wiadomością `user`, nigdy do promptu.
 import {
-  ASK_PRICE, OTHER, parseAmount, type Command, type Intent, type ParseResult, type ParserPort, type TurnScope,
+  amountsIn, ASK_PRICE, OTHER, parseAmount, type Command, type Intent, type ParseResult, type ParserPort, type TurnScope,
 } from '@bornit/engine';
 import { classify, type Read } from './classify.ts';
 import type { OllamaClient } from './ollama.ts';
+import { wordsOf } from './parser-fast.ts';
 
 /** Wartość „nic” w enumach schematu. Silnik dostaje zamiast niej null. */
 const NONE = 'brak';
@@ -172,6 +173,44 @@ export function asPriceQuestion(input: string, command: Command): Command {
   return { ...command, value: ASK_PRICE };
 }
 
+/** Słowa zgody. Samo „dobra” i „ok” to za mało: gracz mówi tak na wszystko, a zakup kosztuje. */
+const AGREES = /^(?:zgoda|umowa|stoi|niech)$/;
+/** Słowa, które wokół kwoty albo zgody nic nie zmieniają (bez polskich znaków, jak w wordsOf). */
+const AROUND_OFFER = new Set(['a', 'biore', 'bedzie', 'ci', 'dam', 'dobra', 'dobrze', 'i', 'juz', 'moze', 'niech', 'no', 'ok', 'okej', 'panie',
+  'prosze', 'stoi', 'szefie', 'tak', 'to', 'umowa', 'wezme', 'wiec', 'za', 'zgoda', 'zl', 'zlotych', 'zlote']);
+/** Tyle liter wystarcza, żeby rozpoznać towar w innym przypadku: „baterii” to „baterie”. */
+const STEM_CHARS = 4;
+
+/**
+ * „Dobra, 1900” do handlarza to zakup, a Bielik bierze te słowa za zwykłą rozmowę (handlarz się zgadza,
+ * a towaru nie daje) albo za kupno czegoś ze stoiska obok. Decyduje kod, gdy rozmówca sprzedaje tu jedną
+ * rzecz, a gracz mówi samą kwotę albo samą zgodę. Kwota ze znakiem zapytania („1900?”) to pytanie o cenę,
+ * chyba że to propozycja („może 1500?”).
+ */
+export function asOffer(input: string, command: Command, scope: TurnScope): Command {
+  const partner = scope.talkingTo?.id;
+  const goods = scope.visible.filter((o) => partner !== undefined && o.seller?.id === partner);
+  const [item] = goods;
+  if (item === undefined || goods.length > 1) return command;
+  const buy = (value: string | null): Command => ({ intent: 'akcja', verb: 'kup', ...NOTHING, object: item.id, value });
+
+  const said = wordsOf(input);
+  const rest = said.filter((w) => !AROUND_OFFER.has(w));
+  const [amount, ...more] = amountsIn(input);
+  if (amount !== undefined && more.length === 0 && rest.every((w) => amountsIn(w).length > 0)) {
+    const asks = input.includes('?') && !said.includes('moze') && !said.includes('za');
+    return buy(asks ? ASK_PRICE : String(amount.value));
+  }
+  if (rest.length === 0 && !input.includes('?') && said.some((w) => AGREES.test(w))) return buy(null);
+
+  // Kwota do rozmówcy, a towar cudzy i nienazwany przez gracza: Bielik wybrał go na oślep.
+  const other = scope.visible.find((o) => o.id === command.object && o.seller !== undefined && o.seller.id !== partner);
+  if (command.verb !== 'kup' || other === undefined || amount === undefined) return command;
+  const names = [other.name, ...other.aliases].flatMap(wordsOf).filter((w) => w.length >= STEM_CHARS);
+  const named = names.some((n) => said.some((w) => w.startsWith(n.slice(0, STEM_CHARS))));
+  return named ? command : { ...command, object: item.id };
+}
+
 /** Słowa, po których widać, że gracz pyta o grę, a nie postać: podpowiedź, rozwiązanie, „co mam robić”. */
 const ABOUT_GAME = new RegExp(`(?<!\\p{L})(?:${[
   'gr[aęyąo]', 'grze', 'przej[śs]\\p{L}*', 'podpowi\\p{L}*', 'wskaz[óo]w\\p{L}*', 'rozwi[ąa]z\\p{L}*', 'zagad\\p{L}*',
@@ -223,6 +262,7 @@ export class LlmParser implements ParserPort {
     if (!r.ok) return r;
     const { value, raw, ms, promptTokens } = r;
     const said = asTold(input, asQuestion(input, value, scope), scope);
-    return { ok: true, command: asPriceQuestion(input, asPurchase(input, said, scope)), raw, ms, promptTokens };
+    const trade = asPriceQuestion(input, asPurchase(input, said, scope));
+    return { ok: true, command: asOffer(input, trade, scope), raw, ms, promptTokens };
   }
 }

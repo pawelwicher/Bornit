@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { action as command, ASK_PRICE, type Command, type TurnScope } from '@bornit/engine';
 import {
-  asPriceQuestion, asPurchase, asQuestion, asTold, buildParserPrompt, classify, LlmParser, loadConfig, neutralizeControlTags, OllamaClient, parserSchema, readCommand,
+  asOffer, asPriceQuestion, asPurchase, asQuestion, asTold, buildParserPrompt, classify, LlmParser, loadConfig, neutralizeControlTags, OllamaClient, parserSchema, readCommand,
   renderChatMl,
 } from '@bornit/llm';
 
@@ -249,6 +249,54 @@ describe('poprawki po odpowiedzi Bielika', () => {
     }
     for (const say of ['weź skrzynię', 'nie biorę tej skrzyni']) expect(asPurchase(say, take, shop), say).toEqual(take);
     expect(asPurchase('biorę skrzynię', take, scope)).toEqual(take);
+  });
+
+  describe('sama kwota albo zgoda do handlarza', () => {
+    const [dozorca, skrzynia] = scope.visible as [TurnScope['visible'][0], TurnScope['visible'][0]];
+    const crate = { ...skrzynia, seller: { id: 'dozorca', name: 'Dozorca' } };
+    const lamp = { id: 'lampa', name: 'lampa', acc: 'lampę', aliases: ['lampka'], kind: 'item' as const, seller: { id: 'stragan', name: 'stragan' } };
+    const shop: TurnScope = { ...scope, visible: [dozorca, crate, lamp], talkingTo: dozorca };
+    const talk = (value: string) => command('powiedz', { object: 'dozorca', value });
+    const buy = (value: string | null) => command('kup', { object: 'skrzynia', value });
+
+    it('kwota to oferta, choćby Bielik wziął ją za rozmowę', () => {
+      for (const say of ['dobra, 1900', 'dobra 1900', '1900', '1 900 zł', 'niech ci będzie, 1900', 'Zgoda, 1900!', '1900 i biorę', 'no dobra, tysiąc dziewięćset', 'może 1900?', 'a za 1900?']) {
+        expect(asOffer(say, talk('1900'), shop), say).toEqual(buy('1900'));
+      }
+    });
+
+    it('zgoda bez kwoty to zakup, a „dobra” i pytanie jeszcze nie', () => {
+      for (const say of ['zgoda', 'umowa stoi', 'niech będzie', 'dobra, zgoda']) expect(asOffer(say, talk(say), shop), say).toEqual(buy(null));
+      for (const say of ['dobra', 'ok', 'już będzie', 'zgoda?', 'nie ma zgody']) expect(asOffer(say, talk(say), shop), say).toEqual(talk(say));
+    });
+
+    it('„1900?” to pytanie o cenę i nic nie kosztuje', () => {
+      expect(asOffer('1900?', talk('1900'), shop)).toEqual(buy(ASK_PRICE));
+    });
+
+    it('kwota nie kupuje cudzej rzeczy, której gracz nie nazwał', () => {
+      const wrong = command('kup', { object: 'lampa', value: '1800' });
+      for (const say of ['dobra, tysiąc osiemset', 'tysiąc osiemset i ani grosza więcej']) expect(asOffer(say, wrong, shop), say).toEqual(buy('1800'));
+      expect(asOffer('dam 1800 za lampkę', wrong, shop)).toEqual(wrong);
+    });
+
+    it('zwykła rozmowa z liczbą zostaje rozmową', () => {
+      for (const say of ['był tu o 16?', 'nie dam 1900', 'numer 46-31-07', '46-31-07', 'a co było 1900 lat temu?']) expect(asOffer(say, talk(say), shop), say).toEqual(talk(say));
+    });
+
+    it('bez handlarza, bez towaru i przy kilku towarach decyduje Bielik', () => {
+      const said = talk('1900');
+      expect(asOffer('dobra, 1900', said, { ...shop, talkingTo: null })).toEqual(said);
+      expect(asOffer('dobra, 1900', said, { ...shop, visible: [dozorca, skrzynia] })).toEqual(said);
+      expect(asOffer('dobra, 1900', said, { ...shop, visible: [dozorca, crate, { ...crate, id: 'skrzynia2' }] })).toEqual(said);
+    });
+
+    it('parser oddaje silnikowi już poprawioną komendę', async () => {
+      const f = fakeFetch(() => answer({ ...action, verb: 'powiedz', object: 'dozorca', value: '1900' }));
+      const verbs = [...scope.verbs, { id: 'powiedz', description: 'powiedzieć', forms: ['powiedz'] }];
+      const r = await new LlmParser(client(f.fn), { promptTemplate: '', timeoutMs: 1000 }).parse('dobra, 1900', { ...shop, verbs });
+      expect(r).toMatchObject({ ok: true, command: buy('1900') });
+    });
   });
 
   it('sama prośba o podpowiedź to podpowiedź, choćby Bielik wziął ją za rozmowę', () => {

@@ -12,7 +12,7 @@ const PREPOSITIONS = new Set(['na', 'nad', 'pod', 'w']);
 const MIN_NAMING_CHARS = 3;
 
 /** Małe litery bez polskich znaków i interpunkcji: „Weź kartkę!” i „wez kartke” to te same słowa. */
-function wordsOf(text: string): string[] {
+export function wordsOf(text: string): string[] {
   return text.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/\p{M}/gu, '')
     .split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 }

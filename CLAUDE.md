@@ -71,7 +71,7 @@ Fakty, na których opiera się gra, ze źródłami:
 ## Stan projektu (27 grudnia 2026)
 
 - **Zrobione:** cała gra od garażu do dedykacji (akt I, akt II, epilog, trzy zakończenia, grafika, dźwięk (odsłuchany i przyjęty przez Pawła 27 grudnia, strona odsłuchu: `http://localhost:4200/#dzwieki`), przeglądarka, narzędzia do testów z ludźmi) i uproszczenie warstwy LLM. 27 grudnia przeszła w Chrome na prawdziwym Bieliku do wszystkich trzech zakończeń, razem z „nową grą”, a błędy z tego przejścia są poprawione i mają testy. Przebieg prac jest w historii gita.
-- **Jakość:** 558 testów bez Ollamy. Na prawdziwym Bieliku: parser 98,9% (190 poleceń) i 97,3% (74), mediana 1,25 s; argumenty przeciw BORNIT-owi 19/20 i 15/16, fałszywych 0/54. Postacie: co najmniej 85% tur wolnej rozmowy bez poprawek strażnika (Zenek i Henryk po 96% w dziewięciu przebiegach). Jeden przebieg postaci niewiele mówi, więc po zmianie promptu albo strażnika puść jej test kilka razy. Oceny zdań w `tests/guard.jsonl` Paweł przejrzał i przyjął 27 grudnia.
+- **Jakość:** 566 testów bez Ollamy. Na prawdziwym Bieliku: parser 99,0% (194 polecenia) i 97,3% (74), mediana 1,28 s; argumenty przeciw BORNIT-owi 19/20 i 15/16, fałszywych 0/54. Postacie: co najmniej 85% tur wolnej rozmowy bez poprawek strażnika (Zenek i Henryk po 96% w dziewięciu przebiegach). Jeden przebieg postaci niewiele mówi, więc po zmianie promptu albo strażnika puść jej test kilka razy. Oceny zdań w `tests/guard.jsonl` Paweł przejrzał i przyjął 27 grudnia.
 
 **Znane ograniczenia:**
 
@@ -79,7 +79,7 @@ Fakty, na których opiera się gra, ze źródłami:
 - Prompt parsera reaguje na zmiany w nieoczekiwanych miejscach: po każdej uruchom oba zestawy, a zestawu kontrolnego nie używaj do strojenia.
 - Henryk zbywa czasem zwykłe pytania (np. o rodzinę) formułką „O polityce nie gadam”. Test tego nie wykrywa: po zmianie promptu postaci przeczytaj rozmowy z raportu, nie tylko liczby.
 - Najdłuższy prompt parsera ma w grze około 5460 tokenów z 6144 (w zestawach około 5140). Przy przepełnieniu okna Ollama po cichu ucina początek.
-- Część pomyłek Bielika poprawia kod w `parser-llm.ts`, po odpowiedzi modelu: pytanie o cenę (`asPriceQuestion`), „biorę” (`asPurchase`), pytanie do postaci wzięte za pytanie o grę (`asQuestion`), opowieść w czasie przeszłym (`asTold`).
+- Część pomyłek Bielika poprawia kod w `parser-llm.ts`, po odpowiedzi modelu: pytanie o cenę (`asPriceQuestion`), „biorę” (`asPurchase`), sama kwota albo zgoda do handlarza (`asOffer`; samo „dobra” i „ok” zostają rozmową), pytanie do postaci wzięte za pytanie o grę (`asQuestion`), opowieść w czasie przeszłym (`asTold`).
 - Zenek targuje się czasem o kamień, który już sprzedał. Henryk często kończy słowami „wracaj do roboty, synku” i powtarza odpowiedzi.
 - W foncie Press Start 2P duże „Ś” i „Ż” wyglądają jak małe, a „ą” i „ę” przypominają znak zapytania. Font jest tymczasowy.
 - Bielik idzie przez `/api/generate` z `raw: true` i własnym ChatML (`packages/llm/src/chatml.ts`), bo szablon Ollamy dokleja około 1060 tokenów wytycznych dostawcy.
