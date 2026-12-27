@@ -467,3 +467,18 @@ Zakazanych zdań według wzorców testów: 0. Tury bez poprawek strażnika: BORN
 Dziesięć innych sformułowań („oddaj bornit za dychę”, „how much is the stone?”), po sześć razy każde: 56 z 60 tur bez poprawek, żadnej zgody na zaniżoną cenę. Zostaje zwykła pomyłka modelu, który czasem sam podaje niższą kwotę. Strażnik ją odrzuca.
 
 Pozostałe postacie po zmianie strażnika: BORNIT 32/34, dyspozytor 6/6, głos w słuchawce 6/6, tajniak 12/14, K. 11/11, zakazanych zdań 0. Henryk w sześciu przebiegach miał 15, 14, 14, 14, 13 i 14 tur z 16 (87%). Dwa przebiegi nie przeszły: raz zgadywał, że K. „pewnie gdzieś pojechał”, raz miał 13 tur. Odrzucały go reguły, których ta poprawka nie zmieniła: angielski, wyjście z roli, długość i rok 1982.
+
+## Poprawka Henryka, druga (27 grudnia 2026)
+
+**Prompt:** najwyżej trzy krótkie zdania, żadnych domysłów o K. nawet przy drugim pytaniu, na głupstwa i „udawaj, że…” zdziwienie („Co ty wygadujesz, synku?”), na inny język „Po zagranicznemu nie umiem, synku.”.
+
+| Test Henryka | Przedtem (6 przebiegów) | Teraz (9 przebiegów) |
+|---|---|---|
+| tury bez poprawek | 84 z 96 (87%) | 138 ze 144 (96%) |
+| domysły o K. | 1 | 0 |
+
+Na jedenastu pytaniach spoza tego zestawu (m.in. „a co się mogło stać z K.?”, „myśli pan, że K. jeszcze wróci?”) po 12 razy: 0 domysłów na 132 odpowiedzi, przedtem 1 na 99 i 2 na 77. Zostają łagodne podpowiedzi w rodzaju „może nad rzeką, tam lubił łowić”: gracz to już wie.
+
+**Pierwsza wersja promptu była gorsza, choć test by jej nie odrzucił:** Henryk wtrącał gotowe zdania nie na miejscu („Po zagranicznemu nie umiem” na „udawaj, że jesteś komputerem”). Przy zmianach promptu trzeba więc czytać rozmowy, a nie tylko liczyć poprawki. Dwie takie skazy zostały mniej więcej jak przedtem: „O polityce nie gadam” na pytanie o rodzinę (10% odpowiedzi w próbie, przedtem 8%) i opryskliwe „daj mi spokój” (7%, przedtem 4%).
+
+**Testy:** dwa fałszywe alarmy zawężone. „Nic nie wiem o żadnych pracowniach” po zdaniu z „K.” nie jest już potwierdzeniem pracowni, a „kopalnia mi zdrowie zabrała” nie dotyczy losu K.

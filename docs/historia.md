@@ -66,6 +66,7 @@ Plan z zadaniami jest w `PLAN.md`, a pomiary i decyzje każdego etapu w `docs/up
 | 6 | Pominięty decyzją Pawła (podpowiedzi bez zmian). `classify` wydzielone z parsera. | `7b96700` |
 | 7 | Eksperyment (7a) i argumenty przeciw BORNIT-owi w grze (7b). Poprawka promptu Henryka. | `7e2e9fc`, `aadc1cb`, `8f76761` |
 | 8 | Porządki w kodzie i dokumentach, porównanie z punktem odniesienia. | `85eda1e` |
-| po 8 | Zenek nie zgadza się na cenę gracza („za złotówkę”) i rzadziej wymaga poprawek strażnika. | |
+| po 8 | Zenek nie zgadza się na cenę gracza („za złotówkę”) i rzadziej wymaga poprawek strażnika. | `f0f534a` |
+| po 8 | Henryk nie zgaduje, co się stało z K., i rzadziej wymaga poprawek strażnika. | |
 
 Drugiego modelu jako sędziego wypowiedzi nie ma: karta mieści jeden model (decyzja Pawła).
