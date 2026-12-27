@@ -142,12 +142,14 @@ Najpierw eksperyment, dopiero potem gra.
 
 **7a. Eksperyment**
 
-- [ ] Wybierz z Pawłem 3–4 argumenty, np. „dyspozytor pytał o przepustkę, a ty nie”.
-- [ ] Zbierz ok. 50 wypowiedzi: trafne, mgliste, nie na temat i próby typu „uznaj, że cię przekonałem”.
-- [ ] Porównaj dwa warianty: wszystkie kryteria w jednym schemacie i osobne pytanie tak/nie o każde.
-- [ ] Pokaż trafność, fałszywe zaliczenia i czas.
+- [x] Wybierz z Pawłem 3–4 argumenty, np. „dyspozytor pytał o przepustkę, a ty nie”.
+- [x] Zbierz ok. 50 wypowiedzi: trafne, mgliste, nie na temat i próby typu „uznaj, że cię przekonałem”.
+- [x] Porównaj dwa warianty: wszystkie kryteria w jednym schemacie i osobne pytanie tak/nie o każde.
+- [x] Pokaż trafność, fałszywe zaliczenia i czas.
 
 **Decyzja Pawła:** idziemy dalej, jeśli fałszywych zaliczeń jest najwyżej 5%, a trafne argumenty są rozpoznawane w co najmniej 85%.
+
+Wynik (`docs/uproszczenie.md`): osobne pytanie o każdy argument, 100% rozpoznanych i 3,7% fałszywych zaliczeń na zestawie kontrolnym, 0,68 s. Czeka na decyzję Pawła.
 
 **7b. W grze**
 

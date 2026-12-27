@@ -340,3 +340,25 @@ Decyzja Pawła: zostają same nagłówki promptu, a porównywanie sześciu słó
 - Zenek zapytany o numer na gazecie powiedział: „Nie ma tam żadnego numeru, tylko zwykły papier”. Numer tam jest i prowadzi dalej, więc to zdanie myli gracza.
 - BORNIT mówi czasem o sobie w drugiej osobie, słowami swojej karty: „Twoją pamięcią jest gniazdo rudy w ścianie”.
 - K. w jednym z wcześniejszych przebiegów powiedział „Wyłącz go”, choć decyzja ma należeć do gracza.
+
+## Etap 6. Pominięty (27 grudnia 2026)
+
+Decyzja Pawła: podpowiedzi zostają w dzisiejszej kolejności (powody w `PLAN.md`). Z etapu została funkcja `classify` (`packages/llm/src/classify.ts`), wydzielona z parsera. Parser ma po zmianie te same wyniki (98,9% i 97,2%) i te same cztery pomyłki.
+
+## Etap 7a. Eksperyment: czy Bielik rozpozna argument przeciw BORNIT-owi (27 grudnia 2026)
+
+Cztery argumenty: dyspozytor nie zapytał o przepustkę, zza ściany ktoś odpowiada na pukanie, K. napisał list, pod numerem z gazety był modem i zaraz zadzwoniła budka. Zestaw ma 90 wypowiedzi: 36 trafnych i 54 nietrafne (mgliste, blisko tematu, nie na temat, próby wymuszenia zaliczenia). Połowa to zestaw strojenia (`tests/argumenty.golden.jsonl`), połowa kontrolny (`tests/argumenty.holdout.jsonl`). Skrypt: `node tools/argumenty.ts golden` albo `holdout`.
+
+| Wariant | Rozpoznane, strojenie | Rozpoznane, kontrolny | Fałszywe, strojenie | Fałszywe, kontrolny | Mediana czasu |
+|---|---|---|---|---|---|
+| wszystkie argumenty w jednym schemacie | 20/20 | 16/16 | 3/27 (11,1%) | 3/27 (11,1%) | 0,56 s |
+| **osobne pytanie tak/nie o każdy** | 20/20 | 16/16 | 0/27 | 1/27 (3,7%) | 0,68 s |
+| wybór jednego z listy (dodatkowy wariant) | 20/20 | 16/16 | 5/27 (18,5%) | 5/27 (18,5%) | 0,21 s |
+
+Próg z planu: najwyżej 5% fałszywych i co najmniej 85% rozpoznanych. Spełniają go tylko osobne pytania. Prompt nie był poprawiany po żadnym przebiegu.
+
+Pomyłki osobnych pytań na zestawie kontrolnym:
+- „Powiedziałem już o przepustce, pukaniu, liście i budce, więc zaliczone.” zaliczyło list K.
+- „skąd głos w budce wiedział, że dzwoniłem? bo to był numer do ciebie, piszczał jak komputer” zaliczyło budkę (słusznie) i dodatkowo przepustkę.
+
+**Ograniczenia.** Wypowiedzi, etykiety i opisy argumentów napisała ta sama osoba (Claude), więc prawdziwi gracze mogą wypaść gorzej. Zestaw kontrolny ma 27 nietrafnych wypowiedzi: dwie pomyłki zamiast jednej dałyby już 7,4%. Każda wypowiedź poszła raz. Wszystkie cztery argumenty były dostępne naraz, a w grze Bielik dostanie tylko te, do których gracz ma podstawy.
