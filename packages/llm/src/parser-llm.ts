@@ -58,6 +58,12 @@ const describe = (name: string, aliases: string[]) =>
   aliases.length ? `${name} (też: ${aliases.join(', ')})` : name;
 
 /**
+ * Wiersz na końcu wyjść, gdy nie ma wśród nich `wyjdz`. Bez niego samo „wyjdź” w alei albo na rynku
+ * prowadziło w dowolne wyjście (np. `wejdz`), a ogólna reguła w parser.md tego nie zmieniała.
+ */
+const NO_WAY_OUT = '- (wyjdz: tu nie ma takiego wyjścia, więc samo „wyjdź” albo „wychodzę” to direction=brak)';
+
+/**
  * Wypełnia szablon promptu listami z tej tury: {{czasowniki}}, {{obiekty}}, {{ekwipunek}}, {{wyjscia}}.
  * Listy zmienne stoją w szablonie na końcu, żeby Ollama mogła ponownie użyć policzonego początku.
  */
@@ -67,7 +73,10 @@ export function buildParserPrompt(template: string, scope: TurnScope): string {
     czasowniki: lines(scope.verbs.map((v) => `- ${v.id}: ${v.description} (${v.forms.join(', ')})`)),
     obiekty: lines(scope.visible.map((o) => `- ${o.id}: ${describe(o.name, o.aliases)}${o.kind === 'npc' ? ', postać' : ''}${o.seller ? `, sprzedaje: ${o.seller.name}` : ''}`)),
     ekwipunek: lines(scope.inventory.map((o) => `- ${o.id}: ${describe(o.name, o.aliases)}`)),
-    wyjscia: lines(scope.exits.map((e) => `- ${e.id}: ${describe(e.name, e.aliases)}`)),
+    wyjscia: lines([
+      ...scope.exits.map((e) => `- ${e.id}: ${describe(e.name, e.aliases)}`),
+      ...(scope.exits.some((e) => e.id === 'wyjdz') ? [] : [NO_WAY_OUT]),
+    ]),
     rozmowa: scope.talkingTo ? `- ${scope.talkingTo.id}: ${scope.talkingTo.name}` : '(nikt)',
     tematy: lines(scope.topics.map((t) => `- ${t.id}: ${describe(t.name, t.aliases)}`)),
   };

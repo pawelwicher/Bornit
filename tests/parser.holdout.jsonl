@@ -62,3 +62,7 @@
 {"at": "rynek_swit", "flags": ["akt_2", "przepustka_pokazana", "zjechal", "zna_poziom", "tapniecie", "droga_zasypana", "zna_pracownie", "zna_hale", "pracownia_otwarta", "drzwi_komory_otwarte", "k_uwolniony", "k_powiedzial", "maska_opadla", "zakonczenie_zatopione", "na_powierzchni", "k_wyprowadzony", "epilog", "gniazdo_zalane"], "inventory": ["latarka", "przepustka_k", "wydruki"], "say": "schowaj wydruki pod kurtkę", "expect": {"verb": ["wez", "wloz", "odloz"], "object": "wydruki"}}
 {"at":"garaz_117","say":"a co to za magnetofon","expect":{"verb":"zbadaj","object":"magnetofon"}}
 {"at":"aleja_przed_117","inventory":["kartka_od_k"],"say":"co to za rower?","expect":{"verb":"zbadaj","object":"rower"}}
+{"at":"aleja_przed_117","say":"wyjdź stąd","expect":{"verb":"idz","direction":null}}
+{"at":"park_jesionowy","flags":["zna_gielde"],"say":"wychodzę stąd","expect":{"verb":"idz","direction":null}}
+{"at":"biuro_notarialne","flags":["zna_notariusza","zna_haslo"],"inventory":["kartka_ze_schowka","przepustka_k"],"say":"wychodzę","expect":{"verb":"idz","direction":"wyjdz"}}
+{"at": "stacja_przy_windzie", "flags": ["przepustka_pokazana", "zjechal", "zna_poziom"], "inventory": ["latarka", "przepustka_k", "plan_pracowni", "plytka_modemu", "lampa_gornicza"], "say": "wyjdź", "expect": {"verb": "idz", "direction": null}}

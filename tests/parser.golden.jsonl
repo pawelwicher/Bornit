@@ -41,6 +41,12 @@
 {"at":"aleja_przed_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"idz do garazu 117","expect":{"verb":"idz","direction":"aleja_przed_117"}}
 {"at":"aleja_przed_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"wracam do swojego garażu","expect":{"verb":"idz","direction":"aleja_przed_117"}}
 {"at":"aleja_przed_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"wejdź do garażu","expect":{"verb":"idz","direction":"wejdz"}}
+{"at":"aleja_przed_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"wyjdz","expect":{"verb":"idz","direction":null}}
+{"at":"aleja_przed_117","inventory":["kartka_od_k"],"say":"wyjdź","expect":{"verb":"idz","direction":null}}
+{"at":"rynek","flags":["zna_gielde"],"say":"wyjdź","expect":{"verb":"idz","direction":null}}
+{"at":"gielda","flags":["zna_gielde"],"say":"wyjdź stąd","expect":{"verb":"idz","direction":null}}
+{"at":"gielda","flags":["zna_gielde"],"say":"wyjdź na rynek","expect":{"verb":"idz","direction":"rynek"}}
+{"at":"budka_na_rynku","flags":["zna_gielde"],"say":"wyjdź","expect":{"verb":"idz","direction":"wyjdz"}}
 {"at":"garaz_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"zbadaj radio","expect":{"verb":"zbadaj","object":"stare_radio"}}
 {"at":"garaz_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"otwórz radio","expect":{"verb":"otworz","object":"stare_radio"}}
 {"at":"garaz_341","flags":["zna_garaz_341"],"inventory":["kartka_od_k"],"say":"zajrzyj do radia","expect":{"verb":["przeszukaj","otworz"],"object":"stare_radio"}}

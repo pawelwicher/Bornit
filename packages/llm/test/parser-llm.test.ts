@@ -85,6 +85,15 @@ describe('schemat parsera', () => {
     ].join('\n'));
   });
 
+  it('bez wyjścia wyjdz prompt mówi to wprost, żeby samo „wyjdź” nie wybrało innego wyjścia', () => {
+    const lane = { ...scope, exits: [{ id: 'wejdz', to: 'piwnica', name: 'Piwnica', aliases: [] }] };
+    expect(buildParserPrompt('{{wyjscia}}', lane)).toBe([
+      '- wejdz: Piwnica',
+      '- (wyjdz: tu nie ma takiego wyjścia, więc samo „wyjdź” albo „wychodzę” to direction=brak)',
+    ].join('\n'));
+    expect(buildParserPrompt('{{wyjscia}}', scope)).toBe('- wyjdz: Podwórze (też: dwór)');
+  });
+
   it('w trakcie rozmowy prompt podaje rozmówcę, żeby wypowiedzi bez imienia trafiały do niego', () => {
     const talking = { ...scope, talkingTo: { id: 'dozorca', name: 'Dozorca', aliases: ['stróż'], kind: 'npc' as const } };
     expect(buildParserPrompt('R: {{rozmowa}}', talking)).toBe('R: - dozorca: Dozorca');
