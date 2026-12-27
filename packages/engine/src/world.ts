@@ -133,7 +133,7 @@ export interface LocationDef {
   exits?: Record<Id, Id | ExitDef>;
   objects?: Id[];
   npcs?: Id[];
-  /** Narrator i postacie tu milczą: gracz widzi tylko teksty autorskie (Wzgórze Zamkowe, wydruki). */
+  /** Bielik tu milczy: gracz widzi tylko teksty autorskie (Wzgórze Zamkowe, wydruki). */
   scriptOnly?: boolean;
   /** Odpowiedź na akcje bez reguły i bez własnego zachowania czasownika, np. „Stoisz chwilę w milczeniu”. */
   defaultText?: TextKey;

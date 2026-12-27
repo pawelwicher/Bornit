@@ -4,13 +4,12 @@ import {
   action, applyCommand, createInitialState, INVENTORY, loadWorld, type GameState, type TurnResult,
 } from '@bornit/engine';
 import {
-  Characters, decodeJsonStringPrefix, Narrator, OllamaClient, promptClock, SpeechJsonReader, type NarrationEvent,
+  Characters, decodeJsonStringPrefix, OllamaClient, promptClock, SpeechJsonReader, tellTurn, type ScreenEvent,
 } from '@bornit/llm';
 import { fixtureBundle } from '../../engine/test/fixtures/world.ts';
 import { fakeOllama } from './fake-ollama.ts';
 
 const world = loadWorld(fixtureBundle());
-const NARRATOR = 'Miejsce: {{miejsce}}.\n=== TURA ===\nGracz próbuje: {{polecenie}}\nFakty:\n{{fakty}}{{uwaga}}';
 const CHARACTER = 'Jesteś {{imie}}. {{postac}}\nWiesz:\n{{wiedza}}\nAkcje:\n{{akcje}}\nMiejsce: {{miejsce}}. Widać: {{obiekty}}.\n'
   + '=== TURA ===\nGracz: {{polecenie}}{{powiedz}}\n=== POWIEDZ ===\nPowiedz: {{tekst}}\nKoniecznie: {{koniecznie}}';
 const PERSONAS = {
@@ -35,9 +34,8 @@ async function talk(turn: TurnResult, replies: (string | 'cisza' | 'brak')[], in
   const client = new OllamaClient({ url: 'http://ollama', model: 'bielik', keepAlive: '30m', numCtx: 4096, fetch: ollama.fetchFn });
   const timeouts = { firstTokenTimeoutMs: 200, totalTimeoutMs: 2000 };
   const characters = new Characters(client, { promptTemplate: CHARACTER, personas: PERSONAS, ...timeouts });
-  const narrator = new Narrator(client, { promptTemplate: NARRATOR, characters, ...timeouts });
-  const events: NarrationEvent[] = [];
-  const it = narrator.tell(world, turn, input);
+  const events: ScreenEvent[] = [];
+  const it = tellTurn(world, turn, input, characters);
   let next = await it.next();
   while (!next.done) {
     events.push(next.value);
@@ -98,14 +96,14 @@ describe('postać', () => {
     expect(r.state.talk.memory['listonosz']).toHaveLength(2);
   });
 
-  it('akcja postaci: silnik ją wykonuje, a jej skutek opowiada narrator', async () => {
+  it('akcja postaci: silnik ją wykonuje, a jej skutek pada tekstem autorskim', async () => {
     const s = onStreet('zna_paczke');
-    const r = await talk(ask(s), [reply('oddaj_paczke', 'Proszę, oto paczka.'), 'Listonosz podaje ci paczkę.'], 'poproszę paczkę');
+    const r = await talk(ask(s), [reply('oddaj_paczke', 'Proszę, oto paczka.')], 'poproszę paczkę');
     expect(r.events).toContainEqual({ type: 'intent', block: 0, npc: 'listonosz', intent: 'oddaj_paczke', allowed: true });
-    expect(r.shown).toEqual(['bielik: — Proszę, oto paczka.', 'bielik: Listonosz podaje ci paczkę.']);
+    expect(r.shown).toEqual(['bielik: — Proszę, oto paczka.', 'autor: Listonosz wręcza ci paczkę.']);
     expect(r.state.items['paczka']).toBe(INVENTORY);
     expect(r.state.flags['paczka_oddana']).toBe(true);
-    expect(r.prompts[1]).toContain('Fakty:\nListonosz wręcza ci paczkę.');
+    expect(r.prompts).toHaveLength(1);
   });
 
   it('akcja, na którą silnik się nie zgadza: wypowiedź do kosza i tekst awaryjny', async () => {

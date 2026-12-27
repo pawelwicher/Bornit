@@ -35,7 +35,7 @@ describe('rozmowa w turze', () => {
     const first = playFrom(onStreet(), ask());
     expect(first.texts).toEqual([{
       kind: 'speech', key: 't.listonosz.paczka', text: '— Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.',
-      facts: ['paczka'], narrate: false, voice: true, speaker: 'listonosz',
+      facts: ['paczka'], voice: true, speaker: 'listonosz',
     }]);
     expect(first.state.flags['zna_paczke']).toBe(true);
     expect(first.state.talk.with).toBe('listonosz');
@@ -44,7 +44,7 @@ describe('rozmowa w turze', () => {
     const next = playFrom(first.state, ask());
     expect(next.texts).toEqual([{
       kind: 'speech', key: 't.listonosz.mruczy', text: '— Nie mam czasu, poczta czeka.',
-      facts: [], narrate: false, voice: true, improvise: true, speaker: 'listonosz',
+      facts: [], voice: true, improvise: true, speaker: 'listonosz',
     }]);
     expect(next.events).not.toContain('rozmowa:listonosz'); // rozmowa trwa, nie zaczyna się od nowa
   });
@@ -97,7 +97,7 @@ describe('rozmowa w turze', () => {
     const r = playFrom(s, ask());
     expect(r.texts).toEqual([{
       kind: 'speech', key: 't.listonosz.mruczy', text: '— Nie mam czasu, poczta czeka.',
-      facts: [], narrate: false, voice: false, speaker: 'listonosz',
+      facts: [], voice: false, speaker: 'listonosz',
     }]);
   });
 });

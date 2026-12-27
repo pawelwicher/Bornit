@@ -10,7 +10,7 @@ import { INVENTORY, type Id, type Secret, type World } from './world.ts';
 export interface HiddenThing {
   id: Id;
   kind: 'item' | 'location';
-  /** Nazwa i aliasy: słowa, których narrator nie może jeszcze użyć. */
+  /** Nazwa i aliasy: słowa, których postać nie może jeszcze użyć. */
   names: string[];
 }
 

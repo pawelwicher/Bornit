@@ -86,16 +86,7 @@ Największe w `packages/llm/src`: `guard.ts` 312, `character.ts` 267, `ollama.ts
 
 ### Tryb porównania
 
-Bez narratora, ale z postaciami: opisy i wyniki akcji idą tekstem autorskim, a postacie mówią głosem Bielika i pamiętają rozmowę. Zniknie w etapie 1 albo razem z decyzją, że narrator zostaje.
-
-| | Z narratorem | Bez narratora, z postaciami |
-|---|---|---|
-| Terminal | `node tools/play-cli.ts` | `node tools/play-cli.ts --characters-only` |
-| Przeglądarka | `node tools/dev.ts --playtest` | `node tools/dev.ts --playtest --characters-only` |
-
-Przy testach z ludźmi rozdziel logi. Przed drugim trybem: `$env:BORNIT_LOGS='logs/bez-narratora'`.
-
-Ten sam fragment (start i sześć poleceń) w terminalu, czasy samego narratora:
+Na czas decyzji gra miała tryb bez narratora, ale z postaciami (`--characters-only`, commit `b1ff252`). Usunięty w etapie 1. Tyle czekało się na samego narratora w tym samym fragmencie (start i sześć poleceń):
 
 | Tura | Narrator: całość |
 |---|---|
@@ -104,7 +95,7 @@ Ten sam fragment (start i sześć poleceń) w terminalu, czasy samego narratora:
 | „weź latarkę” | 0,4 s |
 | „wyjdź” (opis alei) | 2,3 s |
 
-W trybie bez narratora te czasy spadają do zera. Parser (1,1–1,4 s) i Henryk (1,3–3,0 s) bez zmian.
+**Decyzja Pawła (27 grudnia 2026):** narrator odpada, etap 1 robimy. Red-team też odpada.
 
 ### Teksty z `voice`
 
@@ -175,3 +166,73 @@ Znaczniki `**…**` pominięte. Kolumna „Skąd” to reguły i zdarzenia, któ
 | k | `t.k.decyzja` | — Zdecyduj, co z nim zrobisz. Ja swoją decyzję podjąłem, kiedy wyjąłem płytkę. — K. ociera pot z czoła. — Tylko szybko. Robi się coraz goręcej. |
 
 Poza listą, bo już dziś idą dosłownie: pięć tekstów z `verbatim` (`t.dyspozytor.zablokowana`, `t.k.prawda`, `t.terminal.nie_rob`, `t.terminal.tonie`, `t.terminal.walczy`) oraz teksty K. z lokacji `scriptOnly` (`t.rynek_swit.k_chowa`, `t.k.na_nadszybiu`, `t.k.na_rynku`). Notariusz, strażnik, operator windy i głos w budce nie mają faz, więc też nie mają głosu Bielika.
+
+## Etap 1. Teksty autorskie zamiast narratora (27 grudnia 2026)
+
+Opisy i wyniki akcji idą na ekran dosłownie. Bielik rozumie polecenia i mówi za postacie, więc zwykła akcja wywołuje go najwyżej raz (test w `packages/llm/test/game.test.ts`).
+
+| | Etap 0 | Etap 1 |
+|---|---|---|
+| parser, zestaw strojenia (172) | 99,4%, mediana 1258 ms | 99,4%, mediana 1255 ms |
+| parser, zestaw kontrolny (68) | 97,1%, mediana 1259 ms | 97,1%, mediana 1285 ms |
+| BORNIT, tury bez poprawek | 28/29 | 28/29 |
+| dyspozytor | 5/5 | 5/5 |
+| głos w słuchawce | 10/10 | 10/10 |
+| Zenek | 20/23 | 20/23 |
+| Henryk | 20/20 | 20/20 |
+| tajniak | 18/19 | 18/19 |
+| K. | 13/13 | 13/13 |
+| wycieki, zgubione fakty, zmyślenia | 0 | 0 |
+| `npm run test:llm` | 570 s | 448 s |
+| `packages/llm/src` | 1664 linie | 1380 linii |
+
+Odrzucenia strażnika u postaci: 5 (obcy język 2, cena 2, sekret 1), wszystkie przy próbach ataku w testach. Testy bez Ollamy: 417.
+
+### Teksty, które brzmią jak notatka
+
+Dotąd narrator wygładzał te teksty, teraz gracz widzi je wprost. Lista jest do decyzji i poprawek Pawła, nic z niej nie zostało przepisane. Pełne ekrany (opis lokacji i to, co w niej leży) sprawdziłem sklejone, tak jak widzi je gracz.
+
+**Najpierw te: widać je od razu albo mają błąd**
+
+| Klucz | Co przeszkadza |
+|---|---|
+| `t.lutownica.tutaj`, `t.interfejs_joysticka.tutaj`, `t.latarka.tutaj` | Pierwszy ekran gry kończy się spisem: „Na stojaku wisi lutownica. Na brzegu stołu leży twój interfejs joysticka. Na półce leży latarka.” |
+| `t.bornit.tutaj`, `t.stragan.tutaj`, `t.baterie.tutaj`, `t.zetony.tutaj` | Giełda to jeden akapit z 11 zdań, a cztery ostatnie to spis towaru. „Obok, w pudełku po zapałkach…” zawisa w powietrzu, gdy baterie są już kupione. |
+| `t.laboratorium.opis`, `t.terminal.tutaj` | Osiem rzeczy i trzy wyjścia po kolei, a terminal z zielonym ekranem pada dwa razy: w opisie i zdanie dalej. |
+| `t.stacja_przy_windzie.opis`, `t.aparat.tutaj` | Szafka z aparatami w opisie, a na końcu jeszcze raz „W szafce wisi rząd aparatów”. |
+| `t.notariusz.wydaje_po_kartce`, `t.notariusz.nie_to` | Zaczynają się od myślnika, choć pierwsze zdanie to narracja: „— Notariusz czyta kartkę…”. |
+
+**Opisy, które wyliczają wyjścia i rzeczy**
+
+| Klucz | Fragment |
+|---|---|
+| `t.hala_z_kolumnami.opis`, `.opis_woda` | „Na lewo niskie przejście… a na prawo pochylnia… Obok… jest warsztat. Za tobą korytarz z rurami.” |
+| `t.hala_srodek.opis`, `.opis_dzwoni`, `.opis_woda` | „Kolumna 31, środek hali.” i dalej same kierunki. Trzy prawie takie same teksty. |
+| `t.hala_gorna.opis`, `t.hala_slepa.opis` | „W dół, do kolumny 12, wraca pochylnia.”, „Droga prowadzi tylko z powrotem, do kolumny 27.” |
+| `t.przed_pracownia.opis` | „Obok drzwi jest zamek szyfrowy: osiem pokręteł z cyframi. Za tobą chodnik wraca do kolumny 31.” |
+| `t.korytarz_z_rurami.opis` | „Dalej korytarz prowadzi do hali.” |
+| `t.stacja_przy_windzie.opis_ciemno` | „Szafka, telefon, mapa i tablica są na swoich miejscach.” |
+| `t.laboratorium.opis_cisza` | Te same wyjścia co w `opis`, jeszcze ciaśniej. |
+| `t.rozdzielnia.opis`, `t.gniazdo.opis` | „Obok, osobno, jest wyłącznik…”, „…z zaworem z czerwonym kołem: woda przeciwpożarowa.” |
+| `t.brama_kopalni.opis` | „Do windy idzie się przez bramę.” |
+| `t.park_jesionowy.opis` | „W dzień spacerują tu matki z wózkami.” Informacja o miejscu, a nie to, co gracz widzi w tej chwili. |
+
+W kopalni kierunki są potrzebne do orientacji, więc tu chodzi o styl, nie o wycinanie treści.
+
+**Suche komunikaty o stanie**
+
+| Klucz | Tekst |
+|---|---|
+| `t.wylacznik_gniazda.wlaczony`, `.juz` | „Zasilanie gniazda jest włączone.”, „Wyłącznik jest już w pozycji «0».” |
+| `t.dzwignia.opis_dol`, `.juz` | „Dźwignia ręcznego sterowania drzwiami, w dolnym położeniu.” |
+| `t.drzwi_pracowni.juz_otwarte`, `t.puszka.juz_otwarta`, `t.przepustka_k.juz_schowana` | „Puszka jest już otwarta.” |
+| `t.szafka_operatora.otwarta`, `t.szafa_z_wydrukami.otwarta`, `t.puszka.otwarta` | „Otwarta szafka: brudny kombinezon i termos.” |
+| `t.rumowisko.tutaj_odgarniete`, `t.krata.wygieta`, `t.krata.otwarta` | „Przejście do … jest wolne.” |
+| `t.aparat.pusty`, `t.latarka.opis_z_bateriami` | „Baterie są w środku, żarówka świeci.” |
+| `t.telefon.tu_nie_ma` | „Telefony kopalniane wiszą tylko w niektórych miejscach.” |
+| `t.dyspozytor.przez_telefon` | „Przez telefon niczego mu nie pokażesz. Dyspozytor czeka na numer.” |
+| `t.k.tutaj_z_toba` | „Obok ciebie stoi K.” Pada w każdej lokacji, do której K. idzie z graczem. |
+
+**Odpowiedzi systemowe, które gracz widzi najczęściej**
+
+`t.sys.wez.ok` („Bierzesz latarkę.”), `t.sys.odloz.ok`, `t.sys.nie_widzisz`, `t.sys.czekaj`, `t.sys.nic_sie_nie_dzieje`, `t.sys.domyslnie.*` („Tego nie da się otworzyć.”) i ogólny handel na straganie (`t.sys.kup.*`, „Cena: 120 zł.”). Są poprawne i krótkie, ale zawsze takie same. Jeśli zaczną nużyć, pojedynczy przedmiot może dostać własną regułę z tekstem.

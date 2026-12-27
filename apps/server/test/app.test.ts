@@ -1,11 +1,11 @@
-// Serwer gry na prawdziwej treści aktu I, bez Ollamy: atrapa parsera, a narrator na atrapie strumienia.
+// Serwer gry na prawdziwej treści aktu I, bez Ollamy: atrapa parsera, a postacie na atrapie strumienia.
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { readContent, readPrompt } from '@bornit/content';
+import { readContent, readNpcPrompts, readPrompt } from '@bornit/content';
 import { action, loadWorld, type Command, type ParseResult, type ParserPort } from '@bornit/engine';
-import { Narrator, OllamaClient, type GameLlm } from '@bornit/llm';
+import { Characters, OllamaClient, type GameLlm } from '@bornit/llm';
 import { MAX_INPUT, type ServerEvent } from '@bornit/protocol';
 import { fakeOllama } from '../../../packages/llm/test/fake-ollama.ts';
 import { buildApp, type AppDeps } from '../src/app.ts';
@@ -51,7 +51,7 @@ afterEach(async () => { await Promise.all(apps.splice(0).map((a) => a.close()));
 
 function app(overrides: Partial<AppDeps> = {}) {
   const lines: string[] = [];
-  const a = buildApp({ world, llm: { parser: fakeParser().parser, narrator: null }, scenes: SCENES, log: (l) => lines.push(l), ...overrides });
+  const a = buildApp({ world, llm: { parser: fakeParser().parser, characters: null }, scenes: SCENES, log: (l) => lines.push(l), ...overrides });
   apps.push(a);
   return { app: a, lines };
 }
@@ -170,7 +170,7 @@ describe('serwer gry', () => {
 
   it('409, gdy poprzednia tura jeszcze trwa; potem gra przyjmuje polecenia jak zwykle', async () => {
     const gate = fakeParser();
-    const { app: a } = app({ llm: { parser: gate.parser, narrator: null } });
+    const { app: a } = app({ llm: { parser: gate.parser, characters: null } });
     const { id } = await newGame(a);
     const first = say(a, id, 'czekaj');
     await gate.waiting;
@@ -188,34 +188,39 @@ describe('serwer gry', () => {
     expect(out.events.slice(-2)).toEqual([{ type: 'notice', text: world.texts['t.ui.parser_za_wolno'] }, { type: 'end' }]);
   });
 
-  it('z narratorem: zdania Bielika płyną osobnymi wierszami, a log autora ma diagnostykę', async () => {
-    const ollama = fakeOllama(['Rozglądasz się po warsztacie. Pod drzwiami leży złożona kartka.']);
-    const llm = withNarrator(ollama.fetchFn, 3000);
-    const { app: a, lines } = app({ llm, debug: true });
-    const { events: evs } = await newGame(a);
-    expect(texts(evs)).toEqual(['Rozglądasz się po warsztacie.', 'Pod drzwiami leży złożona kartka.']);
-    expect(lines.some((l) => /\[narrator \d+ ms do pierwszego słowa/.test(l))).toBe(true);
+  it('postać: zdania Bielika płyną osobnymi wierszami, a log autora ma diagnostykę', async () => {
+    const ollama = fakeOllama([speech('Byli tu tacy w skórzanych kurtkach. Jego garaż to 341, a na ryby chodził pod mostek.')]);
+    const { app: a, lines } = app({ llm: withCharacters(ollama.fetchFn, 3000), debug: true });
+    const { id } = await newGame(a);
+    await say(a, id, 'wyjdź');
+    expect(ollama.prompts).toEqual([]); // opisy idą bez Bielika
+    const { events: evs } = await say(a, id, 'porozmawiaj z henrykiem');
+    expect(texts(evs)).toEqual(['— Byli tu tacy w skórzanych kurtkach.', 'Jego garaż to 341, a na ryby chodził pod mostek.']);
+    expect(lines.some((l) => /\[henryk \d+ ms do pierwszego słowa/.test(l))).toBe(true);
     expect(lines.some((l) => l.includes('> (nowa gra)'))).toBe(true);
   });
 
   it('gracz zamyka kartę w trakcie tury: strumień Bielika się zamyka, a gra przyjmuje następne polecenie', async () => {
-    const ollama = fakeOllama(['cisza', 'Wychodzisz do alei.']);
-    const { app: a } = app({ llm: withNarrator(ollama.fetchFn, 10_000) });
+    const ollama = fakeOllama(['cisza']);
+    const { app: a } = app({ llm: withCharacters(ollama.fetchFn, 10_000) });
     const base = await a.listen({ host: '127.0.0.1', port: 0 });
+    const { id } = await newGame(a);
+    await say(a, id, 'wyjdź');
     const abort = new AbortController();
-    const res = await fetch(`${base}/api/games`, { method: 'POST', signal: abort.signal });
+    const res = await fetch(`${base}/api/games/${id}/turns`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: 'porozmawiaj z henrykiem' }), signal: abort.signal,
+    });
     const reader = res.body!.getReader();
     let got = '';
     while (!got.includes('"type":"turn"')) got += new TextDecoder().decode((await reader.read()).value);
-    const id = (JSON.parse(got.split('\n')[0]!) as { session: string }).session;
+    await waitFor(() => ollama.prompts.length === 1);
     abort.abort();
     await waitFor(() => ollama.aborted() === 1);
     const next = await fetch(`${base}/api/games/${id}/turns`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: 'wyjdź' }),
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: 'rozejrzyj się' }),
     });
     expect(next.status).toBe(200);
-    // Zdanie z atrapy Bielika, a za nim fakt obowiązkowy dopisany przez strażnika (pan Henryk).
-    expect(texts(events(await next.text()))).toEqual(['Wychodzisz do alei.', expect.stringContaining('pan Henryk')]);
+    expect(texts(events(await next.text())).join(' ')).toContain('pan Henryk');
   });
 });
 
@@ -318,11 +323,16 @@ function uiError(key: string) {
   return { error: world.texts[key] };
 }
 
-function withNarrator(fetchFn: typeof fetch, firstTokenTimeoutMs: number): GameLlm {
+/** Odpowiedź postaci w formacie, którego żąda gra. */
+const speech = (mowa: string) => JSON.stringify({ akcja: 'nic', mowa });
+
+function withCharacters(fetchFn: typeof fetch, firstTokenTimeoutMs: number): GameLlm {
   const client = new OllamaClient({ url: 'http://ollama', model: 'bielik', keepAlive: '30m', numCtx: 4096, fetch: fetchFn });
   return {
     parser: fakeParser().parser,
-    narrator: new Narrator(client, { promptTemplate: readPrompt('narrator'), firstTokenTimeoutMs, totalTimeoutMs: 20_000 }),
+    characters: new Characters(client, {
+      promptTemplate: readPrompt('postac'), personas: readNpcPrompts(world), firstTokenTimeoutMs, totalTimeoutMs: 20_000,
+    }),
   };
 }
 

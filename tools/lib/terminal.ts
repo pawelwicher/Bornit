@@ -110,7 +110,7 @@ export function formatTexts(texts: TurnText[], paint: Paint, width = WIDTH): str
 }
 
 /**
- * Tekst płynący zdanie po zdaniu (narrator). Słowa dopisują się do bieżącego akapitu i zawijają
+ * Tekst płynący zdanie po zdaniu (postacie). Słowa dopisują się do bieżącego akapitu i zawijają
  * na szerokości ekranu. Nowy fragment tury (`block`) zaczyna nowy akapit, jak w formatTexts.
  */
 export class TextFlow {

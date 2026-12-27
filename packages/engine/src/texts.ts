@@ -3,7 +3,7 @@
 // Format: nagłówek `## t.klucz`, pod nim treść aż do następnego nagłówka `## `.
 // Tekst przed pierwszym kluczem (np. tytuł `# Garaż 117`) i komentarze <!-- --> są pomijane.
 // Pojedyncze końce linii łączą się w spację, pusta linia zaczyna nowy akapit (`\n`).
-// `**…**` oznacza fakt obowiązkowy: narrator musi go zawrzeć, a gracz widzi tekst bez gwiazdek.
+// `**…**` oznacza fakt obowiązkowy: postać musi go powiedzieć, a gracz widzi tekst bez gwiazdek.
 import type { Condition, TextKey, TextRef, World } from './world.ts';
 
 const KEY_RE = /^t\.[a-z0-9_]+(\.[a-z0-9_]+)*$/;

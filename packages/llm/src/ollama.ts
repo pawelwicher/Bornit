@@ -1,5 +1,5 @@
 // Klient Ollamy: rozmowa przez /api/generate w trybie raw (ChatML składamy sami, patrz chatml.ts),
-// pole format dla JSON Schema, strumień dla narratora, /api/tags i rozgrzewanie modelu.
+// pole format dla JSON Schema, strumień dla postaci, /api/tags i rozgrzewanie modelu.
 // fetch można podmienić, więc testy działają bez Ollamy.
 import { renderChatMl, type ChatMessage } from './chatml.ts';
 

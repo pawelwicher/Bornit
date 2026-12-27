@@ -7,17 +7,33 @@
 //    zobaczy choćby słowo. Akcji spoza listy nie wykona: wypowiedź idzie wtedy do kosza
 //    i pada tekst awaryjny.
 // 3. Mowa płynie strumieniem, zdanie po zdaniu przez strażnika. Postać może mówić w pierwszej
-//    osobie, ale nie o grze ani o modelu. Odrzucenia i druga próba jak u narratora.
+//    osobie, ale nie o grze ani o modelu. Odrzucone zdanie
+//    przerywa generowanie: gdy gracz nic jeszcze nie zobaczył, Bielik mówi drugi raz z uwagą
+//    w prompcie, a po drugim odrzuceniu pada tekst awaryjny. Gdy część wypowiedzi już jest
+//    na ekranie, kończy się ona na ostatnim dobrym zdaniu.
 // 4. Gdy reguła kazała postaci coś przekazać, brakujące fakty obowiązkowe dopisują zdania autorskie.
 // 5. Wynik (akcja, słowa gracza, słowa postaci) wraca do silnika przez applyTalk.
 import {
-  availableIntents, canDoIntent, currentPhase, NPC_IDLE, type GameState, type Id, type TalkOutcome, type TurnText, type World,
+  availableIntents, canDoIntent, currentPhase, NPC_IDLE, type GameState, type Id, type TalkOutcome, type TurnText,
+  type TurnTextKind, type World,
 } from '@bornit/engine';
 import { characterMessages, splitCharacterTemplate } from './context.ts';
 import { checkFinal, checkSentence, completingSentences, guardContext, promptRules, type GuardReason, type PromptRules } from './guard.ts';
-import type { NarrationEvent } from './narrator.ts';
 import { OllamaError, type OllamaClient } from './ollama.ts';
 import { takeSentences } from './sentences.ts';
+
+export type ScreenEvent =
+  /** Tekst dla gracza. `block` rośnie z każdym akapitem tury, więc klient wie, gdzie zacząć nowy. */
+  | { type: 'text'; block: number; kind: TurnTextKind; text: string; source: 'bielik' | 'autor'; speaker?: Id }
+  /** Strażnik odrzucił zdanie (dla trybu debug i logów, nie dla gracza). */
+  | { type: 'rejected'; block: number; attempt: number; sentence: string; reason: GuardReason; detail: string }
+  /** Wypowiedź pokazana jako tekst autorski, bo Bielik zawiódł. */
+  | { type: 'fallback'; block: number; why: string; speaker: Id }
+  /** Dopisane zdania autorskie z brakującymi faktami lub cytatami. */
+  | { type: 'completed'; block: number; facts: string[]; quotes: string[] }
+  | { type: 'stats'; block: number; attempt: number; firstTokenMs: number | null; ms: number; promptTokens: number; outputTokens: number; speaker: Id }
+  /** Postać poprosiła o akcję; `allowed` mówi, czy silnik się zgodził. */
+  | { type: 'intent'; block: number; npc: Id; intent: Id; allowed: boolean };
 
 export interface CharacterOptions {
   /** Wspólne zasady postaci z content/prompts/postac.md. */
@@ -98,8 +114,6 @@ const WARNINGS: Record<GuardReason, string> = {
   cytat_promptu: 'poprzednia odpowiedź powtarzała twoje zasady. Odpowiedz po swojemu, jako ta postać, nie mów o zasadach.',
   za_dlugie: 'poprzednia odpowiedź była za długa. Mów krócej.',
   cena: 'poprzednia odpowiedź podała inną cenę. Podawaj tylko cenę, którą znasz, i nie schodź z niej sam.',
-  // Strażnik sprawdza zaprzeczenia tylko u narratora: postać może mówić, że czegoś nie ma.
-  zaprzeczenie: 'poprzednia odpowiedź mówiła o czymś, czego nie wiesz. Mów tylko o tym, co wiesz.',
 };
 
 /** Myślnik dialogowy na początku wypowiedzi, jak w tekstach autorskich. */
@@ -142,22 +156,22 @@ export class Characters {
    * Wypowiedź postaci w tej turze. `text` to wypowiedź z silnika (voice = true): przy regule fakty
    * do przekazania, przy swobodnej rozmowie (improvise) tylko tekst awaryjny. Zwraca wynik dla applyTalk.
    */
-  async *speak(world: World, state: GameState, text: TurnText, input: string, block: number, signal?: AbortSignal): AsyncGenerator<NarrationEvent, TalkOutcome> {
+  async *speak(world: World, state: GameState, text: TurnText, input: string, block: number, signal?: AbortSignal): AsyncGenerator<ScreenEvent, TalkOutcome> {
     const npc = text.speaker;
     if (npc === undefined) throw new Error(`Wypowiedź ${text.key} nie ma mówiącego`);
     const persona = this.persona(world, state, npc);
     const def = world.npcs[npc];
     const names = def ? [def.name, ...def.aliases].map((n) => n.toLocaleLowerCase('pl-PL')) : [];
     const say = text.improvise ? null : text;
-    const ctx = guardContext(world, state, say ? [say] : [], 'character', { npc, input }, this.rules);
+    const ctx = guardContext(world, state, say ? [say] : [], { npc, input }, this.rules);
     const intents = [NPC_IDLE, ...availableIntents(world, state, npc).map((i) => i.id)];
     const shown: string[] = [];
-    const line = (sentence: string, source: 'bielik' | 'autor'): NarrationEvent => ({
+    const line = (sentence: string, source: 'bielik' | 'autor'): ScreenEvent => ({
       type: 'text', block, kind: 'speech', speaker: npc, source,
       text: shown.length === 1 && source === 'bielik' ? `${DASH}${sentence}` : sentence,
     });
     const outcome = (intent: Id): TalkOutcome => ({ npc, intent, player: input, said: shown.join(' ') });
-    const fallback = function* (why: string): Generator<NarrationEvent, TalkOutcome> {
+    const fallback = function* (why: string): Generator<ScreenEvent, TalkOutcome> {
       yield { type: 'fallback', block, why, speaker: npc };
       shown.length = 0;
       shown.push(stripDash(text.text));
@@ -177,7 +191,7 @@ export class Characters {
       let rejected: GuardReason | null = null;
       let refused = false;
       intent = null;
-      const release = function* (sentences: string[]): Generator<NarrationEvent, boolean> {
+      const release = function* (sentences: string[]): Generator<ScreenEvent, boolean> {
         for (const raw of sentences) {
           const sentence = shown.length === 0 ? stripSpeaker(stripDash(raw), names) : raw;
           if (!sentence) continue;

@@ -167,7 +167,7 @@ describe('handel', () => {
     const asked = playFrom(market(1000), buy());
     expect(asked.texts).toEqual([{
       kind: 'speech', key: 't.sys.kup.cena.handlarz', text: '— 500 zł i ani grosza mniej.',
-      facts: [], narrate: false, voice: false, speaker: 'handlarz',
+      facts: [], voice: false, speaker: 'handlarz',
     }]);
     expect(asked.state.asks).toEqual({ lampa: 500 });
     expect(asked.state.talk.with).toBe('handlarz');
@@ -310,9 +310,9 @@ describe('handel', () => {
 });
 
 describe('efekty quote i cel w ekwipunku', () => {
-  it('quote pokazuje tekst dosłownie, bez narratora', () => {
+  it('quote pokazuje tekst jako cytat', () => {
     const r = playFrom(standingAt('targ'), action('przeczytaj', { object: 'gazeta' }));
-    expect(r.texts.at(-1)).toMatchObject({ kind: 'quote', text: '„Sprzedam lampę. Tanio.”', narrate: false });
+    expect(r.texts.at(-1)).toMatchObject({ kind: 'quote', text: '„Sprzedam lampę. Tanio.”' });
   });
 
   it('cel polecenia może być w ekwipunku, narzędzie tylko w ekwipunku', () => {
@@ -355,7 +355,7 @@ describe('tematy rozmowy', () => {
     const r = playFrom(street(), ask('pogoda'));
     expect(r.texts).toEqual([{
       kind: 'speech', key: 't.listonosz.mruczy', text: '— Nie mam czasu, poczta czeka.',
-      facts: [], narrate: false, voice: true, improvise: true, speaker: 'listonosz',
+      facts: [], voice: true, improvise: true, speaker: 'listonosz',
     }]);
   });
 });
@@ -418,7 +418,7 @@ describe('zdarzenia po turze', () => {
 
   it('plansza z reguły, a zdarzenie z repeat zdarza się po każdej turze', () => {
     const night = playFrom(standingAt('ogrod'), action('czekaj'));
-    expect(night.texts[0]).toMatchObject({ kind: 'card', key: 't.plansza.noc', text: 'Noc mija powoli.', narrate: false });
+    expect(night.texts[0]).toMatchObject({ kind: 'card', key: 't.plansza.noc', text: 'Noc mija powoli.' });
     expect(texts(night)).toEqual(['Noc mija powoli.', 'Gdzieś bije dzwon.']);
     const later = playFrom(night.state, go('wroc'));
     expect(texts(later).at(-1)).toBe('Gdzieś bije dzwon.');

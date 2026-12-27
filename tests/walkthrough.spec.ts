@@ -690,7 +690,7 @@ const LAB: Step[] = [
     say: 'idź do archiwum', cmd: go('archiwum'),
     check: (r) => {
       expect(r.location.id).toBe('archiwum_pracowni');
-      expect(r.texts.some((t) => t.narrate)).toBe(false);
+      expect(r.texts.some((t) => t.voice)).toBe(false);
     },
   },
   { say: 'otwórz szafę', cmd: action('otworz', { object: 'szafa_z_wydrukami' }) },
@@ -728,7 +728,7 @@ const CLIMB: Step = {
     expect(r.state.temperature).toBeNull();
     expect(r.hud.heat).toBeNull();
     expect(r.texts.at(-1)).toMatchObject({ kind: 'card', text: expect.stringContaining('Koniec aktu II') });
-    expect(r.texts.some((t) => t.narrate)).toBe(false);
+    expect(r.texts.some((t) => t.voice)).toBe(false);
     // K. wychodzi z przedziału raz, bez dodatkowego „Obok ciebie stoi K.”.
     expect(all(r)).not.toContain('Obok ciebie stoi K.');
     expect(all(r).split('wychodzi K.').length).toBeLessThanOrEqual(2);
@@ -1250,7 +1250,7 @@ const TO_TOWN: Step = {
   check: (r) => {
     expect(r.location.id).toBe('rynek_swit');
     expect(r.state.time).toBe('1987-12-05T07:20');
-    expect(r.texts.some((t) => t.narrate)).toBe(false);
+    expect(r.texts.some((t) => t.voice)).toBe(false);
     expect(r.ended).toBeNull();
   },
 };

@@ -1,15 +1,13 @@
-// Kontekst promptów: tylko to, co gracz wie w tej chwili, i to, co silnik odsłonił postaci.
+// Kontekst promptu postaci: tylko to, co silnik odsłonił w tej chwili.
 //
-// Narrator dostaje bieżącą lokację, obiekty w zasięgu, ekwipunek i teksty autorskie tej tury,
-// które wskazał silnik. Postać dostaje prompt swojej fazy, fakty, które zna (npc.ts w silniku),
-// akcje, o które może poprosić, i ostatnie wymiany. Nigdy rozwiązania, innych lokacji, ukrytych
+// Postać dostaje prompt swojej fazy, fakty, które zna (npc.ts w silniku), akcje, o które może
+// poprosić, to, co widać wokół, i ostatnie wymiany. Nigdy rozwiązania, innych lokacji, ukrytych
 // przedmiotów ani przyszłych zdarzeń: wszystko pochodzi z buildScope, z wyniku tury i z danych postaci.
 import {
   availableIntents, buildScope, fillPrices, formatClock, revealedFacts, stripMarks, uiList,
   type GameState, type Id, type TurnText, type World,
 } from '@bornit/engine';
 import type { ChatMessage } from './chatml.ts';
-import { splitSentences } from './sentences.ts';
 
 /** Godziny, od których zaczyna się kolejna pora dnia z t.ui.pory_dnia (noc, rano, …, wieczór, potem znowu noc). */
 const DAY_PARTS_FROM = [0, 5, 10, 12, 17, 22];
@@ -28,17 +26,10 @@ export function promptClock(world: World, time: string): string {
   return part ? `${date}, ${part}` : date;
 }
 
-/** Polska odmiana liczebnika: 1 zdanie, 2 zdania, 5 zdań. */
-function sentencesWord(n: number): string {
-  if (n === 1) return '1 zdanie';
-  const few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
-  return `${n} ${few ? 'zdania' : 'zdań'}`;
-}
-
 // ---------- Szablony z częściami ----------
 
 /** Linia, która oddziela zasady (wiadomość systemowa) od tury (wiadomość gracza). */
-export const NARRATOR_TURN_MARK = '=== TURA ===';
+export const TURN_MARK = '=== TURA ===';
 /** Linia, od której zaczyna się w szablonie postaci fragment „co masz teraz powiedzieć” (z reguły). */
 export const CHARACTER_SAY_MARK = '=== POWIEDZ ===';
 
@@ -46,27 +37,17 @@ export const CHARACTER_SAY_MARK = '=== POWIEDZ ===';
  * Dzieli szablon na części według linii-znaczników (`=== TURA ===` itd.). Nad pierwszym
  * znacznikiem jest wiadomość systemowa. Brak wymaganego znacznika to błąd szablonu.
  */
-export function templateParts(template: string, owner: string, marks: string[]): { system: string; parts: Record<string, string> } {
+export function templateParts(template: string, marks: string[]): { system: string; parts: Record<string, string> } {
   const lines = template.split('\n');
   const found = marks.map((mark) => ({ mark, at: lines.findIndex((l) => l.trim() === mark) }));
   const missing = found.find((f) => f.at < 0);
-  if (missing) throw new Error(`Szablon ${owner} nie ma linii ${missing.mark}.`);
+  if (missing) throw new Error(`Szablon postaci nie ma linii ${missing.mark}.`);
   found.sort((a, b) => a.at - b.at);
   const parts: Record<string, string> = {};
   found.forEach((f, i) => {
     parts[f.mark] = lines.slice(f.at + 1, found[i + 1]?.at ?? lines.length).join('\n').trim();
   });
   return { system: lines.slice(0, found[0]?.at ?? lines.length).join('\n').trim(), parts };
-}
-
-/**
- * Dzieli szablon z content/prompts/narrator.md. Nad znacznikiem są zasady i to, co gracz widzi,
- * pod nim tura: polecenie gracza, a zaraz za nim fakty. Model czyta fakty jako ostatnie,
- * więc opowiada wynik, a nie samo polecenie.
- */
-export function splitNarratorTemplate(template: string): { system: string; turn: string } {
-  const { system, parts } = templateParts(template, 'narratora', [NARRATOR_TURN_MARK]);
-  return { system, turn: parts[NARRATOR_TURN_MARK] ?? '' };
 }
 
 /** Wstawia wartości w miejsce {{nazwa}}. Nieznane zostają, żeby błąd w szablonie było widać. */
@@ -76,55 +57,11 @@ function fill(text: string, values: Record<string, string>): string {
 
 const list = (names: string[], empty: string) => (names.length ? names.join(', ') : empty);
 
-// ---------- Narrator ----------
-
-export interface NarratorInput {
-  /** Szablon z content/prompts/narrator.md. */
-  template: string;
-  world: World;
-  /** Stan po turze. */
-  state: GameState;
-  /** Teksty autorskie do opowiedzenia (ciągły fragment tury z narrate = true). */
-  texts: TurnText[];
-  /** Polecenie gracza. Puste na początku gry. Trafia do wiadomości z turą jako próba, przed faktami. */
-  input: string;
-  /** Uwaga przy drugiej próbie, gdy strażnik odrzucił pierwszą. */
-  warning?: string;
-  /**
-   * Gracz w tej turze przeszedł w inne miejsce. Bez tej informacji „wyjdź” z opisem laboratorium
-   * w faktach Bielik opowiadał jako nieudaną próbę wyjścia z laboratorium.
-   */
-  moved?: boolean;
-}
-
-export function narratorMessages(n: NarratorInput): ChatMessage[] {
-  const scope = buildScope(n.world, n.state);
-  const source = n.texts.map((t) => t.text).join('\n');
-  const facts = n.texts.flatMap((t) => t.facts);
-  const values: Record<string, string> = {
-    polecenie: n.input.trim() || 'rozejrzeć się',
-    przejscie: n.moved && n.input.trim() ? `\nGracz przechodzi do miejsca: ${scope.location.name}.` : '',
-    miejsce: scope.location.name,
-    obiekty: list(scope.visible.map((o) => o.name), 'nic szczególnego'),
-    ekwipunek: list(scope.inventory.map((o) => o.name), 'nic'),
-    fakty: source,
-    obowiazkowe: facts.length ? facts.join('; ') : 'brak',
-    // Narrator może skrócić, ale nie rozwlekać: najwyżej o jedno zdanie więcej niż autor.
-    dlugosc: sentencesWord(Math.max(2, splitSentences(source).length + 1)),
-    uwaga: n.warning ? `\nUwaga: ${n.warning}` : '',
-  };
-  const { system, turn } = splitNarratorTemplate(n.template);
-  return [
-    { role: 'system', content: fill(system, values) },
-    { role: 'user', content: fill(turn, values) },
-  ];
-}
-
 // ---------- Postać ----------
 
 export function splitCharacterTemplate(template: string): { system: string; turn: string; say: string } {
-  const { system, parts } = templateParts(template, 'postaci', [NARRATOR_TURN_MARK, CHARACTER_SAY_MARK]);
-  return { system, turn: parts[NARRATOR_TURN_MARK] ?? '', say: parts[CHARACTER_SAY_MARK] ?? '' };
+  const { system, parts } = templateParts(template, [TURN_MARK, CHARACTER_SAY_MARK]);
+  return { system, turn: parts[TURN_MARK] ?? '', say: parts[CHARACTER_SAY_MARK] ?? '' };
 }
 
 export interface CharacterInput {

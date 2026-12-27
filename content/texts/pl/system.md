@@ -171,7 +171,7 @@ Czekasz chwilę. Nic się nie dzieje.
 ## t.sys.zapytaj.rzecz
 Rzeczy rzadko odpowiadają.
 
-<!-- Handel (rules.ts, TRADE). Ceny jako fakty obowiązkowe, żeby narrator ich nie zmienił. -->
+<!-- Handel (rules.ts, TRADE). Ceny jako fakty obowiązkowe, żeby handlarz ich nie zmienił. -->
 ## t.sys.kup.nie_na_sprzedaz
 Tego nikt tu nie sprzedaje.
 

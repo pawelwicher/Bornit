@@ -6,10 +6,10 @@ export interface LlmConfig {
   model: string;
   /** Limit czasu parsera po rozgrzaniu modelu. */
   parserTimeoutMs: number;
-  /** Narrator: limit czasu do pierwszego fragmentu tekstu. Potem gra pokazuje tekst autorski. */
-  narratorFirstTokenTimeoutMs: number;
-  /** Narrator: limit czasu całej opowieści jednej tury. */
-  narratorTotalTimeoutMs: number;
+  /** Postać: limit czasu do pierwszego fragmentu wypowiedzi. Potem gra pokazuje tekst autorski. */
+  speechFirstTokenTimeoutMs: number;
+  /** Postać: limit czasu całej wypowiedzi. */
+  speechTotalTimeoutMs: number;
   /** Limit czasu pierwszego wywołania, które ładuje model do pamięci karty. */
   warmupTimeoutMs: number;
   keepAlive: string;
@@ -33,8 +33,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     model: env['BORNIT_MODEL'] ?? DEFAULT_MODEL,
     // Prompt parsera w akcie II ma do 5 tys. tokenów: z zimną pamięcią podręczną Ollamy liczy się około 3 s.
     parserTimeoutMs: num('BORNIT_PARSER_TIMEOUT_MS', 4000),
-    narratorFirstTokenTimeoutMs: num('BORNIT_NARRATOR_TIMEOUT_MS', 3000),
-    narratorTotalTimeoutMs: num('BORNIT_NARRATOR_TOTAL_MS', 20_000),
+    speechFirstTokenTimeoutMs: num('BORNIT_SPEECH_TIMEOUT_MS', 3000),
+    speechTotalTimeoutMs: num('BORNIT_SPEECH_TOTAL_MS', 20_000),
     warmupTimeoutMs: num('BORNIT_WARMUP_TIMEOUT_MS', 90_000),
     keepAlive: '30m',
     numCtx: num('BORNIT_NUM_CTX', 6144),

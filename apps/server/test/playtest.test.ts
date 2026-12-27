@@ -44,7 +44,7 @@ afterEach(async () => {
 
 function app(playtest?: PlaytestLog) {
   const lines: string[] = [];
-  const a = buildApp({ world, llm: { parser, narrator: null }, scenes: new Map(), log: (l) => lines.push(l), ...(playtest ? { playtest } : {}) });
+  const a = buildApp({ world, llm: { parser, characters: null }, scenes: new Map(), log: (l) => lines.push(l), ...(playtest ? { playtest } : {}) });
   apps.push(a);
   return { app: a, lines };
 }
@@ -136,17 +136,17 @@ describe('ślad tury', () => {
     const s = createInitialState(world);
     const trace = new TurnTrace(world, s, 'g', 'porozmawiaj z henrykiem', s);
     trace.onResult(startGame(world, s));
-    trace.onEvent({ type: 'text', block: 0, kind: 'narration', text: 'Pierwsze zdanie. ', source: 'bielik' });
+    trace.onEvent({ type: 'text', block: 0, kind: 'speech', text: 'Pierwsze zdanie. ', source: 'bielik', speaker: 'henryk' });
     trace.onEvent({ type: 'rejected', block: 0, attempt: 1, sentence: 'Zdanie z sekretem.', reason: 'sekret', detail: 'kopalnia' });
-    trace.onEvent({ type: 'text', block: 0, kind: 'narration', text: 'Drugie zdanie.', source: 'bielik' });
+    trace.onEvent({ type: 'text', block: 0, kind: 'speech', text: 'Drugie zdanie.', source: 'bielik', speaker: 'henryk' });
     trace.onEvent({ type: 'fallback', block: 1, why: 'za wolno', speaker: 'henryk' });
     trace.onEvent({ type: 'text', block: 1, kind: 'speech', text: 'Dzień dobry.', source: 'autor', speaker: 'henryk' });
     trace.onEvent({ type: 'completed', block: 0, facts: ['fakt'], quotes: [] });
     trace.onEvent({ type: 'intent', block: 1, npc: 'henryk', intent: 'koniec_rozmowy', allowed: true });
-    trace.onEvent({ type: 'stats', block: 0, attempt: 1, firstTokenMs: 300, ms: 900, promptTokens: 100, outputTokens: 20 });
+    trace.onEvent({ type: 'stats', block: 0, attempt: 1, firstTokenMs: 300, ms: 900, promptTokens: 100, outputTokens: 20, speaker: 'henryk' });
     const e = trace.finish({ aborted: true });
     expect(e.screen).toEqual([
-      { block: 0, kind: 'narration', source: 'bielik', text: 'Pierwsze zdanie. Drugie zdanie.' },
+      { block: 0, kind: 'speech', source: 'bielik', speaker: 'henryk', text: 'Pierwsze zdanie. Drugie zdanie.' },
       { block: 1, kind: 'speech', source: 'autor', speaker: 'henryk', text: 'Dzień dobry.' },
     ]);
     expect(e.guard).toEqual({

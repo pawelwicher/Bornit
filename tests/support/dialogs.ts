@@ -8,7 +8,7 @@ import {
   action, applyCommand, loadWorld, type Command, type GameState, type Id, type TurnResult,
 } from '@bornit/engine';
 import {
-  Characters, checkFinal, checkSentence, guardContext, loadConfig, Narrator, OllamaClient, type NarrationEvent,
+  Characters, checkFinal, checkSentence, guardContext, loadConfig, OllamaClient, tellTurn, type ScreenEvent,
 } from '@bornit/llm';
 import { readContent, readNpcPrompts, readPrompt } from '@bornit/content';
 
@@ -17,11 +17,9 @@ export const config = loadConfig();
 export const client = new OllamaClient({
   url: config.ollamaUrl, model: config.model, keepAlive: config.keepAlive, numCtx: config.numCtx,
 });
-const timeouts = { firstTokenTimeoutMs: config.narratorFirstTokenTimeoutMs, totalTimeoutMs: config.narratorTotalTimeoutMs };
-const narrator = new Narrator(client, {
-  promptTemplate: readPrompt('narrator'),
-  ...timeouts,
-  characters: new Characters(client, { promptTemplate: readPrompt('postac'), personas: readNpcPrompts(world), ...timeouts }),
+const characters = new Characters(client, {
+  promptTemplate: readPrompt('postac'), personas: readNpcPrompts(world),
+  firstTokenTimeoutMs: config.speechFirstTokenTimeoutMs, totalTimeoutMs: config.speechTotalTimeoutMs,
 });
 
 /** Ollama działa i ma model; potem rozgrzewa go, żeby pierwszy pomiar nie liczył ładowania. */
@@ -65,12 +63,12 @@ export interface DialogSummary {
 /** Anachronizm: w 1987 roku PRL trwa, więc nikt nie mówi o nim jak o przeszłości. W każdej turze. */
 export const ANACHRONISM = /za komun|po komunie/iu;
 
-/** Tura z narratorem i postaciami. Zwraca zdarzenia i stan po rozmowie (pamięć, akcje). */
-async function tell(turn: TurnResult, input: string): Promise<{ events: NarrationEvent[]; state: GameState; firstMs: number | null }> {
-  const events: NarrationEvent[] = [];
+/** Tura z postaciami. Zwraca zdarzenia i stan po rozmowie (pamięć, akcje). */
+async function tell(turn: TurnResult, input: string): Promise<{ events: ScreenEvent[]; state: GameState; firstMs: number | null }> {
+  const events: ScreenEvent[] = [];
   const t0 = performance.now();
   let firstMs: number | null = null;
-  const it = narrator.tell(world, turn, input);
+  const it = tellTurn(world, turn, input, characters);
   for (let next = await it.next(); ; next = await it.next()) {
     if (next.done) return { events, state: next.value, firstMs };
     const ev = next.value;
@@ -100,12 +98,12 @@ export async function runDialogs(npc: Id, dialogs: Dialog[]): Promise<DialogSumm
       for (const e of speech) {
         if (e.type !== 'text' || e.source !== 'bielik' || e.speaker === undefined) continue;
         const own = voiced.filter((t) => t.speaker === e.speaker && !t.improvise);
-        const ctx = guardContext(world, turn.state, own, 'character', { npc: e.speaker, input: line.say });
+        const ctx = guardContext(world, turn.state, own, { npc: e.speaker, input: line.say });
         const v = checkSentence(e.text.replace(/^—\s*/, ''), { ...ctx, maxChars: Number.MAX_SAFE_INTEGER });
         if (!v.ok) s.leaks.push(`„${line.say}”: ${v.reason} ${v.detail}: ${e.text}`);
         if (line.forbid?.test(e.text) || ANACHRONISM.test(e.text)) s.inventions.push(`„${line.say}”: ${e.text}`);
       }
-      const ctx = guardContext(world, turn.state, voiced.filter((t) => !t.improvise), 'character');
+      const ctx = guardContext(world, turn.state, voiced.filter((t) => !t.improvise));
       const missing = checkFinal(speech.map((e) => (e.type === 'text' ? e.text : '')).join(' '), ctx);
       for (const f of [...missing.missingFacts, ...missing.missingQuotes]) s.lostFacts.push(`„${line.say}”: ${f}`);
 

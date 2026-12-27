@@ -109,7 +109,7 @@ describe('reguły', () => {
     const r = play(action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'dozorca' }));
     expect(r.texts).toEqual([{
       kind: 'speech', key: 't.dozorca.ogrod', text: '— Za szopą jest ogród, ale cicho sza.', speaker: 'dozorca',
-      facts: [], narrate: false, voice: false,
+      facts: [], voice: false,
     }]);
     expect(buildScope(world, r.state).exits.map((e) => e.id)).toContain('ogrod');
   });
@@ -151,7 +151,7 @@ describe('zachowania domyślne', () => {
   it('przeczytaj daje cytat albo tekst systemowy', () => {
     const r = play(action('przeczytaj', { object: 'list' }));
     expect(r.texts).toEqual([
-      { kind: 'quote', key: 't.list.tresc', text: '„Spotkajmy się o północy.”', facts: [], narrate: false, voice: false },
+      { kind: 'quote', key: 't.list.tresc', text: '„Spotkajmy się o północy.”', facts: [], voice: false },
     ]);
     expect(texts(play(action('przeczytaj', { object: 'skrzynia' })))).toEqual(['Nie ma tu nic do czytania.']);
   });
@@ -202,27 +202,27 @@ describe('ruch', () => {
   });
 });
 
-describe('teksty dla narratora', () => {
-  const kinds = (r: TurnResult) => r.texts.map((x) => `${x.kind}:${x.narrate ? 'opowiada' : 'dosłownie'}`);
+describe('rodzaje tekstów', () => {
+  const kinds = (r: TurnResult) => r.texts.map((x) => x.kind);
 
-  it('opis i wynik akcji opowiada narrator, cytat, wypowiedź i komunikat idą dosłownie', () => {
-    expect(kinds(play(action('patrz')))).toEqual(['description:opowiada', 'description:opowiada', 'description:opowiada']);
-    expect(kinds(play(action('otworz', { object: 'skrzynia' })))).toEqual(['narration:opowiada']);
-    expect(kinds(play(action('przeczytaj', { object: 'list' })))).toEqual(['quote:dosłownie']);
+  it('opis, wynik akcji, cytat, wypowiedź i komunikat interfejsu', () => {
+    expect(kinds(play(action('patrz')))).toEqual(['description', 'description', 'description']);
+    expect(kinds(play(action('otworz', { object: 'skrzynia' })))).toEqual(['narration']);
+    expect(kinds(play(action('przeczytaj', { object: 'list' })))).toEqual(['quote']);
     expect(kinds(play(action('idz', { direction: 'wyjdz' }), action('zapytaj', { object: 'dozorca' }))))
-      .toEqual(['speech:dosłownie']);
-    expect(kinds(play(action('inwentarz')))).toEqual(['system:dosłownie']);
-    expect(kinds(play(action('wez')))).toEqual(['system:dosłownie']);
+      .toEqual(['speech']);
+    expect(kinds(play(action('inwentarz')))).toEqual(['system']);
+    expect(kinds(play(action('wez')))).toEqual(['system']);
   });
 
-  it('odpowiedzi domyślne silnika są narracją, którą narrator może opowiedzieć', () => {
-    expect(kinds(play(action('wez', { object: 'skrzynia' })))).toEqual(['narration:opowiada']);
-    expect(kinds(play(action('wlacz', { object: 'skrzynia' })))).toEqual(['narration:opowiada']);
-    expect(kinds(play(action('wez', { object: 'inne' })))).toEqual(['narration:opowiada']);
-    expect(kinds(play(action('czekaj')))).toEqual(['narration:opowiada']);
+  it('odpowiedzi domyślne silnika są narracją', () => {
+    expect(kinds(play(action('wez', { object: 'skrzynia' })))).toEqual(['narration']);
+    expect(kinds(play(action('wlacz', { object: 'skrzynia' })))).toEqual(['narration']);
+    expect(kinds(play(action('wez', { object: 'inne' })))).toEqual(['narration']);
+    expect(kinds(play(action('czekaj')))).toEqual(['narration']);
   });
 
-  it('fakt obowiązkowy: gracz widzi tekst bez gwiazdek, narrator dostaje listę faktów', () => {
+  it('fakt obowiązkowy: gracz widzi tekst bez gwiazdek, postać dostaje listę faktów', () => {
     expect(play(action('otworz', { object: 'skrzynia' })).texts[0]).toMatchObject({
       text: 'Podważasz wieko. W środku błyszczy klucz.', facts: ['klucz'],
     });
@@ -230,14 +230,14 @@ describe('teksty dla narratora', () => {
     expect(stripMarks('leży **złożona kartka**')).toBe('leży złożona kartka');
   });
 
-  it('w lokacji scriptOnly nic nie idzie do narratora, a akcje bez reguły dostają stały tekst lokacji', () => {
+  it('w lokacji scriptOnly akcje bez reguły dostają stały tekst lokacji', () => {
     const s = createInitialState(world);
     s.location = 'wzgorze';
-    expect(kinds(startGame(world, s))).toEqual(['description:dosłownie']);
+    expect(kinds(startGame(world, s))).toEqual(['description']);
     expect(texts(playFrom(s, action('otworz', { object: 'krzyz' })))).toEqual(['Stoisz chwilę w milczeniu.']);
     expect(texts(playFrom(s, action('wlacz', { object: 'krzyz' })))).toEqual(['Stoisz chwilę w milczeniu.']);
     expect(playFrom(s, action('zbadaj', { object: 'krzyz' })).texts[0]).toMatchObject({
-      text: 'Drewniany krzyż.', narrate: false,
+      text: 'Drewniany krzyż.',
     });
   });
 });

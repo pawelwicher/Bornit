@@ -25,19 +25,14 @@ import {
  */
 export type TurnTextKind = 'description' | 'narration' | 'quote' | 'speech' | 'system' | 'card';
 
-/** Rodzaje, które narrator może opowiedzieć własnymi słowami. Reszta idzie do gracza dosłownie. */
-export const NARRATED_KINDS: readonly TurnTextKind[] = ['description', 'narration'];
-
 export interface TurnText {
   kind: TurnTextKind;
   /** Klucz tekstu autorskiego. */
   key: TextKey;
-  /** Tekst autorski do pokazania: fakt dla narratora i tekst awaryjny. Bez oznaczeń `**`. */
+  /** Tekst autorski do pokazania, bez oznaczeń `**`. */
   text: string;
-  /** Fakty obowiązkowe (`**…**` w tekście autorskim). Narrator musi je zawrzeć. */
+  /** Fakty obowiązkowe (`**…**` w tekście autorskim). Postać musi je powiedzieć. */
   facts: string[];
-  /** Czy narrator może opowiedzieć ten tekst. Nie w lokacjach `scriptOnly` i nie dla cytatów, wypowiedzi i komunikatów. */
-  narrate: boolean;
   /**
    * Czy za postać mówi Bielik (`speech` postaci z fazami, poza `scriptOnly`). Tekst autorski to wtedy
    * fakty, które postać ma powiedzieć po swojemu, i wypowiedź awaryjna.
@@ -68,7 +63,7 @@ export class TurnOutput {
   /** Gra wróciła do punktu zapisu: reszta efektów i zdarzeń tej tury przepada. */
   restored = false;
   private readonly world: World;
-  /** Stan tej tury. Lokacja może się zmienić w trakcie (efekt `goto`), a `narrate` zależy od bieżącej. */
+  /** Stan tej tury. Lokacja może się zmienić w trakcie (efekt `goto`), a `voice` zależy od bieżącej. */
   private readonly state: GameState;
 
   constructor(world: World, state: GameState) {
@@ -91,7 +86,6 @@ export class TurnOutput {
       key,
       text: plain.charAt(0).toUpperCase() + plain.slice(1),
       facts: keyFacts(filled),
-      narrate: NARRATED_KINDS.includes(kind) && !scriptOnly,
       voice: kind === 'speech' && voiced && !scriptOnly && !verbatim,
     };
     if (speaker !== undefined) t.speaker = speaker;
@@ -110,7 +104,7 @@ export class TurnOutput {
     this.text('system', this.variant(key, verb), vars);
   }
 
-  /** Odpowiedź świata na akcję bez reguły („Bierzesz kartkę”). Narrator może ją opowiedzieć. */
+  /** Odpowiedź świata na akcję bez reguły („Bierzesz kartkę”). */
   reply(key: TextKey, vars: Record<string, string> = {}): void {
     this.text('narration', key, vars);
   }

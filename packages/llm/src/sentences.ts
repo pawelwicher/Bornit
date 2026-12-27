@@ -1,4 +1,4 @@
-// Dzielenie tekstu narratora na zdania w trakcie strumienia. Strażnik sprawdza każde zdanie,
+// Dzielenie wypowiedzi postaci na zdania w trakcie strumienia. Strażnik sprawdza każde zdanie,
 // zanim gracz je zobaczy, więc zdanie musi być całe, a podział nie może wypaść w środku
 // skrótu („K.”, „np.”) ani cytatu („GIEŁDA, SOBOTA. STOISKO Z KRYSZTAŁKAMI. K.”).
 

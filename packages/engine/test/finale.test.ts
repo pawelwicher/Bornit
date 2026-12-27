@@ -39,7 +39,7 @@ describe('podpowiedzi', () => {
     const s = createInitialState(world);
     const first = applyCommand(world, s, meta);
     expect(texts(first)).toEqual(['Podpowiedź 1 z 3: W piwnicy coś jest zamknięte.']);
-    expect(first.texts[0]).toMatchObject({ kind: 'system', narrate: false });
+    expect(first.texts[0]).toMatchObject({ kind: 'system' });
     expect(first.events).toEqual(['podpowiedz:skrzynia:1']);
     const second = applyCommand(world, first.state, meta);
     expect(texts(second)).toEqual(['Podpowiedź 2 z 3: Skrzynia ma wieko.']);

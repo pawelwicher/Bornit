@@ -35,7 +35,7 @@ Osiem pokręteł z cyframi od 0 do 9. Obok, na farbie, ktoś wydrapał gwoździe
 ## t.zamek_szyfrowy.zly_kod
 Ustawiasz pokrętła i naciskasz drzwi. Zamek ani drgnie.
 
-<!-- Bez cyfr kodu: narrator opowiada ten tekst, a strażnik i tak nie przepuści daty. -->
+<!-- Bez cyfr kodu: gracz ma go znać z tablicy, a nie z tego tekstu. -->
 ## t.zamek_szyfrowy.otwiera
 Ostatnie pokrętło wskakuje na miejsce. W zamku coś szczęka i drzwi pracowni odskakują na kilka
 centymetrów. Ze środka bije **chłodne, suche powietrze** i szum wentylatorów.

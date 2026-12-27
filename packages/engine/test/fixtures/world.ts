@@ -1,5 +1,5 @@
 // Mały świat testowy niezależny od treści gry: piwnica, podwórze, ulica, ukryty ogród
-// i wzgórze ze sceną bez narratora (scriptOnly). Dozorca mówi tylko tekstami autorskimi,
+// i wzgórze ze sceną tylko z tekstów autorskich (scriptOnly). Dozorca mówi tylko tekstami autorskimi,
 // a za listonosza mówi Bielik: ma dwie fazy, fakty dawkowane flagami, dwie akcje i tematy.
 // Rynek i targ to miejsca w mieście (travel): między nimi chodzi się po nazwie, a droga
 // zajmuje minuty. Na targu handlarz sprzedaje lampę (do utargowania) i gazetę (stała cena).

@@ -1,4 +1,4 @@
-// Atrapa strumienia Ollamy dla testów narratora i postaci.
+// Atrapa strumienia Ollamy dla testów postaci.
 
 /**
  * Kolejne wywołania dostają kolejne odpowiedzi. Odpowiedź to tekst (płynie po kilka znaków),

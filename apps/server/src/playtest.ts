@@ -7,7 +7,7 @@ import path from 'node:path';
 import {
   INVENTORY, SYS, SYS_DEFAULT_PREFIX, TRADE, type Command, type GameState, type Id, type TurnResult, type World,
 } from '@bornit/engine';
-import type { GuardReason, NarrationEvent } from '@bornit/llm';
+import type { GuardReason, ScreenEvent } from '@bornit/llm';
 
 /** Wersja formatu wiersza. Raport czyta tylko wiersze w tej wersji. */
 export const PLAYTEST_FORMAT = 1;
@@ -201,7 +201,7 @@ export class TurnTrace {
     this.result = r;
   }
 
-  onEvent(ev: NarrationEvent): void {
+  onEvent(ev: ScreenEvent): void {
     switch (ev.type) {
       case 'text': {
         this.first ??= Math.round(performance.now() - this.t0);
