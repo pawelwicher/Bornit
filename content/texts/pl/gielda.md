@@ -1,6 +1,6 @@
 # Giełda, sobota (szkic)
 
-<!-- Ceny są w items.json (bornit, baterie, żetony, interfejs). Paweł: sprawdzić z realiami 1987. -->
+<!-- Ceny są w items.json (bornit, baterie, żetony, interfejs). -->
 
 ## t.gielda.opis
 Plac pod blokami zastawiony łóżkami polowymi i kocami rozłożonymi na ziemi. Sprzedają tu wszystko:

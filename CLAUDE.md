@@ -87,5 +87,6 @@ Fakty, na których opiera się gra, ze źródłami:
 
 **Do zrobienia przed publikacją:**
 
-- Testy z ludźmi (`npm run dev:playtest`), ceny do sprawdzenia, konsultacja dedykacji z Muzeum Historycznym w Lubinie.
+- Na razie gra nie jest publikowana (decyzja Pawła z 27 grudnia). Konsultacja dedykacji z Muzeum Historycznym w Lubinie dopiero przed publikacją.
+- Testy z ludźmi (`npm run dev:playtest`) Paweł zrobi później sam. Ceny w grze przyjęte.
 - Pomysły odłożone: blef przed tajniakiem, dedukcja własnymi słowami, podanie o przepustkę, reakcje na nietypowe działania.
