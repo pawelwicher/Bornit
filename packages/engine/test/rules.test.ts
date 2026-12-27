@@ -231,6 +231,10 @@ describe('rodzaje tekstów', () => {
     expect(playFrom(s, action('zbadaj', { object: 'krzyz' })).texts[0]).toMatchObject({
       text: 'Drewniany krzyż.',
     });
+    // Pytanie do nikogo. Parser wie, że w tej scenie nie ma podpowiedzi bez wyraźnej prośby.
+    expect(texts(playFrom(s, action('zapytaj')))).toEqual(['Stoisz chwilę w milczeniu.']);
+    expect(buildScope(world, s).location.scriptOnly).toBe(true);
+    expect(buildScope(world, createInitialState(world)).location.scriptOnly).toBeUndefined();
   });
 });
 

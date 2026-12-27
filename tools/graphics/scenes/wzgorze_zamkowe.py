@@ -1,6 +1,6 @@
 """Lokacja wzgorze_zamkowe: Wzgórze Zamkowe w Lubinie, koniec listopada 1987 (scriptOnly).
 
-Zasady z docs/projekt.md, „Wątek zbrodni lubińskiej”: w scenie z 1987 roku są tylko kaplica,
+Zasady z CLAUDE.md, „Wątek zbrodni lubińskiej”: w scenie z 1987 roku są tylko kaplica,
 resztki starych murów, nagie drzewa i jeden znicz pod murem kaplicy. Żadnych ludzi, pomnika,
 tablic, napisów ani dat. Paweł ogląda tę grafikę szczególnie uważnie.
 

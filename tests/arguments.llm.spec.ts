@@ -4,7 +4,7 @@
 // - arguments.holdout.jsonl: zestaw kontrolny, na którym promptu NIE stroimy.
 //
 // Każda wypowiedź idzie tak jak w grze: najpierw parser (czy to w ogóle rozmowa z BORNIT-em), potem ocena.
-// `expect` to id argumentu z npcs.json albo null. Progi z PLAN.md: co najmniej 85% trafnych argumentów
+// `expect` to id argumentu z npcs.json albo null. Progi: co najmniej 85% trafnych argumentów
 // rozpoznanych i najwyżej 5% wypowiedzi bez argumentu zaliczonych.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

@@ -5,7 +5,7 @@ import type {
   ContentBundle, ExitDef, GameEvent, Hint, Id, Item, Location, Npc, Rule, Secret, TextKey, VerbDef, World,
 } from './world.ts';
 
-/** Domyślnie postać pamięta 8 ostatnich wymian (docs/projekt.md, „Postacie”). */
+/** Domyślnie postać pamięta 8 ostatnich wymian. */
 const DEFAULT_MEMORY = 8;
 
 /** Progi kolorów temperatury w HUD-zie, gdy game.json ich nie podaje. */

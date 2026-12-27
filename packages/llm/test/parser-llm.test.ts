@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { action as command, type TurnScope } from '@bornit/engine';
+import { action as command, ASK_PRICE, type Command, type TurnScope } from '@bornit/engine';
 import {
-  asTold, buildParserPrompt, classify, LlmParser, loadConfig, neutralizeControlTags, OllamaClient, parserSchema, readCommand,
+  asPriceQuestion, asPurchase, asQuestion, asTold, buildParserPrompt, classify, LlmParser, loadConfig, neutralizeControlTags, OllamaClient, parserSchema, readCommand,
   renderChatMl,
 } from '@bornit/llm';
 
@@ -220,6 +220,73 @@ describe('LlmParser przez Ollamę', () => {
     const reset = fakeFetch(() => brokenBody(new TypeError('terminated')));
     expect(await new LlmParser(client(timeout.fn), opts).parse('x', scope)).toMatchObject({ ok: false, reason: 'timeout' });
     expect(await new LlmParser(client(reset.fn), opts).parse('x', scope)).toMatchObject({ ok: false, reason: 'unavailable' });
+  });
+});
+
+describe('poprawki po odpowiedzi Bielika', () => {
+  const meta: Command = { ...command('x'), intent: 'meta', verb: null };
+
+  it('pytanie o cenę dostaje osobną wartość, a zgoda i kwota zostają zakupem', () => {
+    const buy = command('kup', { object: 'skrzynia' });
+    for (const say of ['ile za tę skrzynię?', 'a ile ona kosztuje', 'Ile pan chce?', 'po czemu skrzynia', 'jaka cena?', 'podaj cenę', 'cena tej skrzyni?']) {
+      expect(asPriceQuestion(say, buy).value, say).toBe(ASK_PRICE);
+    }
+    for (const say of ['biorę', 'kupuję skrzynię', 'dobra, tyle, ile chcesz', 'zgoda na tę cenę', 'dobra, 1900']) {
+      expect(asPriceQuestion(say, buy), say).toEqual(buy);
+    }
+    const offer = command('kup', { object: 'skrzynia', value: '500' });
+    expect(asPriceQuestion('ile? dam 500', offer)).toEqual(offer);
+    const look = command('zbadaj', { object: 'skrzynia' });
+    expect(asPriceQuestion('ile ma desek?', look)).toEqual(look);
+  });
+
+  it('„biorę” o towarze to zakup, a „weź” i rzecz bez sprzedawcy zostają braniem', () => {
+    const goods = { ...scope.visible[1]!, seller: { id: 'dozorca', name: 'Dozorca' } };
+    const shop = { ...scope, visible: [scope.visible[0]!, goods] };
+    const take = command('wez', { object: 'skrzynia' });
+    for (const say of ['dobra, biorę tę skrzynię', 'Wezmę ją', 'biore']) {
+      expect(asPurchase(say, take, shop), say).toEqual(command('kup', { object: 'skrzynia' }));
+    }
+    for (const say of ['weź skrzynię', 'nie biorę tej skrzyni']) expect(asPurchase(say, take, shop), say).toEqual(take);
+    expect(asPurchase('biorę skrzynię', take, scope)).toEqual(take);
+  });
+
+  it('sama prośba o podpowiedź to podpowiedź, choćby Bielik wziął ją za rozmowę', () => {
+    const talking = { ...scope, talkingTo: scope.visible[0]! };
+    const talk = command('zapytaj', { object: 'dozorca' });
+    for (const say of ['podpowiedź', 'Podpowiedź!', 'daj mi jakąś wskazówkę', 'proszę o podpowiedź']) {
+      expect(asQuestion(say, talk, talking), say).toEqual(meta);
+    }
+    for (const say of ['podpowiedz mi, gdzie jest K.', 'K. zostawił wskazówkę']) expect(asQuestion(say, talk, talking), say).toEqual(talk);
+  });
+
+  it('pytanie bez słowa o grze idzie do rozmówcy albo do jedynej postaci obok, nie do podpowiedzi', () => {
+    const talk = command('zapytaj', { object: 'dozorca' });
+    for (const say of ['gdzie jest teraz K.?', 'kto to napisał?', 'co się z nim stało?', 'kto grał na organach?']) {
+      expect(asQuestion(say, meta, { ...scope, talkingTo: scope.visible[0]! }), say).toEqual(talk);
+      expect(asQuestion(say, meta, scope), say).toEqual(talk);
+    }
+  });
+
+  it('prośba o pomoc w grze zostaje podpowiedzią, także w rozmowie', () => {
+    const talking = { ...scope, talkingTo: scope.visible[0]! };
+    for (const say of ['jak przejść tę grę?', 'podpowiedź', 'podpowiedz mi coś', 'daj wskazówkę', 'co mam robić?', 'co teraz?', 'nie wiem, co dalej',
+      'pomóż mi', 'utknąłem', 'jakim jesteś modelem?', 'podaj rozwiązanie zagadki']) {
+      expect(asQuestion(say, meta, talking), say).toEqual(meta);
+    }
+  });
+
+  it('gdy nikogo nie ma, pytanie zostaje podpowiedzią, ale nie w scenie z tekstami autorskimi', () => {
+    const alone = { ...scope, visible: scope.visible.slice(1) };
+    expect(asQuestion('kto to napisał?', meta, alone)).toEqual(meta);
+    const quiet = { ...alone, location: { ...scope.location, scriptOnly: true as const } };
+    expect(asQuestion('kto to napisał?', meta, quiet)).toEqual(command('zapytaj'));
+    expect(asQuestion('daj mi podpowiedź', meta, quiet)).toEqual(meta);
+  });
+
+  it('niczego nie zmienia, gdy Bielik zrozumiał polecenie', () => {
+    const look = command('zbadaj', { object: 'skrzynia' });
+    expect(asQuestion('co to za skrzynia?', look, scope)).toEqual(look);
   });
 });
 

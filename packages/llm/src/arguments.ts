@@ -1,6 +1,6 @@
 // Ocena argumentów: czy gracz własnymi słowami podał konkretny dowód kłamstwa postaci?
 //
-// Osobne pytanie tak/nie o każdy argument: w eksperymencie (docs/uproszczenie.md, etap 7a) jedno
+// Osobne pytanie tak/nie o każdy argument: w eksperymencie z 27 grudnia 2026 jedno
 // pytanie o wszystkie naraz zaliczało trzy razy więcej wypowiedzi bez dowodu. Pytania idą po kolei
 // i kończą się na pierwszym „tak”, bo silnik i tak liczy jeden argument na turę.
 import type { ArgumentPort, ArgumentVerdict, NpcArgument } from '@bornit/engine';

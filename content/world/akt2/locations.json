@@ -234,7 +234,8 @@
       { "ambient": "pracownia" }
     ],
     "text": [
-      { "when": ["flag:gniazdo_zalane"], "text": "t.laboratorium.opis_zalane" },
+      { "when": ["flag:gniazdo_zalane", "flag:pracownia_zablokowana"], "text": "t.laboratorium.opis_zalane" },
+      { "when": ["flag:gniazdo_zalane"], "text": "t.laboratorium.opis_zalane_otwarte" },
       { "when": ["flag:bornit_wolny"], "text": "t.laboratorium.opis_wolny" },
       { "when": ["flag:k_uwolniony"], "text": "t.laboratorium.opis_cisza" },
       { "text": "t.laboratorium.opis" }

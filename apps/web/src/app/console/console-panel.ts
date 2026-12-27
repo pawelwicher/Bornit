@@ -5,7 +5,7 @@
 // (dedykacja po zakończeniu) maszyna czeka, aż gracz naciśnie Enter. Po F2 w miejscu nazwy lokacji
 // stoi chwilę napis z poziomem dźwięku.
 import {
-  afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, signal, untracked, viewChild,
+  afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, signal, untracked, viewChild,
   type Signal,
 } from '@angular/core';
 import { LEVEL_TEXT, SoundSettings } from '../audio/settings';
@@ -48,6 +48,8 @@ const FLASH_MS = 2000;
     .log {
       position: relative; margin-top: 4px; height: 84px;
       overflow-y: auto; scrollbar-width: none; overflow-wrap: anywhere;
+      /* Przewija tylko gra i gracz: poprawki przeglądarki po zmianie fontu wyglądałyby jak ruch gracza. */
+      overflow-anchor: none;
     }
     p { margin: 0; }
     .speech { padding-left: 16px; text-indent: -16px; }
@@ -84,6 +86,8 @@ export class ConsolePanel {
   private readonly logBox = viewChild.required<ElementRef<HTMLElement>>('log');
   private readonly caret = viewChild<ElementRef<HTMLElement>>('caret');
   private follow = true;
+  /** Dokąd dziennik przewinął się sam. */
+  private autoTop = -1;
   private frame = 0;
 
   protected readonly place = computed(() => this.store.view()?.location.name.toLocaleUpperCase('pl-PL') ?? '');
@@ -107,6 +111,13 @@ export class ConsolePanel {
       this.lines();
       if (this.follow) this.scrollToCaret();
     });
+    // Font wczytuje się czasem już po przewinięciu, a wiersze łamią się wtedy inaczej i koniec tekstu ucieka
+    // za dolny brzeg.
+    const refit = () => {
+      if (this.follow) this.scrollToCaret();
+    };
+    document.fonts.addEventListener('loadingdone', refit);
+    inject(DestroyRef).onDestroy(() => document.fonts.removeEventListener('loadingdone', refit));
     effect((onCleanup) => {
       if (this.sound.changes() === 0) return;
       this.flash.set(this.ui[LEVEL_TEXT[untracked(this.sound.level)]].toLocaleUpperCase('pl-PL'));
@@ -161,11 +172,14 @@ export class ConsolePanel {
     const caret = this.caret()?.nativeElement;
     if (!caret) return;
     box.scrollTop = Math.max(0, caret.offsetTop + caret.offsetHeight - box.clientHeight);
+    this.autoTop = box.scrollTop;
   }
 
   /** Gracz przewinął: dziennik jedzie za tekstem tylko wtedy, gdy wiersz z maszyną jest widoczny. */
   protected onScroll(): void {
     const box = this.logBox().nativeElement;
+    // Zdarzenie po własnym przewinięciu przychodzi później, gdy układ wierszy mógł się już zmienić (font).
+    if (this.follow && box.scrollTop === this.autoTop) return;
     const caret = this.caret()?.nativeElement;
     this.follow = !caret || box.scrollTop + box.clientHeight >= caret.offsetTop + caret.offsetHeight - 1;
   }

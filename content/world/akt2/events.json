@@ -20,27 +20,27 @@
   },
   {
     "id": "telefon_dzwoni",
-    "when": ["since:tapniecie>=30", "!flag:glos_dzwonil", "!flag:pracownia_otwarta"],
+    "when": ["since:tapniecie>=30", "!flag:glos_dzwonil", "!flag:pracownia_otwarta", "!flag:na_powierzchni"],
     "effects": [{ "setFlag": "telefon_dzwoni" }, { "sound": "telefon_daleko" }, { "text": "t.telefon.dzwoni_daleko" }]
   },
   {
     "id": "telefon_milknie",
-    "when": ["flag:telefon_dzwoni", "since:tapniecie>=40"],
+    "when": ["flag:telefon_dzwoni", "since:tapniecie>=40", "!flag:na_powierzchni"],
     "effects": [{ "clearFlag": "telefon_dzwoni" }, { "text": "t.telefon.milknie" }]
   },
   {
     "id": "woda_szumi",
-    "when": ["since:tapniecie>=55", "!flag:woda_w_hali"],
+    "when": ["since:tapniecie>=55", "!flag:woda_w_hali", "!flag:na_powierzchni"],
     "effects": [{ "text": "t.hala.woda_szumi" }]
   },
   {
     "id": "woda_w_hali",
-    "when": ["since:tapniecie>=60"],
+    "when": ["since:tapniecie>=60", "!flag:na_powierzchni"],
     "effects": [{ "setFlag": "woda_w_hali" }, { "sound": "bulgot" }, { "text": "t.hala.woda_zalala" }]
   },
   {
     "id": "ladowarka_pod_gruzem",
-    "when": ["since:tapniecie>=80", "flag:rumowisko_odgarniete", "!flag:wstrzas_2"],
+    "when": ["since:tapniecie>=80", "flag:rumowisko_odgarniete", "!flag:wstrzas_2", "!flag:na_powierzchni"],
     "effects": [
       { "moveItem": { "item": "ladowarka", "to": null } },
       { "moveItem": { "item": "tabliczka_instrukcji", "to": null } },
@@ -49,7 +49,7 @@
   },
   {
     "id": "wstrzas_2",
-    "when": ["since:tapniecie>=80"],
+    "when": ["since:tapniecie>=80", "!flag:na_powierzchni"],
     "effects": [
       { "setFlag": "wstrzas_2" },
       { "setFlag": "pekniecie_otwarte" },

@@ -15,7 +15,7 @@ export interface LlmConfig {
   keepAlive: string;
   /**
    * Okno kontekstu. Stałe, bo jego zmiana przeładowuje model. Prompt parsera ma do około
-   * 5150 tokenów (27 grudnia 2026), a przy przepełnieniu Ollama po cichu ucina jego początek. Przy 6144 Bielik zajmuje
+   * 5460 tokenów (27 grudnia 2026), a przy przepełnieniu Ollama po cichu ucina jego początek. Przy 6144 Bielik zajmuje
    * 9,2 GB i cały mieści się na karcie (RTX 4070, 12 GB).
    */
   numCtx: number;

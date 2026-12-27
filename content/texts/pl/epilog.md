@@ -97,7 +97,7 @@ modemu.
 <!--
 Dedykacja: ostatni ekran po każdym zakończeniu. Zatwierdzona przez Pawła słowo w słowo 23 grudnia 2026:
 każda zmiana wymaga nowego zatwierdzenia, a test w tests/content.spec.ts pilnuje tekstu.
-Fakty z docs/projekt.md, „Wątek zbrodni lubińskiej” (ze źródłami). Przed publikacją konsultacja
+Fakty ze źródłami są w CLAUDE.md, „Wątek zbrodni lubińskiej”. Przed publikacją konsultacja
 z Muzeum Historycznym w Lubinie.
 -->
 ## t.plansza.dedykacja

@@ -1,4 +1,4 @@
-// Podpowiedzi (docs/projekt.md, „Prompt injection i spoilery”, punkt 5): gracz, który pyta o grę,
+// Podpowiedzi: gracz, który pyta o grę,
 // dostaje pomoc napisaną przez autora, a nie odpowiedź Bielika. Silnik wybiera zagadkę, przy której
 // gracz właśnie stoi, i odsłania jej kolejny stopień: najpierw kierunek, na końcu rozwiązanie.
 import { checkAll } from './conditions.ts';

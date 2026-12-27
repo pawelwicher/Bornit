@@ -785,7 +785,13 @@ const FLOOD: Step[] = [
       expect(all(r)).toContain('Ręczne sterowanie');
     },
   },
-  { say: 'wyjdź', cmd: go('wyjdz') },
+  {
+    say: 'wyjdź', cmd: go('wyjdz'),
+    check: (r) => {
+      expect(all(r)).toContain('Drzwi pracowni stoją otworem.');
+      expect(all(r)).not.toContain('zatrzaśnięte');
+    },
+  },
   { say: 'wyjdź', cmd: go('wyjdz'), check: (r) => expect(r.location.id).toBe('przed_pracownia') },
 ];
 
@@ -1252,6 +1258,21 @@ describe('akt II: ślepe uliczki i czas', () => {
       CLIMB,
     ], shake.at(-1)!.state);
     expect(state.flags['zakonczenie_ucieczka']).toBe(true);
+  });
+
+  it('odgłosy kopalni nie dochodzą na powierzchnię, choćby gracz długo tam czekał', async () => {
+    const s = createInitialState(world);
+    s.location = 'nadszybie';
+    s.turn = 100;
+    s.marks['tapniecie'] = 40;
+    for (const f of ['akt_2', 'tapniecie', 'na_powierzchni']) s.flags[f] = true;
+    let state = s;
+    for (let i = 0; i < 60; i++) {
+      const r = await runTurn(world, state, 'czekaj', { parser: scriptedParser([{ say: 'czekaj', cmd: action('czekaj') }]) });
+      expect(all(r)).not.toMatch(/hali|bulgot|Ziemia znowu|telefon/);
+      expect(r.shake).toBe(false);
+      state = r.state;
+    }
   });
 
   it('upał: ostrzeżenia przy 38, 43 i 45°C, przy 46°C omdlenie i powrót do ostatniego zapisu', async () => {

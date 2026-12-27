@@ -168,6 +168,9 @@ export const TRADE = {
   sold: 't.sys.sprzedaj.ok',
 } as const;
 
+/** Wartość `kup`, gdy gracz tylko pyta o cenę („ile za kamień?”). Pytanie nigdy niczego nie kupuje. */
+export const ASK_PRICE = '?';
+
 /** Czasowniki handlu: potrzebne, gdy coś w świecie ma cenę (`kup`) albo kupca (`sprzedaj`). */
 export const TRADE_VERBS = { buy: 'kup', sell: 'sprzedaj' } as const;
 
@@ -481,7 +484,8 @@ function buy(world: World, state: GameState, cmd: RuleMatch, out: TurnOutput): v
 
   // Bez kwoty: przy stałej cenie gracz kupuje, przy targowaniu najpierw słyszy cenę, a za drugim razem bierze.
   // Oferta powyżej ceny: handlarz bierze swoją cenę, więc gracz nie przepłaci i nie utknie bez pieniędzy.
-  const offered = offer ?? (item.minPrice === null || named ? ask : null);
+  // Samo pytanie o cenę (ASK_PRICE) zawsze dostaje cenę, choćby już padła.
+  const offered = cmd.value === ASK_PRICE ? null : offer ?? (item.minPrice === null || named ? ask : null);
   if (offered === null) {
     state.asks[item.id] = ask;
     return say(TRADE.ask, ask);
@@ -549,7 +553,11 @@ export function defaultAction(world: World, state: GameState, cmd: RuleMatch, ou
     return out.reply(world.npcs[partner]?.farewell ?? SYS.talkOver);
   }
 
-  if (object === null) return out.sys(SYS.needObject, verb);
+  if (object === null) {
+    // Pytanie rzucone w pustkę w scenie z samymi tekstami autorskimi („kto to napisał?” nad wydrukami).
+    const quiet = TALK_VERBS.includes(verb) ? world.locations[state.location]?.defaultText ?? null : null;
+    return quiet !== null ? out.reply(quiet) : out.sys(SYS.needObject, verb);
+  }
   if (verb === TRADE_VERBS.buy) return buy(world, state, cmd, out);
   if (verb === TRADE_VERBS.sell) return sell(world, state, cmd, out);
 

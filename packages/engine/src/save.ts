@@ -1,5 +1,5 @@
 // Punkty zapisu w grze. Porażka w akcie II (upał, zalanie) nie kończy gry, tylko wraca
-// do ostatniego punktu zapisu (docs/projekt.md, „Zakończenia i epilog”).
+// do ostatniego punktu zapisu.
 //
 // Punkt zapisu to kopia stanu po turze, w której go ustawiono: gracz wraca dokładnie tam,
 // gdzie widział ostatni tekst tamtej tury. Kopia nie zawiera poprzedniego punktu zapisu,

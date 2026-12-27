@@ -1,4 +1,4 @@
-// Zapis gier na dysk (docs/projekt.md, „Zakończenia i epilog”, decyzja 4). Po każdej turze serwer
+// Zapis gier na dysk. Po każdej turze serwer
 // zapisuje grę do saves/<id>.json, a gdy przeglądarka zapyta o grę, której nie ma w pamięci (restart
 // serwera, dawno nieużywana karta), wczytuje ją z dysku. Jedna gra na kartę, bez slotów i bez poleceń
 // „zapisz” i „wczytaj”. Plik ma pełny stan gry, więc nigdy nie trafia do przeglądarki.

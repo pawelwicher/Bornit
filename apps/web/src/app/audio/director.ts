@@ -4,7 +4,7 @@
 import type { HeatLevel, View } from '@bornit/protocol';
 import { AMBIENTS, isAmbientId, isSoundId, SOUNDS, type LayerMix, type SoundId } from './catalog';
 
-/** Przejście z tła w tło (s), jak w docs/projekt.md, „Muzyka i dźwięk”. */
+/** Przejście z tła w tło (s). */
 export const CROSSFADE = 2;
 /** Po końcu gry tło cichnie wolniej (s). */
 export const END_FADE = 6;

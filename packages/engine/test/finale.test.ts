@@ -1,5 +1,4 @@
-// Mechanika finału w silniku: podpowiedzi, koniec gry, wstrząs, dźwięki (docs/projekt.md,
-// „Zakończenia i epilog”, decyzje z 22 grudnia).
+// Mechanika finału w silniku: podpowiedzi, koniec gry, wstrząs, dźwięki.
 import { describe, expect, it } from 'vitest';
 import {
   action, applyCommand, createInitialState, currentAmbient, currentHint, loadWorld, restoreCheckpoint, runTurn, takeCheckpoint,

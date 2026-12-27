@@ -2,7 +2,7 @@
 
 <!--
 Scena tylko z tekstów autorskich, bez Bielika (scriptOnly). Każdą zmianę czyta Paweł.
-Zasady z docs/projekt.md, „Wątek zbrodni lubińskiej”: w scenie z 1987 roku jest tylko znicz,
+Zasady z CLAUDE.md, „Wątek zbrodni lubińskiej”: w scenie z 1987 roku jest tylko znicz,
 bez dzisiejszego pomnika, bez zagadki i bez przedmiotu do zabrania. Nic nie mówimy o tym, kto
 i dlaczego zapalił znicz. Teksty celowo krótkie.
 -->

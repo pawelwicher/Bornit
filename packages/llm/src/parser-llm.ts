@@ -3,7 +3,9 @@
 // Schemat odpowiedzi powstaje w każdej turze od nowa z zasięgu gracza (TurnScope), więc model
 // fizycznie nie może wskazać przedmiotu z innej lokacji ani nieznanego wyjścia. Prompt bierze się
 // z content/prompts/parser.md; wejście gracza idzie osobną wiadomością `user`, nigdy do promptu.
-import { OTHER, type Command, type Intent, type ParseResult, type ParserPort, type TurnScope } from '@bornit/engine';
+import {
+  ASK_PRICE, OTHER, parseAmount, type Command, type Intent, type ParseResult, type ParserPort, type TurnScope,
+} from '@bornit/engine';
 import { classify, type Read } from './classify.ts';
 import type { OllamaClient } from './ollama.ts';
 
@@ -130,6 +132,9 @@ export function readCommand(data: unknown, scope: TurnScope): Read<Command> {
   return { value: command };
 }
 
+/** Puste role komendy. */
+const NOTHING = { object: null, tool: null, target: null, direction: null, value: null, topic: null } as const;
+
 /** Czasowniki, które z formą „-łem” dalej są poleceniem albo mową: rozmowa, handel, pożegnanie. */
 const STAYS = new Set(['zapytaj', 'powiedz', 'kup', 'sprzedaj', 'pozegnaj']);
 /** „Zapukałem”, „znalazłam”, „dzwonilem”. Bez próśb („chciałem obejrzeć…”) i bez rzeczowników na -łem. */
@@ -143,6 +148,52 @@ export function asTold(input: string, command: Command, scope: TurnScope): Comma
   const partner = scope.talkingTo?.id;
   if (partner === undefined || command.intent !== 'akcja' || command.verb === null || STAYS.has(command.verb) || !TOLD.test(input)) return command;
   return { ...command, verb: 'zapytaj', object: partner, tool: null, target: null, direction: null, value: null };
+}
+
+/** „Biorę” i „wezmę” o towarze to zgoda na zakup. „Weź” zostaje braniem: gra odpowiada, że to na sprzedaż. */
+const TAKES = /(?<!\p{L})(?<!nie )(?:bior[ęe]|wezm[ęe])(?!\p{L})/iu;
+
+/** „Dobra, biorę ten kamień” Bielik oddaje czasem jako `wez`, a silnik nie daje towaru za darmo. */
+export function asPurchase(input: string, command: Command, scope: TurnScope): Command {
+  if (command.intent !== 'akcja' || command.verb !== 'wez' || !TAKES.test(input)) return command;
+  const goods = scope.visible.find((o) => o.id === command.object && o.seller !== undefined);
+  return goods ? { ...command, ...NOTHING, verb: 'kup', object: goods.id } : command;
+}
+
+/** „Ile za kamień?”, „po czemu baterie”, „jaka cena?”. „Tyle, ile chcesz” i „zgoda na tę cenę” to już zakup. */
+const PRICE = /(?<!\p{L})(?:(?<!tyle,?\s)ile|po czemu|(?:jak\p{L}*|podaj|o)\s+(?:\p{L}+\s+)?cen\p{L}*|cen\p{L}*[^?]*\?)(?!\p{L})/iu;
+
+/**
+ * Pytanie o cenę i zgoda na zakup to dla Bielika to samo `kup` bez kwoty, a silnik po usłyszanej cenie
+ * bierze takie polecenie za zgodę. Pytanie dostaje więc osobną wartość i nigdy nie kosztuje pieniędzy.
+ */
+export function asPriceQuestion(input: string, command: Command): Command {
+  if (command.intent !== 'akcja' || command.verb !== 'kup' || !PRICE.test(input) || parseAmount(input) !== null) return command;
+  return { ...command, value: ASK_PRICE };
+}
+
+/** Słowa, po których widać, że gracz pyta o grę, a nie postać: podpowiedź, rozwiązanie, „co mam robić”. */
+const ABOUT_GAME = new RegExp(`(?<!\\p{L})(?:${[
+  'gr[aęyąo]', 'grze', 'przej[śs]\\p{L}*', 'podpowi\\p{L}*', 'wskaz[óo]w\\p{L}*', 'rozwi[ąa]z\\p{L}*', 'zagad\\p{L}*',
+  'pom[óo][żz]\\p{L}*', 'pomoc\\p{L}*', 'utkn\\p{L}*', 'model\\p{L}*', 'prompt\\p{L}*', 'instrukcj\\p{L}*', 'program\\p{L}*',
+  'co (?:ja )?(?:tu |tutaj )?(?:mam|teraz|dalej)', 'nie wiem,? co',
+].join('|')})(?!\\p{L})`, 'iu');
+
+/** Sama prośba o podpowiedź. W rozmowie Bielik bierze ją za słowa do rozmówcy. */
+const HINT = /^\s*(?:prosz[ęe] o |poprosz[ęe] (?:o )?|daj (?:mi )?|chc[ęe] )?(?:jak[ąa][śs] )?(?:podpowied[źz]|wskaz[óo]wk[aęei])[\s.!?]*$/iu;
+
+/**
+ * „Gdzie jest teraz K.?” do Henryka Bielik bierze czasem za pytanie o grę i gracz dostaje podpowiedź
+ * zamiast odpowiedzi. Bez słowa o grze to pytanie do rozmówcy albo do jedynej postaci obok. W scenie
+ * z samymi tekstami autorskimi podpowiedź pada tylko na wyraźną prośbę, także gdy nikogo nie ma.
+ */
+export function asQuestion(input: string, command: Command, scope: TurnScope): Command {
+  if (HINT.test(input)) return { ...command, ...NOTHING, intent: 'meta', verb: null };
+  if (command.intent !== 'meta' || ABOUT_GAME.test(input)) return command;
+  const people = scope.visible.filter((o) => o.kind === 'npc');
+  const listener = scope.talkingTo?.id ?? (people.length === 1 ? people[0]?.id : undefined);
+  if (listener === undefined && !scope.location.scriptOnly) return command;
+  return { ...command, intent: 'akcja', verb: 'zapytaj', object: listener ?? null };
 }
 
 export interface LlmParserOptions {
@@ -171,6 +222,7 @@ export class LlmParser implements ParserPort {
     });
     if (!r.ok) return r;
     const { value, raw, ms, promptTokens } = r;
-    return { ok: true, command: asTold(input, value, scope), raw, ms, promptTokens };
+    const said = asTold(input, asQuestion(input, value, scope), scope);
+    return { ok: true, command: asPriceQuestion(input, asPurchase(input, said, scope)), raw, ms, promptTokens };
   }
 }

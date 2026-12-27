@@ -32,7 +32,8 @@ export interface ScopeTopic {
 }
 
 export interface TurnScope {
-  location: { id: Id; name: string };
+  /** `scriptOnly`: scena z samymi tekstami autorskimi, w której postacie nie mówią od siebie. */
+  location: { id: Id; name: string; scriptOnly?: true };
   /** Widoczne przedmioty i postacie w lokacji (bez ekwipunku). */
   visible: ScopeObject[];
   inventory: ScopeObject[];
@@ -82,7 +83,7 @@ export function buildScope(world: World, state: GameState): TurnScope {
   };
   const partner = talkPartner(world, state);
   return {
-    location: { id: loc.id, name: loc.name },
+    location: { id: loc.id, name: loc.name, ...(loc.scriptOnly ? { scriptOnly: true as const } : {}) },
     visible: [...npcsHere(world, state), ...visibleItemsHere(world, state)].map(asObject),
     inventory: Object.keys(world.items).filter((id) => state.items[id] === INVENTORY).map(asObject),
     exits: visibleExits(world, state).map(([id, e]) => {

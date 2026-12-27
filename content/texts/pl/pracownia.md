@@ -61,7 +61,12 @@ w szybie. Na ekranie terminala przewijają się numery telefonów.
 
 ## t.laboratorium.opis_zalane
 Laboratorium Pracowni nr 7 w czerwonym świetle awaryjnym. Wentylatory stanęły, powietrze robi się gęste
-i gorące. Z gniazda dochodzi szum wody. Drzwi pracowni są zatrzaśnięte, a ekran terminala miga.
+i gorące. Z gniazda dochodzi szum wody. Drzwi pracowni są zatrzaśnięte.
+
+<!-- Szkic do przejrzenia przez Pawła (27 grudnia 2026): po dźwigni drzwi są już otwarte. -->
+## t.laboratorium.opis_zalane_otwarte
+Laboratorium Pracowni nr 7 w czerwonym świetle awaryjnym. Wentylatory stanęły, powietrze robi się gęste
+i gorące. Z gniazda dochodzi szum wody, coraz bliżej. Drzwi pracowni stoją otworem.
 
 ## t.laboratorium.zablokowane
 Drzwi pracowni są zatrzaśnięte i zaryglowane na głucho. Elektrycznie ich nie otworzysz.

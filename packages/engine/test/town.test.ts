@@ -2,7 +2,7 @@
 // tematy rozmowy, wartość z polecenia (hasło), zdarzenia po turze i plansze.
 import { describe, expect, it } from 'vitest';
 import {
-  action, amountsIn, applyCommand, buildScope, checkCondition, createInitialState, currentAsk, fillPrices, haggle, hiddenThings, INVENTORY,
+  action, amountsIn, applyCommand, ASK_PRICE, buildScope, checkCondition, createInitialState, currentAsk, fillPrices, haggle, hiddenThings, INVENTORY,
   isTimeSpec, knownLocations, laterTime, loadWorld, normalizeValue, parseAmount, tradePrices,
   type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
@@ -179,6 +179,17 @@ describe('handel', () => {
     expect(bought.state.items['lampa']).toBe(INVENTORY);
     expect(bought.state.asks).toEqual({});
     expect(bought.events).toContain('kup:lampa:500');
+  });
+
+  it('samo pytanie o cenę nigdy nie kupuje, także gdy cena już padła i jest stała', () => {
+    let s = market(1000);
+    for (let i = 0; i < 3; i++) {
+      const r = playFrom(s, buy(ASK_PRICE));
+      expect(texts(r)).toEqual(['— 500 zł i ani grosza mniej.']);
+      expect(r.state.money).toBe(1000);
+      s = r.state;
+    }
+    expect(playFrom(s, buy()).events).toContain('kup:lampa:500');
   });
 
   it('targowanie: obraza, schodzenie w pół drogi, upór, zakup po wytargowanej cenie', () => {

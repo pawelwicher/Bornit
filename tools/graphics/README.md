@@ -23,7 +23,8 @@ Wyniki:
 | --- | --- |
 | `palette.py` | Materiały (`P`), rampy kolorów (`RAMPS`), przypisanie materiał → rampa (`MAT`), siła faktur (`TEX_AMP`) |
 | `render_px.py` | Renderer: 640×240 → 320×120, światło, pora dnia, faktury, dithering, kontury |
-| `sprites.py` | Sprite'y stawiane piksel po pikselu: postacie (pan Henryk, Zenek, tajniak, starsza pani, notariusz za biurkiem), ludzie w tle (`PEOPLE`, daleko `PEOPLE_FAR`, palety `PEOPLE_PALS`), drobny towar, cyfry, font 3x5 do szyldów (`sign()`), flagi, serce w budce, znak „6 t”, znicz, wózek, siedzący tajniak, tablica biura notarialnego z kartką, godło, pieczątki na stojaku, rower, kłódka; `shade()` przyciemnia paletę po zmroku |
+| `sprites.py` | Sprite'y stawiane piksel po pikselu: postacie (pan Henryk, Zenek, tajniak, starsza pani, notariusz za biurkiem, strażnik, operator windy, K. siedzący i stojący), ludzie w tle (`PEOPLE`, daleko `PEOPLE_FAR`, palety `PEOPLE_PALS`), drobny towar, cyfry, font 3x5 do szyldów (`sign()`), flagi, serce w budce, znak „6 t”, znicz, wózek, siedzący tajniak, tablica biura notarialnego z kartką, godło, pieczątki na stojaku, rower, kłódka; `shade()` przyciemnia paletę po zmroku |
+| `mine.py` | Wspólne elementy kopalni: perspektywa wyrobiska, skała, kolumny, rury, kable, rumowisko, woda, ładowarka, światło lampy górniczej |
 | `flora.py` | Wspólne rośliny dla scen: gołe drzewa (`bare_tree`), lipy przycięte na krótko (`pollard`), krzaki (`bush`), opadłe liście (`leaves`), rysowane w pikselach ekranu 640x240 |
 | `screen_mock.py` | Podgląd ekranu gry z nazwą i opisem lokacji z `content/` |
 | `scenes/<id>.py` | Jedna lokacja: `VARIANTS`, `draw(v)`, `light(h, w, v)`, opcjonalnie `post(a, v)` |
@@ -33,7 +34,7 @@ Wyniki:
 
 1. Skopiuj najbliższą scenę: plener → `aleja_przed_117.py` (perspektywa z modelu 3D, funkcja `pr(X, Y, z)`), wnętrze → `garaz_117.py` (perspektywa jednopunktowa, funkcja `wall_y`).
 2. Nazwij plik id lokacji z `content/world`, np. `garaz_341.py`.
-3. `VARIANTS` to słownik: nazwa grafiki → parametry, np. `{"rynek": {}, "rynek_wieczor": {"pora": "wieczor"}}`. Te same nazwy wpisz w `scene` lokacji w `content/world/locations.json`. Bez `VARIANTS` scena daje jedną grafikę o nazwie pliku.
+3. `VARIANTS` to słownik: nazwa grafiki → parametry, np. `{"rynek": {}, "rynek_wieczor": {"pora": "wieczor"}}`. Te same nazwy wpisz w `scene` lokacji w `content/world/` (`locations.json` aktu I, `akt2/` albo `epilog/`). Bez `VARIANTS` scena daje jedną grafikę o nazwie pliku.
 4. `draw(v)` rysuje 640×240 wyłącznie kolorami z `palette.P`, a `v` to parametry wariantu. Kolor spoza palety renderer potraktuje jak kontur.
 5. Warstwę zużycia (rdza, zacieki, pęknięcia, chwasty, drobiazgi) dodaj w tej samej scenie. Losuj przez `random.Random(<stałe ziarno>)`, żeby obraz był powtarzalny.
 6. `light(h, w, v)` zwraca dodatek do jasności w rozdzielczości 320×120: cień, mgiełka, źródło światła, winieta.
@@ -65,3 +66,6 @@ Parametr `"pora"` w wariancie: `"dzien"` (domyślnie), `"wieczor"`, `"noc"`, `"s
 | `teal1`, `teal2` | turkus (ekrany, szkło) |
 | `sky`, `blue3` | niebo, odbicia w kałużach |
 | `gr1`…`gr4` | zieleń: drzewa, trawa, chwasty |
+| `vi1`…`vi3`, `vig` | bornit i ruda świecąca od środka |
+| `ph1`, `ph2` | zielony ekran terminala |
+| `al`, `tube` | czerwone światło awaryjne, zimne jarzeniówki |
