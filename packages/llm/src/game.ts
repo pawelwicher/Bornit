@@ -7,6 +7,7 @@ import {
 import { Characters, type ScreenEvent } from './character.ts';
 import type { LlmConfig } from './config.ts';
 import type { OllamaClient } from './ollama.ts';
+import { withFastParser } from './parser-fast.ts';
 import { LlmParser } from './parser-llm.ts';
 
 /** Prompty z content/prompts. */
@@ -27,7 +28,7 @@ export interface GameLlm {
 /** Parser i postacie z ustawieniami z config.ts. */
 export function createGameLlm(client: OllamaClient, config: LlmConfig, prompts: GamePrompts): GameLlm {
   return {
-    parser: new LlmParser(client, { promptTemplate: prompts.parser, timeoutMs: config.parserTimeoutMs }),
+    parser: withFastParser(new LlmParser(client, { promptTemplate: prompts.parser, timeoutMs: config.parserTimeoutMs })),
     characters: new Characters(client, {
       promptTemplate: prompts.character,
       personas: prompts.personas,
@@ -115,7 +116,9 @@ async function* tellTexts(world: World, start: GameState, texts: TurnText[], inp
 export function describeResult(r: TurnResult): string[] {
   const lines: string[] = [];
   const p = r.parse;
-  if (p) {
+  if (p?.ok && p.fast) {
+    lines.push('[parser szybki, bez Bielika]');
+  } else if (p) {
     const cost = [p.ms !== undefined ? `${p.ms} ms` : null, p.ok && p.promptTokens ? `${p.promptTokens} tok.` : null]
       .filter(Boolean).join(', ');
     lines.push(`[parser ${cost}] ${p.ok ? (p.raw ?? '') : `${p.reason}: ${p.detail ?? ''}`}`);

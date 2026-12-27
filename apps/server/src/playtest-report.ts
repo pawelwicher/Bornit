@@ -164,7 +164,9 @@ export function buildReport(all: PlaytestEntry[], opts: ReportOptions): string {
     + `Parser za wolno: ${count('parser_timeout')}, bez Ollamy: ${count('parser_unavailable')}.`);
   add(`- Po końcu gry: ${count('after_end')}. Błędy serwera: ${count('error')}. `
     + `Przerwane tury: ${entries.filter((e) => e.aborted).length}.`);
-  add(`- Czasy (mediana): parser ${seconds(median(parserMs))}, pierwszy tekst ${seconds(median(firstMs))}, `
+  const fast = commands.filter((e) => e.parse?.fast).length;
+  add(`- Szybki parser (bez Bielika): ${fast} (${percent(fast, commands.length)}).`);
+  add(`- Czasy (mediana): parser Bielika ${seconds(median(parserMs))}, pierwszy tekst ${seconds(median(firstMs))}, `
     + `cała tura ${seconds(median(totalMs))}. Najdłuższa tura: ${seconds(totalMs.length ? Math.max(...totalMs) : null)}.`);
   add(`- Strażnik: odrzucone zdania ${rejected.length}, teksty awaryjne ${fallbacks.length}.`, '');
 

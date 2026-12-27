@@ -158,10 +158,12 @@ describe('validateWorld', () => {
   it('wymaga czasowników i tekstów systemowych oraz pilnuje zarezerwowanych id', () => {
     const b = fixtureBundle();
     b.verbs = b.verbs.filter((v) => v.id !== 'wez');
+    b.verbs[0] = { ...b.verbs[0]!, simple: 'rzecz' as never };
     b.texts[0]!.content = b.texts[0]!.content.replace('## t.sys.czekaj\nMija chwila.\n', '');
     b.items.push({ id: 'inne', name: 'coś', text: 't.moneta.opis' });
     const m = messages(b);
     expect(m).toContain('error: verbs.json: brak czasownika systemowego wez');
+    expect(m).toContain('error: czasownik patrz: simple: nieznana wartość rzecz');
     expect(m).toContain('error: silnik: brak tekstu t.sys.czekaj');
     expect(m).toContain('error: przedmiot inne: id „inne” jest zarezerwowane');
   });

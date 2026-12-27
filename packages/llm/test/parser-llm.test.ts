@@ -8,10 +8,10 @@ import {
 const scope: TurnScope = {
   location: { id: 'piwnica', name: 'Piwnica' },
   visible: [
-    { id: 'dozorca', name: 'Dozorca', aliases: ['stróż'], kind: 'npc' },
-    { id: 'skrzynia', name: 'skrzynia', aliases: ['kufer'], kind: 'item' },
+    { id: 'dozorca', name: 'Dozorca', acc: 'dozorcę', aliases: ['stróż'], kind: 'npc' },
+    { id: 'skrzynia', name: 'skrzynia', acc: 'skrzynię', aliases: ['kufer'], kind: 'item' },
   ],
-  inventory: [{ id: 'klucz', name: 'klucz', aliases: [], kind: 'item' }],
+  inventory: [{ id: 'klucz', name: 'klucz', acc: 'klucz', aliases: [], kind: 'item' }],
   exits: [{ id: 'wyjdz', to: 'podworze', name: 'Podwórze', aliases: ['dwór'] }],
   verbs: [
     { id: 'wez', description: 'wziąć przedmiot', forms: ['weź', 'podnieś'] },
@@ -95,7 +95,7 @@ describe('schemat parsera', () => {
   });
 
   it('w trakcie rozmowy prompt podaje rozmówcę, żeby wypowiedzi bez imienia trafiały do niego', () => {
-    const talking = { ...scope, talkingTo: { id: 'dozorca', name: 'Dozorca', aliases: ['stróż'], kind: 'npc' as const } };
+    const talking = { ...scope, talkingTo: { id: 'dozorca', name: 'Dozorca', acc: 'dozorcę', aliases: ['stróż'], kind: 'npc' as const } };
     expect(buildParserPrompt('R: {{rozmowa}}', talking)).toBe('R: - dozorca: Dozorca');
   });
 });
@@ -122,7 +122,7 @@ describe('odpowiedź modelu', () => {
     const talking = {
       ...scope,
       verbs: [...scope.verbs, { id: 'powiedz', description: 'powiedzieć', forms: ['powiedz'] }],
-      talkingTo: { id: 'dozorca', name: 'Dozorca', aliases: [], kind: 'npc' as const },
+      talkingTo: { id: 'dozorca', name: 'Dozorca', acc: 'dozorcę', aliases: [], kind: 'npc' as const },
     };
     const password = JSON.stringify({ ...action, intent: 'nieznane', verb: 'powiedz', object: 'brak', value: 'chalkozyn' });
     expect(interpretParserOutput(password, talking)).toMatchObject({
@@ -138,7 +138,7 @@ describe('odpowiedź modelu', () => {
     const talking = {
       ...scope,
       verbs: [...scope.verbs, { id: 'zapytaj', description: 'zapytać', forms: ['zapytaj'] }],
-      talkingTo: { id: 'dozorca', name: 'Dozorca', aliases: [], kind: 'npc' as const },
+      talkingTo: { id: 'dozorca', name: 'Dozorca', acc: 'dozorcę', aliases: [], kind: 'npc' as const },
     };
     const question = JSON.stringify({ ...action, intent: 'meta', verb: 'zapytaj', object: 'dozorca', topic: 'skarb' });
     expect(interpretParserOutput(question, talking)).toMatchObject({

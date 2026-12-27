@@ -264,3 +264,24 @@ Odrzucenia strażnika: 4 (obcy język 2, cytat z promptu 1, wyjście z roli 1), 
 „A kim byli ci w kurtkach?” zaraz po pierwszej rozmowie z Henrykiem (terminal, prawdziwy parser): „O, nie pytaj mnie o nich. O takich w kurtkach to ja wolę nic nie wiedzieć. Tylko tyle powiem: uważaj na siebie, synku.”
 
 **Słabość, która była już wcześniej:** po zalaniu gniazda K. pytany „drzwi pracowni są zamknięte, co teraz?” dobrze odsyła do rozdzielni, ale myli dźwignię od rygli z wyłącznikiem zasilania. W etapie 1 też mówił o wyłączniku. Drogę podaje system podpowiedzi, a K. mógłby dostać na to fakt albo regułę z tekstem.
+
+## Etap 3. Szybka ścieżka parsera (27 grudnia 2026)
+
+Proste polecenia rozumie kod (`packages/llm/src/parser-fast.ts`), a resztę Bielik. Szybki parser przejmuje polecenie tylko wtedy, gdy rozpozna każde słowo i zostaje jedno znaczenie.
+
+| | strojenia (172) | kontrolny (68) |
+|---|---|---|
+| przejął szybki parser | 47 | 8 |
+| błędne przejęcia | 0 | 0 |
+| sam Bielik | 99,4%, mediana 1233 ms | 97,1%, mediana 1254 ms |
+| w grze (szybki parser, potem Bielik) | 99,4% | 97,1% |
+
+Zestawy zbierają głównie trudne polecenia, więc w zwykłej grze przejętych powinno być więcej. Pokaże to log testów z ludźmi („Szybki parser” w raporcie). Każde przejęte polecenie oszczędza około 1,2 s.
+
+Szkic miał dwa błędy w zestawie kontrolnym („spójrz na mapę”, „podnieś słuchawkę”). Usunęły je dwie ogólne reguły: słowo, które nazywa też inną rzecz, i formy dwóch czasowników oddają polecenie Bielikowi.
+
+**Sprawdzenie poza zestawami:** 90 losowych poleceń złożonych z form czasowników i nazw rzeczy w całej grze, porównanych z Bielikiem. Zgodnych było 73. W pozostałych 17 szybki parser wziął czasownik i rzecz dosłownie z polecenia, a Bielik zamienił jedno albo drugie („przeszukaj kartkę” → `zbadaj`, „wyłącz papier” → przepustka). To w większości polecenia, których nikt nie wpisze.
+
+Testy bez Ollamy: 440. `npm run test:llm`: 8/8 w 389 s, postacie 94/95 tur wolnej rozmowy bez poprawek.
+
+**Uwaga do „wycieki: 0”.** Testy postaci sprawdzają pokazane zdania tym samym strażnikiem co gra, więc zero znaczy, że strażnik zadziałał, a nie że nic nie wyciekło. Niezależne są wzorce `forbid` i czytanie rozmów. Drugiego modelu jako sędziego nie będzie (decyzja Pawła): karta mieści jeden model. Pamiętaj o tym w etapie 5, gdy strażnik będzie chudszy.

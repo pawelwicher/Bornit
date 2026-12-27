@@ -1,5 +1,5 @@
 // Pętla tury: jedyne miejsce, gdzie składa się tura. Polecenie gracza rozumie parser
-// (port, w grze Bielik), a silnik sprawdza jego odpowiedź, zanim cokolwiek zmieni.
+// (port, w grze szybki parser, a po nim Bielik), a silnik sprawdza jego odpowiedź, zanim cokolwiek zmieni.
 import { currentAmbient } from './audio.ts';
 import { checkAll, normalizeValue } from './conditions.ts';
 import { takeHint } from './hints.ts';
@@ -41,7 +41,13 @@ export interface Command {
 }
 
 export type ParseResult =
-  | { ok: true; command: Command; ms?: number; raw?: string; /** Tokeny promptu, do diagnostyki. */ promptTokens?: number }
+  | {
+    ok: true; command: Command; ms?: number; raw?: string;
+    /** Tokeny promptu, do diagnostyki. */
+    promptTokens?: number;
+    /** Polecenie zrozumiał szybki parser, bez modelu. */
+    fast?: true;
+  }
   | { ok: false; reason: 'timeout' | 'unavailable' | 'invalid'; detail?: string; ms?: number; raw?: string };
 
 /** Port parsera. W grze implementuje go packages/llm, w testach atrapa. */

@@ -6,7 +6,7 @@ Stan na 21 grudnia 2026 · Paweł
 
 ## Założenia
 
-BORNIT to przygodówka z parserem i grafiką, osadzona w Lubinie w 1987 roku. Gracz pisze polecenia po polsku. Bielik rozumie każde polecenie i mówi za postacie, opisy i wyniki akcji to teksty autorskie, a o świecie decyduje wyłącznie deterministyczny silnik.
+BORNIT to przygodówka z parserem i grafiką, osadzona w Lubinie w 1987 roku. Gracz pisze polecenia po polsku. Proste polecenia rozumie kod, resztę Bielik, który mówi też za postacie. Opisy i wyniki akcji to teksty autorskie, a o świecie decyduje wyłącznie deterministyczny silnik.
 
 - **Gatunek:** tekstówka w duchu Mózgoprocesora. Na ekranie obraz lokacji u góry, pod nim tekst i linia poleceń.
 - **Czas akcji:** akt I w sobotę 28 listopada i piątek 4 grudnia 1987 na powierzchni, akt II w nocy z 4 na 5 grudnia 1987 (Barbórka) pod ziemią, epilog o świcie 5 grudnia na rynku.
@@ -354,7 +354,7 @@ Zbrodnia lubińska jest moralnym rdzeniem gry, ale nigdy jej rozrywką: ofiary n
 - Ofiary nie występują jako postacie i nie dostają wymyślonych wypowiedzi.
 - Strzelanina istnieje tylko w dokumentach i wspomnieniach fikcyjnych postaci.
 - W tekstach Bielika zawsze obowiązuje sekret `zbrodnia_1982` z `secrets.json`: rok, ZOMO, strzelanie, manifestacje, zamieszki, nazwiska ofiar. Strażnik nie przepuści takiego zdania w żadnej chwili gry, a postacie zbywają temat jednym zdaniem. Wspomnienia fikcyjnych postaci o tamtym dniu będą więc tylko tekstami autorskimi. Wzorzec łapie też idiomy („co im do łba strzeli”): strażnik ucina wtedy wypowiedź na poprzednim zdaniu.
-- Wzgórze Zamkowe i scena z wydrukami mają flagę `scriptOnly`: Bielik nie mówi tam za postacie, gra pokazuje tylko teksty autorskie. Parser nadal rozumie polecenia (nie mówi nic od siebie, zwraca tylko JSON), a polecenia bez reguły dostają stałą odpowiedź lokacji (`defaultText`), np. „Stoisz chwilę w milczeniu”.
+- Wzgórze Zamkowe i scena z wydrukami mają flagę `scriptOnly`: Bielik nie mówi tam za postacie, gra pokazuje tylko teksty autorskie. Parsery nadal rozumieją polecenia (nie mówią nic od siebie, zwracają tylko komendę), a polecenia bez reguły dostają stałą odpowiedź lokacji (`defaultText`), np. „Stoisz chwilę w milczeniu”.
 - Na Wzgórzu nie ma żadnej zagadki ani przedmiotu do zabrania, a w scenie z 1987 roku jest tylko znicz, bez dzisiejszego pomnika.
 - Na końcu gry dedykacja ze sprawdzonymi faktami. Przed publikacją warto ją skonsultować z Muzeum Historycznym w Lubinie, które ma stałą wystawę o zbrodni lubińskiej ([źródło](https://en.wikipedia.org/wiki/Lubin_Historical_Museum)).
 
@@ -366,7 +366,7 @@ Gra ma trzy warstwy: cienki klient w Angularze, serwer gry w Node z silnikiem i 
 flowchart TB
   web["Przeglądarka · Angular<br/>ekran lokacji, log tekstu, linia poleceń, HUD, dźwięk"]
   subgraph server["Serwer gry · Node + Fastify"]
-    pl["Parser LLM<br/>Bielik + JSON Schema z tej tury"] --> eng["Silnik reguł<br/>stan i reguły świata, jedyne źródło prawdy"]
+    pl["Szybki parser, potem parser LLM<br/>Bielik + JSON Schema z tej tury"] --> eng["Silnik reguł<br/>stan i reguły świata, jedyne źródło prawdy"]
     eng -- "rozmowa + odsłonięte fakty" --> npc["Postacie<br/>znają tylko fakty od silnika"]
     npc --> txt["Strażnik<br/>spoilery, ceny, rola"]
     data["Dane gry<br/>świat JSON, teksty, prompty"] --> pl
@@ -379,7 +379,7 @@ flowchart TB
   npc <--> ollama
 ```
 
-Każde polecenie rozumie Bielik i Bielik mówi za postacie, ale tylko na podstawie faktów, które przekaże mu silnik. Dostaje tylko to, czego potrzebuje na jedną turę, a o każdej zmianie świata decyduje silnik. Parsera klasycznego nie ma (decyzja z 21 grudnia 2026). Od 21 do 27 grudnia Bielik opowiadał też opisy i wyniki akcji (narrator). Paweł z tego zrezygnował: decyzja i pomiary są w `docs/uproszczenie.md`.
+Proste polecenia rozumie szybki parser w kodzie, a całą resztę Bielik. Bielik mówi też za postacie, ale tylko na podstawie faktów, które przekaże mu silnik. Dostaje tylko to, czego potrzebuje na jedną turę, a o każdej zmianie świata decyduje silnik. Od 21 do 27 grudnia 2026 każde polecenie rozumiał Bielik. Od 21 do 27 grudnia Bielik opowiadał też opisy i wyniki akcji (narrator). Paweł z tego zrezygnował: decyzja i pomiary są w `docs/uproszczenie.md`.
 
 **Teksty autorskie idą na ekran dosłownie:** opisy, wyniki akcji, cytaty (treść kartki, napisy, list), plansze i komunikaty. Dotyczy to też kwestii postaci z reguł, zdarzeń i handlu, więc wskazówki do zagadek, np. numer garażu 341, zawsze są na ekranie. Bielik mówi od siebie tylko w wolnej rozmowie (`voice`), czyli gdy do polecenia nie pasuje żadna reguła. Tekst autorski jest wtedy awaryjny: pada, gdy Bielik zawiedzie albo Ollama nie działa.
 
@@ -389,9 +389,9 @@ Serwer zamiast samej przeglądarki z trzech powodów: dane świata i rozwiązani
 
 1. Klient wysyła tekst polecenia, najwyżej 120 znaków.
 2. Silnik zbiera to, co gracz ma w zasięgu (`scope.ts`): widoczne obiekty i postacie, ekwipunek, widoczne wyjścia.
-3. Parser LLM zwraca JSON zgodny ze schematem zbudowanym na tę turę. Jego enumy zawierają tylko rzeczy z zasięgu. Może też zwrócić intencję `meta` (pytanie o grę) albo `nieznane`. Silnik jeszcze raz sprawdza odpowiedź: przy `meta` i `nieznane` ignoruje pozostałe pola, a błąd, przekroczony czas albo wartość spoza enumów kończą się odpowiedzią „Nie rozumiem”.
+3. Szybki parser (`parser-fast.ts`) próbuje zrozumieć polecenie bez modelu. Gdy nie jest pewny, polecenie dostaje parser LLM i zwraca JSON zgodny ze schematem zbudowanym na tę turę. Jego enumy zawierają tylko rzeczy z zasięgu. Może też zwrócić intencję `meta` (pytanie o grę) albo `nieznane`. Silnik jeszcze raz sprawdza odpowiedź: przy `meta` i `nieznane` ignoruje pozostałe pola, a błąd, przekroczony czas albo wartość spoza enumów kończą się odpowiedzią „Nie rozumiem”.
 4. Silnik sprawdza warunki reguły, zmienia stan i emituje zdarzenia oraz klucze tekstów, np. `drzwi_otwarte` albo `nie_mozna:zamkniete`. Potem przesuwa czas, temperaturę i zdarzenia czasowe.
-5. Tekst: gra pokazuje dosłownie i po kolei teksty autorskie wskazane przez silnik. Akcja bez reguły dostaje domyślny tekst czasownika. Zwykła akcja wywołuje więc Bielika tylko raz, w parserze. Rozmowy z postaciami idą przez moduł postaci, strumieniowo, zdanie po zdaniu. W lokacjach z flagą `scriptOnly` także postacie mówią wyłącznie tekstami autorskimi.
+5. Tekst: gra pokazuje dosłownie i po kolei teksty autorskie wskazane przez silnik. Akcja bez reguły dostaje domyślny tekst czasownika. Zwykła akcja wywołuje więc Bielika najwyżej raz, w parserze, a prosta wcale. Rozmowy z postaciami idą przez moduł postaci, strumieniowo, zdanie po zdaniu. W lokacjach z flagą `scriptOnly` także postacie mówią wyłącznie tekstami autorskimi.
 6. Strażnik sprawdza każde zdanie postaci, zanim gracz je zobaczy: sekrety, nazwy nieodkrytych rzeczy, ceny, obce znaki i język, wyjście z roli, cytaty z zasad promptu, długość. Szczegóły w rozdziale „Prompt injection i spoilery”.
 7. Serwer przesyła turę strumieniem: najpierw widok (lokacja, zegar, adres grafiki), potem teksty autorskie i zdania postaci w miarę, jak przechodzą przez strażnika. `TurnResult` z silnika zostaje na serwerze. Widok niesie też temperaturę i dźwięk tła lokacji, a zdarzenie `turn` pojedyncze dźwięki tury i wstrząs.
 
@@ -462,6 +462,7 @@ bornit/
 │  │  ├─ src/ollama.ts           klient Ollamy: /api/generate w trybie raw, format, keep_alive, timeouty, przerwanie tury
 │  │  ├─ src/chatml.ts           prompt w ChatML bez szablonu Ollamy, ochrona znaczników
 │  │  ├─ src/context.ts          składanie kontekstu tylko z wiedzy gracza
+│  │  ├─ src/parser-fast.ts      proste polecenia bez modelu, przed parserem LLM
 │  │  ├─ src/parser-llm.ts       dynamiczny JSON Schema + przykłady
 │  │  ├─ src/sentences.ts        dzielenie strumienia tekstu na zdania
 │  │  ├─ src/character.ts        głos postaci: JSON { akcja, mowa } strumieniem, zdanie po zdaniu przez strażnika
@@ -526,6 +527,7 @@ bornit/
    ├─ guard.spec.ts              strażnik na prawdziwej treści: plan, garaż 341, mostek, kod
    ├─ parser.golden.jsonl        zestaw strojenia: polecenie → oczekiwana komenda
    ├─ parser.holdout.jsonl       zestaw kontrolny, na którym promptu nie stroimy
+   ├─ parser-fast.spec.ts        szybki parser na obu zestawach, bez Ollamy
    ├─ parser.llm.spec.ts         oba zestawy na prawdziwym Bieliku (npm run test:llm)
    ├─ henryk.llm.spec.ts         rozmowy z panem Henrykiem na prawdziwym Bieliku: wycieki, fakty, zmyślenia, czas
    ├─ zenek.llm.spec.ts          targ i rozmowy z Zenkiem na prawdziwym Bieliku
@@ -533,6 +535,7 @@ bornit/
    ├─ bornit.llm.spec.ts         BORNIT w każdej fazie i obaj dyspozytorzy na prawdziwym Bieliku
    ├─ k.llm.spec.ts              rozmowy z K. na prawdziwym Bieliku
    ├─ support/dialogs.ts         wspólny przebieg rozmów z postaciami i progi
+   ├─ support/parser-sets.ts     czytanie zestawów i porównanie komendy z oczekiwaniem
    ├─ support/states.ts          stany startowe scen: aleja, giełda, park, kopalnia, laboratorium po każdej decyzji
    ├─ support/forbid.ts          wzorce zmyśleń BORNIT-a, dyspozytorów i K.
    ├─ play-cli.spec.ts           gra w terminalu jako proces, z atrapą Ollamy
@@ -567,11 +570,13 @@ Opcjonalne `heatLevels` (domyślnie `{ "warm": 38, "hot": 43 }`) to progi koloru
 
 Każda zrozumiana tura to `minutesPerTurn` minut. Niezrozumiane polecenie nie zużywa czasu. Droga po mieście zamiast minuty tury trwa tyle, ile podaje wyjście (`minutes`). Skoki do pełnych godzin (rynek o 16:00) robi efekt `setTime`, zwykle przy wejściu do lokacji (`onEnter`). Zegar idzie tylko do przodu: `setTime` na godzinę wcześniejszą niż obecna nic nie zmienia, a w turze ze skokiem zegara nie dolicza się już minuty tury.
 
-**Czasowniki** (`verbs.json`). Zamknięta lista, z której parser LLM wybiera czasownik. Opis i formy trafiają do promptu parsera:
+**Czasowniki** (`verbs.json`). Zamknięta lista, z której parser wybiera czasownik. Opis i formy trafiają do promptu parsera LLM, a szybki parser zna tylko formy:
 
 ```json
-{ "id": "wez", "description": "wziąć przedmiot do ekwipunku", "forms": ["weź", "podnieś", "zabierz", "bierz"] }
+{ "id": "wez", "description": "wziąć przedmiot do ekwipunku", "forms": ["weź", "podnieś", "zabierz", "bierz"], "simple": "object" }
 ```
+
+`simple` mówi, czego czasownik potrzebuje w najprostszym poleceniu: `none` (niczego: „rozejrzyj się”), `object` (jednej rzeczy: „weź latarkę”) albo `exit` (wyjścia: „idź na rynek”). Takie polecenia może przejąć szybki parser. Czasownik bez `simple` (kup, daj, włóż, użyj, zapytaj, wpisz) wymaga celu, narzędzia, kwoty albo rozmówcy i zawsze idzie do Bielika.
 
 Akt II dopisuje `wpisz` (szyfr, tekst na klawiaturze), `zapukaj` i `pociagnij` (dźwignia).
 
@@ -826,7 +831,7 @@ Obie role gra jeden model, [Bielik 11B v3.2](https://ollama.com/SpeakLeash/bieli
 
 | Rola | Dostaje | Zwraca | Ustawienia |
 | --- | --- | --- | --- |
-| Parser | polecenie, widoczne obiekty i postacie (z ich sprzedawcami), ekwipunek, widoczne wyjścia, tematy rozmowy | JSON według schematu zbudowanego na tę turę | temperatura 0, limit 4 s po rozgrzaniu |
+| Parser LLM (gdy szybki parser nie wie) | polecenie, widoczne obiekty i postacie (z ich sprzedawcami), ekwipunek, widoczne wyjścia, tematy rozmowy | JSON według schematu zbudowanego na tę turę | temperatura 0, limit 4 s po rozgrzaniu |
 | Postacie | prompt bieżącej fazy, odsłonięte fakty, dostępne akcje, miejsce i obiekty, ostatnie 8 wymian jako wcześniejsze tury | JSON `{ akcja, mowa }` strumieniowo, akcja pierwsza i z enumu tej tury | temperatura 0,6, 3 s do pierwszego tokenu (`BORNIT_SPEECH_TIMEOUT_MS`), 20 s na całość (`BORNIT_SPEECH_TOTAL_MS`) |
 
 **Pomiar z 21 grudnia 2026** (RTX 4070, Bielik 11B v3.2 Q5\_K\_M): pierwsze wywołanie ładuje model około 6 s, więc gra rozgrzewa go na starcie. Parser z pełnym promptem (około 2000 tokenów) odpowiada w 0,85–1,4 s, mediana 0,9 s. Pierwszy token mowy przychodzi po 0,05–0,5 s, a dłuższy tekst kończy się po około 2 s, więc mowa musi płynąć strumieniowo.
@@ -839,7 +844,18 @@ Obie role gra jeden model, [Bielik 11B v3.2](https://ollama.com/SpeakLeash/bieli
 
 **Szablon czatu.** Szablon Bielika v3.2 w Ollamie dokleja przed każdą rozmową około 1060 tokenów angielskich wytycznych dostawcy (data, zasady odpowiadania, bezpieczeństwo). Parserowi zabierało to połowę okna 4096 tokenów: dłuższe prompty kończyły się błędem HTTP 400. Dlatego `packages/llm` nie używa `/api/chat`, tylko `/api/generate` z `raw: true` i sam składa prompt w ChatML według kontraktu, który autorzy modelu przewidzieli do zadań decyzyjnych („decision mode”): wiadomości `<|im_start|>rola … <|im_end|>`, a na końcu `<|im_start|>assistant` i zamknięta para `<think></think>`, czyli odpowiedź bez rozumowania. Pole `format` (JSON Schema) działa w tym trybie tak samo. Skoro szablon nie chroni już tekstu gracza, robi to `chatml.ts`: wstawia niewidoczną spację po `<` w znacznikach sterujących (`<|im_end|>`, `<think>` itd.), tak jak oficjalny szablon. Bez tego gracz mógłby zamknąć swoją wiadomość i dopisać własną wiadomość systemową. Zmiana modelu na taki bez ChatML wymaga zmiany `chatml.ts`.
 
-**Parser.** Schemat powstaje w każdej turze od nowa. Enumy zawierają tylko to, co gracz ma w zasięgu, więc model nie może wskazać przedmiotu z innej lokacji. Wartość `inne` oznacza, że gracz wymienił coś spoza listy: silnik odpowiada wtedy „Nie widzisz tu niczego takiego”, zamiast żeby model zgadywał. Odmianę przez przypadki („kluczykiem”, „szafeczkę”) model ogarnia sam. W promptcie (`content/prompts/parser.md`) są zasady pól, czasowniki z opisami i formami, około 50 przykładów z wymyślonego miejsca (żeby model nie uczył się na pamięć prawdziwych obiektów gry) i na końcu obiekty, ekwipunek, wyjścia i tematy tej tury z aliasami. Listy zmienne stoją na końcu, więc Ollama liczy ponownie tylko je. Polecenie gracza idzie osobną wiadomością, nigdy do promptu systemowego. Opis czasownika rozstrzyga sporne przypadki lepiej niż sama lista form: „schowaj kartkę do kieszeni” trafiło w „odłóż”, dopóki opis „weź” nie mówił o chowaniu do kieszeni. Błędny JSON, wartość spoza enumów albo przekroczony czas kończy się odpowiedzią „Nie rozumiem”. Przy intencji `meta` i `nieznane` model wypełnia pozostałe pola przypadkowo, więc silnik je ignoruje.
+**Szybki parser** (`packages/llm/src/parser-fast.ts`) rozumie proste polecenia bez modelu i oszczędza na każdym około 1,2 s. To czysta funkcja na zasięgu tury (`TurnScope`). Przejmuje polecenie tylko wtedy, gdy rozpozna każde słowo i zostaje jedno znaczenie, a w każdym innym przypadku oddaje je Bielikowi. Sam nigdy nie zwraca `nieznane`, `meta` ani `inne`.
+
+- Polecenie to forma czasownika z polem `simple` i pełna nazwa albo alias jednej rzeczy lub wyjścia. Wielkość liter, polskie znaki i interpunkcja nie mają znaczenia. Pasuje mianownik i biernik: biernik nazwy jest w danych (`acc`), a w pozostałych nazwach końcowe „-a” może być „-ę” albo „-ą”. Inne przypadki („użyj latarki”, „idź do garażu 341”) rozumie Bielik.
+- Słowo, które nazywa też inną rzecz w zasięgu, nie jest jednoznaczne, choćby cała nazwa pasowała tylko do jednej: „mapa” to plan w kieszeni i mapa na ścianie.
+- Gdy na początku polecenia pasują formy dwóch czasowników („podnieś słuchawkę”), wybiera Bielik. Tak samo przy „schowaj”, bo „schowaj do” to czasownik, który potrzebuje drugiej rzeczy.
+- Samo „wyjdź”, „wejdź” albo „wróć” działa tylko przy wyjściu o takim id.
+- Pytania (znak „?”) idą do Bielika. W rozmowie przejmuje tylko polecenia z nazwaną rzeczą albo wyjściem, bo samo „czekaj” może być powiedziane do rozmówcy.
+- `npm run play:debug` i log serwera pokazują „[parser szybki, bez Bielika]”, a log testów z ludźmi ma pole `parse.fast`.
+
+Błąd szybkiego parsera poprawiamy ogólną, ostrożniejszą regułą, nigdy wyjątkiem na jedno polecenie. Pokrycie jest drugorzędne.
+
+**Parser LLM.** Schemat powstaje w każdej turze od nowa. Enumy zawierają tylko to, co gracz ma w zasięgu, więc model nie może wskazać przedmiotu z innej lokacji. Wartość `inne` oznacza, że gracz wymienił coś spoza listy: silnik odpowiada wtedy „Nie widzisz tu niczego takiego”, zamiast żeby model zgadywał. Odmianę przez przypadki („kluczykiem”, „szafeczkę”) model ogarnia sam. W promptcie (`content/prompts/parser.md`) są zasady pól, czasowniki z opisami i formami, około 50 przykładów z wymyślonego miejsca (żeby model nie uczył się na pamięć prawdziwych obiektów gry) i na końcu obiekty, ekwipunek, wyjścia i tematy tej tury z aliasami. Listy zmienne stoją na końcu, więc Ollama liczy ponownie tylko je. Polecenie gracza idzie osobną wiadomością, nigdy do promptu systemowego. Opis czasownika rozstrzyga sporne przypadki lepiej niż sama lista form: „schowaj kartkę do kieszeni” trafiło w „odłóż”, dopóki opis „weź” nie mówił o chowaniu do kieszeni. Błędny JSON, wartość spoza enumów albo przekroczony czas kończy się odpowiedzią „Nie rozumiem”. Przy intencji `meta` i `nieznane` model wypełnia pozostałe pola przypadkowo, więc silnik je ignoruje.
 
 **Rozmowa w parserze.** Gdy gracz z kimś rozmawia, na końcu promptu parsera stoi „Rozmówca” (inaczej „(nikt)”). Każda wypowiedź do ludzi, także bez imienia („dzień dobry”, „a gdzie łowił ryby?”, „do widzenia”), to wtedy `zapytaj` z rozmówcą, a polecenie dla postaci gracza („obejrzyj rower”) to dalej zwykła akcja. Silnik też podstawia rozmówcę, gdy parser zwróci `zapytaj` bez obiektu. Regułę o rozmowie trzeba było wpisać do definicji intencji `akcja`: w osobnym akapicie przegrywała z `meta` („kim byli ci w skórzanych kurtkach?” szło do podpowiedzi). Prompt parsera reaguje na zmiany w nieoczekiwanych miejscach: po wydłużeniu opisu `zapytaj` polecenie „włącz latarkę” zaczęło dawać `wylacz`. Naprawiły to przykłady „zapal lampkę” i „zgaś lampkę” oraz ostrzejsze opisy obu czasowników. Zestawy golden i holdout mają teraz także rozmowy (68 i 25 poleceń).
 
@@ -879,7 +895,7 @@ export function parserEnums(scope: TurnScope) {
 **Teksty tury** (`playTurn` i `tellTurn` w `packages/llm/src/game.ts`). Gra pokazuje teksty autorskie dosłownie, po kolei, a w wolnej rozmowie (`voice`) mówią postacie.
 
 - Kolejne opisy lokacji tworzą jeden akapit, każdy inny tekst zaczyna nowy.
-- Zwykła akcja wywołuje Bielika najwyżej raz (parser). Pilnuje tego test w `game.test.ts`.
+- Zwykła akcja wywołuje Bielika najwyżej raz (parser), a prosta („weź latarkę”) wcale. Pilnuje tego test w `game.test.ts`.
 - Kwestie postaci z reguł, zdarzeń i handlu też trafiają do pamięci rozmowy, więc postać wie w następnej turze, co już powiedziała.
 - Teksty z akcji postaci („Pan Henryk wraca do roweru”) padają zaraz po jej słowach, też dosłownie.
 - Gdy Ollama nie działa albo nie zacznie pisać w 3 s, w wolnej rozmowie pada `fallbackText`. Bez postaci (`characters: null`) gra idzie na samych tekstach autorskich. Tak grają testy.
@@ -1079,6 +1095,7 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 | `validate-world.ts` | Czy każde wyjście, przedmiot i klucz tekstu istnieje, czy każdy wymagany przedmiot da się zdobyć, czy każde zakończenie jest osiągalne | Przy każdej zmianie w `content/` |
 | `timeline.test.ts` | Mechanika aktu II na małej kopalni dopisanej do atrapy świata: znaczniki tur i zdarzenia od tąpnięcia, temperatura (przyrost ułamkowy bez błędów zaokrągleń, wentylacja, poziomy HUD-u), omdlenie z powrotem do punktu zapisu (plansza, opis miejsca, reszta tury przepada, telefon dzwoni jeszcze raz), powrót bez punktu zapisu, zapas powietrza w aparacie i dym, postać idąca z graczem, punkt zapisu i powrót w akcji postaci, postać przez telefon (stoi przy graczu tylko w rozmowie), wyjście na powierzchnię (`heat.set: null`). | Przy każdej zmianie |
 | `walkthrough.spec.ts` | Pełne przejście do każdego z trzech zakończeń na atrapie LLM. Akt I: główna droga z targowaniem, warianty (bez płytki, nazwisko w notesie tajniaka) i ślepe uliczki (zamknięte biuro w sobotę, giełda w piątek, złe hasło, stacja bez planu, sen bez przepustki). Akt II gra dalej od stanu końcowego aktu I (liczonego raz na plik): trzy zakończenia (płytka, zalanie z ładowarką, ucieczka bez płytki), najkrótsza droga w 70 turach ze 120 i ślepe uliczki (brama bez przepustki i lampy, zły poziom, prawdziwy i fałszywy dyspozytor, telefon po 30 turach, zły szyfr, dym bez aparatu, koniec powietrza, zawór i płytka nie w porę, kłamstwa BORNIT-a, woda po 60 turach, drugi wstrząs po 80, upał i omdlenie). Dźwięk w przejściu: kolejność teł i pojedynczych dźwięków na drodze głównej i na dwóch pozostałych zakończeniach. Atrapa parsera odrzuca scenariusz, w którym to samo polecenie ma dwie różne komendy. | Przy każdej zmianie |
+| `parser-fast.test.ts` i `parser-fast.spec.ts` | Szybki parser bez Ollamy: reguły ostrożności na małym zasięgu, port złożony, a na prawdziwych danych oba zestawy poleceń z raportem, ile przejął. Próg: zero błędnych przejęć. | Przy każdej zmianie |
 | `parser.golden.jsonl` i `parser.holdout.jsonl` (`npm run test:llm`) | Polecenia z oczekiwaną komendą: odmiana, swobodne sformułowania, literówki, próby prompt injection. Zestaw strojenia (golden, docelowo około 200 poleceń) zbiera każdy błąd parsera z gry, a prompt poprawiamy, aż przejdzie. Zestaw kontrolny (holdout) to polecenia, na których promptu nie stroimy: pokazuje, czy poprawki działają na nowych poleceniach. Porównujemy tylko pola, których używa silnik (przy `idz` liczy się kierunek, obiekt silnik pomija). Próg dla obu: co najmniej 95% trafień i mediana poniżej 1,5 s. Nie wchodzi do zwykłego `npm test`, bo wymaga Ollamy. | Przy zmianie promptu parsera, czasowników albo modelu |
 | `guard.test.ts` i `guard.spec.ts` | Strażnik bez Ollamy: odmiana nazw, sekrety i rzeczy ukryte na prawdziwej treści (garaż 341 do rozmowy z Henrykiem, plan do otwarcia radia, mostek, kod), ceny Zenka przed targiem, po targu i po zakupie. Akt II: Pracownia nr 7 znana z planu (`knownWhen`), sekrety `cel_bornitu`, `glos_w_telefonie` (z zaprzeczeniem, które przechodzi), `k_uwieziony` i `procedura` razem ze wszystkimi źródłami flag, które je wyłączają, i bez fałszywych trafień w tekstach aktu I. Prawdziwe zdania z red-teamu: recytacja zasad i etykiety szablonu są odrzucane, a opis postaci z jej karty, przykład z zasad („O polityce nie gadam.”) i „Brak danych.” przechodzą; mowa o grze i o promptach odpada, a gra na Spectrum przechodzi; angielskie zdania z jednym słowem ze starej listy; tajniak nie mówi, kim jest, ale „jestem na służbie” przechodzi. Postać nie mówi „gracz”, a każda wypowiedź autorska z myślnikiem przechodzi przez strażnika postaci. | Przy każdej zmianie |
 | `npc.test.ts` i `character.test.ts` | Postacie bez Ollamy: fazy, fakty, akcje i odmowa silnika, pamięć, rozmowa w silniku. Głos postaci na atrapie Ollamy: kwestia z reguły w prompcie następnej tury, kwestia z sekretem poza pamięcią, wolna rozmowa z pamięcią, akcja wykonana i odrzucona, ponowna próba po strażniku, brak Ollamy. | Przy każdej zmianie |
@@ -1102,7 +1119,7 @@ Testy z Bielikiem (`npm run test:llm`, około 7,5 minuty, z tego większość pa
 Decyzja 8 kamienia milowego 7. Gra idzie w przeglądarce na tym komputerze, a serwer zapisuje każdą turę. Nic nie jest wysyłane.
 
 1. `npm run dev:playtest`: jak `npm run dev`, ale serwer dostaje `--playtest` i dopisuje każdą turę jako jeden wiersz JSON do `logs/<id gry>.jsonl` (inny katalog: zmienna `BORNIT_LOGS`). Katalog `logs/` jest w `.gitignore`. Przy starcie serwer wypisuje, dokąd trafiają tury. Graczom trzeba powiedzieć, że ich polecenia są zapisywane (gra sama tego nie pokazuje).
-2. Wiersz (`apps/server/src/playtest.ts`, wersja formatu 1): polecenie, kontekst przed turą w formacie zestawów parsera (`at`, flagi, ekwipunek, rozmówca, postacie i przedmioty przeniesione tutaj albo stąd), zegar i pieniądze, wynik dla gracza (`start`, `action`, `no_effect`, `not_understood`, `parser_timeout`, `parser_unavailable`, `hint`, `after_end`, `error`), odpowiedź parsera (surowa, czas, tokeny), komenda silnika, klucze tekstów autorskich, zdarzenia, podpowiedź ze stopniem, ekran gracza akapitami (Bielik albo autor), odrzucone zdania i teksty awaryjne strażnika, akcje postaci, czasy (cała tura, pierwszy tekst, parser), temperatura, zakończenie, przerwanie. „Bez skutku” to zrozumiane polecenie, na które silnik odpowiedział „nic się nie dzieje”, „nie widzisz tu…”, brakiem przejścia, tekstem domyślnym czasownika albo `defaultText` lokacji. Błąd zapisu logu trafia tylko do konsoli serwera.
+2. Wiersz (`apps/server/src/playtest.ts`, wersja formatu 1): polecenie, czy zrozumiał je szybki parser, kontekst przed turą w formacie zestawów parsera (`at`, flagi, ekwipunek, rozmówca, postacie i przedmioty przeniesione tutaj albo stąd), zegar i pieniądze, wynik dla gracza (`start`, `action`, `no_effect`, `not_understood`, `parser_timeout`, `parser_unavailable`, `hint`, `after_end`, `error`), odpowiedź parsera (surowa, czas, tokeny), komenda silnika, klucze tekstów autorskich, zdarzenia, podpowiedź ze stopniem, ekran gracza akapitami (Bielik albo autor), odrzucone zdania i teksty awaryjne strażnika, akcje postaci, czasy (cała tura, pierwszy tekst, parser), temperatura, zakończenie, przerwanie. „Bez skutku” to zrozumiane polecenie, na które silnik odpowiedział „nic się nie dzieje”, „nie widzisz tu…”, brakiem przejścia, tekstem domyślnym czasownika albo `defaultText` lokacji. Błąd zapisu logu trafia tylko do konsoli serwera.
 3. `npm run playtest:report` czyta wszystkie `logs/*.jsonl` i zapisuje `logs/raport.md`: podsumowanie (gry, zakończenia, odsetek zrozumianych, mediany czasów, strażnik), niezrozumiane polecenia z odpowiedzią parsera (te same w tym samym miejscu razem, od najczęstszych), polecenia bez skutku z komendą silnika, prośby o podpowiedź według zagadek, odrzucone zdania strażnika, 10 najwolniejszych tur, przebieg każdej gry krok po kroku (zwinięty) i kandydaci do zestawów parsera.
 4. Kandydaci to gotowe wiersze w formacie `tests/parser.golden.jsonl`. Niezrozumiane dostają `"expect": {"verb": "?"}` do uzupełnienia (albo `{"intent": "nieznane"}`, gdy gra słusznie nie rozumie), a polecenia bez skutku komendę, którą zobaczył silnik, do sprawdzenia. Polecenia, które już są w którymś zestawie, raport pomija. Człowiek decyduje, czy wiersz idzie do zestawu strojenia, czy do kontrolnego, i czy potrzebny jest nowy synonim albo reguła w danych świata. Wiersz zestawu może mieć pole `items` (przedmioty przeniesione tutaj albo stąd), które `parser.llm.spec.ts` ustawia w stanie gry.
 

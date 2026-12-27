@@ -63,7 +63,7 @@ export interface PlaytestEntry {
   outcome: Outcome;
   /** Lokacja po turze. */
   location: Id;
-  parse: { ok: boolean; reason?: string; ms?: number; raw?: string; tokens?: number } | null;
+  parse: { ok: boolean; reason?: string; ms?: number; raw?: string; tokens?: number; /** Szybki parser, bez Bielika. */ fast?: true } | null;
   /** Komenda tak, jak zobaczył ją silnik (po sprawdzeniu zasięgu), albo null. */
   command: Command | null;
   /** Klucze tekstów autorskich wybranych przez silnik. */
@@ -248,6 +248,7 @@ export class TurnTrace {
         ...(p.ms !== undefined ? { ms: Math.round(p.ms) } : {}),
         ...(p.raw !== undefined ? { raw: p.raw } : {}),
         ...(p.ok && p.promptTokens !== undefined ? { tokens: p.promptTokens } : {}),
+        ...(p.ok && p.fast ? { fast: true as const } : {}),
       },
       command: r?.command ?? null,
       keys: r?.texts.map((t) => t.key) ?? [],

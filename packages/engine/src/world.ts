@@ -75,9 +75,18 @@ export interface VerbDef {
   id: Id;
   /** Opis dla promptu parsera LLM. */
   description: string;
-  /** Przykładowe formy dla promptu parsera LLM. */
+  /** Formy dla obu parserów: szybki zna tylko je, a dla Bielika to przykłady w prompcie. */
   forms: string[];
+  /**
+   * Czego czasownik potrzebuje w najprostszym poleceniu: niczego („rozejrzyj się”), jednej rzeczy
+   * („weź latarkę”) albo wyjścia („idź na rynek”). Takie polecenia rozumie szybki parser. Bez tego
+   * pola czasownik wymaga narzędzia, celu, kwoty albo rozmówcy i zawsze idzie do Bielika.
+   */
+  simple?: VerbNeeds;
 }
+
+export const VERB_NEEDS = ['none', 'object', 'exit'] as const;
+export type VerbNeeds = (typeof VERB_NEEDS)[number];
 
 export interface ExitDef {
   to: Id;

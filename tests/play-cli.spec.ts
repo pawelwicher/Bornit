@@ -36,7 +36,7 @@ const cmd = (fields: Record<string, string>) => ({
 /** Odpowiedzi atrapy według polecenia gracza (wyciętego z wiadomości user w ChatML). */
 const ANSWERS: Record<string, object> = {
   'przeczytaj kartkę': cmd({ verb: 'przeczytaj', object: 'kartka_od_k' }),
-  'wyjdź': cmd({ verb: 'idz', direction: 'wyjdz' }),
+  'wyjdź z garażu': cmd({ verb: 'idz', direction: 'wyjdz' }),
   'porozmawiaj z henrykiem': cmd({ verb: 'zapytaj', object: 'henryk' }),
   'a gdzie łowił ryby?': cmd({ verb: 'zapytaj', object: 'henryk' }),
   'do widzenia': cmd({ verb: 'zapytaj', object: 'henryk' }),
@@ -87,7 +87,7 @@ describe('npm run play', () => {
   afterAll(() => new Promise<void>((resolve) => { ollama.server.close(() => resolve()); }));
 
   it('gra: nagłówek z datą, cytat z kartki, przejście do alei i wyjście słowem „koniec”', async () => {
-    const r = await play(ollama.url, 'przeczytaj kartkę\nwyjdź\nkoniec\n');
+    const r = await play(ollama.url, 'przeczytaj kartkę\nwyjdź z garażu\nkoniec\n');
     expect(r.stderr).toBe('');
     expect(r.code).toBe(0);
     expect(r.stdout).toMatch(/^GARAŻ 117 +SOBOTA 28\.11\.1987 {2}8:15$/m);
@@ -98,16 +98,19 @@ describe('npm run play', () => {
     // Opis lokacji to tekst autorski, jednym akapitem.
     expect(r.stdout).toContain('Twój warsztat. Na stole telewizor, komputer i magnetofon, obok szklanka');
     expect(ollama.characterPrompts).toEqual([]);
-    // Polecenie gracza idzie do Bielika jako osobna wiadomość w ChatML, „koniec” nie idzie wcale.
-    expect(ollama.prompts.at(-1)).toMatch(/<\|im_start\|>user\nwyjdź<\|im_end\|>\n<\|im_start\|>assistant\n<think><\/think>$/);
+    // „Przeczytaj kartkę” rozumie szybki parser. „Wyjdź z garażu” idzie do Bielika jako osobna wiadomość
+    // w ChatML, a „koniec” nie idzie wcale.
+    expect(ollama.prompts.some((p) => p.includes('user\nprzeczytaj kartkę'))).toBe(false);
+    expect(ollama.prompts.at(-1)).toMatch(/<\|im_start\|>user\nwyjdź z garażu<\|im_end\|>\n<\|im_start\|>assistant\n<think><\/think>$/);
     expect(ollama.prompts.some((p) => p.includes('user\nkoniec'))).toBe(false);
   });
 
-  it('--debug pokazuje odpowiedź parsera, czas, tokeny i komendę po sprawdzeniu przez silnik', async () => {
-    const r = await play(ollama.url, 'przeczytaj kartkę\n', ['--debug']);
+  it('--debug pokazuje, który parser zrozumiał polecenie, odpowiedź Bielika, czas, tokeny i komendę po sprawdzeniu przez silnik', async () => {
+    const r = await play(ollama.url, 'przeczytaj kartkę\nwyjdź z garażu\n', ['--debug']);
     expect(r.code).toBe(0);
-    expect(r.stdout).toMatch(/\[parser \d+ ms, 1234 tok\.\] \{"intent":"akcja","verb":"przeczytaj"/);
-    expect(r.stdout).toContain('[silnik] akcja przeczytaj object=kartka_od_k');
+    expect(r.stdout).toMatch(/\[parser szybki, bez Bielika\]\n\[silnik\] akcja przeczytaj object=kartka_od_k/);
+    expect(r.stdout).toMatch(/\[parser \d+ ms, 1234 tok\.\] \{"intent":"akcja","verb":"idz"/);
+    expect(r.stdout).toContain('[silnik] akcja idz direction=wyjdz');
   });
 
   it('rozmowa z panem Henrykiem: kwestia z reguły, wolna rozmowa z pamięcią i pożegnanie', async () => {

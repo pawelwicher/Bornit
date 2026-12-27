@@ -7,7 +7,7 @@ import { SCENE_PATH_RE } from './scenes.ts';
 import { isGameTime, isTimeSpec } from './state.ts';
 import { textRefKeys } from './texts.ts';
 import type { AmbientRef, Condition, Effect, Id, SceneRef, SceneVariant, TextKey, TextRef, World } from './world.ts';
-import { INVENTORY } from './world.ts';
+import { INVENTORY, VERB_NEEDS } from './world.ts';
 
 export interface Issue {
   level: 'error' | 'warning';
@@ -92,7 +92,10 @@ export function validateWorld(world: World): Issue[] {
   const ambientsUsed = new Set<Id>();
 
   // Czasowniki
-  for (const v of Object.values(world.verbs)) checkId(`czasownik ${v.id}`, v.id);
+  for (const v of Object.values(world.verbs)) {
+    checkId(`czasownik ${v.id}`, v.id);
+    if (v.simple !== undefined && !VERB_NEEDS.includes(v.simple)) error(`czasownik ${v.id}`, `simple: nieznana wartość ${String(v.simple)}`);
+  }
   for (const v of SYSTEM_VERBS) if (!(v in world.verbs)) error('verbs.json', `brak czasownika systemowego ${v}`);
 
   // Teksty systemowe

@@ -7,6 +7,8 @@ import { INVENTORY, type ExitDef, type Id, type VerbDef, type World } from './wo
 export interface ScopeObject {
   id: Id;
   name: string;
+  /** Biernik nazwy („kartkę od K.”), dla szybkiego parsera. */
+  acc: string;
   aliases: string[];
   kind: 'item' | 'npc';
   /** Kto to sprzedaje (rzecz na sprzedaż, której gracz jeszcze nie ma). Bez ceny: parser ma tylko wiedzieć, u kogo. */
@@ -64,10 +66,10 @@ export function buildScope(world: World, state: GameState): TurnScope {
   if (!loc) throw new Error(`Nieznana lokacja w stanie gry: ${state.location}`);
   const asObject = (id: Id): ScopeObject => {
     const npc = world.npcs[id];
-    if (npc) return { id, name: npc.name, aliases: npc.aliases, kind: 'npc' };
+    if (npc) return { id, name: npc.name, acc: npc.acc, aliases: npc.aliases, kind: 'npc' };
     const item = world.items[id];
     if (!item) throw new Error(`Nieznany obiekt: ${id}`);
-    const obj: ScopeObject = { id, name: item.name, aliases: item.aliases, kind: 'item' };
+    const obj: ScopeObject = { id, name: item.name, acc: item.acc, aliases: item.aliases, kind: 'item' };
     const seller = item.seller !== null && item.price !== null && state.items[id] !== INVENTORY ? item.seller : null;
     if (seller !== null) obj.seller = { id: seller, name: world.npcs[seller]?.name ?? world.items[seller]?.name ?? seller };
     return obj;

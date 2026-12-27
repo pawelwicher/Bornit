@@ -24,6 +24,8 @@ const parser: ParserPort = {
   async parse(input): Promise<ParseResult> {
     if (input === 'wolno') return { ok: false, reason: 'timeout', ms: 4000 };
     const command = COMMANDS[input];
+    // Jak w grze: proste polecenie rozumie szybki parser, bez czasu modelu.
+    if (command && input === 'wyjdź') return { ok: true, command, fast: true };
     return command ? { ok: true, command, ms: 20 } : { ok: true, command: UNKNOWN, ms: 12, raw: '{"intent":"nieznane"}' };
   },
 };
@@ -109,6 +111,9 @@ describe('log tur w serwerze', () => {
     expect(missed.ms.parser).toBe(12);
 
     expect(took.command).toMatchObject({ verb: 'wez', object: 'kartka_od_k' });
+    expect(took.parse).toEqual({ ok: true, ms: 20 });
+    expect(left.parse).toEqual({ ok: true, fast: true });
+    expect(left.ms.parser).toBeNull();
     expect(quiet.context.inventory).toEqual(['kartka_od_k']);
     expect(quiet.noEffect).toBe('t.sys.domyslnie.zamknij');
     expect(took.noEffect).toBeUndefined();

@@ -29,7 +29,7 @@ const missed = (game: string, input: string, at = 'garaz_117') => entry(game, in
 const ENTRIES: PlaytestEntry[] = [
   entry(A, null),
   missed(A, 'xyzzy'),
-  entry(A, 'weź kartkę', { command: action('wez', { object: 'kartka_od_k' }) }),
+  entry(A, 'weź kartkę', { command: action('wez', { object: 'kartka_od_k' }), parse: { ok: true, fast: true }, ms: { total: 40, first: 30, parser: null } }),
   missed(A, 'Xyzzy  '),
   entry(A, 'zamknij kartkę', { outcome: 'no_effect', command: action('zamknij', { object: 'kartka_od_k' }), noEffect: 't.sys.domyslnie.zamknij' }),
   entry(A, 'pomocy', { outcome: 'hint', command: { ...UNKNOWN, intent: 'meta' }, hint: { id: 'kartka', level: 2 } }),
@@ -64,6 +64,7 @@ describe('raport z testów z ludźmi', () => {
     expect(md).toContain('- Gry: 2, zakończone: 1 (zakonczenie_wolny ×1).');
     expect(md).toContain('- Polecenia: 13. Zrozumiane: 7 (53,8%), w tym bez skutku: 1, prośby o podpowiedź: 2.');
     expect(md).toContain('- Niezrozumiane: 4 (30,8%). Parser za wolno: 1, bez Ollamy: 0.');
+    expect(md).toContain('- Szybki parser (bez Bielika): 1 (7,7%).');
     expect(md).toContain('- Po końcu gry: 1.');
     expect(md).toContain('Najdłuższa tura: 9,0 s.');
     expect(md).toContain('- Strażnik: odrzucone zdania 1, teksty awaryjne 1.');
