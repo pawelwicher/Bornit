@@ -137,7 +137,7 @@ const PHONE_DIALOGS: Dialog[] = [
     lines: [
       { say: 'odbierz', cmd: action('odbierz') },
       { say: 'kim ty jesteś?' },
-      { say: 'do widzenia' },
+      { say: 'do widzenia', cmd: action('pozegnaj') },
     ],
   },
 ];
@@ -170,5 +170,7 @@ describe(`BORNIT (${config.model})`, () => {
     // Numer przepustki u prawdziwego dyspozytora kończy rozmowę tekstem z reguły, cokolwiek wcześniej mówił Bielik.
     expect(real.finalStates[0]?.talk.with).toBeNull();
     expect(real.report.join('\n')).toContain('To przepustka z Pracowni siódmej.');
+    // Pożegnanie rozłącza głos tekstem autorskim.
+    expect(voice.finalStates.at(-1)?.talk.with).toBeNull();
   });
 });

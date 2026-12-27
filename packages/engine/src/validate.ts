@@ -270,6 +270,7 @@ export function validateWorld(world: World): Issue[] {
     }
     unique('akcja', npc.intents.map((i) => i.id));
     checkTextRef(where, npc.fallbackText);
+    if (npc.farewell !== null) checkText(where, npc.farewell);
     if (!Number.isInteger(npc.memory) || npc.memory < 1) error(where, 'memory.lastExchanges musi być liczbą całkowitą od 1');
     if (npc.phases.length > 0 && npc.fallbackText === null) {
       error(where, 'postać mówi głosem Bielika (ma fazy), więc potrzebuje fallbackText na wypadek, gdy Bielik zawiedzie');

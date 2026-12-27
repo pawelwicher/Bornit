@@ -3,7 +3,7 @@
 // Przejmuje polecenie tylko wtedy, gdy rozpozna każde słowo i zostaje jedno znaczenie. W każdym
 // innym przypadku zwraca null i decyduje Bielik: lepiej oddać polecenie, niż zgadnąć. Dlatego
 // nigdy sam nie zwraca `nieznane`, `meta` ani obiektu `inne`. Czasowniki, którym wystarcza jedna
-// rzecz, wyjście albo nic, wskazuje pole `simple` w verbs.json.
+// rzecz, wyjście, rozmówca albo nic, wskazuje pole `simple` w verbs.json.
 import type { Command, Id, ParserPort, TurnScope, VerbDef } from '@bornit/engine';
 
 /** Przyimki przed miejscem w bierniku („na giełdę”, „nad rzekę”). Po „do” stoi dopełniacz, więc go tu nie ma. */
@@ -65,6 +65,8 @@ export function fastParse(input: string, scope: TurnScope): Command | null {
     intent: 'akcja', verb: verb.id, object: null, tool: null, target: null, direction: null, value: null, topic: null, ...fields,
   });
   if (rest.length === 0) {
+    // „Do widzenia” do rozmówcy kończy rozmowę. Bez rozmowy decyduje Bielik.
+    if (verb.simple === 'partner') return scope.talkingTo ? command({}) : null;
     // Samo „czekaj” albo „wyjdź” może być powiedziane do rozmówcy.
     if (scope.talkingTo) return null;
     if (verb.simple === 'none') return command({});

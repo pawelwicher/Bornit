@@ -39,15 +39,10 @@ const ANSWERS: Record<string, object> = {
   'wyjdź z garażu': cmd({ verb: 'idz', direction: 'wyjdz' }),
   'porozmawiaj z henrykiem': cmd({ verb: 'zapytaj', object: 'henryk' }),
   'a gdzie łowił ryby?': cmd({ verb: 'zapytaj', object: 'henryk' }),
-  'do widzenia': cmd({ verb: 'zapytaj', object: 'henryk' }),
 };
 
-/** Odpowiedź atrapy postaci w wolnej rozmowie, a na pożegnanie akcja koniec_rozmowy. */
-function characterReply(prompt: string): { akcja: string; mowa: string } {
-  const last = [...prompt.matchAll(/<\|im_start\|>user\n([\s\S]*?)<\|im_end\|>/g)].at(-1)?.[1] ?? '';
-  if (last.includes('Gracz mówi: do widzenia')) return { akcja: 'koniec_rozmowy', mowa: 'No, bywaj, sąsiad.' };
-  return { akcja: 'nic', mowa: 'Pod mostkiem siedział, synku, ale co łowił, nie wiem.' };
-}
+/** Odpowiedź atrapy postaci w wolnej rozmowie. */
+const CHARACTER_REPLY = { akcja: 'nic', mowa: 'Pod mostkiem siedział, synku, ale co łowił, nie wiem.' };
 
 interface FakeOllama { server: Server; url: string; prompts: string[]; characterPrompts: string[] }
 
@@ -65,7 +60,7 @@ function fakeOllama(models: string[]): Promise<FakeOllama> {
         // Postać: JSON { akcja, mowa } strumieniem, kawałek po kawałku.
         characterPrompts.push(data.prompt);
         res.setHeader('content-type', 'application/x-ndjson');
-        for (const piece of JSON.stringify(characterReply(data.prompt)).match(/.{1,7}/gsu) ?? []) {
+        for (const piece of JSON.stringify(CHARACTER_REPLY).match(/.{1,7}/gsu) ?? []) {
           res.write(`${JSON.stringify({ response: piece, done: false })}\n`);
         }
         return res.end(`${JSON.stringify({ response: '', done: true, prompt_eval_count: 555, eval_count: 44 })}\n`);
@@ -123,14 +118,14 @@ describe('npm run play', () => {
     expect(r.stdout).toMatch(/\[henryk \d+ ms do pierwszego słowa, \d+ ms całość, 555\+44 tok\.\]/);
     // Wolna rozmowa: wiedza Henryka w prompcie, poprzednia wymiana jako wcześniejsza tura ChatML.
     expect(r.stdout).toContain('— Pod mostkiem siedział, synku, ale co łowił, nie wiem.');
-    const free = ollama.characterPrompts.at(-2) ?? '';
+    const free = ollama.characterPrompts.at(-1) ?? '';
     expect(free).toContain('K. ma garaż w tej samej alei, numer 341, dwa rzędy dalej.');
     expect(free).toMatch(/<\|im_start\|>user\nGracz mówi: porozmawiaj z henrykiem<\|im_end\|>\n<\|im_start\|>assistant\n\{"akcja":"nic","mowa":"A, sąsiad/);
     expect(free).toMatch(/Gracz mówi: a gdzie łowił ryby\?<\|im_end\|>\n<\|im_start\|>assistant\n<think><\/think>$/);
-    // Pożegnanie: akcja postaci sprawdzona przez silnik, a jej skutek pada tekstem autorskim.
-    expect(r.stdout).toContain('[henryk] akcja koniec_rozmowy');
+    // Pożegnanie rozumie szybki parser, a rozmowę kończy silnik tekstem autorskim.
+    expect(r.stdout).toMatch(/\[parser szybki, bez Bielika\]\n\[silnik\] akcja pozegnaj/);
     expect(r.stdout).toContain('Pan Henryk macha ręką i wraca do swojego roweru.');
-    expect(ollama.characterPrompts).toHaveLength(2);
+    expect(ollama.characterPrompts).toHaveLength(1);
   });
 
   it('brak modelu w Ollamie: czytelny komunikat z poleceniem ollama pull i kod 1', async () => {

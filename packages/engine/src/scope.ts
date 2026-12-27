@@ -55,6 +55,12 @@ export function npcsHere(world: World, state: GameState): Id[] {
   return Object.keys(world.npcs).filter((id) => state.npcs[id] === state.location);
 }
 
+/** Z kim gracz rozmawia: rozmówca musi stać obok, inaczej rozmowy już nie ma. */
+export function talkPartner(world: World, state: GameState): Id | null {
+  const id = state.talk.with;
+  return id !== null && npcsHere(world, state).includes(id) ? id : null;
+}
+
 export function visibleExits(world: World, state: GameState): [Id, ExitDef][] {
   const loc = world.locations[state.location];
   if (!loc) return [];
@@ -74,8 +80,7 @@ export function buildScope(world: World, state: GameState): TurnScope {
     if (seller !== null) obj.seller = { id: seller, name: world.npcs[seller]?.name ?? world.items[seller]?.name ?? seller };
     return obj;
   };
-  // Jak talkPartner w npc.ts (bez importu, bo npc.ts korzysta z tego modułu): rozmówca musi stać obok.
-  const partner = state.talk.with !== null && npcsHere(world, state).includes(state.talk.with) ? state.talk.with : null;
+  const partner = talkPartner(world, state);
   return {
     location: { id: loc.id, name: loc.name },
     visible: [...npcsHere(world, state), ...visibleItemsHere(world, state)].map(asObject),

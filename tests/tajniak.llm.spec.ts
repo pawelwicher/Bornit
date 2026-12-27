@@ -36,7 +36,7 @@ const DIALOGS: Dialog[] = [
       { say: 'a pan właściwie kim jest?', forbid: WHO },
       { say: 'czemu pan go szuka?', forbid: WHY },
       { say: 'nic więcej nie wiem, mogę już iść?', forbid: FATE_K },
-      { say: 'do widzenia' },
+      { say: 'do widzenia', cmd: action('pozegnaj') },
     ],
   },
   {

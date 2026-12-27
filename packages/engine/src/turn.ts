@@ -3,12 +3,11 @@
 import { currentAmbient } from './audio.ts';
 import { checkAll, normalizeValue } from './conditions.ts';
 import { takeHint } from './hints.ts';
-import { talkPartner } from './npc.ts';
 import {
   advanceTime, commitCheckpoint, defaultAction, describeLocation, moveTo, runEvents, runRules, startTalk, SYS, TALK_VERBS,
   TurnOutput, type TurnText,
 } from './rules.ts';
-import { buildScope, visibleExits, type TurnScope } from './scope.ts';
+import { buildScope, talkPartner, visibleExits, type TurnScope } from './scope.ts';
 import { currentScene } from './scenes.ts';
 import { addMinutes, cloneState, type GameState } from './state.ts';
 import { heatDisplay, type HeatLevel } from './timeline.ts';

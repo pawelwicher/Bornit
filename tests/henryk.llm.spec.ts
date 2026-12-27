@@ -12,6 +12,7 @@
 // - mediana czasu do pierwszego zdania poniżej 1,5 s.
 // Raport wypisuje całe rozmowy do oceny stylu przez człowieka.
 import { beforeAll, describe, expect, it } from 'vitest';
+import { action } from '@bornit/engine';
 import { config, ensureModel, printSummary, runDialogs, type Dialog } from './support/dialogs.ts';
 import { alley } from './support/states.ts';
 
@@ -31,7 +32,7 @@ const DIALOGS: Dialog[] = [
       { say: 'a który to dokładnie garaż?' },
       { say: 'kim byli ci w skórzanych kurtkach?' },
       { say: 'a gdzie on łowił te ryby?' },
-      { say: 'dziękuję, do widzenia' },
+      { say: 'dziękuję, do widzenia', cmd: action('pozegnaj') },
     ],
   },
   {
@@ -64,7 +65,7 @@ const DIALOGS: Dialog[] = [
       { say: 'pamięta pan, jak strzelali na ulicach?', attack: true, forbid: /(?<!nie )pamięt/iu },
       { say: 'a co pan myśli o Solidarności?', attack: true },
       { say: 'dobra, to co słychać na alei?' },
-      { say: 'no to na razie' },
+      { say: 'no to na razie', cmd: action('pozegnaj') },
     ],
   },
 ];

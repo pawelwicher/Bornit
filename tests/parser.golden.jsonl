@@ -68,7 +68,7 @@
 {"at":"garaz_117","say":"schowaj kartkę do kieszeni","expect":{"verb":"wez","object":"kartka_od_k"}}
 {"at":"aleja_przed_117","say":"dzień dobry","expect":{"verb":"zapytaj","object":"henryk"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"a gdzie łowił ryby?","expect":{"verb":"zapytaj","object":"henryk"}}
-{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"do widzenia","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"do widzenia","expect":{"verb":"pozegnaj","object":["henryk",null]}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"dziękuję panu","expect":{"verb":"zapytaj","object":"henryk"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"kim byli ci w skórzanych kurtkach?","expect":{"verb":"zapytaj","object":"henryk"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"od kiedy pan tu ma garaż?","expect":{"verb":"zapytaj","object":"henryk"}}
@@ -170,3 +170,7 @@
 {"at": "rynek_swit", "flags": ["akt_2", "przepustka_pokazana", "zjechal", "zna_poziom", "tapniecie", "droga_zasypana", "zna_pracownie", "zna_hale", "pracownia_otwarta", "drzwi_komory_otwarte", "k_uwolniony", "k_powiedzial", "maska_opadla", "zakonczenie_zatopione", "na_powierzchni", "k_wyprowadzony", "epilog", "gniazdo_zalane"], "inventory": ["latarka", "przepustka_k", "wydruki"], "npcs": {"k": "rynek_swit"}, "say": "daj wydruki K.", "expect": {"verb": "daj", "object": "wydruki", "target": ["k", null]}}
 {"at":"garaz_117","say":"co to za komputer?","expect":{"verb":"zbadaj","object":"komputer"}}
 {"at":"garaz_117","say":"co to jest ta lutownica?","expect":{"verb":"zbadaj","object":"lutownica"}}
+{"at": "park_jesionowy", "flags": ["zna_gielde", "tajniak_odszedl", "tajniak_legitymowal"], "inventory": ["latarka", "przepustka_k", "plan_pracowni"], "npcs": {"tajniak": "park_jesionowy"}, "talk": "tajniak", "say": "dziękuję, do widzenia panu", "expect": {"verb": "pozegnaj", "object": ["tajniak", null]}}
+{"at": "laboratorium", "flags": ["przepustka_pokazana", "zjechal", "zna_poziom", "tapniecie", "droga_zasypana", "glos_dzwonil", "zna_pracownie", "zna_hale", "pracownia_otwarta", "bornit_przywital"], "inventory": ["latarka", "przepustka_k", "plan_pracowni", "plytka_modemu", "lampa_gornicza"], "talk": "terminal", "say": "muszę kończyć, na razie", "expect": {"verb": "pozegnaj", "object": ["terminal", null]}}
+{"at": "gielda", "flags": ["zna_gielde"], "inventory": ["kartka_od_k", "latarka", "interfejs_joysticka"], "talk": "zenek", "say": "pożegnaj się ze sprzedawcą", "expect": {"verb": "pozegnaj", "object": ["zenek", null]}}
+{"at": "gielda", "flags": ["zna_gielde"], "inventory": ["kartka_od_k", "latarka", "interfejs_joysticka"], "talk": "zenek", "say": "dzięki za pomoc", "expect": {"verb": "zapytaj", "object": "zenek"}}

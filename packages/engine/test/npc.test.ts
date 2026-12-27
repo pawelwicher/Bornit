@@ -71,6 +71,24 @@ describe('rozmowa w turze', () => {
     expect(buildScope(world, left.state).talkingTo).toBeNull();
   });
 
+  it('pożegnanie kończy rozmowę tekstem postaci, bez głosu Bielika', () => {
+    const talking = playFrom(onStreet('zna_paczke'), ask()).state;
+    const bye = playFrom(talking, action('pozegnaj'));
+    expect(bye.state.talk.with).toBeNull();
+    expect(bye.events).toContain('rozmowa:-listonosz');
+    expect(bye.texts).toEqual([{
+      kind: 'narration', key: 't.listonosz.idzie', text: 'Listonosz poprawia torbę i idzie dalej.', voice: false,
+    }]);
+    // Drugie pożegnanie nie ma już adresata.
+    expect(playFrom(bye.state, action('pozegnaj')).texts.map((t) => [t.kind, t.key])).toEqual([['system', 't.sys.pozegnaj.nikt']]);
+  });
+
+  it('postać bez własnego tekstu na pożegnanie dostaje ogólny', () => {
+    const r = playFrom(createInitialState(world), action('idz', { direction: 'wyjdz' }), ask('dozorca'), action('pozegnaj', { object: 'dozorca' }));
+    expect(r.state.talk.with).toBeNull();
+    expect(r.texts.map((t) => t.key)).toEqual(['t.sys.pozegnaj.koniec']);
+  });
+
   it('rozmówca, który zniknął z lokacji, nie jest już rozmówcą', () => {
     const talking = playFrom(onStreet('zna_paczke'), ask());
     talking.state.npcs['listonosz'] = null;

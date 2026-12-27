@@ -56,6 +56,7 @@ describe('validateWorld', () => {
     const b = fixtureBundle();
     const postman = b.npcs.find((n) => n.id === 'listonosz')!;
     delete postman.fallbackText;
+    postman.farewell = 't.pa';
     postman.memory = { lastExchanges: 0 };
     postman.phases!.push({ id: 'sluzbowy', until: 'here:brama', prompt: ' ' });
     postman.facts!.push({ id: 'plotka', text: 't.nie_ma', revealWhen: ['flag:nikt_nie_ustawia'] });
@@ -70,6 +71,7 @@ describe('validateWorld', () => {
       'error: postać listonosz, akcja nic: akcja „nic” jest wbudowana, nie dopisuj jej',
       'error: postać listonosz, akcja nic: brak opisu dla promptu postaci',
       'error: postać listonosz, akcja nic: goto: nieznana lokacja ksiezyc',
+      'error: postać listonosz: brak tekstu t.pa',
       'error: postać listonosz: memory.lastExchanges musi być liczbą całkowitą od 1',
       'error: postać listonosz: postać mówi głosem Bielika (ma fazy), więc potrzebuje fallbackText na wypadek, gdy Bielik zawiedzie',
       'error: postać listonosz, fakt plotka: flaga nikt_nie_ustawia jest sprawdzana, ale nic jej nie ustawia',

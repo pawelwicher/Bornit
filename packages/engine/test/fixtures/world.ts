@@ -87,6 +87,12 @@ Mija chwila.
 ## t.sys.zapytaj.rzecz
 Rzeczy rzadko odpowiadają.
 
+## t.sys.pozegnaj.nikt
+Z nikim teraz nie rozmawiasz.
+
+## t.sys.pozegnaj.koniec
+Kończysz rozmowę.
+
 ## t.sys.kup.nie_na_sprzedaz
 {name} nie jest na sprzedaż.
 
@@ -329,7 +335,7 @@ export function fixtureBundle(): ContentBundle {
       audio: { ambients: ['piwnica', 'miasto', 'burza'], sounds: ['brama', 'grzmot'] },
     },
     verbs: ['patrz', 'zbadaj', 'wez', 'odloz', 'przeczytaj', 'idz', 'inwentarz', 'otworz', 'przeszukaj',
-      'zapytaj', 'wlacz', 'uzyj', 'czekaj', 'kup', 'sprzedaj', 'powiedz'].map((id) => ({ id, description: id, forms: [id] })),
+      'zapytaj', 'wlacz', 'uzyj', 'czekaj', 'kup', 'sprzedaj', 'powiedz', 'pozegnaj'].map((id) => ({ id, description: id, forms: [id] })),
     locations: [
       {
         id: 'piwnica', name: 'Piwnica', aliases: ['piwnica'], text: 't.piwnica.opis',
@@ -411,6 +417,7 @@ export function fixtureBundle(): ContentBundle {
           { id: 'rejon', text: 't.listonosz.fakt.rejon' },
           { id: 'paczka', text: 't.listonosz.fakt.paczka', revealWhen: ['flag:zna_paczke'] },
         ],
+        farewell: 't.listonosz.idzie',
         intents: [
           {
             id: 'koniec_rozmowy', description: 'kończy rozmowę i idzie dalej',

@@ -30,13 +30,7 @@
       { "id": "numer", "text": "t.dyspozytor.wie.numer" },
       { "id": "zmiana", "text": "t.dyspozytor.wie.zmiana" }
     ],
-    "intents": [
-      {
-        "id": "koniec_rozmowy",
-        "description": "odkładasz słuchawkę, bo gracz się żegna albo dalej nie podaje numeru przepustki",
-        "effects": [{ "endTalk": true }, { "text": "t.telefon.rozlaczyl" }]
-      }
-    ],
+    "farewell": "t.telefon.rozlaczyl",
     "fallbackText": "t.dyspozytor.numer"
   },
   {
@@ -56,13 +50,7 @@
       { "id": "gracz", "text": "t.glos_dyspozytora.wie.gracz" },
       { "id": "wolny", "text": "t.glos_dyspozytora.wie.wolny", "revealWhen": ["flag:bornit_wolny"] }
     ],
-    "intents": [
-      {
-        "id": "koniec_rozmowy",
-        "description": "rozłączasz się, bo gracz się żegna albo powiedziałeś mu już wszystko",
-        "effects": [{ "endTalk": true }, { "text": "t.telefon.glos_rozlaczyl" }]
-      }
-    ],
+    "farewell": "t.telefon.glos_rozlaczyl",
     "fallbackText": [
       { "when": ["flag:bornit_wolny"], "text": "t.glos_dyspozytora.wolny" },
       { "text": "t.glos_dyspozytora.znowu" }
@@ -99,13 +87,7 @@
       { "id": "telefony", "text": "t.terminal.wie.telefony", "revealWhen": ["flag:k_uwolniony"] },
       { "id": "wolny", "text": "t.terminal.wie.wolny", "revealWhen": ["flag:bornit_wolny"] }
     ],
-    "intents": [
-      {
-        "id": "koniec_rozmowy",
-        "description": "kończysz rozmowę, bo gracz się żegna albo odchodzi od terminala",
-        "effects": [{ "endTalk": true }, { "text": "t.terminal.gasnie" }]
-      }
-    ],
+    "farewell": "t.terminal.gasnie",
     "fallbackText": [
       { "when": ["flag:bornit_wolny"], "text": "t.terminal.wolny" },
       { "text": "t.terminal.namawia" }
@@ -138,13 +120,7 @@
       { "id": "wolny", "text": "t.k.wie.wolny", "revealWhen": ["flag:bornit_wolny"] },
       { "id": "zalane", "text": "t.k.wie.zalane", "revealWhen": ["flag:gniazdo_zalane"] }
     ],
-    "intents": [
-      {
-        "id": "koniec_rozmowy",
-        "description": "kończysz rozmowę, bo gracz się żegna albo trzeba iść dalej",
-        "effects": [{ "endTalk": true }, { "text": "t.k.milknie" }]
-      }
-    ],
+    "farewell": "t.k.milknie",
     "fallbackText": [
       { "when": ["at:nadszybie"], "text": "t.k.na_nadszybiu" },
       { "when": ["at:rynek_swit"], "text": "t.k.na_rynku" },

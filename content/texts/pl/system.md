@@ -171,6 +171,12 @@ Czekasz chwilę. Nic się nie dzieje.
 ## t.sys.zapytaj.rzecz
 Rzeczy rzadko odpowiadają.
 
+## t.sys.pozegnaj.nikt
+Z nikim teraz nie rozmawiasz.
+
+## t.sys.pozegnaj.koniec
+Kończysz rozmowę.
+
 <!-- Handel (rules.ts, TRADE). Zawsze dosłownie, także u Zenka. -->
 ## t.sys.kup.nie_na_sprzedaz
 Tego nikt tu nie sprzedaje.

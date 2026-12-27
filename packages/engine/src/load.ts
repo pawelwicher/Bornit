@@ -83,6 +83,7 @@ export function loadWorld(bundle: ContentBundle): World {
     facts: (d.facts ?? []).map((f) => ({ id: f.id, text: f.text, revealWhen: f.revealWhen ?? [] })),
     intents: (d.intents ?? []).map((i) => ({ id: i.id, description: i.description, when: i.when ?? [], effects: i.effects })),
     fallbackText: d.fallbackText ?? null,
+    farewell: d.farewell ?? null,
     memory: d.memory?.lastExchanges ?? DEFAULT_MEMORY,
     topics: (d.topics ?? []).map((t) => ({ id: t.id, name: t.name, aliases: t.aliases ?? [], when: t.when ?? [] })),
     phone: d.phone ?? false,

@@ -7,7 +7,6 @@
 import { checkAll, checkCondition } from './conditions.ts';
 import { activeSecrets } from './knowledge.ts';
 import { applyEffects, commitCheckpoint, TurnOutput, type TurnText } from './rules.ts';
-import { npcsHere } from './scope.ts';
 import { cloneState, type GameState } from './state.ts';
 import type { Id, Npc, NpcFact, NpcIntent, NpcPhase, World } from './world.ts';
 
@@ -44,12 +43,6 @@ export function availableIntents(world: World, state: GameState, id: Id): NpcInt
 /** Czy silnik zgodzi się na akcję postaci. `nic` zawsze tak. */
 export function canDoIntent(world: World, state: GameState, id: Id, intent: Id): boolean {
   return intent === NPC_IDLE || availableIntents(world, state, id).some((i) => i.id === intent);
-}
-
-/** Z kim gracz rozmawia: rozmówca musi stać obok, inaczej rozmowy już nie ma. */
-export function talkPartner(world: World, state: GameState): Id | null {
-  const id = state.talk.with;
-  return id !== null && npcsHere(world, state).includes(id) ? id : null;
 }
 
 /**

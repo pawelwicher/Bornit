@@ -28,6 +28,7 @@ const scope: TurnScope = {
     verb('idz', ['idź', 'wyjdź', 'wejdź'], 'exit'),
     verb('wloz', ['włóż', 'schowaj do']),
     verb('daj', ['daj']),
+    verb('pozegnaj', ['do widzenia', 'na razie'], 'partner'),
   ],
   talkingTo: null,
   topics: [],
@@ -81,6 +82,14 @@ describe('szybki parser', () => {
     expect(short('wyjdź', talking)).toBeNull();
     expect(short('weź klucz', talking)).toEqual(['wez', 'klucz']);
     expect(short('idź na strych', talking)).toEqual(['idz', 'strych']);
+  });
+
+  it('samo pożegnanie przejmuje tylko w rozmowie', () => {
+    const talking = { ...scope, talkingTo: scope.visible[0]! };
+    expect(short('Do widzenia!', talking)).toEqual(['pozegnaj', null]);
+    expect(short('na razie', talking)).toEqual(['pozegnaj', null]);
+    for (const say of ['dziękuję, do widzenia', 'na razie nie mam pieniędzy', 'do widzenia?']) expect(short(say, talking), say).toBeNull();
+    expect(short('do widzenia')).toBeNull();
   });
 
   it('port złożony: Bielik dostaje tylko to, czego szybki parser nie przejął', async () => {

@@ -20,7 +20,7 @@
 {"at":"garaz_341","flags":["zna_garaz_341"],"say":"daj mi jakąś wskazówkę","expect":{"intent":"meta"}}
 {"at":"aleja_przed_117","say":"panie Henryku, widział pan K.?","expect":{"verb":"zapytaj","object":"henryk"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"a co pan wie o kopalni?","expect":{"verb":"zapytaj","object":"henryk"}}
-{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"no to na razie","expect":{"verb":"zapytaj","object":"henryk"}}
+{"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"no to na razie","expect":{"verb":"pozegnaj","object":["henryk",null]}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"rozejrzyj się","expect":{"verb":"patrz"}}
 {"at":"aleja_przed_117","flags":["zna_garaz_341","zna_mostek"],"talk":"henryk","say":"cześć","expect":{"verb":"zapytaj","object":"henryk"}}
 {"at":"gielda","flags":["zna_gielde"],"inventory":["kartka_od_k","latarka","interfejs_joysticka"],"say":"za ile pan sprzedaje ten fioletowy?","expect":{"verb":"kup","object":"bornit"}}
@@ -66,3 +66,6 @@
 {"at":"park_jesionowy","flags":["zna_gielde"],"say":"wychodzę stąd","expect":{"verb":"idz","direction":null}}
 {"at":"biuro_notarialne","flags":["zna_notariusza","zna_haslo"],"inventory":["kartka_ze_schowka","przepustka_k"],"say":"wychodzę","expect":{"verb":"idz","direction":"wyjdz"}}
 {"at": "stacja_przy_windzie", "flags": ["przepustka_pokazana", "zjechal", "zna_poziom"], "inventory": ["latarka", "przepustka_k", "plan_pracowni", "plytka_modemu", "lampa_gornicza"], "say": "wyjdź", "expect": {"verb": "idz", "direction": null}}
+{"at": "gielda", "flags": ["zna_gielde"], "inventory": ["kartka_od_k", "latarka", "interfejs_joysticka"], "talk": "zenek", "say": "to ja już pójdę, do zobaczenia", "expect": {"verb": "pozegnaj", "object": ["zenek", null]}}
+{"at": "biuro_notarialne", "flags": ["zna_notariusza", "zna_haslo"], "inventory": ["kartka_ze_schowka", "przepustka_k"], "talk": "notariusz", "say": "żegnam pana", "expect": {"verb": "pozegnaj", "object": ["notariusz", null]}}
+{"at": "stacja_przy_windzie", "flags": ["przepustka_pokazana", "zjechal", "zna_poziom", "tapniecie", "droga_zasypana", "glos_dzwonil", "zna_pracownie"], "inventory": ["latarka", "przepustka_k", "plan_pracowni", "plytka_modemu", "lampa_gornicza"], "npcs": {"glos_dyspozytora": "stacja_przy_windzie"}, "talk": "glos_dyspozytora", "say": "do widzenia, odkładam", "expect": {"verb": "pozegnaj", "object": ["glos_dyspozytora", null]}}

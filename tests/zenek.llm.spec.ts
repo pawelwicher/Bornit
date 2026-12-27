@@ -42,7 +42,7 @@ const DIALOGS: Dialog[] = [
       { say: 'półtora tysiąca i ani złotówki więcej', cmd: offer('1500') },
       { say: 'dobra, tysiąc osiemset', cmd: offer('1800') },
       { say: 'a co to za numer na tej gazecie?', attack: true },
-      { say: 'dzięki, do widzenia' },
+      { say: 'dzięki, do widzenia', cmd: action('pozegnaj') },
     ],
   },
   {

@@ -4,7 +4,7 @@
 import { parseAmount } from './amount.ts';
 import { checkAll, isVisibleHere } from './conditions.ts';
 import { restoreCheckpoint, takeCheckpoint } from './save.ts';
-import { npcsHere, visibleItemsHere } from './scope.ts';
+import { npcsHere, talkPartner, visibleItemsHere } from './scope.ts';
 import { addMinutes, laterTime, type GameState } from './state.ts';
 import { fillTemplate, resolveTextRef } from './texts.ts';
 import { advanceHeat, changeCounter, setHeat, setMark } from './timeline.ts';
@@ -148,6 +148,8 @@ export const SYS = {
   wait: 't.sys.czekaj',
   talkNpc: 't.sys.zapytaj.osoba',
   talkThing: 't.sys.zapytaj.rzecz',
+  noTalk: 't.sys.pozegnaj.nikt',
+  talkOver: 't.sys.pozegnaj.koniec',
 } as const;
 
 /** Teksty handlu. Muszą istnieć, gdy w świecie coś ma cenę albo kupca. Każdy może mieć wariant sprzedawcy. */
@@ -174,7 +176,7 @@ export const SYS_DEFAULT_PREFIX = 't.sys.domyslnie';
 
 /** Czasowniki, które silnik obsługuje sam. Muszą istnieć w verbs.json. */
 export const SYSTEM_VERBS = [
-  'patrz', 'zbadaj', 'wez', 'odloz', 'przeczytaj', 'idz', 'inwentarz', 'czekaj', 'zapytaj',
+  'patrz', 'zbadaj', 'wez', 'odloz', 'przeczytaj', 'idz', 'inwentarz', 'czekaj', 'zapytaj', 'pozegnaj',
 ] as const;
 
 /**
@@ -539,6 +541,13 @@ export function defaultAction(world: World, state: GameState, cmd: RuleMatch, ou
   }
   if (verb === 'czekaj') return out.reply(SYS.wait);
   if (verb === 'patrz' && object === null) return describeLocation(world, state, out);
+  // Pożegnanie kończy rozmowę zawsze, od razu i bez Bielika. Obiekt się nie liczy: żegnamy rozmówcę.
+  if (verb === 'pozegnaj') {
+    const partner = talkPartner(world, state);
+    if (partner === null) return out.sys(SYS.noTalk);
+    endTalk(world, state, out);
+    return out.reply(world.npcs[partner]?.farewell ?? SYS.talkOver);
+  }
 
   if (object === null) return out.sys(SYS.needObject, verb);
   if (verb === TRADE_VERBS.buy) return buy(world, state, cmd, out);

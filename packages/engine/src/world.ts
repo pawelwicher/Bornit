@@ -79,13 +79,14 @@ export interface VerbDef {
   forms: string[];
   /**
    * Czego czasownik potrzebuje w najprostszym poleceniu: niczego („rozejrzyj się”), jednej rzeczy
-   * („weź latarkę”) albo wyjścia („idź na rynek”). Takie polecenia rozumie szybki parser. Bez tego
-   * pola czasownik wymaga narzędzia, celu, kwoty albo rozmówcy i zawsze idzie do Bielika.
+   * („weź latarkę”), wyjścia („idź na rynek”) albo trwającej rozmowy („do widzenia”). Takie polecenia
+   * rozumie szybki parser. Bez tego pola czasownik wymaga narzędzia, celu, kwoty albo słów
+   * do rozmówcy i zawsze idzie do Bielika.
    */
   simple?: VerbNeeds;
 }
 
-export const VERB_NEEDS = ['none', 'object', 'exit'] as const;
+export const VERB_NEEDS = ['none', 'object', 'exit', 'partner'] as const;
 export type VerbNeeds = (typeof VERB_NEEDS)[number];
 
 export interface ExitDef {
@@ -239,6 +240,8 @@ export interface NpcDef {
    * Może mieć warianty, np. inną, gdy gracz już zna fakt z rozmowy.
    */
   fallbackText?: TextRef;
+  /** Tekst na pożegnanie: „Pan Henryk macha ręką…”. Bez niego gra mówi ogólnie, że rozmowa skończona. */
+  farewell?: TextKey;
   memory?: { lastExchanges: number };
   topics?: NpcTopicDef[];
   /**
@@ -442,6 +445,7 @@ export interface Npc {
   facts: NpcFact[];
   intents: NpcIntent[];
   fallbackText: TextRef | null;
+  farewell: TextKey | null;
   /** Ile ostatnich wymian postać pamięta. */
   memory: number;
   topics: { id: Id; name: string; aliases: string[]; when: Condition[] }[];

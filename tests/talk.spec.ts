@@ -92,6 +92,24 @@ describe('kwestie z reguł', () => {
     expect(again.said[0]?.key).not.toBe(key);
   });
 
+  it.each([
+    ['henryk', alley(true), 't.henryk.wraca'],
+    ['zenek', market(true), 't.zenek.wraca'],
+    ['tajniak', park(true), 't.tajniak.odprawia'],
+    ['dyspozytor', liftStation(false), 't.telefon.rozlaczyl'],
+    ['glos_dyspozytora', liftStation(true), 't.telefon.glos_rozlaczyl'],
+    ['terminal', lab(['bornit_przywital']), 't.terminal.gasnie'],
+    ['k', kFreed(['k_powiedzial']), 't.k.milknie'],
+  ])('%s: pożegnanie kończy rozmowę tekstem autorskim, bez Bielika', async (npc, start, key) => {
+    const state = start();
+    state.npcs[npc] = state.location;
+    state.talk.with = npc;
+    const r = await play(state, action('pozegnaj'), 'do widzenia');
+    expect(r.prompts).toEqual([]);
+    expect(r.state.talk.with).toBeNull();
+    expect(r.turn.texts[0]).toMatchObject({ key, kind: 'narration', voice: false });
+  });
+
   it('kwestie ze wskazówkami padają dosłownie za każdym razem', () => {
     const cases: [GameState, Command, string][] = [
       [kFreed(['k_powiedzial'])(), ask('k', 'procedura'), 't.k.procedura'],

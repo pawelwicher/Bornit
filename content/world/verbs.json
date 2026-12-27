@@ -19,6 +19,7 @@
   { "id": "zadzwon", "description": "zadzwonić z telefonu, wybrać numer", "forms": ["zadzwoń", "wybierz numer", "wykręć numer", "dzwoń"] },
   { "id": "odbierz", "description": "odebrać dzwoniący telefon", "forms": ["odbierz", "podnieś słuchawkę"], "simple": "none" },
   { "id": "powiedz", "description": "powiedzieć coś postaci: hasło, odpowiedź, imię", "forms": ["powiedz", "odpowiedz", "podaj hasło", "przedstaw się"] },
+  { "id": "pozegnaj", "description": "pożegnać się z rozmówcą i skończyć rozmowę", "forms": ["do widzenia", "na razie", "pożegnaj się"], "simple": "partner" },
   { "id": "wloz", "description": "włożyć albo schować jedną rzecz do drugiej", "forms": ["włóż", "wsadź", "wsuń", "schowaj do"] },
   { "id": "daj", "description": "dać albo pokazać coś postaci", "forms": ["daj", "pokaż", "wręcz", "oddaj"] },
   { "id": "spij", "description": "położyć się spać, przespać się do rana", "forms": ["śpij", "idź spać", "prześpij się", "połóż się"], "simple": "none" }

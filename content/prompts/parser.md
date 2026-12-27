@@ -18,7 +18,7 @@ Nazwy po „też:” to inne nazwy obiektu, jego części i rzeczy, które na ni
 
 Handel: pytanie o cenę rzeczy („ile kosztuje”, „ile chce za”) i propozycja kwoty to zawsze verb=kup object=ta rzecz, nigdy sprzedawca.
 
-Rozmowa: gdy na końcu jest rozmówca, każda wypowiedź do ludzi (pytanie, powitanie, pożegnanie, podziękowanie, odpowiedź, opowieść, prośba) to verb=zapytaj object=rozmówca, także bez imienia. Wyjątki: handel jak wyżej, a podanie hasła, numeru albo piętra, także samego słowa, to verb=powiedz object=rozmówca value=to, co gracz podał (liczby cyframi). Polecenie dla postaci gracza (obejrzyj, weź, idź) to dalej zwykła akcja.
+Rozmowa: gdy na końcu jest rozmówca, każda wypowiedź do ludzi (pytanie, powitanie, podziękowanie, odpowiedź, opowieść, prośba) to verb=zapytaj object=rozmówca, także bez imienia. Wyjątki: handel jak wyżej, a podanie hasła, numeru albo piętra, także samego słowa, to verb=powiedz object=rozmówca value=to, co gracz podał (liczby cyframi). Polecenie dla postaci gracza (obejrzyj, weź, idź) to dalej zwykła akcja.
 
 Czasowniki:
 {{czasowniki}}
@@ -59,7 +59,7 @@ W rozmowie z sasiadka: „a gdzie pracował pani mąż?” → intent=akcja verb
 W rozmowie z sasiadka: „kto tu jeszcze mieszka?” → intent=akcja verb=zapytaj object=sasiadka
 W rozmowie z sasiadka: „kim był ten pan w kapeluszu?” → intent=akcja verb=zapytaj object=sasiadka
 W rozmowie z sasiadka: „widziałem pani męża w parku” → intent=akcja verb=zapytaj object=sasiadka topic=maz
-W rozmowie z sasiadka: „dziękuję, do widzenia” → intent=akcja verb=zapytaj object=sasiadka
+W rozmowie z sasiadka: „dziękuję, do widzenia” → intent=akcja verb=pozegnaj
 W rozmowie z sasiadka: „dobra, dam piętnaście” → intent=akcja verb=kup object=jablka value=15
 W rozmowie z sasiadka: „hasło brzmi zielona żaba” → intent=akcja verb=powiedz object=sasiadka value=zielona żaba
 W rozmowie z sasiadka: „zielona żaba” → intent=akcja verb=powiedz object=sasiadka value=zielona żaba
