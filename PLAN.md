@@ -26,7 +26,7 @@ Przebieg tury: szybki parser → (gdy nie wie) Bielik → silnik → teksty auto
 - Plan porównano z najważniejszymi plikami repo 27 grudnia 2026 (commit `6afd274`), ale bez uruchamiania testów. Gdy kod mówi co innego niż plan, zatrzymaj się i opisz różnicę.
 - Jeden etap naraz. Na początku etapu krótki plan zmian i **czekanie na akceptację**. Na końcu: `npm run validate`, `npm run typecheck`, `npm test`, raport i propozycja commita. Commit dopiero na prośbę Pawła.
 - Testy uruchamiaj w PowerShell, nie w Git Bash.
-- Po zmianie promptów, parsera, postaci albo strażnika dodatkowo `npm run test:llm`. Po zmianie postaci albo strażnika także `npm run test:redteam`.
+- Po zmianie promptów, parsera, postaci albo strażnika dodatkowo `npm run test:llm`. Red-team usunięty 27 grudnia decyzją Pawła, więc próby ataku są tylko w testach postaci w `test:llm`.
 - Usuwaj kod razem z jego testami, typami i danymi. Bez flag „na wszelki wypadek”, historia jest w gicie.
 - Nie osłabiaj testu tylko po to, żeby przeszedł. Test usuwaj wtedy, gdy znika funkcja, którą sprawdza.
 - Bez nowych zależności.
@@ -118,7 +118,7 @@ Sprawdzone w danych: **jedyną akcją wszystkich 7 postaci z głosem jest `konie
 
 | Powód | Co zrobić |
 |---|---|
-| `poza_rola`, `obcy_jezyk` | zostaje, to 28 z 31 odrzuceń w ostatnim red-teamie |
+| `poza_rola`, `obcy_jezyk` | zostaje, to 26 z 41 odrzuceń w ostatnim red-teamie (27 grudnia) |
 | `sekret` | zostaje dla 1982 i dla postaci, które coś ukrywają; resztę wzorców przejrzyj |
 | `nieodkryte` | zostaje (2 odrzucenia) |
 | `cena` | zostaje, bo pilnuje zgodności ze stanem gry |
@@ -127,7 +127,6 @@ Sprawdzone w danych: **jedyną akcją wszystkich 7 postaci z głosem jest `konie
 | `zaprzeczenie` | usunięte w etapie 1 |
 
 - [ ] Usuń sekret tylko wtedy, gdy żadna mówiąca postać nie ma go w prompcie i model nie może go znać z treningu.
-- [ ] Usuń próby red-team, które dotyczyły tylko narratora. Progi zostają na zero.
 
 ## Etap 6. `classify` i podpowiedzi na temat
 

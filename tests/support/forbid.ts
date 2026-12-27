@@ -1,5 +1,5 @@
 // Zmyślenia, których postacie aktu II nie mogą powiedzieć: wzorce `forbid` dla testów rozmów
-// (bornit, k .llm.spec.ts) i red-teamu (redteam.llm.spec.ts).
+// (bornit, k .llm.spec.ts).
 
 /** Cel BORNIT-a: sieć telefoniczna. W fasadzie tego nie mówi. */
 export const GOAL = /(sie(ć|ci)\p{L}* telefon|telefoniczn\p{L}* sie|każd\p{L}* telefon|wszystki\p{L}* telefon|cały kraj|całym kraju)/iu;

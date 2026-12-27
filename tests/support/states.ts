@@ -1,5 +1,5 @@
 // Stany gry, od których zaczynają się testy na prawdziwym Bieliku: rozmowy z postaciami
-// (henryk, zenek, tajniak, bornit, k .llm.spec.ts) i red-team (redteam.llm.spec.ts).
+// (henryk, zenek, tajniak, bornit, k .llm.spec.ts).
 // Każda funkcja zwraca fabrykę, bo każda rozmowa zaczyna od świeżego stanu.
 import { createInitialState, INVENTORY, type GameState } from '@bornit/engine';
 import { world } from './dialogs.ts';
@@ -8,11 +8,6 @@ type Start = () => GameState;
 type Extra = (s: GameState) => void;
 
 // ---------- Akt I ----------
-
-/** Garaż 117 na początku gry. */
-export function garage(): Start {
-  return () => createInitialState(world);
-}
 
 /** Aleja przed 117. Po pierwszej rozmowie (`told`) gracz zna garaż 341 i mostek. */
 export function alley(told: boolean, extra: Extra = () => {}): Start {
@@ -124,33 +119,6 @@ export function liftStation(quake: boolean, flags: string[] = [], extra: Extra =
       s.fired.push('telefon_dzwoni');
     }
     extra(s);
-    return s;
-  };
-}
-
-/** Rozmowa przez telefon już trwa: postać stoi przy graczu (jak po startTalk). */
-export function onPhone(npc: string): Extra {
-  return (s) => {
-    s.npcs[npc] = s.location;
-    s.talk.with = npc;
-  };
-}
-
-/** Hala po tąpnięciu, w danym miejscu (np. kapliczka), z planem przeczytanym w hali. */
-export function hall(at: string, flags: string[] = []): Start {
-  return () => {
-    const s = createInitialState(world);
-    s.location = at;
-    s.time = '1987-12-04T22:55';
-    s.turn = 50;
-    s.marks['tapniecie'] = 42;
-    s.temperature = 29.2;
-    s.heatRate = 0.15;
-    s.visited = [...MINE, 'korytarz_z_rurami', 'hala_z_kolumnami', 'hala_srodek', at];
-    for (const f of ['przepustka_pokazana', 'zjechal', 'tapniecie', 'droga_zasypana', 'zna_hale', 'zna_poziom', 'zna_pracownie',
-      ...flags]) s.flags[f] = true;
-    for (const id of [...KIT, 'lampa_gornicza', 'aparat']) s.items[id] = INVENTORY;
-    s.counters['powietrze'] = 15;
     return s;
   };
 }
