@@ -172,10 +172,10 @@ Czekasz chwilę. Nic się nie dzieje.
 Rzeczy rzadko odpowiadają.
 
 ## t.sys.pozegnaj.nikt
-Z nikim teraz nie rozmawiasz.
+Żeby się pożegnać, trzeba najpierw z kimś rozmawiać.
 
 ## t.sys.pozegnaj.koniec
-Kończysz rozmowę.
+Na tym rozmowa się kończy.
 
 <!-- Handel (rules.ts, TRADE). Zawsze dosłownie, także u Zenka. -->
 ## t.sys.kup.nie_na_sprzedaz

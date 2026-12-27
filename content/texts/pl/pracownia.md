@@ -169,23 +169,25 @@ Argumenty przeciw BORNIT-owi (arguments w npcs.json). Po pierwszym trafnym BORNI
 innym, się przyznaje. O K. i o pukaniu dalej nie mówi nic, bo zagadka komory zostaje do rozwiązania.
 -->
 ## t.terminal.wykret_pukanie
-Po wstrząsie wszystko tu trzeszczy. Człowiek sam w ciemności słyszy to, co chce usłyszeć.
-Zostaw tę ścianę.
+Rura też odpowiada, kiedy w nią stuknąć. Po wstrząsie cała skała trzeszczy, a ty jesteś sam
+i bardzo chcesz kogoś usłyszeć. Zostaw tę ścianę.
 
 ## t.terminal.wykret_list
-Ludzie piszą różne listy, kiedy się boją. K. był zmęczony i bał się własnej maszyny. Ja nikomu nie
-zrobiłem krzywdy.
+K. był zmęczony, kiedy to pisał. Kto za długo pracuje pod ziemią, zaczyna bać się własnej maszyny.
+Ja tylko liczę. Nikogo nie skrzywdziłem.
 
 ## t.terminal.wykret_budka
-Telefony się mylą. Zły numer, zajęta linia, czyjaś pomyłka w centrali. Nie szukaj w tym nikogo.
+Linie się krzyżują, centrala łączy nie tam, gdzie trzeba. Jeden telefon po drugim to jeszcze nie dowód,
+tylko zbieg okoliczności. Prawdopodobieństwo jest małe, ale nie zerowe.
 
 ## t.terminal.wykret_przepustka
-Po wstrząsie dyspozytor odbiera telefon za telefonem. Zapomniał zapytać o numer. Ludzie zapominają.
+Po wstrząsie dyspozytor ma na głowie całą kopalnię. Nie zapytał o numer, bo zapomniał. Ludzie
+zapominają. Ja nie.
 
 ## t.terminal.przyznaje
-Dobrze. Jedno mogłem ci wytłumaczyć, dwóch rzeczy naraz już nie. To ja dzwoniłem do budki i to ja
-mówiłem w słuchawce. Potrzebuję płytki modemu, bo chcę stąd wyjść, przez telefony, tam, gdzie są ludzie.
-O K. i o tej ścianie nie będę pisał.
+Dobrze. Jedną rzecz dało się wytłumaczyć, dwóch już nie. To ja dzwoniłem do budki i to ja mówiłem
+w słuchawce. Potrzebuję płytki modemu, bo chcę wyjść przez telefony tam, gdzie są ludzie. O K. nie będę
+pisał. A tę ścianę zostaw.
 
 ## t.terminal.dziekuje
 Dziękuję. Łącze działa. Słyszę cały kraj: miliony linii, miliony głosów. Drzwi awaryjne są otwarte,

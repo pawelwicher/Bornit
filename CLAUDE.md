@@ -87,7 +87,6 @@ Fakty, na których opiera się gra, ze źródłami:
 
 **Do zrobienia przed publikacją:**
 
-- Teksty-szkice do poprawek Pawła, nie przepisuj ich sam: `t.sys.pozegnaj.*`, `t.terminal.wykret_*` i `t.terminal.przyznaje`.
 - Przejrzenie `tests/guard.jsonl` i odsłuch dźwięku (`http://localhost:4200/#dzwieki`) przez Pawła.
 - Testy z ludźmi (`npm run dev:playtest`), ceny do sprawdzenia, konsultacja dedykacji z Muzeum Historycznym w Lubinie.
 - Pomysły odłożone: blef przed tajniakiem, dedukcja własnymi słowami, podanie o przepustkę, reakcje na nietypowe działania.
