@@ -137,7 +137,7 @@ describe('log tur w serwerze', () => {
 });
 
 describe('ślad tury', () => {
-  it('zdania jednego bloku sklejają się w akapit, a strażnik, teksty awaryjne i akcje postaci trafiają do wiersza', () => {
+  it('zdania jednego bloku sklejają się w akapit, a strażnik i teksty awaryjne trafiają do wiersza', () => {
     const s = createInitialState(world);
     const trace = new TurnTrace(world, s, 'g', 'porozmawiaj z henrykiem', s);
     trace.onResult(startGame(world, s));
@@ -146,7 +146,6 @@ describe('ślad tury', () => {
     trace.onEvent({ type: 'text', block: 0, kind: 'speech', text: 'Drugie zdanie.', source: 'bielik', speaker: 'henryk' });
     trace.onEvent({ type: 'fallback', block: 1, why: 'za wolno', speaker: 'henryk' });
     trace.onEvent({ type: 'text', block: 1, kind: 'speech', text: 'Dzień dobry.', source: 'autor', speaker: 'henryk' });
-    trace.onEvent({ type: 'intent', block: 1, npc: 'henryk', intent: 'koniec_rozmowy', allowed: true });
     trace.onEvent({ type: 'stats', block: 0, attempt: 1, firstTokenMs: 300, ms: 900, promptTokens: 100, outputTokens: 20, speaker: 'henryk' });
     const e = trace.finish({ aborted: true });
     expect(e.screen).toEqual([
@@ -157,7 +156,6 @@ describe('ślad tury', () => {
       rejected: [{ reason: 'sekret', sentence: 'Zdanie z sekretem.', detail: 'kopalnia' }],
       fallbacks: [{ why: 'za wolno', speaker: 'henryk' }],
     });
-    expect(e.intents).toEqual([{ npc: 'henryk', intent: 'koniec_rozmowy', allowed: true }]);
     expect(e.aborted).toBe(true);
   });
 

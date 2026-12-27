@@ -1,5 +1,5 @@
 // Klient Ollamy: rozmowa przez /api/generate w trybie raw (ChatML składamy sami, patrz chatml.ts),
-// pole format dla JSON Schema, strumień dla postaci, /api/tags i rozgrzewanie modelu.
+// pole format dla JSON Schema (parser), strumień zwykłego tekstu dla postaci, /api/tags i rozgrzewanie modelu.
 // fetch można podmienić, więc testy działają bez Ollamy.
 import { renderChatMl, type ChatMessage } from './chatml.ts';
 
@@ -14,8 +14,6 @@ export interface ChatOptions {
 export interface StreamOptions {
   temperature?: number;
   numPredict?: number;
-  /** JSON Schema odpowiedzi (np. `{ akcja, mowa }` postaci). Tekst nadal płynie fragmentami. */
-  format?: object;
   /** Limit czasu do pierwszego fragmentu tekstu. */
   firstTokenTimeoutMs: number;
   /** Limit czasu całej odpowiedzi. */
@@ -159,7 +157,6 @@ export class OllamaClient {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             model: this.model, prompt: renderChatMl(messages), raw: true, stream: true, keep_alive: this.keepAlive, options,
-            ...(opts.format ? { format: opts.format } : {}),
           }),
           signal: controller.signal,
         });

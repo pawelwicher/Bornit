@@ -78,7 +78,7 @@ describe('tura gry (game.ts)', () => {
 
   it('polecenie idzie przez parser, a rozmowa wraca w stanie razem z pamięcią postaci', async () => {
     const p = parser(action('zapytaj', { object: 'listonosz' }));
-    const { llm } = withCharacters(p, [JSON.stringify({ akcja: 'nic', mowa: 'Paczka jest na piwnicę. Wydam ją lokatorowi.' })]);
+    const { llm } = withCharacters(p, ['Paczka jest na piwnicę. Wydam ją lokatorowi.']);
     const { events, state } = await collect(playTurn(world, onStreet(), 'dzień dobry', llm));
     expect(p.inputs).toEqual(['dzień dobry']);
     expect(events[0]?.type).toBe('result');
@@ -86,7 +86,7 @@ describe('tura gry (game.ts)', () => {
       '— Paczka jest na piwnicę.', 'Wydam ją lokatorowi.',
     ]);
     expect(state.talk.memory['listonosz']).toEqual([
-      { player: 'dzień dobry', npc: 'Paczka jest na piwnicę. Wydam ją lokatorowi.', intent: 'nic' },
+      { player: 'dzień dobry', npc: 'Paczka jest na piwnicę. Wydam ją lokatorowi.' },
     ]);
   });
 
@@ -111,7 +111,7 @@ describe('tura gry (game.ts)', () => {
     if (!turn) throw new Error('tura bez wyniku silnika');
     const texts = [tt('speech', '— Dzień dobry.', 'listonosz')];
     const memory = async (restored: boolean) => (await collect<ScreenEvent>(tellTurn(world, { ...turn, texts, restored }, 'cześć', null))).state.talk.memory['listonosz'];
-    expect(await memory(false)).toEqual([{ player: 'cześć', npc: 'Dzień dobry.', intent: 'nic' }]);
+    expect(await memory(false)).toEqual([{ player: 'cześć', npc: 'Dzień dobry.' }]);
     expect(await memory(true)).toBeUndefined();
   });
 
@@ -131,7 +131,7 @@ describe('tura gry (game.ts)', () => {
     postman.uppercase = true;
     const screen = loadWorld(bundle);
     const p = parser(action('zapytaj', { object: 'listonosz' }));
-    const { llm } = withCharacters(p, [JSON.stringify({ akcja: 'nic', mowa: 'Paczka jest na piwnicę. Wydam ją lokatorowi.' })]);
+    const { llm } = withCharacters(p, ['Paczka jest na piwnicę. Wydam ją lokatorowi.']);
     const { events, state } = await collect(playTurn(screen, onStreet(), 'dzień dobry', llm));
     expect(events.filter((e) => e.type === 'text').map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
       'PACZKA JEST NA PIWNICĘ.', 'WYDAM JĄ LOKATOROWI.',
@@ -149,7 +149,7 @@ describe('tura gry (game.ts)', () => {
   });
 
   it('przerwanie w trakcie wypowiedzi zamyka strumień Bielika', async () => {
-    const { llm, ollama } = withCharacters(parser(action('zapytaj', { object: 'listonosz' })), [JSON.stringify({ akcja: 'nic', mowa: 'Pierwsze zdanie o paczce. Drugie zdanie o paczce. Trzecie zdanie, bardzo długie.' })]);
+    const { llm, ollama } = withCharacters(parser(action('zapytaj', { object: 'listonosz' })), ['Pierwsze zdanie o paczce. Drugie zdanie o paczce. Trzecie zdanie, bardzo długie.']);
     const it = playTurn(world, onStreet(), 'dzień dobry', llm);
     for (let next = await it.next(); !next.done; next = await it.next()) {
       if (next.value.type === 'text') break;

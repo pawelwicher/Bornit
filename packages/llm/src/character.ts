@@ -3,19 +3,16 @@
 //
 // Przebieg jednej wypowiedzi:
 // 1. Prompt: zasady wspólne (content/prompts/postac.md), prompt bieżącej fazy postaci, fakty,
-//    które postać zna, akcje, o które może poprosić, i ostatnie wymiany jako wcześniejsze tury.
-// 2. Odpowiedź to JSON { akcja, mowa }, akcja najpierw. Silnik sprawdza akcję, zanim gracz
-//    zobaczy choćby słowo. Akcji spoza listy nie wykona: wypowiedź idzie wtedy do kosza
-//    i pada tekst awaryjny.
-// 3. Mowa płynie strumieniem, zdanie po zdaniu przez strażnika. Postać może mówić w pierwszej
+//    które postać zna, i ostatnie wymiany jako wcześniejsze tury.
+// 2. Odpowiedź to zwykły tekst: same słowa postaci. Niczego w świecie nie zmienia.
+// 3. Tekst płynie strumieniem, zdanie po zdaniu przez strażnika. Postać może mówić w pierwszej
 //    osobie, ale nie o grze ani o modelu. Odrzucone zdanie
 //    przerywa generowanie: gdy gracz nic jeszcze nie zobaczył, Bielik mówi drugi raz z uwagą
 //    w prompcie, a po drugim odrzuceniu pada tekst awaryjny. Gdy część wypowiedzi już jest
 //    na ekranie, kończy się ona na ostatnim dobrym zdaniu.
-// 4. Wynik (akcja, słowa gracza, słowa postaci) wraca do silnika przez applyTalk.
+// 4. Słowa gracza i postaci wracają do silnika, do pamięci rozmowy (rememberTalk).
 import {
-  availableIntents, canDoIntent, currentPhase, NPC_IDLE, spokenWords, type GameState, type Id, type TalkOutcome, type TurnText,
-  type TurnTextKind, type World,
+  currentPhase, spokenWords, type GameState, type Id, type TalkOutcome, type TurnText, type TurnTextKind, type World,
 } from '@bornit/engine';
 import { characterMessages, splitCharacterTemplate } from './context.ts';
 import { checkSentence, guardContext, promptRules, type GuardReason, type PromptRules } from './guard.ts';
@@ -29,9 +26,7 @@ export type ScreenEvent =
   | { type: 'rejected'; block: number; attempt: number; sentence: string; reason: GuardReason; detail: string }
   /** Wypowiedź pokazana jako tekst autorski, bo Bielik zawiódł. */
   | { type: 'fallback'; block: number; why: string; speaker: Id }
-  | { type: 'stats'; block: number; attempt: number; firstTokenMs: number | null; ms: number; promptTokens: number; outputTokens: number; speaker: Id }
-  /** Postać poprosiła o akcję; `allowed` mówi, czy silnik się zgodził. */
-  | { type: 'intent'; block: number; npc: Id; intent: Id; allowed: boolean };
+  | { type: 'stats'; block: number; attempt: number; firstTokenMs: number | null; ms: number; promptTokens: number; outputTokens: number; speaker: Id };
 
 export interface CharacterOptions {
   /** Wspólne zasady postaci z content/prompts/postac.md. */
@@ -41,65 +36,6 @@ export interface CharacterOptions {
   firstTokenTimeoutMs: number;
   totalTimeoutMs: number;
   temperature?: number;
-}
-
-/** Schemat odpowiedzi postaci. Akcja stoi pierwsza, więc przychodzi przed mową. */
-export function characterSchema(intents: Id[]): object {
-  return {
-    type: 'object',
-    properties: { akcja: { enum: intents }, mowa: { type: 'string' } },
-    required: ['akcja', 'mowa'],
-  };
-}
-
-/**
- * Rozkodowuje początek napisu JSON (bez otwierającego cudzysłowu) tak daleko, jak się da.
- * Zatrzymuje się na zamykającym cudzysłowie albo na niedokończonej sekwencji `\`.
- */
-export function decodeJsonStringPrefix(s: string): { text: string; done: boolean } {
-  const ESCAPES: Record<string, string> = { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f' };
-  let out = '';
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charAt(i);
-    if (c === '"') return { text: out, done: true };
-    if (c !== '\\') {
-      out += c;
-      continue;
-    }
-    const n = s.charAt(i + 1);
-    if (n === '') break;
-    if (n === 'u') {
-      const hex = s.slice(i + 2, i + 6);
-      if (hex.length < 4) break;
-      out += String.fromCharCode(parseInt(hex, 16));
-      i += 5;
-    } else {
-      out += ESCAPES[n] ?? n;
-      i += 1;
-    }
-  }
-  return { text: out, done: false };
-}
-
-/** Czyta strumień `{"akcja": "…", "mowa": "…"}` po kawałku: akcję, gdy jest cała, mowę na bieżąco. */
-export class SpeechJsonReader {
-  private raw = '';
-
-  push(chunk: string): void {
-    this.raw += chunk;
-  }
-
-  /** Akcja, gdy już cała przyszła, inaczej null. */
-  get intent(): string | null {
-    const m = /"akcja"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(this.raw);
-    return m ? decodeJsonStringPrefix(`${m[1] ?? ''}"`).text : null;
-  }
-
-  /** Mowa rozkodowana do tej pory. */
-  get speech(): string {
-    const m = /"mowa"\s*:\s*"/.exec(this.raw);
-    return m ? decodeJsonStringPrefix(this.raw.slice(m.index + m[0].length)).text : '';
-  }
 }
 
 /** Uwaga do drugiej próby. Nie zdradza, co dokładnie było nie tak, bo to mógłby być sekret. */
@@ -152,7 +88,7 @@ export class Characters {
 
   /**
    * Wolna wypowiedź postaci w tej turze. `text` to tekst awaryjny z silnika (voice = true).
-   * Zwraca wynik dla applyTalk.
+   * Zwraca wymianę do pamięci rozmowy.
    */
   async *speak(world: World, state: GameState, text: TurnText, input: string, block: number, signal?: AbortSignal): AsyncGenerator<ScreenEvent, TalkOutcome> {
     const npc = text.speaker;
@@ -161,33 +97,27 @@ export class Characters {
     const def = world.npcs[npc];
     const names = def ? [def.name, ...def.aliases].map((n) => n.toLocaleLowerCase('pl-PL')) : [];
     const ctx = guardContext(world, state, { npc, input }, this.rules);
-    const intents = [NPC_IDLE, ...availableIntents(world, state, npc).map((i) => i.id)];
     const shown: string[] = [];
     const line = (sentence: string): ScreenEvent => ({
       type: 'text', block, kind: 'speech', speaker: npc, source: 'bielik',
       text: shown.length === 1 ? `${DASH}${sentence}` : sentence,
     });
-    const outcome = (intent: Id): TalkOutcome => ({ npc, intent, player: input, said: shown.join(' ') });
+    const outcome = (): TalkOutcome => ({ npc, player: input, said: shown.join(' ') });
     const fallback = function* (why: string): Generator<ScreenEvent, TalkOutcome> {
       yield { type: 'fallback', block, why, speaker: npc };
       shown.length = 0;
       shown.push(spokenWords(text.text));
       yield { type: 'text', block, kind: 'speech', speaker: npc, source: 'autor', text: text.text };
-      return outcome(NPC_IDLE);
+      return outcome();
     };
     let warning: string | undefined;
-    let intent: Id | null = null;
 
     for (let attempt = 1; attempt <= 2; attempt++) {
       const messages = characterMessages({
         template: this.opts.promptTemplate, persona, world, state, npc, input, ...(warning ? { warning } : {}),
       });
-      const reader = new SpeechJsonReader();
-      let taken = 0;
       let buffer = '';
       let rejected: GuardReason | null = null;
-      let refused = false;
-      intent = null;
       const release = function* (sentences: string[]): Generator<ScreenEvent, boolean> {
         for (const raw of sentences) {
           const sentence = shown.length === 0 ? stripSpeaker(stripDash(raw), names) : raw;
@@ -203,45 +133,22 @@ export class Characters {
         }
         return true;
       };
-      // Dokleja do bufora nową część mowy (mowa nie płynie, dopóki silnik nie sprawdził akcji).
-      const take = () => {
-        const speech = reader.speech;
-        buffer += speech.slice(taken);
-        taken = speech.length;
-      };
 
       try {
         for await (const ev of this.client.stream(messages, {
           temperature: this.opts.temperature ?? 0.6,
-          // Polski tekst to około 2,5 znaku na token, plus JSON i zapas.
-          numPredict: Math.ceil(ctx.maxChars / 2) + 40,
-          format: characterSchema(intents),
+          // Polski tekst to około 2,5 znaku na token, plus zapas.
+          numPredict: Math.ceil(ctx.maxChars / 2) + 20,
           firstTokenTimeoutMs: this.opts.firstTokenTimeoutMs,
           totalTimeoutMs: this.opts.totalTimeoutMs,
           ...(signal ? { signal } : {}),
         })) {
           if (ev.type === 'done') {
-            if (intent !== null) {
-              take();
-              yield* release(takeSentences(buffer, true).sentences);
-              buffer = '';
-            }
+            yield* release(takeSentences(buffer, true).sentences);
             yield { type: 'stats', block, attempt, firstTokenMs: ev.firstTokenMs, ms: ev.ms, promptTokens: ev.promptTokens, outputTokens: ev.outputTokens, speaker: npc };
             break;
           }
-          reader.push(ev.text);
-          if (intent === null) {
-            intent = reader.intent;
-            if (intent === null) continue;
-            const allowed = canDoIntent(world, state, npc, intent);
-            yield { type: 'intent', block, npc, intent, allowed };
-            if (!allowed) {
-              refused = true;
-              break;
-            }
-          }
-          take();
-          const { sentences, rest } = takeSentences(buffer);
+          const { sentences, rest } = takeSentences(buffer + ev.text);
           buffer = rest;
           // Przerwanie pętli zamyka strumień, więc Bielik przestaje pisać odrzucony tekst.
           if (!(yield* release(sentences))) break;
@@ -251,7 +158,6 @@ export class Characters {
         if (shown.length === 0) return yield* fallback(e.message);
         break;
       }
-      if (refused) return yield* fallback(`silnik odmówił akcji ${intent ?? ''}`);
       if (rejected !== null && shown.length === 0 && attempt === 1) {
         warning = WARNINGS[rejected];
         continue;
@@ -262,6 +168,6 @@ export class Characters {
       break;
     }
 
-    return outcome(intent ?? NPC_IDLE);
+    return outcome();
   }
 }

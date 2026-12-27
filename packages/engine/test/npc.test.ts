@@ -1,8 +1,7 @@
-// Postacie w silniku: kto mówi głosem Bielika, fazy, fakty dawkowane flagami, akcje i pamięć.
+// Postacie w silniku: kto mówi głosem Bielika, fazy, fakty dawkowane flagami i pamięć.
 import { describe, expect, it } from 'vitest';
 import {
-  action, applyCommand, applyTalk, availableIntents, buildScope, canDoIntent, createInitialState, currentPhase,
-  INVENTORY, loadWorld, revealedFacts, spokenWords, type Command, type GameState, type TurnResult,
+  action, applyCommand, buildScope, createInitialState, currentPhase, loadWorld, rememberTalk, revealedFacts, spokenWords, type Command, type GameState, type TurnResult,
 } from '@bornit/engine';
 import { fixtureBundle } from './fixtures/world.ts';
 
@@ -119,18 +118,9 @@ describe('wiedza i fazy postaci', () => {
     expect(revealedFacts(world, onStreet(), 'listonosz').map((f) => f.id)).toEqual(['rejon']);
     expect(revealedFacts(world, onStreet('zna_paczke'), 'listonosz').map((f) => f.id)).toEqual(['rejon', 'paczka']);
   });
-
-  it('akcje: na liście tylko te ze spełnionymi warunkami, „nic” zawsze', () => {
-    expect(availableIntents(world, onStreet(), 'listonosz').map((i) => i.id)).toEqual(['koniec_rozmowy']);
-    expect(availableIntents(world, onStreet('zna_paczke'), 'listonosz').map((i) => i.id))
-      .toEqual(['koniec_rozmowy', 'oddaj_paczke']);
-    expect(canDoIntent(world, onStreet(), 'listonosz', 'nic')).toBe(true);
-    expect(canDoIntent(world, onStreet(), 'listonosz', 'oddaj_paczke')).toBe(false);
-    expect(canDoIntent(world, onStreet(), 'listonosz', 'otworz_wszystko')).toBe(false);
-  });
 });
 
-describe('applyTalk: silnik przyjmuje wypowiedź postaci', () => {
+describe('pamięć rozmowy', () => {
   it('spokenWords: do pamięci idą same słowa, bez narracji w środku kwestii', () => {
     expect(spokenWords('— Woda. — K. słucha szumu i kiwa głową. — Dobrze. Pamięć tonie.')).toBe('Woda. Dobrze. Pamięć tonie.');
     expect(spokenWords('— Stało się. — K. patrzy na ekran.')).toBe('Stało się.');
@@ -138,44 +128,18 @@ describe('applyTalk: silnik przyjmuje wypowiedź postaci', () => {
   });
 
   it('wypowiedź z aktywnym sekretem nie trafia do pamięci, bo pamięć idzie do promptu', () => {
-    const tell = (s: GameState) => applyTalk(world, s, { npc: 'listonosz', intent: 'nic', player: 'co tam?', said: 'Za szopą jest ogród.' }).state;
+    const tell = (s: GameState) => rememberTalk(world, s, { npc: 'listonosz', player: 'co tam?', said: 'Za szopą jest ogród.' });
     expect(tell(onStreet()).talk.memory['listonosz']).toBeUndefined();
     expect(tell(onStreet('zna_ogrod')).talk.memory['listonosz']).toHaveLength(1);
   });
 
-  const said = { npc: 'listonosz', player: 'dzień dobry', said: '— Dzień dobry.' };
-
-  it('wykonuje akcję tylko wtedy, gdy warunki są spełnione', () => {
-    const refused = applyTalk(world, onStreet(), { ...said, intent: 'oddaj_paczke' });
-    expect(refused.refused).toBe(true);
-    expect(refused.state.items['paczka']).toBeNull();
-    expect(refused.events).toEqual(['odmowa:listonosz:oddaj_paczke']);
-    expect(refused.state.talk.memory['listonosz']?.[0]?.intent).toBe('nic');
-
-    const before = onStreet('zna_paczke');
-    const done = applyTalk(world, before, { ...said, intent: 'oddaj_paczke' });
-    expect(done.refused).toBe(false);
-    expect(done.state.items['paczka']).toBe(INVENTORY);
-    expect(done.state.flags['paczka_oddana']).toBe(true);
-    expect(done.texts.map((t) => [t.kind, t.text])).toEqual([['narration', 'Listonosz wręcza ci paczkę.']]);
-    expect(before.items['paczka']).toBeNull(); // stan wejściowy bez zmian
-  });
-
-  it('koniec rozmowy czyści rozmówcę', () => {
-    const talking = playFrom(onStreet('zna_paczke'), ask()).state;
-    const r = applyTalk(world, talking, { ...said, intent: 'koniec_rozmowy' });
-    expect(r.state.talk.with).toBeNull();
-    expect(r.events).toEqual(['akcja_postaci:listonosz:koniec_rozmowy', 'rozmowa:-listonosz']);
-    expect(r.texts.map((t) => t.text)).toEqual(['Listonosz poprawia torbę i idzie dalej.']);
-  });
-
   it('pamięć trzyma ostatnie wymiany (listonosz: 3) i wchodzi do zapisu gry', () => {
     let s = onStreet();
-    for (const n of [1, 2, 3, 4]) s = applyTalk(world, s, { npc: 'listonosz', intent: 'nic', player: `p${n}`, said: `o${n}` }).state;
+    for (const n of [1, 2, 3, 4]) s = rememberTalk(world, s, { npc: 'listonosz', player: `p${n}`, said: `o${n}` });
     expect(s.talk.memory['listonosz']).toEqual([
-      { player: 'p2', npc: 'o2', intent: 'nic' },
-      { player: 'p3', npc: 'o3', intent: 'nic' },
-      { player: 'p4', npc: 'o4', intent: 'nic' },
+      { player: 'p2', npc: 'o2' },
+      { player: 'p3', npc: 'o3' },
+      { player: 'p4', npc: 'o4' },
     ]);
     expect(JSON.parse(JSON.stringify(s))).toEqual(s);
   });

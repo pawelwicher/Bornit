@@ -2,7 +2,7 @@
 // Wszystko poza wolną rozmową (voice) idzie na ekran dosłownie, także kwestie postaci z reguł.
 // Wspólne dla gry w terminalu (tools/play-cli.ts) i serwera gry (apps/server).
 import {
-  applyTalk, isVoiced, NPC_IDLE, runTurn, spokenWords, startGame, type GameState, type ParserPort, type TurnResult, type TurnText, type TurnTextKind, type World,
+  isVoiced, rememberTalk, runTurn, spokenWords, startGame, type GameState, type ParserPort, type TurnResult, type TurnText, type TurnTextKind, type World,
 } from '@bornit/engine';
 import { Characters, type ScreenEvent } from './character.ts';
 import type { LlmConfig } from './config.ts';
@@ -43,7 +43,7 @@ export type TurnEvent = { type: 'result'; result: TurnResult } | ScreenEvent;
 
 /**
  * Tura: najpierw wynik silnika (`result`: lokacja, czas, komenda), potem teksty autorskie i zdania postaci.
- * Zwraca stan po turze razem z pamięcią rozmowy i akcjami postaci. `input === null` to początek gry.
+ * Zwraca stan po turze razem z pamięcią rozmowy. `input === null` to początek gry.
  * Kto przerwie pętlę wcześniej, dostaje stan silnika bez pamięci rozmowy (strumień Bielika się zamyka).
  * `signal` przerywa turę od razu, także gdy Bielik jeszcze nie zaczął pisać (np. gracz zamknął kartę).
  * Postać, która pisze na ekranie (`uppercase`), mówi tu wielkimi literami; jej pamięć zostaje zwykła.
@@ -72,42 +72,32 @@ export function onScreen(world: World, ev: ScreenEvent): ScreenEvent {
   return { ...ev, text: ev.text.replace(/^[\s—–-]+/, '').toLocaleUpperCase('pl-PL') };
 }
 
-/** Bieżący akapit tury. Kolejne opisy lokacji tworzą jeden akapit, każdy inny tekst zaczyna nowy. */
-interface Paragraph {
-  block: number;
-  last: TurnTextKind | null;
-}
-
 /**
  * Teksty tury na ekran: autorskie dosłownie i po kolei, a w wolnej rozmowie (`voice`) mówią postacie.
- * Bez postaci (`null`) także ona idzie dosłownie. Zwraca stan po rozmowie (pamięć, akcje postaci).
+ * Bez postaci (`null`) także ona idzie dosłownie. Zwraca stan z pamięcią rozmowy.
  * Kwestie z reguł też trafiają do pamięci, żeby postać wiedziała w następnej turze, co już powiedziała.
  * Po przerwaniu (`signal`) dalsze teksty przepadają.
  */
 export async function* tellTurn(world: World, turn: TurnResult, input: string, characters: Characters | null, signal?: AbortSignal): AsyncGenerator<ScreenEvent, GameState> {
-  const state = yield* tellTexts(world, turn.state, turn.texts, input, characters, { block: -1, last: null }, signal);
-  // Gra wróciła do punktu zapisu, więc rozmowy z tej tury nie było.
-  return turn.restored ? { ...state, talk: { ...state.talk, memory: turn.state.talk.memory } } : state;
-}
-
-async function* tellTexts(world: World, start: GameState, texts: TurnText[], input: string, characters: Characters | null, paragraph: Paragraph, signal?: AbortSignal): AsyncGenerator<ScreenEvent, GameState> {
-  let state = start;
-  for (const t of texts) {
-    if (signal?.aborted) return state;
-    if (!(paragraph.last === 'description' && t.kind === 'description')) paragraph.block++;
-    paragraph.last = t.kind;
-    if (!t.voice || !characters) {
-      yield { type: 'text', block: paragraph.block, kind: t.kind, text: t.text, source: 'autor', ...(t.speaker ? { speaker: t.speaker } : {}) };
-      if (t.speaker && isVoiced(world.npcs[t.speaker])) {
-        state = applyTalk(world, state, { npc: t.speaker, intent: NPC_IDLE, player: input, said: spokenWords(t.text) }).state;
-      }
+  let state = turn.state;
+  let block = -1;
+  let last: TurnTextKind | null = null;
+  for (const t of turn.texts) {
+    if (signal?.aborted) break;
+    // Kolejne opisy lokacji tworzą jeden akapit, każdy inny tekst zaczyna nowy.
+    if (!(last === 'description' && t.kind === 'description')) block++;
+    last = t.kind;
+    if (t.voice && characters) {
+      state = rememberTalk(world, state, yield* characters.speak(world, state, t, input, block, signal));
       continue;
     }
-    const talk = applyTalk(world, state, yield* characters.speak(world, state, t, input, paragraph.block, signal));
-    // Teksty z akcji postaci („Pan Henryk wraca do roweru”) padają zaraz po jej słowach.
-    state = yield* tellTexts(world, talk.state, talk.texts, input, characters, paragraph, signal);
+    yield { type: 'text', block, kind: t.kind, text: t.text, source: 'autor', ...(t.speaker ? { speaker: t.speaker } : {}) };
+    if (t.speaker && isVoiced(world.npcs[t.speaker])) {
+      state = rememberTalk(world, state, { npc: t.speaker, player: input, said: spokenWords(t.text) });
+    }
   }
-  return state;
+  // Gra wróciła do punktu zapisu, więc rozmowy z tej tury nie było.
+  return turn.restored ? turn.state : state;
 }
 
 // ---------- Diagnostyka (play-cli --debug, log serwera): nie dla gracza ----------
@@ -133,12 +123,11 @@ export function describeResult(r: TurnResult): string[] {
   return lines;
 }
 
-/** Decyzje strażnika, akcje postaci, czasy i tokeny. Tekst dla gracza (`text`) daje null. */
+/** Decyzje strażnika, czasy i tokeny. Tekst dla gracza (`text`) daje null. */
 export function describeEvent(ev: ScreenEvent): string | null {
   switch (ev.type) {
     case 'rejected': return `[strażnik] odrzucone (próba ${ev.attempt}, ${ev.reason}: ${ev.detail}): ${ev.sentence}`;
     case 'fallback': return `[${ev.speaker}] tekst autorski: ${ev.why}`;
-    case 'intent': return `[${ev.npc}] akcja ${ev.intent}${ev.allowed ? '' : ': silnik odmówił'}`;
     case 'stats': return `[${ev.speaker} ${ev.firstTokenMs ?? '–'} ms do pierwszego słowa, ${ev.ms} ms całość, ${ev.promptTokens}+${ev.outputTokens} tok.]`;
     default: return null;
   }

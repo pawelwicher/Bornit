@@ -1,6 +1,6 @@
 // Gra w terminalu jako osobny proces, bez prawdziwej Ollamy: npm run play z poleceniami z potoku.
 // Atrapa Ollamy odpowiada na /api/tags i /api/generate: parserowi gotowymi komendami, a postaci
-// strumieniem JSON-a { akcja, mowa }. Sprawdzamy całą drogę: sprawdzenie modelu, rozgrzewanie,
+// strumieniem zwykłego tekstu. Sprawdzamy całą drogę: sprawdzenie modelu, rozgrzewanie,
 // prompty w ChatML, silnik, postacie ze strażnikiem, pamięć rozmowy i to, co widzi gracz.
 import { spawn } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
@@ -42,7 +42,7 @@ const ANSWERS: Record<string, object> = {
 };
 
 /** Odpowiedź atrapy postaci w wolnej rozmowie. */
-const CHARACTER_REPLY = { akcja: 'nic', mowa: 'Pod mostkiem siedział, synku, ale co łowił, nie wiem.' };
+const CHARACTER_REPLY = 'Pod mostkiem siedział, synku, ale co łowił, nie wiem.';
 
 interface FakeOllama { server: Server; url: string; prompts: string[]; characterPrompts: string[] }
 
@@ -57,10 +57,10 @@ function fakeOllama(models: string[]): Promise<FakeOllama> {
       const data = JSON.parse(body) as { prompt?: string; stream?: boolean; format?: object };
       if (data.prompt === undefined) return res.end(JSON.stringify({ done: true, done_reason: 'load' }));
       if (data.stream) {
-        // Postać: JSON { akcja, mowa } strumieniem, kawałek po kawałku.
+        // Postać: tekst strumieniem, kawałek po kawałku.
         characterPrompts.push(data.prompt);
         res.setHeader('content-type', 'application/x-ndjson');
-        for (const piece of JSON.stringify(CHARACTER_REPLY).match(/.{1,7}/gsu) ?? []) {
+        for (const piece of CHARACTER_REPLY.match(/.{1,7}/gsu) ?? []) {
           res.write(`${JSON.stringify({ response: piece, done: false })}\n`);
         }
         return res.end(`${JSON.stringify({ response: '', done: true, prompt_eval_count: 555, eval_count: 44 })}\n`);
@@ -120,7 +120,7 @@ describe('npm run play', () => {
     expect(r.stdout).toContain('— Pod mostkiem siedział, synku, ale co łowił, nie wiem.');
     const free = ollama.characterPrompts.at(-1) ?? '';
     expect(free).toContain('K. ma garaż w tej samej alei, numer 341, dwa rzędy dalej.');
-    expect(free).toMatch(/<\|im_start\|>user\nGracz mówi: porozmawiaj z henrykiem<\|im_end\|>\n<\|im_start\|>assistant\n\{"akcja":"nic","mowa":"A, sąsiad/);
+    expect(free).toMatch(/<\|im_start\|>user\nGracz mówi: porozmawiaj z henrykiem<\|im_end\|>\n<\|im_start\|>assistant\nA, sąsiad/);
     expect(free).toMatch(/Gracz mówi: a gdzie łowił ryby\?<\|im_end\|>\n<\|im_start\|>assistant\n<think><\/think>$/);
     // Pożegnanie rozumie szybki parser, a rozmowę kończy silnik tekstem autorskim.
     expect(r.stdout).toMatch(/\[parser szybki, bez Bielika\]\n\[silnik\] akcja pozegnaj/);

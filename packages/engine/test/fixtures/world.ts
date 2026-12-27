@@ -418,16 +418,6 @@ export function fixtureBundle(): ContentBundle {
           { id: 'paczka', text: 't.listonosz.fakt.paczka', revealWhen: ['flag:zna_paczke'] },
         ],
         farewell: 't.listonosz.idzie',
-        intents: [
-          {
-            id: 'koniec_rozmowy', description: 'kończy rozmowę i idzie dalej',
-            effects: [{ endTalk: true }, { text: 't.listonosz.idzie' }],
-          },
-          {
-            id: 'oddaj_paczke', description: 'oddaje graczowi paczkę', when: ['flag:zna_paczke', '!flag:paczka_oddana'],
-            effects: [{ setFlag: 'paczka_oddana' }, { moveItem: { item: 'paczka', to: 'inventory' } }, { text: 't.listonosz.oddaje' }],
-          },
-        ],
         fallbackText: 't.listonosz.mruczy',
         memory: { lastExchanges: 3 },
         topics: [
@@ -478,6 +468,10 @@ export function fixtureBundle(): ContentBundle {
       {
         id: 'burza', verb: 'czekaj', at: 'rynek',
         effects: [{ setFlag: 'burza' }, { text: 't.rynek.burza' }, { sound: 'grzmot' }, { shake: true }],
+      },
+      {
+        id: 'oddaj_paczke', verb: 'przeszukaj', object: 'listonosz', when: ['flag:zna_paczke', '!flag:paczka_oddana'],
+        effects: [{ setFlag: 'paczka_oddana' }, { moveItem: { item: 'paczka', to: 'inventory' } }, { text: 't.listonosz.oddaje' }],
       },
       { id: 'noc_w_ogrodzie', verb: 'czekaj', at: 'ogrod', effects: [{ card: 't.plansza.noc' }, { setFlag: 'dzwon' }] },
       { id: 'koniec', verb: 'czekaj', at: 'wzgorze', effects: [{ card: 't.plansza.koniec' }, { end: 'cisza' }] },

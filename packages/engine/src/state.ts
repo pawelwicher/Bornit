@@ -1,11 +1,10 @@
 // Stan gry. Zwykły JSON bez klas i funkcji, więc zapis gry to JSON.stringify.
 import { INVENTORY, type Id, type World } from './world.ts';
 
-/** Jedna wymiana w rozmowie: co powiedział gracz, co odpowiedziała postać i o jaką akcję poprosiła. */
+/** Jedna wymiana w rozmowie: co powiedział gracz i co odpowiedziała postać. */
 export interface Exchange {
   player: string;
   npc: string;
-  intent: Id;
 }
 
 /** Punkt zapisu: stan gry po turze, w której go ustawiono (bez poprzedniego punktu zapisu). */
@@ -15,7 +14,7 @@ export interface Checkpoint {
 }
 
 /** Wersja zapisu stanu. Zapis z inną wersją nie nadaje się do wczytania. */
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 export interface GameState {
   version: typeof STATE_VERSION;

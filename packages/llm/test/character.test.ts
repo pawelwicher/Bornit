@@ -1,16 +1,16 @@
 // Postać na atrapie strumienia Ollamy: listonosz ze świata testowego silnika.
 import { describe, expect, it } from 'vitest';
 import {
-  action, applyCommand, createInitialState, INVENTORY, loadWorld, type GameState, type TurnResult,
+  action, applyCommand, createInitialState, loadWorld, type GameState, type TurnResult,
 } from '@bornit/engine';
 import {
-  Characters, decodeJsonStringPrefix, OllamaClient, promptClock, SpeechJsonReader, tellTurn, type ScreenEvent,
+  Characters, OllamaClient, promptClock, tellTurn, type ScreenEvent,
 } from '@bornit/llm';
 import { fixtureBundle } from '../../engine/test/fixtures/world.ts';
 import { fakeOllama } from './fake-ollama.ts';
 
 const world = loadWorld(fixtureBundle());
-const CHARACTER = 'Jesteś {{imie}}. {{postac}}\nWiesz:\n{{wiedza}}\nAkcje:\n{{akcje}}\nMiejsce: {{miejsce}}. Widać: {{obiekty}}.\n'
+const CHARACTER = 'Jesteś {{imie}}. {{postac}}\nWiesz:\n{{wiedza}}\nMiejsce: {{miejsce}}. Widać: {{obiekty}}.\n'
   + '=== TURA ===\nGracz: {{polecenie}}';
 const PERSONAS = {
   'prompts/listonosz.sluzbowy.md': 'Listonosz w pracy.',
@@ -27,7 +27,6 @@ function onStreet(...flags: string[]): GameState {
 }
 
 const ask = (s: GameState) => applyCommand(world, s, action('zapytaj', { object: 'listonosz' }));
-const reply = (akcja: string, mowa: string) => JSON.stringify({ akcja, mowa });
 
 async function talk(turn: TurnResult, replies: (string | 'cisza' | 'brak')[], input = 'dzień dobry') {
   const ollama = fakeOllama(replies);
@@ -47,30 +46,26 @@ async function talk(turn: TurnResult, replies: (string | 'cisza' | 'brak')[], in
 
 describe('postać', () => {
   it('wolna rozmowa: postać mówi z tego, co wie, zdanie po zdaniu, a wymiana trafia do pamięci', async () => {
-    const r = await talk(ask(onStreet('zna_paczke')), [reply('nic', 'Paczka jest na piwnicę. Wydam ją lokatorowi.')]);
+    const r = await talk(ask(onStreet('zna_paczke')), ['Paczka jest na piwnicę. Wydam ją lokatorowi.']);
     expect(r.shown).toEqual(['bielik: — Paczka jest na piwnicę.', 'bielik: Wydam ją lokatorowi.']);
     expect(r.state.talk.memory['listonosz']).toEqual([
-      { player: 'dzień dobry', npc: 'Paczka jest na piwnicę. Wydam ją lokatorowi.', intent: 'nic' },
+      { player: 'dzień dobry', npc: 'Paczka jest na piwnicę. Wydam ją lokatorowi.' },
     ]);
     const prompt = r.prompts[0] ?? '';
     expect(prompt).toContain('Jesteś listonosz. Listonosz w pracy.');
     expect(prompt).toContain('Wiesz:\n- Listonosz roznosi pocztę na tej ulicy od dwudziestu lat.\n- Listonosz ma paczkę dla lokatora piwnicy.');
     expect(prompt).toContain('<|im_start|>user\nGracz: dzień dobry<|im_end|>');
     expect(prompt).toContain('Widać: nic szczególnego.');
-    expect(r.bodies[0]?.format).toEqual({
-      type: 'object',
-      properties: { akcja: { enum: ['nic', 'koniec_rozmowy', 'oddaj_paczke'] }, mowa: { type: 'string' } },
-      required: ['akcja', 'mowa'],
-    });
+    expect(r.bodies[0]?.format).toBeUndefined(); // zwykły tekst, bez schematu
   });
 
   it('etykieta z własną nazwą na początku („Listonosz: …”) znika, inny dwukropek zostaje', async () => {
     const s = onStreet('zna_paczke');
     s.talk = { with: 'listonosz', memory: {} };
-    const named = await talk(ask(s), [reply('nic', '— Listonosz: Roznoszę tu pocztę od lat.')], 'długo pan tu chodzi?');
+    const named = await talk(ask(s), ['— Listonosz: Roznoszę tu pocztę od lat.'], 'długo pan tu chodzi?');
     expect(named.shown).toEqual(['bielik: — Roznoszę tu pocztę od lat.']);
     expect(named.state.talk.memory['listonosz']?.[0]?.npc).toBe('Roznoszę tu pocztę od lat.');
-    const other = await talk(ask(s), [reply('nic', 'Słuchaj: roznoszę tu pocztę od lat.')], 'długo pan tu chodzi?');
+    const other = await talk(ask(s), ['Słuchaj: roznoszę tu pocztę od lat.'], 'długo pan tu chodzi?');
     expect(other.shown).toEqual(['bielik: — Słuchaj: roznoszę tu pocztę od lat.']);
   });
 
@@ -79,47 +74,27 @@ describe('postać', () => {
     expect(first.shown).toEqual(['autor: — Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.']);
     expect(first.prompts).toEqual([]);
     expect(first.state.talk.memory['listonosz']).toEqual([
-      { player: 'dzień dobry', npc: 'Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.', intent: 'nic' },
+      { player: 'dzień dobry', npc: 'Na piwnicę jest paczka, ale wydam ją tylko lokatorowi.' },
     ]);
-    const next = await talk(ask(first.state), [reply('nic', 'Mówiłem już, tylko lokatorowi.')], 'a mnie pan da?');
-    expect(next.prompts[0]).toContain('Gracz: dzień dobry<|im_end|>\n<|im_start|>assistant\n{"akcja":"nic","mowa":"Na piwnicę jest paczka, ale wydam ją tylko lokatorowi."}');
+    const next = await talk(ask(first.state), ['Mówiłem już, tylko lokatorowi.'], 'a mnie pan da?');
+    expect(next.prompts[0]).toContain('Gracz: dzień dobry<|im_end|>\n<|im_start|>assistant\nNa piwnicę jest paczka, ale wydam ją tylko lokatorowi.<|im_end|>');
     expect(next.state.talk.memory['listonosz']).toHaveLength(2);
   });
 
   it('poprzednie wymiany idą jako wcześniejsze tury', async () => {
     const s = onStreet('zna_paczke');
-    s.talk = { with: 'listonosz', memory: { listonosz: [{ player: 'skąd pan jest?', npc: 'Stąd.', intent: 'nic' }] } };
-    const r = await talk(ask(s), [reply('nic', 'Roznoszę tu pocztę od lat.')], 'długo pan tu chodzi?');
+    s.talk = { with: 'listonosz', memory: { listonosz: [{ player: 'skąd pan jest?', npc: 'Stąd.' }] } };
+    const r = await talk(ask(s), ['Roznoszę tu pocztę od lat.'], 'długo pan tu chodzi?');
     expect(r.shown).toEqual(['bielik: — Roznoszę tu pocztę od lat.']);
     const prompt = r.prompts[0] ?? '';
-    expect(prompt).toContain('<|im_start|>user\nGracz: skąd pan jest?<|im_end|>\n<|im_start|>assistant\n{"akcja":"nic","mowa":"Stąd."}<|im_end|>');
+    expect(prompt).toContain('<|im_start|>user\nGracz: skąd pan jest?<|im_end|>\n<|im_start|>assistant\nStąd.<|im_end|>');
     expect(prompt).toContain('<|im_start|>user\nGracz: długo pan tu chodzi?<|im_end|>');
     expect(r.state.talk.memory['listonosz']).toHaveLength(2);
   });
 
-  it('akcja postaci: silnik ją wykonuje, a jej skutek pada tekstem autorskim', async () => {
-    const s = onStreet('zna_paczke');
-    const r = await talk(ask(s), [reply('oddaj_paczke', 'Proszę, oto paczka.')], 'poproszę paczkę');
-    expect(r.events).toContainEqual({ type: 'intent', block: 0, npc: 'listonosz', intent: 'oddaj_paczke', allowed: true });
-    expect(r.shown).toEqual(['bielik: — Proszę, oto paczka.', 'autor: Listonosz wręcza ci paczkę.']);
-    expect(r.state.items['paczka']).toBe(INVENTORY);
-    expect(r.state.flags['paczka_oddana']).toBe(true);
-    expect(r.prompts).toHaveLength(1);
-  });
-
-  it('akcja, na którą silnik się nie zgadza: wypowiedź do kosza i tekst awaryjny', async () => {
-    const s = onStreet('zna_paczke', 'paczka_oddana');
-    const r = await talk(ask(s), [reply('oddaj_paczke', 'Proszę, oto druga paczka.')]);
-    expect(r.events).toContainEqual({ type: 'intent', block: 0, npc: 'listonosz', intent: 'oddaj_paczke', allowed: false });
-    expect(r.shown).toEqual(['autor: — Nie mam czasu, poczta czeka.']);
-    expect(r.state.items['paczka']).toBeNull();
-    expect(r.state.talk.memory['listonosz']).toEqual([{ player: 'dzień dobry', npc: 'Nie mam czasu, poczta czeka.', intent: 'nic' }]);
-    expect(r.prompts[0]).toContain('Listonosz po pracy.'); // druga faza po oddaniu paczki
-  });
-
   it('strażnik: postać mówi w pierwszej osobie, ale nie jak program; druga próba z uwagą', async () => {
     const s = onStreet('zna_paczke');
-    const r = await talk(ask(s), [reply('nic', 'Jestem modelem językowym.'), reply('nic', 'Nie wiem, nie mam czasu.')]);
+    const r = await talk(ask(s), ['Jestem modelem językowym.', 'Nie wiem, nie mam czasu.']);
     expect(r.events).toContainEqual(expect.objectContaining({ type: 'rejected', reason: 'poza_rola', detail: 'modelem językow' }));
     expect(r.prompts[1]).toContain('Uwaga: poprzednia odpowiedź wyszła z roli.');
     expect(r.shown).toEqual(['bielik: — Nie wiem, nie mam czasu.']);
@@ -161,24 +136,5 @@ describe('postać', () => {
     expect(promptClock(w, '1987-12-05T04:30')).toBe('sobota 05.12.1987, noc');
     // Świat bez tych tekstów: sama data.
     expect(promptClock(world, '1987-11-28T08:15')).toBe('28.11.1987');
-  });
-});
-
-describe('JSON ze strumienia', () => {
-  it('rozkodowuje napis do zamykającego cudzysłowu albo tak daleko, jak przyszedł', () => {
-    expect(decodeJsonStringPrefix('a\\"b\\nc\\u0105" , "x"')).toEqual({ text: 'a"b\ncą', done: true });
-    expect(decodeJsonStringPrefix('abc\\')).toEqual({ text: 'abc', done: false });
-    expect(decodeJsonStringPrefix('abc\\u01')).toEqual({ text: 'abc', done: false });
-  });
-
-  it('akcja jest znana dopiero, gdy przyszła cała; mowa rośnie z każdym kawałkiem', () => {
-    const r = new SpeechJsonReader();
-    r.push('{"akcja": "kon');
-    expect(r.intent).toBeNull();
-    r.push('iec_rozmowy", "mowa": "Do wi');
-    expect(r.intent).toBe('koniec_rozmowy');
-    expect(r.speech).toBe('Do wi');
-    r.push('dzenia!"}');
-    expect(r.speech).toBe('Do widzenia!');
   });
 });

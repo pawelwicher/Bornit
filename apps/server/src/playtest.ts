@@ -74,8 +74,6 @@ export interface PlaytestEntry {
   hint?: { id: Id; level: number };
   screen: ScreenBlock[];
   guard?: GuardTrace;
-  /** Akcje, o które poprosiły postacie, i decyzja silnika. */
-  intents?: { npc: Id; intent: Id; allowed: boolean }[];
   /** Czasy w ms: cała tura, pierwszy tekst na ekranie, parser. */
   ms: { total: number; first: number | null; parser: number | null };
   /** Temperatura i zakończenie po turze. */
@@ -179,7 +177,6 @@ export class TurnTrace {
   private first: number | null = null;
   private readonly screen: ScreenBlock[] = [];
   private readonly guard: GuardTrace = { rejected: [], fallbacks: [] };
-  private readonly intents: { npc: Id; intent: Id; allowed: boolean }[] = [];
   private readonly world: World;
   private readonly game: string;
   private readonly input: string | null;
@@ -216,9 +213,6 @@ export class TurnTrace {
         break;
       case 'fallback':
         this.guard.fallbacks.push({ why: ev.why, ...(ev.speaker ? { speaker: ev.speaker } : {}) });
-        break;
-      case 'intent':
-        this.intents.push({ npc: ev.npc, intent: ev.intent, allowed: ev.allowed });
         break;
       default:
         break;
@@ -257,7 +251,6 @@ export class TurnTrace {
       ...(hint ? { hint } : {}),
       screen: this.screen,
       ...(guarded ? { guard: this.guard } : {}),
-      ...(this.intents.length ? { intents: this.intents } : {}),
       ms: { total: Math.round(performance.now() - this.t0), first: this.first, parser: p?.ms !== undefined ? Math.round(p.ms) : null },
       heat: r?.state.temperature ?? this.before.temperature,
       ended: r?.state.ended ?? this.before.ended,

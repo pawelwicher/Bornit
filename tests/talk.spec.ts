@@ -15,7 +15,7 @@ const honest = labAfterK((s) => { s.flags['bornit_szczery'] = true; });
 
 /** Tura w grze: co widać na ekranie, stan z pamięcią rozmowy i prompty, które poszły do Bielika. */
 async function play(state: GameState, cmd: Command, input: string) {
-  const ollama = fakeOllama([JSON.stringify({ akcja: 'nic', mowa: 'Nie wiem, co ci powiedzieć.' })]);
+  const ollama = fakeOllama(['Nie wiem, co ci powiedzieć.']);
   const client = new OllamaClient({ url: 'http://ollama', model: 'bielik', keepAlive: '30m', numCtx: 4096, fetch: ollama.fetchFn });
   const characters = new Characters(client, {
     promptTemplate: readPrompt('postac'), personas: readNpcPrompts(world), firstTokenTimeoutMs: 1000, totalTimeoutMs: 5000,

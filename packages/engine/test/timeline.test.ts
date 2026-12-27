@@ -3,7 +3,7 @@
 // sztolnia z aparatem, chodnik, w którym przychodzi tąpnięcie, i zadymiona komora z górnikiem.
 import { describe, expect, it } from 'vitest';
 import {
-  action, applyCommand, applyTalk, checkCondition, createInitialState, heatDisplay, loadWorld, validateWorld,
+  action, applyCommand, checkCondition, createInitialState, heatDisplay, loadWorld, validateWorld,
   type Command, type ContentBundle, type GameState, type TurnResult,
 } from '@bornit/engine';
 import { fixtureBundle } from './fixtures/world.ts';
@@ -132,11 +132,6 @@ function mineBundle(): ContentBundle {
       effects: [{ text: 't.kop.dusisz_sie' }, { goto: 'chodnik' }], repeat: true,
     },
   ];
-  const postman = b.npcs.find((n) => n.id === 'listonosz')!;
-  postman.intents!.push(
-    { id: 'zapisz', description: 'zapisuje grę', effects: [{ checkpoint: 'u_listonosza' }] },
-    { id: 'cofnij', description: 'cofa grę', effects: [{ restore: true }] },
-  );
   b.texts.push({ name: 'kopalnia.md', content: MINE_TEXTS });
   return b;
 }
@@ -316,28 +311,6 @@ describe('postać idzie z graczem', () => {
     expect(rs[3]!.events).toContain('idzie_z_toba:-gornik');
     expect(last(rs).state.npcs['gornik']).toBe('chodnik');
     expect(last(rs).state.talk.with).toBeNull();
-  });
-});
-
-describe('punkty zapisu w akcjach postaci', () => {
-  const said = { npc: 'listonosz', player: 'zapisz', said: 'Zapisane.' };
-
-  it('akcja postaci może ustawić punkt zapisu; wymiana trafia do pamięci', () => {
-    const s = createInitialState(world);
-    const r = applyTalk(world, s, { ...said, intent: 'zapisz' });
-    expect(r.state.checkpoint?.id).toBe('u_listonosza');
-    expect(r.state.talk.memory['listonosz']).toHaveLength(1);
-    // W punkcie zapisu jest już ta wymiana? Nie: pamięć dochodzi po punkcie zapisu, jak po turze.
-    expect(r.state.checkpoint?.state.talk.memory['listonosz']).toBeUndefined();
-  });
-
-  it('po powrocie do punktu zapisu wymiany z tej tury nie ma w pamięci', () => {
-    const s = createInitialState(world);
-    const saved = applyTalk(world, s, { ...said, intent: 'zapisz' }).state;
-    saved.flags['zna_paczke'] = true;
-    const back = applyTalk(world, saved, { ...said, intent: 'cofnij' });
-    expect(back.state.flags['zna_paczke']).toBeUndefined();
-    expect(back.state.talk.memory['listonosz']).toBeUndefined();
   });
 });
 

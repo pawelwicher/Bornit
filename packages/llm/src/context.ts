@@ -1,10 +1,10 @@
 // Kontekst promptu postaci: tylko to, co silnik odsłonił w tej chwili.
 //
-// Postać dostaje prompt swojej fazy, fakty, które zna (npc.ts w silniku), akcje, o które może
-// poprosić, to, co widać wokół, i ostatnie wymiany. Nigdy rozwiązania, innych lokacji, ukrytych
-// przedmiotów ani przyszłych zdarzeń: wszystko pochodzi z buildScope, z wyniku tury i z danych postaci.
+// Postać dostaje prompt swojej fazy, fakty, które zna (npc.ts w silniku), to, co widać wokół,
+// i ostatnie wymiany. Nigdy rozwiązania, innych lokacji, ukrytych przedmiotów ani przyszłych
+// zdarzeń: wszystko pochodzi z buildScope, z wyniku tury i z danych postaci.
 import {
-  availableIntents, buildScope, fillPrices, formatClock, revealedFacts, uiList,
+  buildScope, fillPrices, formatClock, revealedFacts, uiList,
   type GameState, type Id, type World,
 } from '@bornit/engine';
 import type { ChatMessage } from './chatml.ts';
@@ -62,7 +62,7 @@ export interface CharacterInput {
 
 /**
  * Wiadomości dla postaci: zasady i wiedza, potem ostatnie wymiany jako wcześniejsze tury rozmowy
- * (gracz w `user`, postać w `assistant` jako ten sam JSON, którego oczekujemy), na końcu bieżąca tura.
+ * (gracz w `user`, postać w `assistant`), na końcu bieżąca tura.
  */
 export function characterMessages(c: CharacterInput): ChatMessage[] {
   const npc = c.world.npcs[c.npc];
@@ -70,21 +70,19 @@ export function characterMessages(c: CharacterInput): ChatMessage[] {
   const scope = buildScope(c.world, c.state);
   // Wiedza może podawać ceny ({cena:bornit}): postać zna zawsze bieżącą cenę po targu, nigdy minimum.
   const facts = revealedFacts(c.world, c.state, c.npc).map((f) => fillPrices(c.world, c.state, c.world.texts[f.text] ?? ''));
-  const intents = availableIntents(c.world, c.state, c.npc);
   const { system, turn } = splitCharacterTemplate(c.template);
   const values: Record<string, string> = {
     imie: npc.name,
     czas: promptClock(c.world, c.state.time),
     postac: c.persona.trim(),
     wiedza: facts.length ? facts.map((f) => `- ${f}`).join('\n') : '(nic szczególnego)',
-    akcje: intents.map((i) => `- ${i.id}: ${i.description}`).join('\n'),
     miejsce: scope.location.name,
     obiekty: list(scope.visible.filter((o) => o.id !== c.npc).map((o) => o.name), 'nic szczególnego'),
   };
   const turnFor = (input: string) => fill(turn, { ...values, polecenie: input.trim() || '(gracz podchodzi bez słowa)' });
   const history = (c.state.talk.memory[c.npc] ?? []).flatMap((ex): ChatMessage[] => [
     { role: 'user', content: turnFor(ex.player) },
-    { role: 'assistant', content: JSON.stringify({ akcja: ex.intent, mowa: ex.npc }) },
+    { role: 'assistant', content: ex.npc },
   ]);
   return [
     { role: 'system', content: fill(system, values) },

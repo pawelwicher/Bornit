@@ -52,7 +52,7 @@ describe('validateWorld', () => {
     ]);
   });
 
-  it('postacie: fazy, fakty, akcje, tekst awaryjny i pamięć', () => {
+  it('postacie: fazy, fakty, pożegnanie, tekst awaryjny i pamięć', () => {
     const b = fixtureBundle();
     const postman = b.npcs.find((n) => n.id === 'listonosz')!;
     delete postman.fallbackText;
@@ -60,21 +60,18 @@ describe('validateWorld', () => {
     postman.memory = { lastExchanges: 0 };
     postman.phases!.push({ id: 'sluzbowy', until: 'here:brama', prompt: ' ' });
     postman.facts!.push({ id: 'plotka', text: 't.nie_ma', revealWhen: ['flag:nikt_nie_ustawia'] });
-    postman.intents!.push({ id: 'nic', description: '', effects: [{ goto: 'ksiezyc' }] });
     b.npcs.find((n) => n.id === 'dozorca')!.facts = [{ id: 'brama', text: 't.brama.opis' }];
     expect(messages(b)).toEqual([
-      'warning: postać dozorca: postać bez faz nie mówi głosem Bielika, więc jej fakty i akcje nie są używane',
+      'warning: postać dozorca: postać bez faz nie mówi głosem Bielika, więc jej fakty nie są używane',
       'error: postać listonosz, faza sluzbowy: brak promptu',
       'error: postać listonosz, faza sluzbowy: warunek here:brama: here: nie wolno tu użyć, bo zależy od miejsca gracza',
       'error: postać listonosz: faza sluzbowy występuje dwa razy',
       'error: postać listonosz, fakt plotka: brak tekstu t.nie_ma',
-      'error: postać listonosz, akcja nic: akcja „nic” jest wbudowana, nie dopisuj jej',
-      'error: postać listonosz, akcja nic: brak opisu dla promptu postaci',
-      'error: postać listonosz, akcja nic: goto: nieznana lokacja ksiezyc',
       'error: postać listonosz: brak tekstu t.pa',
       'error: postać listonosz: memory.lastExchanges musi być liczbą całkowitą od 1',
       'error: postać listonosz: postać mówi głosem Bielika (ma fazy), więc potrzebuje fallbackText na wypadek, gdy Bielik zawiedzie',
       'error: postać listonosz, fakt plotka: flaga nikt_nie_ustawia jest sprawdzana, ale nic jej nie ustawia',
+      'warning: teksty: tekst t.listonosz.idzie nie jest nigdzie używany',
       'warning: teksty: tekst t.listonosz.mruczy nie jest nigdzie używany',
     ]);
   });

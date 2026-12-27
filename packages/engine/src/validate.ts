@@ -1,7 +1,6 @@
 // Spójność danych świata: czy wszystko, do czego dane się odwołują, istnieje.
 // Błędy (error) psują grę, ostrzeżenia (warning) to rzeczy podejrzane, np. nieużywany tekst.
 import { parseCondition } from './conditions.ts';
-import { NPC_IDLE } from './npc.ts';
 import { priceRefs, SYS, SYS_DEFAULT_PREFIX, SYSTEM_VERBS, TRADE, TRADE_VERBS } from './rules.ts';
 import { SCENE_PATH_RE } from './scenes.ts';
 import { isGameTime, isTimeSpec } from './state.ts';
@@ -247,7 +246,7 @@ export function validateWorld(world: World): Issue[] {
         seen.add(id);
       }
     };
-    // Fazy, fakty i akcje nie mogą zależeć od miejsca gracza (here:), bo postać jest jedna w całej grze.
+    // Fazy i fakty nie mogą zależeć od miejsca gracza (here:), bo postać jest jedna w całej grze.
     for (const p of npc.phases) {
       checkId(`${where}, faza ${p.id}`, p.id);
       if (!p.prompt.trim()) error(`${where}, faza ${p.id}`, 'brak promptu');
@@ -260,23 +259,14 @@ export function validateWorld(world: World): Issue[] {
       checkConditions(`${where}, fakt ${f.id}`, f.revealWhen, false);
     }
     unique('fakt', npc.facts.map((f) => f.id));
-    for (const i of npc.intents) {
-      const w = `${where}, akcja ${i.id}`;
-      checkId(w, i.id);
-      if (i.id === NPC_IDLE) error(w, `akcja „${NPC_IDLE}” jest wbudowana, nie dopisuj jej`);
-      if (!i.description.trim()) error(w, 'brak opisu dla promptu postaci');
-      checkConditions(w, i.when, false);
-      for (const e of i.effects) checkEffect(w, e);
-    }
-    unique('akcja', npc.intents.map((i) => i.id));
     checkTextRef(where, npc.fallbackText);
     if (npc.farewell !== null) checkText(where, npc.farewell);
     if (!Number.isInteger(npc.memory) || npc.memory < 1) error(where, 'memory.lastExchanges musi być liczbą całkowitą od 1');
     if (npc.phases.length > 0 && npc.fallbackText === null) {
       error(where, 'postać mówi głosem Bielika (ma fazy), więc potrzebuje fallbackText na wypadek, gdy Bielik zawiedzie');
     }
-    if (npc.phases.length === 0 && (npc.facts.length > 0 || npc.intents.length > 0)) {
-      warn(where, 'postać bez faz nie mówi głosem Bielika, więc jej fakty i akcje nie są używane');
+    if (npc.phases.length === 0 && npc.facts.length > 0) {
+      warn(where, 'postać bez faz nie mówi głosem Bielika, więc jej fakty nie są używane');
     }
     for (const t of npc.topics) {
       checkId(`${where}, temat ${t.id}`, t.id);

@@ -214,15 +214,6 @@ export interface NpcTopicDef {
   when?: Condition[];
 }
 
-/** Akcja, o którą postać może poprosić silnik. Silnik sprawdza warunki i dopiero wtedy wykonuje efekty. */
-export interface NpcIntentDef {
-  id: Id;
-  /** Opis dla promptu postaci: kiedy wybrać tę akcję. */
-  description: string;
-  when?: Condition[];
-  effects: Effect[];
-}
-
 export interface NpcDef {
   id: Id;
   name: string;
@@ -233,8 +224,6 @@ export interface NpcDef {
   /** Fazy osobowości. Postać bez faz nie mówi głosem Bielika: jej wypowiedzi idą dosłownie. */
   phases?: NpcPhaseDef[];
   facts?: NpcFactDef[];
-  /** Akcje postaci poza `nic`, która jest zawsze dostępna. */
-  intents?: NpcIntentDef[];
   /**
    * Wypowiedź, gdy postać nie może odpowiedzieć sama (Bielik zawiódł, strażnik odrzucił, brak Ollamy).
    * Może mieć warianty, np. inną, gdy gracz już zna fakt z rozmowy.
@@ -427,13 +416,6 @@ export interface NpcFact {
   revealWhen: Condition[];
 }
 
-export interface NpcIntent {
-  id: Id;
-  description: string;
-  when: Condition[];
-  effects: Effect[];
-}
-
 export interface Npc {
   id: Id;
   name: string;
@@ -443,7 +425,6 @@ export interface Npc {
   hereText: TextRef | null;
   phases: NpcPhase[];
   facts: NpcFact[];
-  intents: NpcIntent[];
   fallbackText: TextRef | null;
   farewell: TextKey | null;
   /** Ile ostatnich wymian postać pamięta. */

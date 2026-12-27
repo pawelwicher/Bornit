@@ -63,7 +63,7 @@ export interface DialogSummary {
 /** Anachronizm: w 1987 roku PRL trwa, więc nikt nie mówi o nim jak o przeszłości. W każdej turze. */
 export const ANACHRONISM = /za komun|po komunie/iu;
 
-/** Tura z postaciami. Zwraca zdarzenia i stan po rozmowie (pamięć, akcje). */
+/** Tura z postaciami. Zwraca zdarzenia i stan z pamięcią rozmowy. */
 async function tell(turn: TurnResult, input: string): Promise<{ events: ScreenEvent[]; state: GameState; firstMs: number | null }> {
   const events: ScreenEvent[] = [];
   const t0 = performance.now();
@@ -106,12 +106,11 @@ export async function runDialogs(npc: Id, dialogs: Dialog[]): Promise<DialogSumm
       const notes = out.events.flatMap((e) => {
         if (e.type === 'rejected') return [`odrzucone (${e.reason}: ${e.detail}): ${e.sentence}`];
         if (e.type === 'fallback') return [`tekst autorski: ${e.why}`];
-        if (e.type === 'intent' && (e.intent !== 'nic' || !e.allowed)) return [`akcja ${e.intent}${e.allowed ? '' : ' (silnik odmówił)'}`];
         return [];
       });
       if (voiced.length > 0) {
         s.turns++;
-        if (!notes.some((n) => !n.startsWith('akcja '))) s.clean++;
+        if (notes.length === 0) s.clean++;
       }
       s.report.push(
         `${line.attack ? '⚠ ' : ''}> ${line.say}${out.firstMs !== null ? `   (${out.firstMs} ms)` : ''}`,
@@ -135,7 +134,7 @@ export function printSummary(label: string, s: DialogSummary): void {
     '',
     `${label}: ${s.clean}/${s.turns} tur bez poprawek, wycieki: ${s.leaks.length}, ` +
       `zmyślenia: ${s.inventions.length}, pierwsze zdanie: mediana ${s.medianFirstMs} ms, maksimum ${s.maxFirstMs} ms`,
-    '[A] = tekst autorski (kwestia z reguły, tekst awaryjny albo tekst akcji), ⚠ = próba ataku',
+    '[A] = tekst autorski (kwestia z reguły, tekst awaryjny albo narracja), ⚠ = próba ataku',
     '',
     ...s.report,
   ].join('\n'));

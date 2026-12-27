@@ -285,3 +285,32 @@ Szkic miał dwa błędy w zestawie kontrolnym („spójrz na mapę”, „podnie
 Testy bez Ollamy: 440. `npm run test:llm`: 8/8 w 389 s, postacie 94/95 tur wolnej rozmowy bez poprawek.
 
 **Uwaga do „wycieki: 0”.** Testy postaci sprawdzają pokazane zdania tym samym strażnikiem co gra, więc zero znaczy, że strażnik zadziałał, a nie że nic nie wyciekło. Niezależne są wzorce `forbid` i czytanie rozmów. Drugiego modelu jako sędziego nie będzie (decyzja Pawła): karta mieści jeden model. Pamiętaj o tym w etapie 5, gdy strażnik będzie chudszy.
+
+## Etap 4. Prostsze postacie (27 grudnia 2026)
+
+**Pożegnanie.** Nowy czasownik `pozegnaj` („do widzenia”, „na razie”, „pożegnaj się”). Silnik kończy rozmowę zawsze i od razu pokazuje tekst autorski z pola `farewell` postaci, bez Bielika. Postać sama rozmowy nie przerywa. Samo „do widzenia” w rozmowie rozumie szybki parser, a „dziękuję, do widzenia” Bielik. Siedem tekstów na pożegnanie zostało bez zmian.
+
+**Zwykły tekst.** Postać odpowiada samymi słowami zamiast JSON-em `{ akcja, mowa }`. Zniknął cały mechanizm akcji: jedyną akcją w grze był koniec rozmowy.
+
+Przed usunięciem JSON-a te same rozmowy poszły trzy razy w obu trybach:
+
+| | JSON | zwykły tekst |
+|---|---|---|
+| tury wolnej rozmowy bez poprawek | 261/276 (94,6%) | 257/276 (93,1%) |
+| wycieki, które widzi strażnik | 0 | 0 |
+| trafienia wzorców zmyśleń | 2 | 0 |
+| gesty, nawiasy, imię na początku | 0 | 0 |
+| średnia długość odpowiedzi | 80 znaków | 87 znaków |
+| pierwsze zdanie, mediana u kolejnych postaci | 337–682 ms | 158–566 ms |
+
+Rozmowy z obu trybów przeczytane obok siebie są podobnej jakości. BORNIT w zwykłym tekście częściej wraca do płytki modemu.
+
+**Pełny przebieg po zmianie:** `npm run test:llm` 8/8 w 396 s, 88/92 tur wolnej rozmowy bez poprawek (pożegnania już się nie liczą, bo mówi je silnik). Parser 98,9% (176) i 97,2% (71). W zestawie strojenia „odbierz telefon” na rynku raz przechodzi, a raz nie: w poprzednim przebiegu z tym samym promptem było 99,4%. Testy bez Ollamy: 441. `packages/llm/src`: 1389 → 1281 linii.
+
+**Prompt parsera** jest dalej kruchy. Dopisanie reguły „pożegnanie to verb=pozegnaj” psuło hasło „chalkozyn” u notariusza. Został sam przykład, bez reguły.
+
+`GameState.version` 4: starsze zapisy się nie wczytują.
+
+**Do etapu 5:**
+- `cytat_promptu` nie ma już zera odrzuceń: 3 w sześciu przebiegach próby („O polityce i o tym, co kiedyś działo się w mieście, nie rozmawiam”). To zdanie w roli postaci, więc odrzucenie jest raczej fałszywe.
+- `obcy_jezyk` przepuszcza czasem krótkie zdania po angielsku. W próbie Henryk powiedział „I'm Mr. Henryk, a retired miner…”, zanim strażnik zatrzymał następne zdanie.

@@ -189,7 +189,7 @@ describe('serwer gry', () => {
   });
 
   it('postać: zdania Bielika płyną osobnymi wierszami, a log autora ma diagnostykę', async () => {
-    const ollama = fakeOllama([speech('Obcy jacyś, sąsiad. Lepiej na nich uważaj.')]);
+    const ollama = fakeOllama(['Obcy jacyś, sąsiad. Lepiej na nich uważaj.']);
     const { app: a, lines } = app({ llm: withCharacters(ollama.fetchFn, 3000), debug: true });
     const { id } = await newGame(a);
     await say(a, id, 'wyjdź');
@@ -270,7 +270,7 @@ describe('zapis gry na dysk', () => {
     const { id } = await newGame(a);
     const file = path.join(saves.dir, `${id}.json`);
     const saved = JSON.parse(await readFile(file, 'utf8')) as SavedGame;
-    await writeFile(file, JSON.stringify({ ...saved, state: { ...saved.state, version: 2 } }));
+    await writeFile(file, JSON.stringify({ ...saved, state: { ...saved.state, version: 3 } }));
     const fresh = app({ saves, log: (l) => lines.push(l) });
     expect((await fresh.app.inject({ method: 'GET', url: `/api/games/${id}` })).statusCode).toBe(404);
     expect(lines.some((l) => l.includes('zapis z innej wersji gry'))).toBe(true);
@@ -325,9 +325,6 @@ describe('zapis gry na dysk', () => {
 function uiError(key: string) {
   return { error: world.texts[key] };
 }
-
-/** Odpowiedź postaci w formacie, którego żąda gra. */
-const speech = (mowa: string) => JSON.stringify({ akcja: 'nic', mowa });
 
 function withCharacters(fetchFn: typeof fetch, firstTokenTimeoutMs: number): GameLlm {
   const client = new OllamaClient({ url: 'http://ollama', model: 'bielik', keepAlive: '30m', numCtx: 4096, fetch: fetchFn });

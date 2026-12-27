@@ -10,10 +10,9 @@ describe('loadWorld', () => {
     expect(w.items['brama']).toMatchObject({ acc: 'bramę', portable: false, visibleWhen: [], readText: null });
     expect(w.items['klucz']?.acc).toBe('klucz');
     expect(w.locations['ogrod']).toMatchObject({ aliases: [], scene: null, objects: [], npcs: [], scriptOnly: false });
-    expect(w.npcs['dozorca']).toMatchObject({ phases: [], facts: [], intents: [], fallbackText: null, memory: 8 });
+    expect(w.npcs['dozorca']).toMatchObject({ phases: [], facts: [], fallbackText: null, farewell: null, memory: 8 });
     expect(w.npcs['listonosz']?.phases[1]).toEqual({ id: 'po_sluzbie', until: null, prompt: 'prompts/listonosz.po_sluzbie.md' });
     expect(w.npcs['listonosz']?.facts[0]).toEqual({ id: 'rejon', text: 't.listonosz.fakt.rejon', revealWhen: [] });
-    expect(w.npcs['listonosz']?.intents[0]?.when).toEqual([]);
     expect(w.npcs['listonosz']?.memory).toBe(3);
     expect(w.locations['piwnica']?.exits['wyjdz']).toEqual({ to: 'podworze' });
     expect(w.texts['t.piwnica.opis']).toBe('Ciemna piwnica. Pachnie kartoflami.');
@@ -24,8 +23,8 @@ describe('loadWorld', () => {
     expect(w.rules.map((r) => [r.id, r.specificity, r.order])).toEqual([
       ['otworz_skrzynie', 1, 0], ['otworz_brame', 1, 1], ['wez_list', 1, 2], ['zapytaj_dozorce', 1, 3],
       ['listonosz_o_paczce', 1, 4], ['listonosz_o_zakupach', 2, 5], ['listonosz_o_pogodzie', 2, 6], ['haslo', 1, 7],
-      ['burza', 1, 8], ['noc_w_ogrodzie', 1, 9], ['koniec', 1, 10], ['przeczytaj_gazete', 1, 11], ['lampa_do_gazety', 2, 12],
-      ['wejdz_do_skrzyni', 1, 13],
+      ['burza', 1, 8], ['oddaj_paczke', 1, 9], ['noc_w_ogrodzie', 1, 10], ['koniec', 1, 11], ['przeczytaj_gazete', 1, 12],
+      ['lampa_do_gazety', 2, 13], ['wejdz_do_skrzyni', 1, 14],
     ]);
     expect(w.rules[0]?.verbs).toEqual(['otworz', 'przeszukaj']);
   });
@@ -53,7 +52,7 @@ describe('stan gry', () => {
   it('stan początkowy rozkłada przedmioty i postacie według lokacji', () => {
     const s = createInitialState(loadWorld(fixtureBundle()));
     expect(s).toEqual({
-      version: 3,
+      version: 4,
       location: 'piwnica',
       turn: 0,
       time: '2000-01-01T23:58',

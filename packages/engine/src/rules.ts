@@ -349,7 +349,7 @@ function restore(world: World, state: GameState, out: TurnOutput): void {
   describeLocation(world, state, out);
 }
 
-/** Na końcu tury (także po akcji postaci): punkt zapisu z efektu `checkpoint`, chyba że gra właśnie wróciła do poprzedniego. */
+/** Na końcu tury: punkt zapisu z efektu `checkpoint`, chyba że gra właśnie wróciła do poprzedniego. */
 export function commitCheckpoint(state: GameState, out: TurnOutput): void {
   if (out.checkpoint === null || out.restored) return;
   takeCheckpoint(state, out.checkpoint);

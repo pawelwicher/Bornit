@@ -41,7 +41,7 @@ function showResult(world: World, r: TurnResult): void {
   }
 }
 
-/** Gra turę i pokazuje ją. Zwraca stan gry po rozmowie z postacią (pamięć, akcje postaci). */
+/** Gra turę i pokazuje ją. Zwraca stan gry po turze, z pamięcią rozmowy. */
 async function show(world: World, state: GameState, input: string | null, llm: GameLlm): Promise<GameState> {
   const flow = new TextFlow((s) => process.stdout.write(s), paint);
   let result: TurnResult | null = null;
