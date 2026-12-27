@@ -8,8 +8,8 @@ Bielik (prompts/tajniak.md), a kwestie z reguł padają dosłownie. Wiedza tajni
 -->
 
 ## t.park_jesionowy.opis
-Park Jesionowy: wysokie jesiony, alejki zasypane liśćmi, ławki z łuszczącą się farbą.
-W dzień spacerują tu matki z wózkami.
+W dzień Park Jesionowy należy do matek z wózkami. Koła grzęzną w liściach na alejkach, a z ławek
+pod wysokimi jesionami łuszczy się farba.
 
 ## t.park_jesionowy.opis_wieczor
 Park Jesionowy po zmroku. Latarnie świecą co trzecia, między jesionami ciemno, liście szeleszczą

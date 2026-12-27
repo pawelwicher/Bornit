@@ -25,14 +25,14 @@ Pod mostkiem, na belce, stoi blaszana puszka.
 Blaszana puszka po herbacie, przywiązana drutem do belki. Pokrywka mocno zaciśnięta.
 
 ## t.puszka.otwarta
-Puszka po herbacie z otwartą pokrywką, przywiązana drutem do belki.
+Blaszana puszka po herbacie. Odwinięty drut zwisa z belki, a pokrywka leży obok.
 
 ## t.puszka.otwierasz
 Odwijasz drut i podważasz pokrywkę. W środku, owinięta w folię, leży płytka drukowana.
 Na naklejce ręką K.: „MODEM”.
 
 ## t.puszka.juz_otwarta
-Puszka jest już otwarta.
+Drugi raz nie trzeba. Pokrywka leży obok puszki.
 
 ## t.puszka.zostaje
 Puszkę zostawiasz tam, gdzie była. Pusta na nic się nie przyda.

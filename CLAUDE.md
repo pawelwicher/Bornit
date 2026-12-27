@@ -71,7 +71,7 @@ Fakty, na których opiera się gra, ze źródłami:
 ## Stan projektu (27 grudnia 2026)
 
 - **Zrobione:** cała gra od garażu do dedykacji (akt I, akt II, epilog, trzy zakończenia, grafika, dźwięk, przeglądarka, narzędzia do testów z ludźmi) i uproszczenie warstwy LLM. 27 grudnia przeszła w Chrome na prawdziwym Bieliku do wszystkich trzech zakończeń, razem z „nową grą”, a błędy z tego przejścia są poprawione i mają testy. Przebieg prac jest w historii gita.
-- **Jakość:** 557 testów bez Ollamy. Na prawdziwym Bieliku: parser 98,9% (190 poleceń) i 97,3% (74), mediana 1,25 s; argumenty przeciw BORNIT-owi 19/20 i 15/16, fałszywych 0/54. Postacie: co najmniej 85% tur wolnej rozmowy bez poprawek strażnika (Zenek i Henryk po 96% w dziewięciu przebiegach). Jeden przebieg postaci niewiele mówi, więc po zmianie promptu albo strażnika puść jej test kilka razy.
+- **Jakość:** 558 testów bez Ollamy. Na prawdziwym Bieliku: parser 98,9% (190 poleceń) i 97,3% (74), mediana 1,25 s; argumenty przeciw BORNIT-owi 19/20 i 15/16, fałszywych 0/54. Postacie: co najmniej 85% tur wolnej rozmowy bez poprawek strażnika (Zenek i Henryk po 96% w dziewięciu przebiegach). Jeden przebieg postaci niewiele mówi, więc po zmianie promptu albo strażnika puść jej test kilka razy.
 
 **Znane ograniczenia:**
 
@@ -87,12 +87,7 @@ Fakty, na których opiera się gra, ze źródłami:
 
 **Do zrobienia przed publikacją:**
 
-- Teksty-szkice do poprawek Pawła, nie przepisuj ich sam: `t.sys.pozegnaj.*`, `t.terminal.wykret_*`, `t.terminal.przyznaje` i teksty brzmiące jak notatka (lista niżej).
+- Teksty-szkice do poprawek Pawła, nie przepisuj ich sam: `t.sys.pozegnaj.*`, `t.terminal.wykret_*` i `t.terminal.przyznaje`.
 - Przejrzenie `tests/guard.jsonl` i odsłuch dźwięku (`http://localhost:4200/#dzwieki`) przez Pawła.
 - Testy z ludźmi (`npm run dev:playtest`), ceny do sprawdzenia, konsultacja dedykacji z Muzeum Historycznym w Lubinie.
 - Pomysły odłożone: blef przed tajniakiem, dedukcja własnymi słowami, podanie o przepustkę, reakcje na nietypowe działania.
-
-**Teksty, które brzmią jak notatka** (do decyzji Pawła):
-
-- Opisy, które wyliczają wyjścia i rzeczy: `t.hala_z_kolumnami.*`, `t.hala_srodek.*`, `t.hala_gorna.opis`, `t.hala_slepa.opis`, `t.przed_pracownia.opis`, `t.korytarz_z_rurami.opis`, `t.stacja_przy_windzie.opis_ciemno`, `t.laboratorium.opis_cisza`, `t.rozdzielnia.opis`, `t.gniazdo.opis`, `t.brama_kopalni.opis`, `t.park_jesionowy.opis`. W kopalni kierunki są potrzebne, więc chodzi o styl.
-- Suche komunikaty o stanie: `t.wylacznik_gniazda.wlaczony` i `.juz`, `t.dzwignia.opis_dol` i `.juz`, `t.drzwi_pracowni.juz_otwarte`, `t.puszka.otwarta` i `.juz_otwarta`, `t.przepustka_k.juz_schowana`, `t.szafka_operatora.otwarta`, `t.szafa_z_wydrukami.otwarta`, `t.rumowisko.tutaj_odgarniete`, `t.krata.*`, `t.aparat.pusty`, `t.latarka.opis_z_bateriami`, `t.telefon.tu_nie_ma`, `t.dyspozytor.przez_telefon`, `t.k.tutaj_z_toba`.

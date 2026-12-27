@@ -1,8 +1,8 @@
 # Brama kopalni i winda, piątek po 22:10 (szkic)
 
 ## t.brama_kopalni.opis
-Brama kopalni pod jedną latarnią. Biało-czerwony szlaban, obok budka strażnika, a w ścianie
-cechowni oświetlone okienko lampiarni. Za placem stoi wieża szybu. Do windy idzie się przez bramę.
+Jedna latarnia oświetla bramę kopalni: biało-czerwony szlaban i budkę strażnika. W ścianie budynku
+obok świeci okienko lampiarni. Za bramą, po drugiej stronie placu, czernieje wieża szybu. Tam jest winda.
 
 <!-- Wyjście do windy bez pokazanej przepustki albo bez lampy. Tekst nie mówi, czego z dwóch brakuje. -->
 ## t.brama_kopalni.stoj

@@ -697,7 +697,7 @@ const LAB: Step[] = [
       expect(r.state.flags['k_powiedzial']).toBe(true);
     },
   },
-  { say: 'wyjdź', cmd: go('wyjdz'), check: (r) => expect(all(r)).toContain('Obok ciebie stoi K.') },
+  { say: 'wyjdź', cmd: go('wyjdz'), check: (r) => expect(all(r)).toContain('K. nie odstępuje cię na krok') },
   {
     say: 'idź do archiwum', cmd: go('archiwum'),
     check: (r) => {
@@ -741,8 +741,8 @@ const CLIMB: Step = {
     expect(r.hud.heat).toBeNull();
     expect(r.texts.at(-1)).toMatchObject({ kind: 'card', text: expect.stringContaining('Koniec aktu II') });
     expect(r.texts.some((t) => t.voice)).toBe(false);
-    // K. wychodzi z przedziału raz, bez dodatkowego „Obok ciebie stoi K.”.
-    expect(all(r)).not.toContain('Obok ciebie stoi K.');
+    // K. wychodzi z przedziału raz, bez dodatkowego „K. nie odstępuje cię na krok”.
+    expect(all(r)).not.toContain('K. nie odstępuje cię na krok');
     expect(all(r).split('wychodzi K.').length).toBeLessThanOrEqual(2);
   },
 };
@@ -807,7 +807,7 @@ const LOADER: Step[] = [
     check: (r) => {
       expect(r.location.id).toBe('korytarz_z_rurami');
       expect(r.state.flags['droga_zasypana']).toBeUndefined();
-      expect(all(r)).toContain('Przejście do stacji przy windzie jest wolne.');
+      expect(all(r)).toContain('Droga do stacji przy windzie jest znowu wolna.');
     },
   },
   { say: 'idź do stacji przy windzie', cmd: go('stacja_przy_windzie') },
@@ -1086,6 +1086,22 @@ describe('akt II: ślepe uliczki i czas', () => {
       },
     ], smoke.at(-1)!.state);
     expect(held(state)).toContain('aparat');
+  });
+
+  it('po zalaniu gniazda gra nie mówi, że prąd płynie', async () => {
+    const start = createInitialState(world);
+    start.location = 'rozdzielnia';
+    start.flags = { ...start.flags, tapniecie: true, zasilanie_gniazda_odciete: true, gniazdo_zalane: true };
+    await play([
+      {
+        say: 'włącz zasilanie gniazda', cmd: action('wlacz', { object: 'wylacznik_gniazda' }),
+        check: (r) => {
+          expect(all(r)).toContain('Gniazdo stoi pod wodą');
+          expect(all(r)).not.toContain('prąd płynie');
+          expect(r.state.flags['zasilanie_gniazda_odciete']).toBe(true);
+        },
+      },
+    ], start);
   });
 
   it('zawór bez odcięcia prądu nie puszcza, a płytka bez prądu nie wchodzi', async () => {

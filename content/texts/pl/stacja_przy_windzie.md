@@ -7,8 +7,9 @@ w przedział obok szybu windy. W głąb kopalni prowadzi korytarz z rurami.
 
 ## t.stacja_przy_windzie.opis_ciemno
 Stacja przy windzie w świetle twojej lampy. Jarzeniówki zgasły, a z szybu windy ciągnie gorące powietrze.
-Szafka, telefon, mapa i tablica są na swoich miejscach. Krata przedziału drabinowego zwisa wygięta
-na jednym zawiasie. W głąb kopalni prowadzi korytarz z rurami.
+Promień wyławia po kolei szafkę, telefon, mapę i mosiężną tablicę, wszystko na swoich miejscach.
+Tylko krata przedziału drabinowego zwisa wygięta na jednym zawiasie. W głąb kopalni prowadzi korytarz
+z rurami.
 
 ## t.aparat.tutaj
 Za szybą szafki wiszą rzędem aparaty do oddychania.
@@ -21,7 +22,8 @@ działania 15 min”.
 Aparat ucieczkowy. Pochłaniacz jest ciepły i ciężej się przez niego oddycha: część powietrza już zużyłeś.
 
 ## t.aparat.pusty
-Aparat ucieczkowy z wyczerpanym pochłaniaczem. Przez taki nie da się już oddychać.
+Aparat ucieczkowy z wyczerpanym pochłaniaczem. Teraz to tylko blacha i guma: oddychać się przez niego
+nie da.
 
 ## t.aparat.bierzesz
 Zdejmujesz z haczyka aparat ucieczkowy i przewieszasz go przez ramię. Na naklejce: „Czas ochronnego
@@ -59,17 +61,18 @@ młotki, znak górników.
 SZCZĘŚĆ BOŻE.”
 
 ## t.krata.opis
-Stalowa krata zamknięta na kłódkę. Za nią wąski przedział z drabiną, która znika w ciemności,
-w górę i w dół.
+Stalowa krata, a na niej kłódka wielka jak pięść. Za prętami widać wąski przedział i drabinę,
+która w górze i w dole ginie w ciemności.
 
 ## t.krata.zamknieta
-Krata jest zamknięta na kłódkę. Przez pręty widać tylko drabinę.
+Krata jest zamknięta na kłódkę i ani drgnie. Przez pręty widać tylko drabinę.
 
 ## t.krata.wygieta
-Krata zwisa na jednym zawiasie. Wstrząs wyrwał kłódkę razem ze skoblem. Przejście do drabiny jest wolne.
+Krata zwisa na jednym zawiasie. Wstrząs wyrwał kłódkę razem ze skoblem i nic już nie broni drogi
+do drabiny.
 
 ## t.krata.otwarta
-Krata i tak wisi na jednym zawiasie. Przejście do drabiny jest wolne.
+Nie ma już czego otwierać. Krata wisi na jednym zawiasie, a za nią czeka drabina.
 
 ## t.szyb_windy.opis
 Szyb windy. Klatka odjechała na górę, w ciemności kołyszą się tylko liny.
@@ -96,7 +99,7 @@ Trzask. Dyspozytor odłożył słuchawkę.
 Trzask i cisza. Głos się rozłączył.
 
 ## t.telefon.tu_nie_ma
-Tu nie ma telefonu. Telefony kopalniane wiszą tylko w niektórych miejscach.
+Tu nie ma telefonu. Telefony kopalniane wiszą tylko gdzieniegdzie, w żeliwnych skrzynkach.
 
 ## t.telefon.dzwoni_daleko
 Gdzieś w głębi kopalni dzwoni telefon. Dzwoni długo i uparcie.
@@ -128,7 +131,7 @@ w kartotece. Bez numeru nic nie mówisz i nikogo nie wzywasz.
 Jest Barbórka, więc na dole została tylko obsada awaryjna, a w dyspozytorni siedzisz sam.
 
 ## t.dyspozytor.przez_telefon
-Przez telefon niczego mu nie pokażesz. Dyspozytor czeka na numer.
+Przez słuchawkę dyspozytor niczego nie zobaczy. Czeka, aż podasz numer.
 
 ## t.dyspozytor.zablokowana
 — Zero czterysta siedemnaście... — W słuchawce szelest kartek. — To przepustka z Pracowni siódmej.

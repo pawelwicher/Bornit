@@ -59,7 +59,7 @@ Z półki, spomiędzy kartonów, wystaje latarka.
 Płaska latarka na dwie baterie. Pojemnik na baterie jest pusty.
 
 ## t.latarka.opis_z_bateriami
-Płaska latarka na dwie baterie. Baterie są w środku, żarówka świeci.
+Płaska latarka, a w niej dwie baterie. Wystarczy pstryknąć.
 
 ## t.latarka.opis_z_przepustka
 Płaska latarka na dwie baterie. Baterii brak, za to w pojemniku siedzi złożona przepustka K.

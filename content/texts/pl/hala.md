@@ -8,8 +8,8 @@ sypie się strop. Potem zapada cisza. Wentylacja przestała szumieć. Stoisz w p
 własnej lampy.
 
 ## t.korytarz_z_rurami.opis
-Długi korytarz. Pod stropem biegną grube rury, na ścianach wiszą zgaszone lampy. Dalej korytarz
-prowadzi do hali.
+Długi korytarz. Pod stropem ciągną się grube rury, a lampy na ścianach zgasły i odbijają już tylko
+twoje światło. W głębi zaczyna się hala.
 
 ## t.korytarz_z_rurami.zasypane
 Tam, gdzie była droga do windy, leży rumowisko aż pod strop. Tędy nie przejdziesz.
@@ -21,8 +21,8 @@ Za tobą, w stronę windy, korytarz zasypało rumowisko: skały, pogięte rury i
 W stronę windy korytarz znowu zasypało rumowisko. Spod skał wystaje łyżka ładowarki.
 
 ## t.rumowisko.tutaj_odgarniete
-Rumowisko w stronę windy jest odgarnięte pod ścianę, a obok stoi ładowarka z opuszczoną łyżką.
-Przejście do stacji przy windzie jest wolne.
+Droga do stacji przy windzie jest znowu wolna. Skały leżą zepchnięte pod ścianę, a obok stoi ładowarka
+z opuszczoną łyżką.
 
 ## t.rumowisko.opis
 Skały, kawały stropu i pogięte rury, aż pod sam sufit. Gołymi rękami tego nie ruszysz.
@@ -40,14 +40,14 @@ pęknięty kołnierz.
 
 ## t.hala_z_kolumnami.opis
 Ogromna hala wycięta w rudzie. Strop podpierają setki kolumn, jedna podobna do drugiej, a światło lampy
-ginie między nimi po kilku metrach. Na najbliższej kolumnie ktoś namalował białą farbą numer 12.
-Na lewo niskie przejście schodzi w dół, koło kolumny 19, a na prawo pochylnia prowadzi w górę,
-ku kolumnie 27. Obok, za blaszanymi drzwiami, jest warsztat. Za tobą korytarz z rurami.
+ginie między nimi po kilku metrach. Na najbliższej ktoś namalował białą farbą numer 12, żeby było się
+czego trzymać. Na lewo niskie przejście opada ku kolumnie 19, na prawo pochylnia pnie się ku
+kolumnie 27. Blaszane drzwi tuż obok prowadzą do warsztatu, a za plecami masz korytarz z rurami.
 
 ## t.hala_z_kolumnami.opis_woda
-Hala z kolumnami przy kolumnie 12. Na lewo, gdzie niskie przejście koło kolumny 19 schodziło w dół,
-stoi teraz czarna woda. Na prawo pochylnia prowadzi w górę, ku kolumnie 27. Obok, za blaszanymi
-drzwiami, jest warsztat. Za tobą korytarz z rurami.
+Hala z kolumnami przy kolumnie 12. Światło lampy odbija się w czarnej wodzie: stoi na lewo, tam gdzie
+niskie przejście opadało ku kolumnie 19. Sucha droga została na prawo, pochylnią w górę, ku
+kolumnie 27. Blaszane drzwi tuż obok prowadzą do warsztatu, a za plecami masz korytarz z rurami.
 
 ## t.hala.zalane
 Niskie przejście koło kolumny 19 stoi pod wodą aż po strop. Tędy już nie przejdziesz. Zostaje droga górą.
@@ -64,34 +64,34 @@ Kolumna z rudy, gruba na trzech chłopów. Numer 12 namalowany farbą, a pod nim
 których nie rozumiesz.
 
 ## t.hala_gorna.opis
-Pochylnia wyprowadza cię wyżej, między kolumny z numerami 27 i 28. Strop jest tu niższy, trzeba iść
-pochylonym. Dalej hala rozwidla się: w jedną stronę ku kolumnie 35, w drugą ku 40. W dół,
-do kolumny 12, wraca pochylnia.
+Górna część hali, między kolumnami 27 i 28. Strop wisi tu tak nisko, że trzeba iść pochylonym.
+Hala się rozwidla: jeden rząd kolumn ciągnie się ku numerowi 35, drugi ku 40. Pochylnia sprowadza
+z powrotem w dół, do kolumny 12.
 
 ## t.kolumna_27.opis
 Kolumna 27. Ktoś dopisał kredą strzałkę w stronę kolumny 35 i dwie litery: „P7”.
 
 ## t.hala_slepa.opis
-Kolumna 40. Dalej strop osiadł niemal do samej ziemi, a między kolumnami leżą płyty skały.
-Tędy nie przejdziesz. Droga prowadzi tylko z powrotem, do kolumny 27.
+Kolumna 40 i koniec drogi. Dalej strop osiadł niemal do samej ziemi, a między kolumnami leżą płyty
+skały. Tędy nie przejdziesz. Zostaje wrócić do kolumny 27.
 
 ## t.kolumna_40.opis
 Kolumna 40 jest pęknięta wzdłuż, od stropu po ziemię. Lepiej nie stać tu dłużej, niż trzeba.
 
 ## t.hala_srodek.opis
-Kolumna 31, środek hali. Na kolumnie wisi telefon w żeliwnej skrzynce. Obok, we wnęce w skale,
-migocze płomyk: to kapliczka. Dalej, ku kolumnie 44, prowadzi szeroki chodnik. Niskie przejście
-koło kolumny 19 schodzi w dół, a pochylnia koło kolumny 35 w górę.
+Kolumna 31, środek hali. Na kolumnie wisi telefon w żeliwnej skrzynce. Kawałek dalej, we wnęce
+w skale, migocze płomyk kapliczki. Szeroki chodnik ciągnie się stąd ku kolumnie 44. Wracać można
+dwiema drogami: dołem, niskim przejściem koło kolumny 19, albo górą, pochylnią koło kolumny 35.
 
 ## t.hala_srodek.opis_dzwoni
-Kolumna 31, środek hali. Na kolumnie dzwoni telefon w żeliwnej skrzynce. Obok, we wnęce w skale,
-migocze płomyk: to kapliczka. Dalej, ku kolumnie 44, prowadzi szeroki chodnik. Niskie przejście
-koło kolumny 19 schodzi w dół, a pochylnia koło kolumny 35 w górę.
+Kolumna 31, środek hali. Na kolumnie dzwoni telefon, aż dudni żeliwna skrzynka. Kawałek dalej, we wnęce
+w skale, migocze płomyk kapliczki. Szeroki chodnik ciągnie się stąd ku kolumnie 44. Wracać można
+dwiema drogami: dołem, niskim przejściem koło kolumny 19, albo górą, pochylnią koło kolumny 35.
 
 ## t.hala_srodek.opis_woda
-Kolumna 31, środek hali. Na kolumnie wisi telefon w żeliwnej skrzynce. Obok, we wnęce w skale,
-migocze płomyk: to kapliczka. Dalej, ku kolumnie 44, prowadzi szeroki chodnik. Niskie przejście
-koło kolumny 19 zalała woda, zostaje pochylnia koło kolumny 35, w górę.
+Kolumna 31, środek hali. Na kolumnie wisi telefon w żeliwnej skrzynce. Kawałek dalej, we wnęce
+w skale, migocze płomyk kapliczki. Szeroki chodnik ciągnie się stąd ku kolumnie 44. Niskie przejście
+koło kolumny 19 zalała woda, więc wracać można już tylko górą, pochylnią koło kolumny 35.
 
 ## t.kolumna_31.opis
 Kolumna 31, cała w zaciekach. Ktoś przykręcił do niej telefon i lampkę, która dawno nie świeci.
@@ -109,7 +109,7 @@ Gdzieś daleko osypuje się strop, a hala trzeszczy jak stary dom. Kiedy kurz op
 chłodny powiew. Coś się otworzyło.
 
 ## t.pekniecie.tutaj
-Za kolumną, w ścianie hali, ziała pęknięcie, którego wcześniej nie było. Ciągnie z niego zimne powietrze.
+Za kolumną, w ścianie hali, zieje pęknięcie, którego wcześniej nie było. Ciągnie z niego zimne powietrze.
 
 ## t.pekniecie.opis
 Pęknięcie po drugim wstrząsie, szerokie na tyle, żeby się przecisnąć. Po drugiej stronie dudni echo
@@ -150,7 +150,7 @@ Otwierasz szafkę. W środku wisi brudny kombinezon, stoi termos, a na haczyku k
 z plastikową przywieszką: „ŁADOWARKA”. Bierzesz kluczyk do ładowarki.
 
 ## t.szafka_operatora.otwarta
-Otwarta szafka: brudny kombinezon i termos.
+Szafka stoi otworem. W środku wisi brudny kombinezon, a pod nim stoi termos.
 
 ## t.szafka_operatora.pusta
 W szafce został tylko kombinezon i termos.

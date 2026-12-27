@@ -582,6 +582,13 @@
     "else": [{"text": "t.wylacznik_gniazda.juz"}]
   },
   {
+    "id": "wlacz_zasilanie_po_zalaniu",
+    "verb": "wlacz",
+    "object": "wylacznik_gniazda",
+    "when": ["flag:gniazdo_zalane"],
+    "effects": [{"text": "t.wylacznik_gniazda.zalane"}]
+  },
+  {
     "id": "wlacz_zasilanie_gniazda",
     "verb": "wlacz",
     "object": "wylacznik_gniazda",

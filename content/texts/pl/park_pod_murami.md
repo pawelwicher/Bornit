@@ -49,7 +49,7 @@ Składasz przepustkę na pół i wsuwasz ją do pojemnika na baterie w latarce. 
 Nikt jej tam nie znajdzie.
 
 ## t.przepustka_k.juz_schowana
-Przepustka już jest w latarce.
+Przepustka siedzi już w latarce, pod klapką.
 
 ## t.przepustka_k.wyjmujesz
 Otwierasz klapkę latarki i wyjmujesz przepustkę.

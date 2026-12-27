@@ -8,9 +8,9 @@ Po zalaniu gniazda BORNIT mówi już tylko dosłownie (walczy, tonie).
 -->
 
 ## t.przed_pracownia.opis
-Chodnik kończy się przy kolumnie 44 stalowymi drzwiami. Na drzwiach tabliczka: „Pracownia nr 7.
-Wstęp wzbroniony”. Obok drzwi jest zamek szyfrowy: osiem pokręteł z cyframi. Za tobą chodnik wraca
-do kolumny 31.
+Przy kolumnie 44 chodnik urywa się na stalowych drzwiach. Na tabliczce napis: „Pracownia nr 7.
+Wstęp wzbroniony”. Drzwi pilnuje zamek szyfrowy, osiem pokręteł z cyframi. Chodnikiem można stąd tylko
+wrócić do kolumny 31.
 
 ## t.kolumna_44.opis
 Kolumna 44. Pod numerem ktoś namalował kółko, a w nim „P7”.
@@ -25,7 +25,7 @@ Stalowe drzwi pracowni stoją uchylone. Ze środka bije chłodne, suche powietrz
 Drzwi trzyma zamek szyfrowy. Bez właściwego kodu się nie otworzą.
 
 ## t.drzwi_pracowni.juz_otwarte
-Drzwi pracowni są już otwarte.
+Nie trzeba. Drzwi pracowni i tak stoją otworem.
 
 ## t.zamek_szyfrowy.opis
 Osiem pokręteł z cyframi od 0 do 9. Obok, na farbie, ktoś wydrapał gwoździem kilka słów.
@@ -49,10 +49,10 @@ w głębi widać ciężkie drzwi awaryjne, a bliżej, w ścianie, stalowe drzwi 
 dochodzi stukanie.
 
 ## t.laboratorium.opis_cisza
-Laboratorium Pracowni nr 7 w świetle jarzeniówek. Pod ścianami szumią szafy z elektroniką, a kable
-biegną w głąb, do gniazda. Na środku stoi terminal. Drzwi na lewo prowadzą do archiwum, zadymiony
-chodnik na prawo do rozdzielni, a otwarte drzwi w ścianie do pustej już komory. W głębi, za szybą,
-ciężkie drzwi awaryjne.
+Laboratorium Pracowni nr 7. Stukanie ucichło i słychać już tylko szum szaf z elektroniką. Stalowe
+drzwi w ścianie stoją otworem, a komora za nimi jest pusta. Na środku stoi terminal, od niego kable
+biegną po podłodze w głąb, do gniazda. Drzwi na lewo prowadzą do archiwum, a zadymiony chodnik
+na prawo do rozdzielni. Za szybą w głębi widać ciężkie drzwi awaryjne.
 
 ## t.laboratorium.opis_wolny
 Laboratorium Pracowni nr 7. Wszystkie lampki na szafach świecą na zielono, wentylatory szumią na pełnych
@@ -257,7 +257,7 @@ Metalowa szafa z szufladami. Drzwiczki są zamknięte, kluczyk tkwi w zamku.
 Przekręcasz kluczyk i otwierasz szafę. Na półce leży gruby plik wydruków, spięty spinaczem.
 
 ## t.szafa_z_wydrukami.otwarta
-Otwarta szafa z pustymi szufladami.
+Drzwiczki szafy są uchylone, w zamku tkwi kluczyk. W szufladach nie ma nic prócz kurzu.
 
 ## t.wydruki.tutaj
 Na półce w szafie leży plik wydruków.
@@ -289,9 +289,9 @@ Na ostatniej kartce ktoś dopisał ołówkiem: „Partia 4 przekazana. Następna
 Zakładasz maskę aparatu, zagryzasz ustnik i wchodzisz w dym.
 
 ## t.rozdzielnia.opis
-Rozdzielnia w gęstym dymie. W świetle lampy widać szafy z bezpiecznikami i tablicę z dźwignią
-ręcznego sterowania drzwiami. Obok, osobno, jest wyłącznik z czerwoną plombą i napisem „GNIAZDO”.
-Gdzieś iskrzą przepalone kable.
+Dym w rozdzielni jest tak gęsty, że lampa wyławia z niego tylko kawałki: szafy z bezpiecznikami,
+tablicę z dźwignią ręcznego sterowania drzwiami, a osobno, z boku, wyłącznik z czerwoną plombą
+i napisem „GNIAZDO”. Gdzieś iskrzą przepalone kable.
 
 ## t.rozdzielnia.malo_powietrza
 Pochłaniacz parzy w dłonie, a każdy oddech przychodzi z trudem. Powietrza zostało na kilka minut.
@@ -304,14 +304,14 @@ i zdzierasz maskę.
 Dźwignia ręcznego sterowania drzwiami, w górnym położeniu. Podpis: „DRZWI. STEROWANIE AWARYJNE”.
 
 ## t.dzwignia.opis_dol
-Dźwignia ręcznego sterowania drzwiami, w dolnym położeniu.
+Dźwignia ręcznego sterowania drzwiami. Tkwi na samym dole, tak jak ją zostawiłeś.
 
 ## t.dzwignia.komora
 Ciągniesz dźwignię w dół. Idzie ciężko, a potem nagle puszcza. Zza ściany dobiega syk i stuk:
 gdzieś w laboratorium otworzyły się drzwi.
 
 ## t.dzwignia.juz
-Dźwignia jest już w dolnym położeniu.
+Dźwignia jest na samym dole. Niżej już nie zejdzie.
 
 ## t.dzwignia.awaryjna
 Ciągniesz dźwignię z całej siły. Coś w ścianie zgrzyta, z tablicy sypią się iskry, a potem gdzieś dalej
@@ -328,13 +328,16 @@ Zrywasz plombę i przekręcasz wyłącznik na „0”. Lampki przy napisie „GN
 Z laboratorium dobiega przeciągły pisk terminala.
 
 ## t.wylacznik_gniazda.juz
-Wyłącznik jest już w pozycji „0”.
+Wyłącznik stoi już na „0”, a lampki przy nim są ciemne.
 
 ## t.wylacznik_gniazda.wlaczasz
 Przekręcasz wyłącznik z powrotem. Lampki przy napisie „GNIAZDO” zapalają się na zielono.
 
 ## t.wylacznik_gniazda.wlaczony
-Zasilanie gniazda jest włączone.
+Nie trzeba. Lampki przy napisie „GNIAZDO” świecą na zielono: prąd płynie.
+
+## t.wylacznik_gniazda.zalane
+Zostawiasz wyłącznik w spokoju. Gniazdo stoi pod wodą, nie ma już czego zasilać.
 
 ## t.wylacznik_gniazda.za_pozno
 Wyłącznik ani drgnie. BORNIT ma już własne zasilanie, a tę wajchę zablokował.
@@ -353,7 +356,7 @@ Prycza z desek i wojskowy koc. Obok miska, kubek i kilka pustych opakowań po su
 Na pryczy siedzi K., blady i zarośnięty, ale żywy.
 
 ## t.k.tutaj_z_toba
-Obok ciebie stoi K.
+K. nie odstępuje cię na krok, choć ledwo trzyma się na nogach.
 
 ## t.k.opis
 K. schudł i zarósł, oczy ma zapadnięte, ale patrzy przytomnie. Ubranie wisi na nim jak na wieszaku.
@@ -442,9 +445,9 @@ silniejsza niż on.
 jeszcze nie skończył.
 
 ## t.gniazdo.opis
-Na końcu kabli jest ściana rudy, fioletowa i miedziana w świetle lampy, nabita elektrodami jak
-poduszka szpilkami. Na wysokości oczu wisi metalowa skrzynka z pustym slotem na płytkę. Pod ścianą
-biegnie gruba rura z zaworem z czerwonym kołem: woda przeciwpożarowa.
+Kable kończą się na ścianie rudy, fioletowej i miedzianej w świetle lampy. Elektrody tkwią w niej
+gęsto jak szpilki w poduszce. Na wysokości oczu wisi metalowa skrzynka z pustym slotem na płytkę.
+Dołem biegnie gruba rura z wodą przeciwpożarową, a na niej zawór z czerwonym kołem.
 
 ## t.gniazdo.opis_wolny
 Ściana rudy jarzy się od środka fioletowym światłem. W slocie siedzi płytka modemu, a jej diody mrugają
