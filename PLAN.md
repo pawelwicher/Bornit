@@ -162,9 +162,9 @@ Wynik (`docs/uproszczenie.md`): osobne pytanie o każdy argument, 100% rozpoznan
 
 ## Etap 8. Porządki
 
-- [ ] Usuń nieużywane eksporty, typy, zmienne środowiskowe i pliki.
-- [ ] Przejrzyj całość `docs/projekt.md` i `CLAUDE.md` pod kątem resztek po narratorze i akcjach postaci.
-- [ ] Dopisz do `docs/uproszczenie.md` porównanie z etapem 0: linie kodu, czasy, trafność, liczba wywołań Bielika na turę.
+- [x] Usuń nieużywane eksporty, typy, zmienne środowiskowe i pliki.
+- [x] Przejrzyj całość `docs/projekt.md` i `CLAUDE.md` pod kątem resztek po narratorze i akcjach postaci.
+- [x] Dopisz do `docs/uproszczenie.md` porównanie z etapem 0: linie kodu, czasy, trafność, liczba wywołań Bielika na turę.
 
 ## Czego nie robimy
 

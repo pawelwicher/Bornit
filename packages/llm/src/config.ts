@@ -14,14 +14,14 @@ export interface LlmConfig {
   warmupTimeoutMs: number;
   keepAlive: string;
   /**
-   * Okno kontekstu. Stałe, bo jego zmiana przeładowuje model. Prompt parsera w akcie I ma około
-   * 4400 tokenów (pomiar 22 grudnia 2026), więc 4096 już nie wystarcza. Przy 6144 Bielik zajmuje
+   * Okno kontekstu. Stałe, bo jego zmiana przeładowuje model. Prompt parsera ma do około
+   * 5150 tokenów (27 grudnia 2026), a przy przepełnieniu Ollama po cichu ucina jego początek. Przy 6144 Bielik zajmuje
    * 9,2 GB i cały mieści się na karcie (RTX 4070, 12 GB).
    */
   numCtx: number;
 }
 
-export const DEFAULT_MODEL = 'SpeakLeash/bielik-11b-v3.2-instruct:Q5_K_M';
+const DEFAULT_MODEL = 'SpeakLeash/bielik-11b-v3.2-instruct:Q5_K_M';
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): LlmConfig {
   const num = (name: string, fallback: number) => {
@@ -31,7 +31,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   return {
     ollamaUrl: env['BORNIT_OLLAMA_URL'] ?? 'http://localhost:11434',
     model: env['BORNIT_MODEL'] ?? DEFAULT_MODEL,
-    // Prompt parsera w akcie II ma do 5 tys. tokenów: z zimną pamięcią podręczną Ollamy liczy się około 3 s.
+    // Najdłuższy prompt parsera (akt II): z zimną pamięcią podręczną Ollamy liczy się około 3 s.
     parserTimeoutMs: num('BORNIT_PARSER_TIMEOUT_MS', 4000),
     speechFirstTokenTimeoutMs: num('BORNIT_SPEECH_TIMEOUT_MS', 3000),
     speechTotalTimeoutMs: num('BORNIT_SPEECH_TOTAL_MS', 20_000),

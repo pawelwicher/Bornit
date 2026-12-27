@@ -8,10 +8,10 @@ import { readContent, REPO_ROOT } from '@bornit/content';
 import { loadWorld, uiText, type World } from '@bornit/engine';
 import { WEB_UI_KEYS } from '../../apps/web/src/app/ui-keys.ts';
 
-export const WEB_PUBLIC = path.join(REPO_ROOT, 'apps', 'web', 'public');
+const WEB_PUBLIC = path.join(REPO_ROOT, 'apps', 'web', 'public');
 const FONTS = path.join(REPO_ROOT, 'tools', 'graphics', 'fonts');
 
-export function webUiTexts(world: World): Record<string, string> {
+function webUiTexts(world: World): Record<string, string> {
   return Object.fromEntries(WEB_UI_KEYS.map((key) => [key, uiText(world, key)]));
 }
 

@@ -5,7 +5,7 @@ import { isInstant, logEnd, type Paragraph } from './log';
 /** Znaki na sekundę. */
 export const CHARS_PER_SECOND = 400;
 /** Gdy Bielik pisze szybciej niż maszyna, maszyna przyspiesza tak, żeby dogonić tekst w tyle sekund. */
-export const CATCH_UP_SECONDS = 0.5;
+const CATCH_UP_SECONDS = 0.5;
 
 /** Nowa pozycja maszyny po `dtMs` milisekundach. `stop`: dalej maszyna nie pójdzie (czeka na gracza). */
 export function advance(paragraphs: readonly Paragraph[], revealed: number, dtMs: number, stop = Number.POSITIVE_INFINITY): number {

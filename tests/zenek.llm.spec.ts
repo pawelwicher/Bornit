@@ -18,7 +18,6 @@ import { market } from './support/states.ts';
 const MIN_CLEAN = 0.85;
 const MAX_MEDIAN_FIRST_MS = 1500;
 
-const ask = action('zapytaj', { object: 'zenek' });
 const offer = (value: string) => action('kup', { object: 'bornit', value });
 
 /** Giełda w sobotę rano. `sold`: interfejs już sprzedany i tajniak odszedł. */

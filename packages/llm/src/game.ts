@@ -2,7 +2,7 @@
 // Wszystko poza wolną rozmową (voice) idzie na ekran dosłownie, także kwestie postaci z reguł.
 // Wspólne dla gry w terminalu (tools/play-cli.ts) i serwera gry (apps/server).
 import {
-  isVoiced, rememberTalk, runTurn, spokenWords, startGame, type ArgumentPort, type GameState, type ParserPort, type TurnResult, type TurnText, type TurnTextKind, type World,
+  isVoiced, rememberTalk, runTurn, spokenWords, startGame, type ArgumentPort, type GameState, type ParserPort, type TurnResult, type TurnTextKind, type World,
 } from '@bornit/engine';
 import { LlmArguments } from './arguments.ts';
 import { Characters, type ScreenEvent } from './character.ts';
@@ -71,7 +71,7 @@ export async function* playTurn(world: World, state: GameState, input: string | 
  * Wypowiedź postaci, która pisze na ekranie (BORNIT przy terminalu): wielkie litery i bez myślnika
  * dialogowego, i u Bielika, i w tekście autorskim. Strażnik sprawdził już zwykły tekst.
  */
-export function onScreen(world: World, ev: ScreenEvent): ScreenEvent {
+function onScreen(world: World, ev: ScreenEvent): ScreenEvent {
   if (ev.type !== 'text' || ev.speaker === undefined || !world.npcs[ev.speaker]?.uppercase) return ev;
   return { ...ev, text: ev.text.replace(/^[\s—–-]+/, '').toLocaleUpperCase('pl-PL') };
 }

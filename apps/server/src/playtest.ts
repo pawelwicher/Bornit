@@ -138,7 +138,7 @@ const NO_EFFECT: ReadonlySet<string> = new Set([
   TRADE.notForSale, TRADE.noSeller, TRADE.noBuyer,
 ]);
 
-export function isNoEffect(world: World, at: Id, key: string): boolean {
+function isNoEffect(world: World, at: Id, key: string): boolean {
   return NO_EFFECT.has(key) || key.startsWith(`${SYS_DEFAULT_PREFIX}.`) || key === world.locations[at]?.defaultText;
 }
 

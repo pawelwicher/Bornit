@@ -20,7 +20,7 @@ export interface ArgumentPort {
 }
 
 /** Flaga użytego argumentu. Ustawia ją silnik, dane świata jej nie potrzebują. */
-export const argumentFlag = (npc: Id, argument: Id): string => `argument_${npc}_${argument}`;
+const argumentFlag = (npc: Id, argument: Id): string => `argument_${npc}_${argument}`;
 
 /** Argumenty, które mogą się teraz liczyć u tej postaci. */
 export function openArguments(world: World, state: GameState, npc: Id): NpcArgument[] {

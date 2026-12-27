@@ -169,7 +169,7 @@ export function softClip(drive: number): Float32Array<ArrayBuffer> {
  * Odpowiedź impulsowa pogłosu: szum gasnący wykładniczo, przyciemniony filtrem jednobiegunowym
  * (`dark` od 0 do 1), osobny w każdym kanale, żeby pogłos był szeroki.
  */
-export function impulse(ctx: BaseAudioContext, seconds: number, decay: number, dark: number): AudioBuffer {
+function impulse(ctx: BaseAudioContext, seconds: number, decay: number, dark: number): AudioBuffer {
   const length = Math.floor(ctx.sampleRate * seconds);
   const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
   for (let c = 0; c < 2; c++) {

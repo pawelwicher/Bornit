@@ -8,7 +8,7 @@ import type {
 } from '@bornit/engine';
 
 export const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
-export const CONTENT_DIR = path.join(REPO_ROOT, 'content');
+const CONTENT_DIR = path.join(REPO_ROOT, 'content');
 
 function readJson<T>(file: string): T {
   try {

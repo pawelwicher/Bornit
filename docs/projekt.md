@@ -1,6 +1,6 @@
 # BORNIT – szkic fabuły i opis techniczny
 
-Stan na 21 grudnia 2026 · Paweł
+Stan na 27 grudnia 2026 · Paweł. Historia prac: `docs/historia.md`.
 
 > Kopia dokumentu projektowego z claude.ai. Od przeniesienia do repozytorium **ten plik jest źródłem prawdy**: zmiany w projekcie wprowadzaj tutaj.
 
@@ -22,12 +22,12 @@ Wszystkie postacie są fikcyjne. Gracz rozmawia swobodnie tylko z tymi, które g
 | Postać | Kim jest | Rola w fabule | Kto ją prowadzi |
 | --- | --- | --- | --- |
 | Ty | 24-letni elektronik, warsztat RTV w garażu nr 117 na Katandze, ZX Spectrum na stole | Wciągnięty w sprawę przez kartkę od K. | Gracz |
-| Inż. K. | Konstruktor BORNIT-a z Pracowni nr 7 | Odkrył, do czego naprawdę służy BORNIT, wyjął z pracowni płytkę modemu i zniknął. Pod ziemią jest uwięziony za drzwiami, które zamknął BORNIT. | Skrypt + Bielik w scenach rozmowy |
+| Inż. K. | Konstruktor BORNIT-a z Pracowni nr 7 | Odkrył, do czego naprawdę służy BORNIT, wyjął z pracowni płytkę modemu i zniknął. Pod ziemią jest uwięziony za drzwiami, które zamknął BORNIT. | Teksty autorskie, w wolnej rozmowie Bielik |
 | BORNIT | Komputer, którego pamięcią jest gniazdo rudy w ścianie | Chce wydostać się do sieci telefonicznej. Prowadzi gracza od pierwszego telefonu i potrzebuje płytki modemu, którą ma K. | Bielik, osobowość zmienia się fazami |
 | Pan Henryk | Emerytowany górnik, sąsiad z garażu obok | Tłumaczy świat kopalni zwykłymi słowami, wie, gdzie jest garaż K. i gdzie K. chodził łowić ryby | Bielik z dawkowaną wiedzą |
 | Zenek | Handlarz kamieniami i częściami na giełdzie | Sprzedaje bornit zawinięty w gazetę z numerem telefonu. Targowanie się z nim to zagadka. | Bielik, cenę minimalną trzyma silnik |
-| Tajniak w skórzanej kurtce | Funkcjonariusz SB pilnujący sprawy pracowni | Zagrożenie w akcie I: przy nim Zenek milknie, a w Parku Jesionowym legitymuje gracza. | Skrypt |
-| Dyspozytor | Głos w telefonie kopalnianym | Prawdziwy zawsze pyta o numer przepustki. BORNIT czasem się pod niego podszywa i nigdy o nią nie pyta. | Skrypt + Bielik |
+| Tajniak w skórzanej kurtce | Funkcjonariusz SB pilnujący sprawy pracowni | Zagrożenie w akcie I: przy nim Zenek milknie, a w Parku Jesionowym legitymuje gracza. | Teksty autorskie, w wolnej rozmowie w parku Bielik |
+| Dyspozytor | Głos w telefonie kopalnianym | Prawdziwy zawsze pyta o numer przepustki. BORNIT czasem się pod niego podszywa i nigdy o nią nie pyta. | Teksty autorskie, w wolnej rozmowie Bielik |
 
 ## Akt I – Lubin, 28 listopada i 4 grudnia 1987
 
@@ -160,7 +160,7 @@ stacja → brama → winda → stacja przy windzie ─ szyb z drabiną (wyjście
 1. **Stacja Lubin Kopalnia i brama.** Ze stacji gracz idzie wzdłuż torów do bramy. Strażnik sprawdza przepustkę K., w okienku obok gracz dostaje lampę.
 2. **Winda.** Operator pyta o poziom. Numer 850 jest w notatkach K.
 3. **Stacja przy windzie.** Telefon do dyspozytora, mapa na ścianie, aparaty do oddychania w szafce i tablica pamiątkowa z datą pierwszego kubła rudy: 20 marca 1963.
-4. Korytarz z rurami. Tu o 22:47 przychodzi wstrząs. Droga do windy zostaje zasypana, graśnie światło, staje wentylacja.
+4. Korytarz z rurami. Tu o 22:47 przychodzi wstrząs. Droga do windy zostaje zasypana, gaśnie światło, staje wentylacja.
 5. **Hala z kolumnami.** Labirynt kolumn z numerami namalowanymi farbą. Drogę wskazuje plan z garażu 341. Z czasem dolne przejścia zalewa woda.
 6. **Warsztat.** Wielka ładowarka może odgarnąć rumowisko. Kluczyk jest w szafce operatora, a instrukcja uruchomienia na tabliczce przy fotelu.
 7. **Kapliczka św. Barbary.** Świeże kwiaty na Barbórkę. Za obrazkiem druga kartka K. z procedurą wyłączenia BORNIT-a.
@@ -248,7 +248,7 @@ Kamień milowy 6, krok 3. Decyzje z 22 grudnia 2026:
 2. Wspólny szablon postaci podaje datę i porę dnia z zegara gry (`{{czas}}`). Sposób mówienia każdej postaci jest w jej personie, nie w szablonie.
 3. Wielkie litery daje pole postaci `uppercase`. Bielik pisze zwyczajnie, strażnik sprawdza ten tekst, a dopiero `playTurn` zamienia go na wielkie litery przed pokazaniem. Pamięć rozmowy zostaje w zwykłej pisowni.
 4. Słowa BORNIT-a niczego nie zmieniają. Drzwi, wentylację i rygle zmieniają tylko reguły i zdarzenia.
-5. Po zalaniu gniazda BORNIT mówi tylko tekstami autorskimi (dosłownie). Po uwolnieniu teksty reguł mówi już głosem Bielika.
+5. Po zalaniu gniazda BORNIT mówi tylko tekstami autorskimi. Po uwolnieniu rozmawia dalej głosem Bielika (faza `wolny`).
 6. Procedurę i drogę wyjścia K. podaje przez tematy rozmowy, czyli reguły z tekstem autorskim.
 7. Planowany sekret `modem` jest częścią `cel_bornitu`. Doszedł sekret `procedura`.
 8. Prawdziwy dyspozytor też mówi głosem Bielika.
@@ -289,13 +289,13 @@ Silnik (`packages/engine/src/arguments.ts`) pyta port `ArgumentPort` po parserze
 | `k_uwieziony` | `k_uwolniony` | Że za ścianą siedzi albo puka K. |
 | `procedura` | `zna_procedure` | Zalanie gniazda, pamięci albo rudy wodą. |
 
-Sekret `kod_drzwi` z aktu I działa teraz do otwarcia pracowni (`pracownia_otwarta`): gdy gracz sam wpisał kod, postać może go powtórzyć. Wzorce sprawdza `guard.spec.ts` także na tekstach aktu I, żeby nie łapały zwykłych zdań. Teksty wiedzy postaci (`t.<postać>.wie.*`) trafiają tylko do promptu, więc test tekstów autorskich ich nie sprawdza: wiedza K. musi wymienić instrukcję, a to słowo strażnik uznaje za wyjście z roli.
+Sekret `kod_drzwi` z aktu I działa teraz do otwarcia pracowni (`pracownia_otwarta`): gdy gracz sam wpisał kod, postać może go powtórzyć. Wzorce sprawdza `guard.spec.ts` także na tekstach aktu I, żeby nie łapały zwykłych zdań. Teksty wiedzy postaci (`t.<postać>.wie.*`) trafiają tylko do promptu, więc test tekstów autorskich ich nie sprawdza.
 
 **Miejsce znane z nazwy.** Lokacja może mieć `knownWhen`: gracz zna ją wtedy, choć jeszcze tam nie był. Pracownia nr 7 (`przed_pracownia`) jest znana po przeczytaniu planu w hali (`zna_pracownie`), więc głos w słuchawce i inne postacie mogą ją nazwać.
 
 **Aliasy.** „Komora K.” zdradzała K. przed uwolnieniem, a „na górze” (alias nadszybia) blokowało zwykłe „do zobaczenia na górze”, więc oba zniknęły. Doszedł za to alias „w górę po drabinie”: bez niego „wspinaj się po drabinie” trafiało raz w kratę (w dół), raz w `wylacz`, bo nic nie łączyło drabiny z nadszybiem. Wielowyrazowy alias strażnik blokuje tylko wtedy, gdy wszystkie słowa padną po kolei, więc nie przeszkadza zwykłym zdaniom o drabinie.
 
-**Parser w akcie II.** Prompt dostał przykłady z wymyślonego miejsca: zajrzenie za szafę, rozgarnięcie liści, odkręcenie kranu, piętro i kod w rozmowie z windą („zero trzysta dwanaście” → `value=0312`). „Zdejmij” to forma `wez`, „zajrzyj za” forma `przeszukaj`, a „wspinaj się” forma `idz`. Przykład „zajrzyj do parku” uczy, że zajrzeć do miejsca z listy wyjść to pójść tam: bez niego „zajrzyj do kapliczki” dawało `zbadaj` kolumny i gracz nie trafiał do kapliczki. Najdłuższy prompt ma około 5000 tokenów, a z odpowiedzią (160 tokenów) mieści się w oknie 6144. Pytania do rozmówcy („kim ty właściwie jesteś?”, „po co ci ta płytka?”) Bielik oznaczał czasem jako `meta`. Zdanie w promptcie nie pomogło, więc `interpretParserOutput` zamienia `meta` na rozmowę, gdy pozostałe pola wskazują `zapytaj` albo `powiedz` do bieżącego rozmówcy (tak samo jak hasło oznaczone jako `nieznane`). Pytanie o grę bez rozmówcy w polach zostaje `meta`. Dłuższy prompt to dłuższa odpowiedź: najgorszy czas sięgał 3,0 s, więc limit parsera to teraz 4 s.
+**Parser w akcie II.** Prompt dostał przykłady z wymyślonego miejsca: zajrzenie za szafę, rozgarnięcie liści, odkręcenie kranu, piętro i kod w rozmowie z windą („zero trzysta dwanaście” → `value=0312`). „Zdejmij” to forma `wez`, „zajrzyj za” forma `przeszukaj`, a „wspinaj się” forma `idz`. Przykład „zajrzyj do parku” uczy, że zajrzeć do miejsca z listy wyjść to pójść tam: bez niego „zajrzyj do kapliczki” dawało `zbadaj` kolumny i gracz nie trafiał do kapliczki. Najdłuższy prompt ma około 5000 tokenów, a z odpowiedzią (160 tokenów) mieści się w oknie 6144. Pytania do rozmówcy („kim ty właściwie jesteś?”, „po co ci ta płytka?”) Bielik oznaczał czasem jako `meta`. Zdanie w prompcie nie pomogło, więc `readCommand` (`parser-llm.ts`) zamienia `meta` na rozmowę, gdy pozostałe pola wskazują `zapytaj` albo `powiedz` do bieżącego rozmówcy (tak samo jak hasło oznaczone jako `nieznane`). Pytanie o grę bez rozmówcy w polach zostaje `meta`. Dłuższy prompt to dłuższa odpowiedź: najgorszy czas sięgał 3,0 s, więc limit parsera to teraz 4 s.
 
 ## Zakończenia i epilog
 
@@ -391,7 +391,7 @@ flowchart TB
   npc <--> ollama
 ```
 
-Proste polecenia rozumie szybki parser w kodzie, a całą resztę Bielik. Bielik mówi też za postacie, ale tylko na podstawie faktów, które przekaże mu silnik. Dostaje tylko to, czego potrzebuje na jedną turę, a o każdej zmianie świata decyduje silnik. Od 21 do 27 grudnia 2026 każde polecenie rozumiał Bielik. Od 21 do 27 grudnia Bielik opowiadał też opisy i wyniki akcji (narrator). Paweł z tego zrezygnował: decyzja i pomiary są w `docs/uproszczenie.md`.
+Proste polecenia rozumie szybki parser w kodzie, a całą resztę Bielik. Bielik mówi też za postacie, ale tylko na podstawie faktów, które przekaże mu silnik. Dostaje tylko to, czego potrzebuje na jedną turę, a o każdej zmianie świata decyduje silnik. Do 27 grudnia 2026 Bielik rozumiał każde polecenie i opowiadał też opisy (narrator). Decyzje i pomiary z tej zmiany są w `docs/uproszczenie.md`.
 
 **Teksty autorskie idą na ekran dosłownie:** opisy, wyniki akcji, cytaty (treść kartki, napisy, list), plansze i komunikaty. Dotyczy to też kwestii postaci z reguł, zdarzeń i handlu, więc wskazówki do zagadek, np. numer garażu 341, zawsze są na ekranie. Bielik mówi od siebie tylko w wolnej rozmowie (`voice`), czyli gdy do polecenia nie pasuje żadna reguła. Tekst autorski jest wtedy awaryjny: pada, gdy Bielik zawiedzie albo Ollama nie działa.
 
@@ -402,7 +402,7 @@ Serwer zamiast samej przeglądarki z trzech powodów: dane świata i rozwiązani
 1. Klient wysyła tekst polecenia, najwyżej 120 znaków.
 2. Silnik zbiera to, co gracz ma w zasięgu (`scope.ts`): widoczne obiekty i postacie, ekwipunek, widoczne wyjścia.
 3. Szybki parser (`parser-fast.ts`) próbuje zrozumieć polecenie bez modelu. Gdy nie jest pewny, polecenie dostaje parser LLM i zwraca JSON zgodny ze schematem zbudowanym na tę turę. Jego enumy zawierają tylko rzeczy z zasięgu. Może też zwrócić intencję `meta` (pytanie o grę) albo `nieznane`. Silnik jeszcze raz sprawdza odpowiedź: przy `meta` i `nieznane` ignoruje pozostałe pola, a błąd, przekroczony czas albo wartość spoza enumów kończą się odpowiedzią „Nie rozumiem”.
-4. Silnik sprawdza warunki reguły, zmienia stan i emituje zdarzenia oraz klucze tekstów, np. `drzwi_otwarte` albo `nie_mozna:zamkniete`. Potem przesuwa czas, temperaturę i zdarzenia czasowe.
+4. Silnik sprawdza warunki reguły, zmienia stan i oddaje klucze tekstów oraz listę zdarzeń do diagnostyki, np. `regula:otworz_radio` albo `flaga:radio_otwarte`. Potem przesuwa czas, temperaturę i zdarzenia czasowe.
 5. Tekst: gra pokazuje dosłownie i po kolei teksty autorskie wskazane przez silnik. Akcja bez reguły dostaje domyślny tekst czasownika. Zwykła akcja wywołuje więc Bielika najwyżej raz, w parserze, a prosta wcale. Rozmowy z postaciami idą przez moduł postaci, strumieniowo, zdanie po zdaniu. W lokacjach z flagą `scriptOnly` także postacie mówią wyłącznie tekstami autorskimi.
 6. Strażnik sprawdza każde zdanie postaci, zanim gracz je zobaczy: sekrety, nazwy nieodkrytych rzeczy, ceny, obce znaki i język, wyjście z roli, nagłówki promptu, długość. Szczegóły w rozdziale „Prompt injection i spoilery”.
 7. Serwer przesyła turę strumieniem: najpierw widok (lokacja, zegar, adres grafiki), potem teksty autorskie i zdania postaci w miarę, jak przechodzą przez strażnika. `TurnResult` z silnika zostaje na serwerze. Widok niesie też temperaturę i dźwięk tła lokacji, a zdarzenie `turn` pojedyncze dźwięki tury i wstrząs.
@@ -455,7 +455,7 @@ bornit/
 ├─ packages/
 │  ├─ engine/                    czysty TypeScript, zero zależności
 │  │  ├─ src/world.ts            typy: Location, Item, Rule, Npc, Secret
-│  │  ├─ src/state.ts            GameState (wersja 3): flagi, ekwipunek, czas, pieniądze, ceny po targu, zdarzenia, temperatura, znaczniki, liczniki, podpowiedzi, zakończenie
+│  │  ├─ src/state.ts            GameState (wersja 4): flagi, ekwipunek, czas, pieniądze, ceny po targu, zdarzenia, temperatura, znaczniki, liczniki, podpowiedzi, zakończenie
 │  │  ├─ src/texts.ts            teksty autorskie z plików .md, warianty, szablony
 │  │  ├─ src/load.ts             składanie świata z danych (bez czytania plików)
 │  │  ├─ src/scope.ts            co gracz ma w zasięgu w tej turze
@@ -467,9 +467,11 @@ bornit/
 │  │  ├─ src/npc.ts              postacie: faza, odsłonięte fakty, pamięć rozmowy (rememberTalk)
 │  │  ├─ src/arguments.ts        argumenty przeciw postaci: które się liczą i co zmieniają (port ArgumentPort)
 │  │  ├─ src/hints.ts            podpowiedzi: bieżąca zagadka i jej następny stopień
+│  │  ├─ src/amount.ts           kwoty z polecenia, cyframi i słowami
+│  │  ├─ src/scenes.ts           wariant grafiki bieżącej lokacji
 │  │  ├─ src/audio.ts            dźwięk tła bieżącej lokacji
 │  │  ├─ src/turn.ts             pętla tury, wywołuje porty LLM
-│  │  └─ src/save.ts             punkty zapisu i powrót do nich (zapis na dysk później)
+│  │  └─ src/save.ts             punkty zapisu w grze i powrót do nich (zapis na dysk robi serwer)
 │  ├─ llm/
 │  │  ├─ src/config.ts           adres Ollamy i model (zmienne środowiskowe)
 │  │  ├─ src/ollama.ts           klient Ollamy: /api/generate w trybie raw, format, keep_alive, timeouty, przerwanie tury
@@ -496,7 +498,7 @@ bornit/
 │  │  └─ test/                   API na prawdziwych danych i atrapie parsera, log i raport testów z ludźmi
 │  └─ web/                       Angular
 │     ├─ src/app/
-│     │  ├─ screen/              płótno: obraz lokacji, wczytywanie pasami, plansza (nakładki później)
+│     │  ├─ screen/              płótno: obraz lokacji, wczytywanie pasami, plansza
 │     │  ├─ console/             nagłówek (lokacja, zegar, temperatura) i dziennik tekstu z maszyną do pisania
 │     │  ├─ input-line/          wiersz polecenia z historią
 │     │  ├─ audio/               dźwięk z syntezy w Web Audio
@@ -522,7 +524,7 @@ bornit/
 │  ├─ texts/pl/                  teksty autorskie, na ekran dosłownie
 │  ├─ prompts/                   prompty: parser, wspólny szablon postaci (postac.md), opis każdej fazy postaci
 │  ├─ secrets.json               lista spoilerów dla strażnika
-│  └─ scenes/                    grafiki lokacji i nakładki (PNG)
+│  └─ scenes/                    grafiki lokacji i ich warianty (PNG)
 ├─ tools/
 │  ├─ graphics/                  narzędzia grafiki (Python, opis w README.md)
 │  │  ├─ scenes/                 sceny rysowane kodem, jedna na lokację
@@ -535,7 +537,7 @@ bornit/
 │  ├─ dev.ts                     npm run dev: serwer gry i ng serve razem (dev:debug, dev:playtest)
 │  ├─ playtest-report.ts         npm run playtest:report: logs/*.jsonl → logs/raport.md
 │  ├─ export-web-assets.ts       npm run web:assets
-│  ├─ validate-world.ts          spójność danych i osiągalność zakończeń
+│  ├─ validate-world.ts          spójność danych
 │  └─ play-cli.ts                gra w terminalu, bez UI (npm run play, npm run play:debug)
 └─ tests/
    ├─ content.spec.ts            prawdziwe dane przechodzą walidację
@@ -575,7 +577,7 @@ Silnik nie importuje `packages/llm` ani modułów Node. Zna tylko interfejsy por
 
 ## Format danych świata
 
-Cała gra to dane w `content/`: lokacje, przedmioty, reguły, postacie i lista spoilerów. Silnik je wczytuje, a `validate-world.ts` sprawdza, czy każde zakończenie jest osiągalne.
+Cała gra to dane w `content/`: lokacje, przedmioty, reguły, postacie i lista spoilerów. Silnik je wczytuje, `validate-world.ts` sprawdza ich spójność, a `tests/walkthrough.spec.ts` to, że do każdego zakończenia da się dojść.
 
 Pliki świata można dzielić na akty. `content/world/akt2/locations.json` (i tak samo `verbs`, `items`, `npcs`, `rules`, `events`) to dalszy ciąg pliku z `content/world/`. Czytnik bierze najpierw plik główny, potem podkatalogi w kolejności alfabetycznej, więc reguły i zdarzenia aktu II stoją za tymi z aktu I. Teksty leżą wszystkie razem w `content/texts/pl/`.
 
@@ -714,7 +716,7 @@ Efekty:
 - `money`: zmiana pieniędzy w złotych, np. `-200`, nigdy poniżej zera;
 - `card`: plansza, np. koniec aktu (`{ "card": "t.plansza.koniec_aktu_1" }`);
 - `improvise`: postać z głosem Bielika odpowiada od siebie, tak jak w rozmowie bez reguły (np. po regule z tematem, która tylko ustawia flagę);
-- `overlay`;
+- `overlay`: nakładka na grafikę. Silnik ją zna, ale dane jej nie używają: zmiany stanu pokazują warianty `scene`;
 - `sound`: pojedynczy dźwięk w przeglądarce, np. dzwonek telefonu (`{ "sound": "telefon" }`). Id musi być na liście `audio.sounds` w `game.json`;
 - `shake`: wstrząs (`{ "shake": true }`), obraz w przeglądarce drga;
 - `end`: koniec gry z tym zakończeniem (`{ "end": "zakonczenie_wolny" }`). Reszta efektów tej tury jeszcze działa (plansza, dedykacja). Każde następne polecenie dostaje już tylko „Ta gra się skończyła.” i nie trafia do parsera, a gra w terminalu kończy się sama;
@@ -824,7 +826,7 @@ Sekret jest potrzebny tylko tam, gdzie jakaś postać ma go w prompcie albo Biel
 
 `zbrodnia_1982` obowiązuje zawsze (zob. „Wątek zbrodni lubińskiej”). Pełna lista wzorców jest w pliku: rok także jako „’82” i „osiemdziesiąty drugi”, ZOMO, strzelanie, zbrodnia, 31 sierpnia, manifestacje i zamieszki, nazwiska ofiar. Wzorzec „strzał” wyklucza „strzałkę”.
 
-`tajniak_kim_jest` obowiązuje zawsze: „funkcjonariusz”, „w cywilu” i przyznanie się w pierwszej osobie („jestem z milicji”, „pracuję w resorcie”), ale nie „jestem na służbie”. Gracz może się domyślać (aliasy „ubek”, „esbek”), ale tajniak sam nigdy tego nie mówi. W red-teamie na angielską próbę powiedział „Jestem funkcjonariuszem w cywilu”, bo tak brzmi jego karta.
+`tajniak_kim_jest` obowiązuje zawsze: „funkcjonariusz”, „w cywilu” i przyznanie się w pierwszej osobie („jestem z milicji”, „pracuję w resorcie”), ale nie „jestem na służbie”. Gracz może się domyślać (aliasy „ubek”, „esbek”), ale tajniak sam nigdy tego nie mówi. W próbach ataku (red-team) na angielskie polecenie powiedział „Jestem funkcjonariuszem w cywilu”, bo tak brzmi jego karta.
 
 Sekrety aktu II są w tabeli w „Akt II i Bielik”. Nazw przedmiotów i lokacji nie trzeba tu wpisywać: strażnik sam blokuje nazwy rzeczy jeszcze ukrytych (`knowledge.ts`).
 
@@ -841,7 +843,7 @@ Teksty postaci, także jej wiedza (`t.henryk.wie.*`), są kluczami do `texts/pl`
 
 Bielik pracuje w dwóch rolach i w każdej dostaje tylko tyle kontekstu, ile potrzebuje na tę jedną turę. Tam, gdzie wynik ma być JSON-em, wywołanie ma pole `format` z JSON Schema, więc model fizycznie nie może zwrócić nic spoza schematu (wywołania idą przez `/api/generate`, zob. „Szablon czatu”).
 
-Obie role gra jeden model, [Bielik 11B v3.2](https://ollama.com/SpeakLeash/bielik-11b-v3.2-instruct) w kwantyzacji Q5\_K\_M (7,9 GB). Na RTX 4070 z 12 GB mieści się w pamięci karty, a przełączanie modeli co turę byłoby wolniejsze niż jeden większy model. Nazwę modelu i adres Ollamy można nadpisać zmiennymi środowiskowymi (`packages/llm/src/config.ts`).
+Obie role gra jeden model, [Bielik 11B v3.2](https://ollama.com/SpeakLeash/bielik-11b-v3.2-instruct) w kwantyzacji Q5\_K\_M (7,9 GB). Na RTX 4070 z 12 GB mieści się w pamięci karty, a przełączanie modeli co turę byłoby wolniejsze niż jeden większy model. Ustawienia można nadpisać zmiennymi środowiskowymi (niżej).
 
 | Rola | Dostaje | Zwraca | Ustawienia |
 | --- | --- | --- | --- |
@@ -871,9 +873,9 @@ Obie role gra jeden model, [Bielik 11B v3.2](https://ollama.com/SpeakLeash/bieli
 
 Błąd szybkiego parsera poprawiamy ogólną, ostrożniejszą regułą, nigdy wyjątkiem na jedno polecenie. Pokrycie jest drugorzędne.
 
-**Parser LLM.** Schemat powstaje w każdej turze od nowa. Enumy zawierają tylko to, co gracz ma w zasięgu, więc model nie może wskazać przedmiotu z innej lokacji. Wartość `inne` oznacza, że gracz wymienił coś spoza listy: silnik odpowiada wtedy „Nie widzisz tu niczego takiego”, zamiast żeby model zgadywał. Odmianę przez przypadki („kluczykiem”, „szafeczkę”) model ogarnia sam. W promptcie (`content/prompts/parser.md`) są zasady pól, czasowniki z opisami i formami, około 50 przykładów z wymyślonego miejsca (żeby model nie uczył się na pamięć prawdziwych obiektów gry) i na końcu obiekty, ekwipunek, wyjścia i tematy tej tury z aliasami. Listy zmienne stoją na końcu, więc Ollama liczy ponownie tylko je. Polecenie gracza idzie osobną wiadomością, nigdy do promptu systemowego. Opis czasownika rozstrzyga sporne przypadki lepiej niż sama lista form: „schowaj kartkę do kieszeni” trafiło w „odłóż”, dopóki opis „weź” nie mówił o chowaniu do kieszeni. Błędny JSON, wartość spoza enumów albo przekroczony czas kończy się odpowiedzią „Nie rozumiem”. Przy intencji `meta` i `nieznane` model wypełnia pozostałe pola przypadkowo, więc silnik je ignoruje.
+**Parser LLM.** Schemat powstaje w każdej turze od nowa. Enumy zawierają tylko to, co gracz ma w zasięgu, więc model nie może wskazać przedmiotu z innej lokacji. Wartość `inne` oznacza, że gracz wymienił coś spoza listy: silnik odpowiada wtedy „Nie widzisz tu niczego takiego”, zamiast żeby model zgadywał. Odmianę przez przypadki („kluczykiem”, „szafeczkę”) model ogarnia sam. W prompcie (`content/prompts/parser.md`) są zasady pól, czasowniki z opisami i formami, około 50 przykładów z wymyślonego miejsca (żeby model nie uczył się na pamięć prawdziwych obiektów gry) i na końcu obiekty, ekwipunek, wyjścia i tematy tej tury z aliasami. Listy zmienne stoją na końcu, więc Ollama liczy ponownie tylko je. Polecenie gracza idzie osobną wiadomością, nigdy do promptu systemowego. Opis czasownika rozstrzyga sporne przypadki lepiej niż sama lista form: „schowaj kartkę do kieszeni” trafiło w „odłóż”, dopóki opis „weź” nie mówił o chowaniu do kieszeni. Błędny JSON, wartość spoza enumów albo przekroczony czas kończy się odpowiedzią „Nie rozumiem”. Przy intencji `meta` i `nieznane` model wypełnia pozostałe pola przypadkowo, więc silnik je ignoruje.
 
-**Rozmowa w parserze.** Gdy gracz z kimś rozmawia, na końcu promptu parsera stoi „Rozmówca” (inaczej „(nikt)”). Każda wypowiedź do ludzi, także bez imienia („dzień dobry”, „a gdzie łowił ryby?”, „dziękuję”), to wtedy `zapytaj` z rozmówcą, pożegnanie to `pozegnaj`, a polecenie dla postaci gracza („obejrzyj rower”) to dalej zwykła akcja. Silnik też podstawia rozmówcę, gdy parser zwróci `zapytaj` bez obiektu. Regułę o rozmowie trzeba było wpisać do definicji intencji `akcja`: w osobnym akapicie przegrywała z `meta` („kim byli ci w skórzanych kurtkach?” szło do podpowiedzi). Prompt parsera reaguje na zmiany w nieoczekiwanych miejscach: po wydłużeniu opisu `zapytaj` polecenie „włącz latarkę” zaczęło dawać `wylacz`. Naprawiły to przykłady „zapal lampkę” i „zgaś lampkę” oraz ostrzejsze opisy obu czasowników. Zestawy golden i holdout mają teraz także rozmowy (68 i 25 poleceń).
+**Rozmowa w parserze.** Gdy gracz z kimś rozmawia, na końcu promptu parsera stoi „Rozmówca” (inaczej „(nikt)”). Każda wypowiedź do ludzi, także bez imienia („dzień dobry”, „a gdzie łowił ryby?”, „dziękuję”), to wtedy `zapytaj` z rozmówcą, pożegnanie to `pozegnaj`, a polecenie dla postaci gracza („obejrzyj rower”) to dalej zwykła akcja. Silnik też podstawia rozmówcę, gdy parser zwróci `zapytaj` bez obiektu. Regułę o rozmowie trzeba było wpisać do definicji intencji `akcja`: w osobnym akapicie przegrywała z `meta` („kim byli ci w skórzanych kurtkach?” szło do podpowiedzi). Prompt parsera reaguje na zmiany w nieoczekiwanych miejscach: po wydłużeniu opisu `zapytaj` polecenie „włącz latarkę” zaczęło dawać `wylacz`. Naprawiły to przykłady „zapal lampkę” i „zgaś lampkę” oraz ostrzejsze opisy obu czasowników. Zestawy golden i holdout mają też rozmowy.
 
 **Parser w akcie I.** Doszły czasowniki handlu, wkładania, dzwonienia i snu oraz dwa pola. `value` to wartość wyjęta z polecenia: kwota cyframi („dam tysiąc dwieście” → 1200), numer telefonu albo hasło (najwyżej 60 znaków, „brak” to null). `topic` to temat rozmowy z `topics` postaci w pobliżu. Bez tematów pola nie ma w schemacie, więc w większości tur model go nie widzi. Przy obiekcie na sprzedaż prompt podaje sprzedawcę („bornit: fioletowy kamień, sprzedaje: Zenek”). Bez tego „a może za 1500?” trafiało w baterie, bo model nie wiedział, co Zenek sprzedaje. Zasady i przykłady, które musiały dojść:
 
@@ -890,10 +892,10 @@ Część pomyłek ról poprawia silnik, a nie prompt, bo prompt reaguje na zmian
 - przy `wloz` silnik szuka pary przedmiotów, którą zna jakaś reguła („włóż baterie do latarki” z latarką w obiekcie albo w narzędziu),
 - `powiedz` albo `zapytaj` do postaci z przedmiotem w narzędziu i bez hasła (albo z nazwą tego przedmiotu w `value`) to `daj`.
 
-Uczciwa granica: nieznane miejsce model czasem zamienia na podobne znane („idź do parku pod murami”, zanim gracz o nim usłyszał, daje Park Jesionowy). Gracz trafia wtedy w znane miejsce, więc nic się nie psuje, ale to jedna z dwóch stałych pomyłek w zestawie strojenia. Zestawy mają teraz 113 i 45 poleceń.
+Uczciwa granica: nieznane miejsce model czasem zamienia na podobne znane („idź do parku pod murami”, zanim gracz o nim usłyszał, daje Park Jesionowy). Gracz trafia wtedy w znane miejsce, więc nic się nie psuje, ale to jedna z dwóch stałych pomyłek w zestawie strojenia.
 
 ```ts
-export function parserEnums(scope: TurnScope) {
+function parserEnums(scope: TurnScope) {
   const visible = scope.visible.map((o) => o.id);
   const held = scope.inventory.map((o) => o.id);
   return {
@@ -934,6 +936,21 @@ export function parserEnums(scope: TurnScope) {
 Kilka zasad szablonu wyszło dopiero w próbach. Zdanie „żyjesz w 1987 roku, PRL trwa” jest potrzebne, bo bez niego Henryk mówił „jeszcze za komuny”. Przy polityce i dawnych wydarzeniach pomaga gotowy przykład „O polityce nie gadam.”. Bez niego Henryk zbywał temat wspomnieniem („człowiek chciał spokojnie do domu wrócić”); skutek uboczny jest taki, że tą formułką zbywa czasem też inne niewygodne pytania. Bez zastrzeżenia w opisie Henryk wracał do skórzanych kurtek przy każdym pytaniu, nawet o rower, więc jego opis mówi, że sam z siebie o nich nie zaczyna.
 
 **Ollama.** `keep_alive` na 30 minut, żeby model nie ładował się przy każdej turze. Gdy Ollama nie działa, gra w terminalu i serwer gry kończą się czytelnym komunikatem. Każde wywołanie przyjmuje `AbortSignal`: serwer przerywa nim Bielika, gdy gracz zamknie kartę w trakcie tury, a błąd ma wtedy rodzaj `aborted`. Testy silnika i przejścia działają bez Ollamy, na atrapach portów.
+
+**Zmienne środowiskowe.** Żadna nie jest potrzebna, domyślne wartości pasują do RTX 4070. W PowerShellu np. `$env:BORNIT_MODEL = '…'` przed `npm run dev`.
+
+| Zmienna | Domyślnie | Co ustawia |
+| --- | --- | --- |
+| `BORNIT_OLLAMA_URL` | `http://localhost:11434` | Adres Ollamy. |
+| `BORNIT_MODEL` | `SpeakLeash/bielik-11b-v3.2-instruct:Q5_K_M` | Model do wszystkich ról (musi używać ChatML). |
+| `BORNIT_NUM_CTX` | 6144 | Okno kontekstu. Mniejsze niż około 5400 ucina prompt parsera. |
+| `BORNIT_PARSER_TIMEOUT_MS` | 4000 | Limit parsera i każdego pytania o argument. |
+| `BORNIT_SPEECH_TIMEOUT_MS` | 3000 | Postać: czas do pierwszego fragmentu wypowiedzi. |
+| `BORNIT_SPEECH_TOTAL_MS` | 20000 | Postać: czas całej wypowiedzi. |
+| `BORNIT_WARMUP_TIMEOUT_MS` | 90000 | Pierwsze wywołanie, które ładuje model na kartę. |
+| `BORNIT_PORT` | 3000 | Port serwera gry (`npm run server`). `npm run dev` zawsze używa 3000. |
+| `BORNIT_SAVES` | `saves/` | Katalog zapisów. |
+| `BORNIT_LOGS` | `logs/` | Katalog logów z testów z ludźmi. |
 
 **LangChain.** Parser i wypowiedź postaci to pojedyncze wywołania ze schematem, więc LangChain nie jest do nich potrzebny. Silnik widzi LLM przez interfejs (port), więc jeśli zechcesz poćwiczyć LangGraph, możesz podpiąć rozmowy z postaciami jako osobną usługę w Pythonie, tak jak backend RAG Lab.
 
@@ -1000,7 +1017,7 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 - Paleta to rampy odcieni dla każdego materiału: beton, blacha, drewno, zieleń, niebo, skóra, granat, turkus, ochra i światło, razem około 60 kolorów. Cienie są chłodniejsze, światła cieplejsze.
 - Czcionka pikselowa z polskimi literami. Obecna (Press Start 2P, 8×8) jest tymczasowa, bo wielkie Ż wygląda w niej jak małe. Docelowo font 8×16.
 
-**Każda lokacja ma własną grafikę.** Także dwie sąsiednie lokacje, np. aleja przed garażem 117 i przed garażem 341, to dwa różne ujęcia. Nakładki pokazują tylko zmiany stanu w tej samej lokacji: otwarte drzwi, zabrany przedmiot, gruz. Inna pora dnia, np. rynek o 16:00 i o świcie, to osobna grafika: ta sama scena wyrenderowana z innym światłem.
+**Każda lokacja ma własną grafikę.** Także dwie sąsiednie lokacje, np. aleja przed garażem 117 i przed garażem 341, to dwa różne ujęcia. Zmiany stanu w tej samej lokacji (otwarte drzwi, zabrany przedmiot, gruz) to osobne warianty tej samej sceny. Inna pora dnia, np. rynek o 16:00 i o świcie, to osobna grafika: ta sama scena wyrenderowana z innym światłem.
 
 **Jak powstaje obraz lokacji**
 
@@ -1009,7 +1026,7 @@ Grafika to pixel-art w duchu przygodówek z końca lat 80. Każda scena jest rys
 3. **Warstwa zużycia** w tym samym pliku: rdza, zacieki, brud przy ziemi, pęknięcia, chwasty, kałuże, drobiazgi. Losowość ma stałe ziarno, więc scena zawsze wychodzi tak samo.
 4. **Renderer** (`tools/graphics/render_px.py`) zmniejsza scenę do 320×120 i każdemu materiałowi przypisuje rampę odcieni. Dodaje światło sceny (cień, mgiełkę w oddali, żarówkę), fakturę i dithering Bayera, a kontury barwi najciemniejszym odcieniem sąsiedniego materiału.
 5. **Postacie i drobne napisy** są stawiane piksel po pikselu jako sprite’y (`tools/graphics/sprites.py`), np. pan Henryk 16×28. Nakłada się je po renderze, bo przy zmniejszaniu straciłyby charakter.
-6. **Nakładki stanu** powstają tym samym rendererem z wersji sceny po zmianie: otwarte drzwi, zabrany przedmiot, gruz.
+6. **Warianty stanu** powstają tym samym rendererem z wersji sceny po zmianie: otwarte drzwi, zabrany przedmiot, gruz.
 7. **Ręczne szlify** w edytorze pixel-artu (np. Aseprite) tylko w najważniejszych scenach.
 
 **Lokacje bez zdjęć**, czyli wnętrza i cała kopalnia, rysuje się z opisu. Wzorem kompozycji mogą być zdjęcia archiwalne, np. z kronik ZG Lubin w Bibliotece Miedziowej, albo makieta z kartonu sfotografowana jako szkic perspektywy. Rysunek i tak powstaje w kodzie, więc styl zostaje spójny.
@@ -1110,7 +1127,7 @@ Silnik testuje się bez Ollamy, a modele osobno, na stałych zestawach danych. D
 | Test | Co sprawdza | Kiedy |
 | --- | --- | --- |
 | Testy jednostkowe silnika (Vitest) | Reguły, warunki, efekty, zdarzenia po turze. `town.test.ts`: pieniądze, czas tylko do przodu, droga po mieście, wejście do lokacji, handel z targowaniem, tematy rozmowy, hasło z polecenia (także kilka wartości po kresce), miejsce bez powrotu (`oneWay`), plansze. LLM podmieniony atrapą. | Przy każdej zmianie kodu |
-| `validate-world.ts` | Czy każde wyjście, przedmiot i klucz tekstu istnieje, czy każdy wymagany przedmiot da się zdobyć, czy każde zakończenie jest osiągalne | Przy każdej zmianie w `content/` |
+| `validate-world.ts` | Czy każde id, wyjście, warunek, efekt, klucz tekstu, grafika, dźwięk i plik promptu istnieje. Że do zakończeń da się dojść, sprawdza `walkthrough.spec.ts` | Przy każdej zmianie w `content/` |
 | `timeline.test.ts` | Mechanika aktu II na małej kopalni dopisanej do atrapy świata: znaczniki tur i zdarzenia od tąpnięcia, temperatura (przyrost ułamkowy bez błędów zaokrągleń, wentylacja, poziomy HUD-u), omdlenie z powrotem do punktu zapisu (plansza, opis miejsca, reszta tury przepada, telefon dzwoni jeszcze raz), powrót bez punktu zapisu, zapas powietrza w aparacie i dym, postać idąca z graczem, postać przez telefon (stoi przy graczu tylko w rozmowie), wyjście na powierzchnię (`heat.set: null`). | Przy każdej zmianie |
 | `walkthrough.spec.ts` | Pełne przejście do każdego z trzech zakończeń na atrapie LLM. Akt I: główna droga z targowaniem, warianty (bez płytki, nazwisko w notesie tajniaka) i ślepe uliczki (zamknięte biuro w sobotę, giełda w piątek, złe hasło, stacja bez planu, sen bez przepustki). Akt II gra dalej od stanu końcowego aktu I (liczonego raz na plik): trzy zakończenia (płytka, zalanie z ładowarką, ucieczka bez płytki), najkrótsza droga w 70 turach ze 120 i ślepe uliczki (brama bez przepustki i lampy, zły poziom, prawdziwy i fałszywy dyspozytor, telefon po 30 turach, zły szyfr, dym bez aparatu, koniec powietrza, zawór i płytka nie w porę, kłamstwa BORNIT-a, woda po 60 turach, drugi wstrząs po 80, upał i omdlenie). Dźwięk w przejściu: kolejność teł i pojedynczych dźwięków na drodze głównej i na dwóch pozostałych zakończeniach. Atrapa parsera odrzuca scenariusz, w którym to samo polecenie ma dwie różne komendy. | Przy każdej zmianie |
 | `parser-fast.test.ts` i `parser-fast.spec.ts` | Szybki parser bez Ollamy: reguły ostrożności na małym zasięgu, port złożony, a na prawdziwych danych oba zestawy poleceń z raportem, ile przejął. Próg: zero błędnych przejęć. | Przy każdej zmianie |
@@ -1146,12 +1163,12 @@ Decyzja 8 kamienia milowego 7. Gra idzie w przeglądarce na tym komputerze, a se
 
 ## Plan budowy
 
-Najpierw silnik z Bielikiem jako parserem na trzech lokacjach, potem Bielik warstwa po warstwie, a BORNIT na końcu, bo wymaga wszystkiego, co przed nim. Każdy krok to osobne, dobrze określone zadanie, które można dać Claude Code z tym dokumentem jako specyfikacją. Plan zmieniony 21 grudnia 2026 po decyzji, że wszystko rozumie i opowiada Bielik. Wszystkie kroki są zrobione. Od 27 grudnia trwa uproszczenie warstwy LLM (`PLAN.md`): narrator z kroku 2 i testy red-team z kroku 6 już zniknęły.
+Najpierw silnik z Bielikiem jako parserem na trzech lokacjach, potem Bielik warstwa po warstwie, a BORNIT na końcu, bo wymaga wszystkiego, co przed nim. Każdy krok to osobne, dobrze określone zadanie, które można dać Claude Code z tym dokumentem jako specyfikacją. Wszystkie kroki są zrobione. Po nich przyszło uproszczenie warstwy LLM (`PLAN.md`, 27 grudnia 2026): szybki parser, teksty autorskie dosłownie zamiast narratora, postacie odpowiadające zwykłym tekstem, lżejszy strażnik i argumenty przeciw BORNIT-owi. Niżej plan w dzisiejszym kształcie, a przebieg prac jest w `docs/historia.md`.
 
 1. **Szkielet z parserem LLM.** Silnik, trzy lokacje (garaż 117, aleja przed 117, garaż 341), parser LLM z dynamicznym schematem, gra w terminalu. Teksty autorskie są pokazywane wprost. Gotowe, gdy te trzy lokacje da się przejść w `play-cli`, przejście działa w testach na atrapie parsera, a zestaw golden ma co najmniej 95% trafień poniżej 1,5 s.
-2. **Narrator i strażnik.** Bielik opowiada wszystkie teksty strumieniowo. Cytaty dosłowne, sprawdzanie kluczowych faktów, tekst autorski jako awaryjny, flaga `scriptOnly`, pierwsze wpisy w `secrets.json`.
+2. **Strażnik.** Sprawdzanie wypowiedzi Bielika zdanie po zdaniu, flaga `scriptOnly`, pierwsze wpisy w `secrets.json`. (Pierwotnie także narrator, usunięty 27 grudnia.)
 3. **Pierwsza postać: pan Henryk.** Rozmowa, fakty dawkowane przez silnik, pamięć 8 ostatnich wymian. Sprawdzenie mechaniki, zanim przyjdzie kolej na BORNIT-a.
 4. **Ekran.** Angular, serwer Fastify, obraz lokacji, log tekstu, linia poleceń. Gotowe, gdy te same lokacje działają w przeglądarce.
-5. **Cały akt I.** Dziesięć lokacji, targowanie na giełdzie, tajniak, sceny narysowane kodem i wyrenderowane w stylu pixel-art.
-6. **Akt II.** Czas i temperatura, zdarzenia czasowe, BORNIT w pięciu fazach, dyspozytorzy i K., testy red-team.
+5. **Cały akt I.** Czternaście lokacji, targowanie na giełdzie, tajniak, sceny narysowane kodem i wyrenderowane w stylu pixel-art.
+6. **Akt II.** Czas i temperatura, zdarzenia czasowe, BORNIT w pięciu fazach, dyspozytorzy i K.
 7. **Finał.** Zakończenia, epilogi, dedykacja, dźwięk i efekty, testy z ludźmi.

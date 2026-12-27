@@ -2,13 +2,7 @@
 // Lokacja ma jeden dźwięk albo listę wariantów, wybieraną jak grafika: pierwszy ze spełnionymi warunkami.
 import { checkAll } from './conditions.ts';
 import type { GameState } from './state.ts';
-import type { AmbientRef, Id, World } from './world.ts';
-
-/** Wszystkie id, które może wskazać AmbientRef (do walidacji). */
-export function ambientRefIds(ref: AmbientRef | null): Id[] {
-  if (ref === null) return [];
-  return typeof ref === 'string' ? [ref] : ref.map((v) => v.ambient);
-}
+import type { Id, World } from './world.ts';
 
 /** Dźwięk tła bieżącej lokacji albo null, gdy lokacja go nie ma (albo żaden wariant nie pasuje). */
 export function currentAmbient(world: World, state: GameState): Id | null {

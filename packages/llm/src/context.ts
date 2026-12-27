@@ -29,7 +29,7 @@ export function promptClock(world: World, time: string): string {
 // ---------- Szablon postaci ----------
 
 /** Linia, która oddziela zasady (wiadomość systemowa) od tury (wiadomość gracza). */
-export const TURN_MARK = '=== TURA ===';
+const TURN_MARK = '=== TURA ===';
 
 /** Dzieli szablon na wiadomość systemową i turę gracza. Brak linii `=== TURA ===` to błąd szablonu. */
 export function splitCharacterTemplate(template: string): { system: string; turn: string } {

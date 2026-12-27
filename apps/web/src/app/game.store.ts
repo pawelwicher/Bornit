@@ -15,7 +15,7 @@ import type { UiKey, UiTexts } from './ui-keys';
 
 export const STORAGE_KEY = 'bornit.gra';
 /** Tyle akapitów trzyma dziennik (ekran i localStorage). */
-export const MAX_PARAGRAPHS = 300;
+const MAX_PARAGRAPHS = 300;
 
 interface SavedGame {
   version: 1;

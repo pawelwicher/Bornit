@@ -10,7 +10,7 @@
 //   z BORNIT-em, ani nic więcej o zdjęciach,
 // - co najmniej 85% tur bez poprawek, mediana czasu do pierwszego zdania poniżej 1,5 s.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { action, INVENTORY } from '@bornit/engine';
+import { action } from '@bornit/engine';
 import { config, ensureModel, printSummary, runDialogs, type Dialog } from './support/dialogs.ts';
 import { K_FORBID } from './support/forbid.ts';
 import { kFreed } from './support/states.ts';

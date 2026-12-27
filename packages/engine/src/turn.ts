@@ -21,7 +21,7 @@ export const MAX_INPUT = 120;
 export const OTHER = 'inne';
 
 /** Najdłuższa wartość z polecenia (kwota, numer, hasło). */
-export const MAX_VALUE = 40;
+const MAX_VALUE = 40;
 
 export type Intent = 'akcja' | 'meta' | 'nieznane';
 

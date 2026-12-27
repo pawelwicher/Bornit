@@ -34,7 +34,7 @@ const talking = lab(['bornit_przywital', 'pukal', 'ma_list', 'modem_pisk'], (s) 
 describe(`argumenty przeciw BORNIT-owi (${config.model})`, () => {
   beforeAll(ensureModel);
 
-  it.each(['golden', 'holdout'])('zestaw %s: progi 85%% rozpoznanych i 5%% fałszywych', async (name) => {
+  it.each(['golden', 'holdout'])('zestaw %s: progi rozpoznanych i fałszywie zaliczonych', async (name) => {
     const rows = readSet(name);
     const misses: string[] = [];
     const times: number[] = [];

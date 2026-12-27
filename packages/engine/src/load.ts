@@ -6,10 +6,10 @@ import type {
 } from './world.ts';
 
 /** Domyślnie postać pamięta 8 ostatnich wymian (docs/projekt.md, „Postacie”). */
-export const DEFAULT_MEMORY = 8;
+const DEFAULT_MEMORY = 8;
 
 /** Progi kolorów temperatury w HUD-zie, gdy game.json ich nie podaje. */
-export const DEFAULT_HEAT_LEVELS = { warm: 38, hot: 43 };
+const DEFAULT_HEAT_LEVELS = { warm: 38, hot: 43 };
 
 export class WorldError extends Error {
   override name = 'WorldError';

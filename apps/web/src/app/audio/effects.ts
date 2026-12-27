@@ -140,7 +140,6 @@ export const EFFECTS: Readonly<Record<SoundId, EffectRecipe>> = {
 
   /** Telefon dzwoni gdzieś daleko w kopalni: dwa dzwonienia w pogłosie. */
   telefon_daleko(s, out, t) {
-    const { ctx } = s;
     const b = bell(s, out, true);
     for (const o of b.oscillators) {
       o.start(t);

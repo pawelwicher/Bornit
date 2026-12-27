@@ -8,7 +8,7 @@ import { classify, type Read } from './classify.ts';
 import type { OllamaClient } from './ollama.ts';
 
 /** Wartość „nic” w enumach schematu. Silnik dostaje zamiast niej null. */
-export const NONE = 'brak';
+const NONE = 'brak';
 
 const INTENTS: Intent[] = ['akcja', 'meta', 'nieznane'];
 /** Pola z enumem z zasięgu tury. */
@@ -17,10 +17,10 @@ type EnumField = (typeof ENUM_FIELDS)[number];
 /** Kolejność pól w odpowiedzi. `value` to wolny tekst: kwota, numer, hasło. */
 const FIELDS = ['intent', 'verb', 'object', 'tool', 'target', 'direction', 'topic', 'value'] as const;
 /** Najdłuższa wartość z polecenia. Silnik i tak przycina ją jeszcze raz. */
-export const MAX_VALUE_CHARS = 60;
+const MAX_VALUE_CHARS = 60;
 
 /** Dozwolone wartości każdego pola z enumem w tej turze. */
-export function parserEnums(scope: TurnScope): Record<EnumField, string[]> {
+function parserEnums(scope: TurnScope): Record<EnumField, string[]> {
   const visible = scope.visible.map((o) => o.id);
   const held = scope.inventory.map((o) => o.id);
   return {
@@ -39,7 +39,7 @@ export function parserEnums(scope: TurnScope): Record<EnumField, string[]> {
  * Pola odpowiedzi w tej turze. Bez tematów rozmowy w pobliżu (czyli w większości tur) nie ma pola
  * `topic`: każde pole to kilka tokenów odpowiedzi więcej, a parser ma odpowiadać szybko.
  */
-export function parserFields(scope: TurnScope): readonly (typeof FIELDS)[number][] {
+function parserFields(scope: TurnScope): readonly (typeof FIELDS)[number][] {
   return scope.topics.length > 0 ? FIELDS : FIELDS.filter((f) => f !== 'topic');
 }
 

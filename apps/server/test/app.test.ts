@@ -138,7 +138,8 @@ describe('serwer gry', () => {
     const { id, response } = await newGame(a);
     const bodies = [response.body, (await say(a, id, 'rozejrzyj się')).body, (await say(a, id, 'wyjdź')).body];
     bodies.push((await a.inject({ method: 'GET', url: `/api/games/${id}` })).body);
-    const all = bodies.join('\n');
+    // Bez losowego id gry: same cyfry „341” trafiają się w nim przypadkiem.
+    const all = bodies.join('\n').replaceAll(id, '<id>');
     for (const word of ['flags', 'visited', 'inventory', 'raw', 'parse', 'command', 'facts', '341', 'rulon', 'plan_pracowni', 'mostek']) {
       expect(all).not.toContain(word);
     }
