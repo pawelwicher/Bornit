@@ -9,11 +9,13 @@ py -m pip install -r tools/graphics/requirements.txt
 py tools/graphics/render_px.py            # wszystkie sceny
 py tools/graphics/render_px.py garaz_117  # jedna scena
 py tools/graphics/screen_mock.py          # podgląd ekranów z panelem tekstu
+py tools/graphics/title.py                # ekran tytułowy (używa gotowej sceny gniazdo)
 ```
 
 Wyniki:
 
 - `content/scenes/<nazwa>.png`: obraz 320×120 do gry,
+- `content/title/`: ekran tytułowy 320×180, klatka windy i `tytul.json` z położeniem ruchomych części,
 - `tools/graphics/out/<nazwa>@4x.png`: powiększony podgląd,
 - `tools/graphics/out/ekran_<nazwa>.png`: ekran gry 1280×720 z opisem lokacji.
 
@@ -26,6 +28,7 @@ Wyniki:
 | `sprites.py` | Sprite'y stawiane piksel po pikselu: postacie (pan Henryk, Zenek, tajniak, starsza pani, notariusz za biurkiem, strażnik, operator windy, K. siedzący i stojący), ludzie w tle (`PEOPLE`, daleko `PEOPLE_FAR`, palety `PEOPLE_PALS`), drobny towar, cyfry, font 3x5 do szyldów (`sign()`), flagi, serce w budce, znak „6 t”, znicz, wózek, siedzący tajniak, tablica biura notarialnego z kartką, godło, pieczątki na stojaku, rower, kłódka; `shade()` przyciemnia paletę po zmroku |
 | `mine.py` | Wspólne elementy kopalni: perspektywa wyrobiska, skała, kolumny, rury, kable, rumowisko, woda, ładowarka, światło lampy górniczej |
 | `flora.py` | Wspólne rośliny dla scen: gołe drzewa (`bare_tree`), lipy przycięte na krótko (`pollard`), krzaki (`bush`), opadłe liście (`leaves`), rysowane w pikselach ekranu 640x240 |
+| `title.py` | Ekran tytułowy: nocne miasto, wieża szybu i napis BORNIT wypełniony rudą. Animuje go przeglądarka |
 | `screen_mock.py` | Podgląd ekranu gry z nazwą i opisem lokacji z `content/` |
 | `scenes/<id>.py` | Jedna lokacja: `VARIANTS`, `draw(v)`, `light(h, w, v)`, opcjonalnie `post(a, v)` |
 | `fonts/` | Press Start 2P (licencja OFL w `OFL.txt`), czcionka tymczasowa |

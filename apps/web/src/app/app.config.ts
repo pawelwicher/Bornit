@@ -3,15 +3,17 @@ import { SoundSettings } from './audio/settings';
 import { WebAudioSound } from './audio/web-audio';
 import { GameApi } from './game.api';
 import { GameStore } from './game.store';
+import type { OpeningData } from './opening-data';
 import type { UiTexts } from './ui-keys';
-import { UI_TEXTS } from './ui-texts';
+import { OPENING_DATA, UI_TEXTS } from './ui-texts';
 
 /** Bez dekoratorów w logice: usługi powstają tu, z fabryk. */
-export function appConfig(ui: UiTexts): ApplicationConfig {
+export function appConfig(ui: UiTexts, opening: OpeningData): ApplicationConfig {
   return {
     providers: [
       provideBrowserGlobalErrorListeners(),
       { provide: UI_TEXTS, useValue: ui },
+      { provide: OPENING_DATA, useValue: opening },
       { provide: GameApi, useFactory: () => new GameApi(globalThis.fetch.bind(globalThis)) },
       {
         provide: GameStore,

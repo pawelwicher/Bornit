@@ -3,6 +3,7 @@
 import { existsSync } from 'node:fs';
 import { loadWorld, sceneRefPaths, validateWorld, WorldError, type Issue } from '@bornit/engine';
 import { contentPath, readContent } from '@bornit/content';
+import { TITLE_FILES } from './lib/web-assets.ts';
 
 function main(): number {
   let issues: Issue[];
@@ -16,6 +17,10 @@ function main(): number {
           issues.push({ level: 'warning', where: `lokacja ${loc.id}`, message: `brak grafiki ${path}` });
         }
       }
+    }
+    // Intro i ekran tytułowy idą do przeglądarki jako pliki, więc brak któregoś zatrzymałby jej start.
+    for (const file of [...world.game.opening.pages.map((p) => p.scene), ...TITLE_FILES]) {
+      if (!existsSync(contentPath(file))) issues.push({ level: 'error', where: 'game.json, opening', message: `brak pliku ${file}` });
     }
     // Prompty postaci też sprawdza narzędzie. Bez promptu postać nie mogłaby mówić.
     for (const npc of Object.values(world.npcs)) {

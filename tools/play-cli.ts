@@ -13,7 +13,7 @@ import {
   createGameLlm, describeEvent, describeResult, loadConfig, OllamaClient, OllamaError, playTurn, type GameLlm,
 } from '@bornit/llm';
 import {
-  formatClock, formatHeader, painter, TextFlow, uiList, uiText, WIDTH,
+  formatClock, formatHeader, painter, TextFlow, uiList, uiText, WIDTH, wrap,
 } from './lib/terminal.ts';
 
 const debug = process.argv.includes('--debug');
@@ -115,6 +115,8 @@ async function main(): Promise<number> {
     personas: readNpcPrompts(world),
   });
   const exitWords = new Set(uiList(world, 't.ui.slowa_wyjscia').map((w) => w.toLocaleLowerCase('pl-PL')));
+  // To samo intro co w przeglądarce, tylko bez obrazów i bez czekania na Enter.
+  for (const page of world.game.opening.pages) print('', ...wrap(world.texts[page.text] ?? '').map((l) => paint('g5', l)));
   let state = await show(world, createInitialState(world), null, llm);
 
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: Boolean(process.stdin.isTTY) });

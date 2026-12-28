@@ -85,6 +85,22 @@ describe('stan gry w przeglądarce', () => {
     expect(JSON.parse(storage.data.get(STORAGE_KEY) ?? '{}').session).toBe('s1');
   });
 
+  it('„Nowa gra” z ekranu tytułowego zaczyna od początku, choćby był zapis', async () => {
+    const server = new FakeServer();
+    const storage = memoryStorage();
+    const first = new GameStore({ server, ui: UI, storage });
+    expect(first.hasSave).toBe(false);
+    await first.startNew();
+    expect(texts(first)).toEqual(['t.ui.wskazowka_ekran', 'Twój warsztat.']);
+    await first.send('wyjdź');
+    const second = new GameStore({ server, ui: UI, storage });
+    expect(second.hasSave).toBe(true);
+    await second.startNew();
+    expect(texts(second)).toEqual(['t.ui.wskazowka_ekran', 'Twój warsztat.']);
+    expect(second.view()?.location.name).toBe('Garaż 117');
+    expect(JSON.parse(storage.data.get(STORAGE_KEY) ?? '{}').session).toBe('s2');
+  });
+
   it('polecenie: echo, odpowiedź, historia; w trakcie tury następne czeka', async () => {
     const server = new FakeServer();
     const store = new GameStore({ server, ui: UI, storage: null });

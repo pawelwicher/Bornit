@@ -90,6 +90,21 @@ export function validateWorld(world: World): Issue[] {
   }
   const ambientsUsed = new Set<Id>();
 
+  // Ekran tytułowy i intro
+  const { opening } = world.game;
+  for (const { where, ambient } of [
+    { where: 'game.json, opening', ambient: opening.ambient },
+    ...opening.pages.map((p, i) => ({ where: `game.json, intro ${i + 1}`, ambient: p.ambient })),
+  ]) {
+    if (ambient === null) continue;
+    ambientsUsed.add(ambient);
+    if (!ambients.includes(ambient)) error(where, `dźwięk tła ${ambient} nie jest na liście audio.ambients w game.json`);
+  }
+  opening.pages.forEach((p, i) => {
+    checkText(`game.json, intro ${i + 1}`, p.text);
+    if (!SCENE_PATH_RE.test(p.scene)) error(`game.json, intro ${i + 1}`, `grafika „${p.scene}” musi mieć postać scenes/<nazwa>.png, nazwa w snake_case`);
+  });
+
   // Czasowniki
   for (const v of Object.values(world.verbs)) {
     checkId(`czasownik ${v.id}`, v.id);

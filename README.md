@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Gra działa pod <http://localhost:4200>, a Ctrl+C zamyka serwer i klienta. Zapis powstaje po każdej turze, więc można odświeżyć stronę albo zamknąć przeglądarkę. F2 zmienia głośność, strzałki przywołują poprzednie polecenia, a „podpowiedź” pomaga, gdy utkniesz.
+Gra działa pod <http://localhost:4200>, a Ctrl+C zamyka serwer i klienta. Na ekranie tytułowym wybierasz strzałkami i Enterem albo myszą. Przed nową grą jest krótkie intro: Enter prowadzi dalej, Esc je pomija. Zapis powstaje po każdej turze, więc można odświeżyć stronę albo zamknąć przeglądarkę, a potem wybrać „Graj dalej”. F2 zmienia głośność, strzałki przywołują poprzednie polecenia, a „podpowiedź” pomaga, gdy utkniesz.
 
 | Polecenie | Co robi |
 | --- | --- |

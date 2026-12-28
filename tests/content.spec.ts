@@ -146,6 +146,15 @@ describe('silnik poprawia role pomylone przez parser (przypadki z gry w terminal
   });
 });
 
+describe('intro', () => {
+  it('nie zdradza pracowni, BORNIT-a ani roku 1982', () => {
+    // Intro stoi przed grą: gracz nie może się z niego dowiedzieć, dokąd zmierza fabuła.
+    const texts = world.game.opening.pages.map((p) => world.texts[p.text] ?? '');
+    expect(texts).toHaveLength(3);
+    for (const t of texts) expect(t).not.toMatch(/pracowni|bornit|1982|zbrodni|modem/i);
+  });
+});
+
 describe('dedykacja', () => {
   // Zatwierdzona przez Pawła słowo w słowo 23 grudnia 2026. Zmiana tekstu wymaga nowego zatwierdzenia,
   // a dopiero potem zmiany tutaj.

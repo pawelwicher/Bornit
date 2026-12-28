@@ -16,6 +16,8 @@ export type LayerMix = Readonly<Partial<Record<LayerId, number>>>;
 
 /** Dźwięki tła z game.json (`audio.ambients`). */
 export const AMBIENTS = {
+  // Ekran tytułowy: noc nad miastem i pomruk spod ziemi.
+  tytul: { dron: 0.8, wiatr: 0.6, dudnienie: 0.6 },
   // Akt I: Lubin.
   garaz: { wnetrze: 1, ruch: 0.35 },
   miasto_dzien: { pad: 0.8, ruch: 1 },

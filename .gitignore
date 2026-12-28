@@ -11,6 +11,8 @@ tools/graphics/out/
 # Pliki generowane dla klienta przez tools/export-web-assets.ts
 apps/web/public/ui.json
 apps/web/public/fonts/
+apps/web/public/opening.json
+apps/web/public/opening/
 
 # Zapisy gier z serwera (apps/server/src/saves.ts)
 saves/

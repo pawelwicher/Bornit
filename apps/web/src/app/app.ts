@@ -1,3 +1,4 @@
+// Najpierw ekran tytułowy i intro (opening.ts), potem gra.
 // Ekran gry 640×360: grafika lokacji (640×240), kreska, nagłówek, dziennik i wiersz polecenia.
 // Cały ekran rośnie o całkowitą krotność pikseli urządzenia, więc piksele grafiki i fontu
 // zostają ostre także przy skalowaniu Windows 125% czy 150%.
@@ -9,29 +10,42 @@ import { ConsolePanel } from './console/console-panel';
 import { GameStore } from './game.store';
 import { activeCard } from './log';
 import { InputLine } from './input-line/input-line';
+import { Opening } from './opening';
 import { CardView } from './screen/card-view';
+import { IntroText } from './screen/intro-text';
 import { SceneView } from './screen/scene-view';
-import { UI_TEXTS } from './ui-texts';
+import { TitleView } from './screen/title-view';
+import { OPENING_DATA, UI_TEXTS } from './ui-texts';
 
 const SCREEN_WIDTH = 640;
 const SCREEN_HEIGHT = 360;
 
 @Component({
   selector: 'app-root',
-  imports: [CardView, ConsolePanel, InputLine, SceneView],
+  imports: [CardView, ConsolePanel, InputLine, IntroText, SceneView, TitleView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="screen" [style.zoom]="zoom()" (click)="focusInput()">
+    <div class="screen" [style.zoom]="zoom()" (click)="onClick()">
       <app-scene-view
-        [src]="store.view()?.scene ?? null" [location]="store.view()?.location?.id ?? null" [missing]="missing()"
+        [src]="scene().src" [location]="scene().location" [missing]="missing()"
         [shake]="store.shakes()"
       />
       @if (card(); as c) {
         <app-card-view [lines]="c.lines" [more]="more()" />
       }
       <div class="rule"></div>
-      <app-console-panel />
-      <app-input-line [busy]="store.busy()" [history]="store.history" (submitted)="send($event)" (skip)="console().skip()" />
+      @switch (opening.phase()) {
+        @case ('game') {
+          <app-console-panel />
+          <app-input-line [busy]="store.busy()" [history]="store.history" (submitted)="send($event)" (skip)="panel()?.skip()" />
+        }
+        @case ('intro') {
+          <app-intro-text [opening]="opening" />
+        }
+        @default {
+          <app-title-view [data]="openingData" [opening]="opening" />
+        }
+      }
     </div>
   `,
   styles: `
@@ -45,10 +59,15 @@ export class App {
   protected readonly store = inject(GameStore);
   private readonly soundSettings = inject(SoundSettings);
   private readonly sound = inject(WebAudioSound);
-  protected readonly console = viewChild.required(ConsolePanel);
-  /** To samo, ale bez błędu, zanim dziennik powstanie (plansza czyta je już przy pierwszym rysowaniu). */
-  private readonly panel = viewChild(ConsolePanel);
-  private readonly input = viewChild.required(InputLine);
+  protected readonly openingData = inject(OPENING_DATA);
+  protected readonly opening = new Opening({
+    data: this.openingData,
+    hasSave: this.store.hasSave,
+    start: (kind) => void (kind === 'new' ? this.store.startNew() : this.store.start()),
+  });
+  /** Dziennik i wiersz polecenia: są dopiero w grze, po ekranie tytułowym. */
+  protected readonly panel = viewChild(ConsolePanel);
+  private readonly input = viewChild(InputLine);
   private readonly size = signal({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio });
 
   /**
@@ -61,6 +80,13 @@ export class App {
   });
   /** Maszyna czeka przed następną planszą: na planszy miga „Enter: dalej”. */
   protected readonly more = computed(() => this.panel()?.waiting() ?? false);
+  /** Grafika z gry, a zanim serwer ją poda, obraz z intra. */
+  protected readonly scene = computed(() => {
+    const view = this.store.view();
+    if (view && this.opening.phase() === 'game') return { src: view.scene, location: view.location.id };
+    const page = this.opening.page();
+    return { src: page?.scene ?? null, location: page?.location ?? null };
+  });
   /** Lokacja bez grafiki: napis zamiast obrazu. Zanim serwer odpowie, ekran jest po prostu czarny. */
   protected readonly missing = computed(() => this.store.view()?.scene === null);
   /** Powiększenie w pikselach CSS tak, żeby w pikselach urządzenia była to całkowita krotność. */
@@ -72,11 +98,10 @@ export class App {
 
   constructor() {
     document.title = inject(UI_TEXTS)['t.ui.tytul'];
-    // Dźwięk idzie za widokiem po turze (tło lokacji, temperatura, koniec gry) i za dźwiękami tury.
+    // Dźwięk idzie za ekranem tytułowym i intrem, a potem za widokiem po turze (tło lokacji, temperatura, koniec gry) i za dźwiękami tury.
     const director = new SoundDirector(this.sound);
-    effect(() => director.apply(this.store.view(), this.store.cue()));
+    effect(() => director.apply(this.opening.sound() ?? this.store.view(), this.store.cue()));
     effect(() => this.sound.setVolume(LEVEL_VOLUME[this.soundSettings.level()]));
-    void this.store.start();
   }
 
   protected measure(): void {
@@ -84,7 +109,7 @@ export class App {
   }
 
   protected send(input: string): void {
-    this.console().revealAll();
+    this.panel()?.revealAll();
     void this.store.send(input);
   }
 
@@ -95,6 +120,9 @@ export class App {
       this.sound.setVolume(LEVEL_VOLUME[this.soundSettings.cycle()]);
     }
     this.unlockSound();
+    // Przytrzymany Enter nie może przelecieć przez całe intro.
+    if (e.repeat && this.opening.phase() !== 'game') e.preventDefault();
+    else if (!e.ctrlKey && !e.altKey && !e.metaKey && this.opening.key(e.key)) e.preventDefault();
   }
 
   /** Przeglądarka pozwala włączyć dźwięk dopiero po pierwszym klawiszu albo kliknięciu gracza. */
@@ -102,8 +130,9 @@ export class App {
     this.sound.unlock();
   }
 
-  /** Klik w ekran wraca do wiersza polecenia, chyba że gracz zaznacza tekst. */
-  protected focusInput(): void {
-    if (getSelection()?.isCollapsed ?? true) this.input().focus();
+  /** Klik w intrze prowadzi dalej, a w grze wraca do wiersza polecenia, chyba że gracz zaznacza tekst. */
+  protected onClick(): void {
+    if (this.opening.phase() === 'intro') this.opening.next();
+    else if (getSelection()?.isCollapsed ?? true) this.input()?.focus();
   }
 }

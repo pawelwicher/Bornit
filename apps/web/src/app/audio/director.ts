@@ -39,6 +39,9 @@ export interface SoundBackend {
   setHeartRate(bpm: number): void;
 }
 
+/** Z czego wynika dźwięk tła: widok gry albo ekran tytułowy i intro. */
+export type SoundScene = Pick<View, 'ambient' | 'heat' | 'ended'>;
+
 export class SoundDirector {
   private readonly backend: SoundBackend;
   private seq = NO_CUE.seq;
@@ -50,7 +53,7 @@ export class SoundDirector {
   }
 
   /** Stan po turze: widok (null przed odpowiedzią serwera) i dźwięki ostatniej tury. */
-  apply(view: View | null, cue: SoundCue): void {
+  apply(view: SoundScene | null, cue: SoundCue): void {
     let delay = 0;
     if (cue.seq !== this.seq) {
       this.seq = cue.seq;
@@ -78,7 +81,7 @@ export class SoundDirector {
 }
 
 /** Warstwy dla widoku: tło lokacji i bicie serca przy wysokiej temperaturze. */
-export function mixFor(view: View | null): LayerMix {
+export function mixFor(view: SoundScene | null): LayerMix {
   const ambient = view?.ambient;
   const mix: Partial<Record<keyof LayerMix, number>> = ambient && isAmbientId(ambient) ? { ...AMBIENTS[ambient] } : {};
   const heart = view?.heat ? HEART_GAIN[view.heat.level] : 0;

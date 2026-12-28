@@ -205,6 +205,19 @@ describe('validateWorld', () => {
     ]);
   });
 
+  it('ekran tytułowy i intro: dźwięki, teksty i grafiki', () => {
+    const b = fixtureBundle();
+    b.game.opening = {
+      ambient: 'wicher',
+      pages: [{ scene: 'title/obraz.png', text: 't.intro.brak', ambient: null }],
+    };
+    expect(messages(b)).toEqual([
+      'error: game.json, opening: dźwięk tła wicher nie jest na liście audio.ambients w game.json',
+      'error: game.json, intro 1: brak tekstu t.intro.brak',
+      'error: game.json, intro 1: grafika „title/obraz.png” musi mieć postać scenes/<nazwa>.png, nazwa w snake_case',
+    ]);
+  });
+
   it('finał: dźwięki, podpowiedzi i zakończenia', () => {
     const b = fixtureBundle();
     b.game.audio = { ambients: ['piwnica', 'miasto', 'burza', 'Wiatr', 'cisza_nocna', 'miasto'], sounds: ['brama', 'grzmot'] };

@@ -69,6 +69,15 @@ export interface GameDef {
    * Dane mogą używać tylko tych id, więc literówka wychodzi w walidacji, a nie w ciszy na ekranie.
    */
   audio?: { ambients: Id[]; sounds: Id[] };
+  /** Ekran tytułowy i intro przed nową grą. Silnik tylko sprawdza te dane, pokazuje je klient. */
+  opening?: OpeningDef;
+}
+
+export interface OpeningDef {
+  /** Dźwięk tła ekranu tytułowego (id z `audio.ambients`) albo null: cisza. */
+  ambient: Id | null;
+  /** Obrazy intra po kolei: grafika `scenes/<nazwa>.png`, tekst i dźwięk tła. */
+  pages: { scene: string; text: TextKey; ambient: Id | null }[];
 }
 
 export interface VerbDef {

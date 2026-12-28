@@ -50,6 +50,29 @@ Pisz po polsku, co chcesz zrobić. Strzałki w górę i w dół przywołują pop
 ## t.ui.polecenie
 Polecenie dla gry
 
+<!-- Ekran tytułowy: pod napisem BORNIT, menu i pytanie przed skasowaniem zapisanej gry. -->
+## t.ui.podtytul
+LUBIN 1987
+
+## t.ui.menu_dalej
+Graj dalej
+
+## t.ui.menu_nowa
+Nowa gra
+
+## t.ui.menu_pytanie
+Zacząć od początku? Zapisana gra przepadnie.
+
+## t.ui.menu_tak
+Tak, nowa gra
+
+## t.ui.menu_nie
+Nie, wróć
+
+<!-- W rogu ekranu intra. -->
+## t.ui.intro_klawisze
+Enter: dalej, Esc: pomiń
+
 ## t.ui.serwer_nie_odpowiada
 Serwer gry nie odpowiada. Uruchom npm run dev i odśwież stronę.
 

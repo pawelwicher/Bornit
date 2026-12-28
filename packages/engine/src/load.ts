@@ -161,6 +161,7 @@ export function loadWorld(bundle: ContentBundle): World {
       money: bundle.game.money ?? 0,
       heatLevels: bundle.game.heatLevels ?? DEFAULT_HEAT_LEVELS,
       audio: bundle.game.audio ?? { ambients: [], sounds: [] },
+      opening: bundle.game.opening ?? { ambient: null, pages: [] },
     },
     verbs,
     locations,

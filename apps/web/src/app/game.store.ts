@@ -60,6 +60,10 @@ export class GameStore {
   /** Dźwięki ostatniej tury (np. dzwonek, wstrząs). Po odświeżeniu strony nic nie gra drugi raz. */
   readonly cue: Signal<SoundCue> = this.cueSignal.asReadonly();
   readonly history: CommandHistory;
+  /** Czy jest gra, do której można wrócić (ekran tytułowy pokazuje wtedy „Graj dalej”). */
+  get hasSave(): boolean {
+    return this.session !== null;
+  }
 
   constructor(deps: GameStoreDeps) {
     this.server = deps.server;
@@ -94,6 +98,11 @@ export class GameStore {
     });
   }
 
+  /** „Nowa gra” na ekranie tytułowym: od początku, choćby była zapisana. */
+  async startNew(): Promise<void> {
+    await this.exclusive(() => this.restart());
+  }
+
   /** Polecenie gracza. False, gdy nie poszło (puste albo tura jeszcze trwa). */
   async send(input: string): Promise<boolean> {
     const text = input.trim();
@@ -123,7 +132,7 @@ export class GameStore {
   }
 
   /**
-   * Po końcu gry: czysty ekran i nowa gra od garażu 117. Stara zostaje na dysku serwera. Pozycje
+   * Po końcu gry i z ekranu tytułowego: czysty ekran i nowa gra od garażu 117. Stara zostaje na dysku serwera. Pozycje
    * w dzienniku liczą się dalej (`restartLog`), więc maszyna do pisania pisze nową grę od początku.
    */
   private async restart(): Promise<void> {

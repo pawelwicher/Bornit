@@ -87,6 +87,9 @@ describe('npm run play', () => {
     expect(r.code).toBe(0);
     expect(r.stdout).toMatch(/^GARAŻ 117 +SOBOTA 28\.11\.1987 {2}8:15$/m);
     expect(r.stdout).toContain('> przeczytaj kartkę');
+    // Intro stoi przed pierwszą lokacją.
+    expect(r.stdout.indexOf('Miasto stoi na miedzi')).toBeGreaterThan(0);
+    expect(r.stdout.indexOf('Miasto stoi na miedzi')).toBeLessThan(r.stdout.indexOf('GARAŻ 117'));
     expect(r.stdout).toMatch(/^„GIEŁDA, SOBOTA\. STOISKO Z KRYSZTAŁKAMI\. K\.”$/m);
     expect(r.stdout).toMatch(/^ALEJA GARAŻY, KATANGA +SOBOTA 28\.11\.1987 {2}8:17$/m);
     expect(r.stdout.trimEnd().endsWith('Do zobaczenia.')).toBe(true);

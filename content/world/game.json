@@ -5,7 +5,7 @@
   "money": 500,
   "audio": {
     "ambients": [
-      "garaz", "miasto_dzien", "gielda", "miasto_wieczor", "rzeka", "rzeka_wieczor", "wzgorze", "budka", "budka_dzwoni",
+      "tytul", "garaz", "miasto_dzien", "gielda", "miasto_wieczor", "rzeka", "rzeka_wieczor", "wzgorze", "budka", "budka_dzwoni",
       "rynek_dzwoni", "rynek_dzwoni_wieczor", "biuro", "stacja",
       "winda", "kopalnia", "kopalnia_cisza", "kopalnia_telefon", "kopalnia_woda", "pracownia_za_drzwiami", "pracownia",
       "pracownia_wolny", "pracownia_zalana", "szyb",
@@ -14,6 +14,14 @@
     "sounds": [
       "wybieranie", "modem", "drzwi_garazu", "winda", "wstrzas", "telefon_daleko", "silnik", "zamek", "pukanie", "dzwignia",
       "dzwignia_iskry", "wylacznik", "bornit", "woda", "bulgot"
+    ]
+  },
+  "opening": {
+    "ambient": "tytul",
+    "pages": [
+      { "scene": "scenes/rynek_wieczor.png", "text": "t.intro.miasto", "ambient": "miasto_wieczor" },
+      { "scene": "scenes/aleja_przed_117_wieczor.png", "text": "t.intro.garaz", "ambient": "miasto_wieczor" },
+      { "scene": "scenes/garaz_117_kartka.png", "text": "t.intro.kartka", "ambient": "garaz" }
     ]
   }
 }
