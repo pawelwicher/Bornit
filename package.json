@@ -24,10 +24,14 @@
     "playtest:report": "node tools/playtest-report.ts",
     "server": "node apps/server/src/main.ts",
     "web:assets": "node tools/export-web-assets.ts",
+    "docs:pdf": "node tools/docs/build-pdf.ts",
     "build:web": "node tools/export-web-assets.ts && npm run build -w apps/web"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "highlight.js": "^11.13.0",
+    "marked": "^18.4.4",
+    "marked-highlight": "^2.2.4",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }

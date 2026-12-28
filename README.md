@@ -31,6 +31,7 @@ Gra działa pod <http://localhost:4200>, a Ctrl+C zamyka serwer i klienta. Na ek
 | `npm run test:llm` | Parser i postacie na prawdziwym Bieliku, około 10 minut. |
 | `npm run typecheck`, `npm run validate` | Typy i spójność danych świata. |
 | `npm run build:web` | Klient do publikacji. |
+| `npm run docs:pdf` | [Przewodnik techniczny](docs/przewodnik.md) w PDF. Wymaga Chrome albo Edge i `py -m pip install -r tools/docs/requirements.txt`. |
 
 Testy uruchamiaj w PowerShell, bo w Git Bash Vitest często ich nie zbiera.
 
@@ -59,7 +60,7 @@ Domyślne wartości wystarczą. Inne podasz zmienną środowiskową, np. `$env:B
 | `packages/content`, `packages/protocol` | Czytanie `content/` z dysku i typy wspólne dla serwera i przeglądarki. |
 | `apps/server`, `apps/web` | Serwer gry (Fastify) i klient (Angular). |
 | `content` | Cała gra jako dane: świat (JSON), teksty i prompty (Markdown), grafiki. |
-| `tools` | Gra w terminalu, walidacja, raport z testów z ludźmi i [narzędzia grafiki](tools/graphics/README.md). |
+| `tools` | Gra w terminalu, walidacja, raport z testów z ludźmi, budowanie PDF-a przewodnika i [narzędzia grafiki](tools/graphics/README.md). |
 | `tests` | Przejście gry do każdego zakończenia (uwaga, spoilery) i zestawy poleceń dla parsera. |
 
 Zasady architektury, konwencje i stan prac są w [`CLAUDE.md`](CLAUDE.md).
