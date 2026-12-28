@@ -43,7 +43,7 @@ Domyślne wartości wystarczą. Inne podasz zmienną środowiskową, np. `$env:B
 | `BORNIT_OLLAMA_URL` | `http://localhost:11434` | Adres Ollamy. |
 | `BORNIT_MODEL` | `SpeakLeash/bielik-11b-v3.2-instruct:Q5_K_M` | Model do wszystkich ról. Musi używać ChatML. |
 | `BORNIT_NUM_CTX` | 6144 | Okno kontekstu. Mniejsze ucina prompt parsera. |
-| `BORNIT_PARSER_TIMEOUT_MS` | 4000 | Limit czasu parsera. |
+| `BORNIT_PARSER_TIMEOUT_MS` | 10000 | Limit czasu parsera. |
 | `BORNIT_SPEECH_TIMEOUT_MS` | 3000 | Postać: czas do pierwszych słów. |
 | `BORNIT_SPEECH_TOTAL_MS` | 20000 | Postać: czas całej wypowiedzi. |
 | `BORNIT_WARMUP_TIMEOUT_MS` | 90000 | Pierwsze wywołanie, które ładuje model na kartę. |

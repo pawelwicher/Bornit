@@ -397,10 +397,10 @@ describe('OllamaClient', () => {
 describe('loadConfig', () => {
   it('ma rozsądne wartości domyślne i czyta zmienne środowiskowe', () => {
     expect(loadConfig({})).toMatchObject({
-      ollamaUrl: 'http://localhost:11434', model: 'SpeakLeash/bielik-11b-v3.2-instruct:Q5_K_M', parserTimeoutMs: 4000,
+      ollamaUrl: 'http://localhost:11434', model: 'SpeakLeash/bielik-11b-v3.2-instruct:Q5_K_M', parserTimeoutMs: 10_000,
     });
     expect(loadConfig({ BORNIT_MODEL: 'inny', BORNIT_PARSER_TIMEOUT_MS: 'xyz' })).toMatchObject({
-      model: 'inny', parserTimeoutMs: 4000,
+      model: 'inny', parserTimeoutMs: 10_000,
     });
   });
 });
